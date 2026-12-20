@@ -10,6 +10,9 @@ set -u
 export PATH="/c/Users/User/AppData/Local/Programs/nodejs:$PATH"
 OSN="$(cd "$(dirname "$0")/../.." && pwd)"; KACH="$OSN/../babyland_kachi"
 HEADSHA=$(git -C "$OSN" rev-parse HEAD); echo "HEAD $HEADSHA"
+# 20.12: незаписана промяна в babyland_kachi минава през checkout и отива на живо, без да е в git
+#   (така pl-dostap.js от 10.12 стигна до живото). Мръсна папка за качване → стоп, не качвам на сляпо.
+git -C "$KACH" diff --quiet HEAD -- . || { echo "🔴 babyland_kachi има незаписани промени:"; git -C "$KACH" diff --stat HEAD | tail -5; exit 1; }
 git -C "$KACH" checkout -q --detach "$HEADSHA" || { echo "🔴 checkout"; exit 1; }
 cd "$KACH" || exit 1
 node build.js --proveri | tail -2
