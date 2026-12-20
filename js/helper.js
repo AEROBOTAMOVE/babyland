@@ -5086,7 +5086,8 @@ function findEntry(text, room, exclude) {
       //   е отказ, и то в момента, в който е най-изтощена. Отговаря се на
       //   място, в която и стая да е попитала — както при аутизма и
       //   тревожността, по същата причина.
-      const БЕЗ_ПОДАВАНЕ = ['zh-opasni', 'zh-voda', 'lb-med-sol', 'lb-davene', 'zd-bezopasen-son', 'rz-autizam', 'lb-trevojnost', 'mb-cry', 'mb-colic', 'mb-plach-vidove', 'lb-opasen-plach',
+      // 20.12 (инфото): поздрав, благодаря, извън темата, „човек ли си“ и цената — отговорът е на място, не 🚪 врата към Инструменти
+      const БЕЗ_ПОДАВАНЕ = ['in-zdravei', 'in-blagodarya', 'in-izvan-temata', 'in-robot', 'in-cena-prilozhenie', 'zh-opasni', 'zh-voda', 'lb-med-sol', 'lb-davene', 'zd-bezopasen-son', 'rz-autizam', 'lb-trevojnost', 'mb-cry', 'mb-colic', 'mb-plach-vidove', 'lb-opasen-plach',
         // + mb-otpusnato, zd-pypna-ranka (08.09, ЖИВА ОБИКОЛКА, СЛЕД ПЪРВАТА):
         //   написах „бебето омекна в ръцете ми" в стая „Здраве и SOS" и пак
         //   получих врата: „Това е повече по частта на Мира 📏".
@@ -6111,7 +6112,8 @@ function findEntry(text, room, exclude) {
     ov.hidden = false;
     // 20.12 (обиколка): превъртащият се е РОДИТЕЛ на #roRoom (платформата), не самият таб → новата стая се
     //   отваряше там, където е спряла предишната (Бременност на „План за раждане“, scrollTop ≈ 2170). Нулираме веригата.
-    for (let е = $('roRoom').parentElement; е && е !== document.body; е = е.parentElement) if (е.scrollTop) е.scrollTop = 0;
+    //   🪤 скролерът е самият #roRoom, а Chrome ВРЪЩА скрола на скрит елемент, щом се покаже → нулира се СЛЕД ov.hidden = false.
+    for (let е = $('roRoom'); е && е !== document.body; е = е.parentElement) if (е.scrollTop) е.scrollTop = 0;
     document.body.style.overflow = 'hidden';
     // 🔋 12.08 (ИЗМЕРЕНО): при отворена стая на телефон вървят 167 анимации,
     //    а мама вижда 29 от тях. Останалите 138 се въртят ЗАД панела —
