@@ -759,7 +759,9 @@ html body #roomOverlay .ro-panel.ro-sun #roRoom .jr-card > h4.jr-title > .pl-em.
    кремава третина (там е лицето) гасне. Хоризонталната маска е като в premium.css. САМО денем: нощем premium.css:1525
    (21.10) слага своя овална маска „нощна лампа“ с mask-composite: add — с моите два слоя ръбовете ставаха твърди
    (снимка ig20_top4_d_v), затова нощта е на тяхното правило. ── */
-html:not([data-theme="dark"]) body #roomOverlay .ro-panel.ro-sun #roRoom > .pl-rhero > img {
+/* 20.12: същото петно и в Захранване (ro-carrot, носа и устата), Здраве (ro-green) и Инструменти (ro-mint, устата) —
+   снимки hz1_h00, hz2_z00, instr_zhena_1_idet → същата маска */
+html:not([data-theme="dark"]) body #roomOverlay .ro-panel:is(.ro-sun, .ro-carrot, .ro-green, .ro-mint) #roRoom > .pl-rhero > img {
   -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 28%, #000 88%, transparent 100%), linear-gradient(180deg, transparent 0, transparent 26%, #000 50%, #000 86%, transparent 100%);
   mask-image: linear-gradient(90deg, transparent 0, #000 28%, #000 88%, transparent 100%), linear-gradient(180deg, transparent 0, transparent 26%, #000 50%, #000 86%, transparent 100%);
 }

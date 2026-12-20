@@ -53,19 +53,27 @@
   //   четирима независими проверители го хванаха (Растеж, Дневник, Инструменти, Захранване). Докато
   //   мама превърта, то се отдръпва; 700 ms след спирането се връща. Класът е на <html> (css/pl-zhivo.css).
   let тихТаймер = 0;
-  function балонътНастрана() {
+  // 20.12: връщаше се и върху текста/бутоните по средата на стаята (обиколка: „пусни го“, „+“ в Растеж, копчето при
+  //   Искра) → връща се САМО когато стаята е най-горе (< 40 px); помощничката е и в таба горе.
+  function балонътНастрана(скр) {
     const к = document.documentElement.classList;
     if (!к.contains('pl-fab-away')) к.add('pl-fab-away');
     clearTimeout(тихТаймер);
-    тихТаймер = setTimeout(() => document.documentElement.classList.remove('pl-fab-away'), 700);
+    скрБалон = скр || null;
+    тихТаймер = setTimeout(върниБалона, 700);
+  }
+  let скрБалон = null;
+  function върниБалона() {
+    if (скрБалон && скрБалон.isConnected && скрБалон.scrollTop > 40 && скрБалон.offsetParent) return;
+    document.documentElement.classList.remove('pl-fab-away');
   }
   // дълбочина: сцената изостава 12% от превъртането, до 110px
   let чакаП = false, последен = null;
   function превъртане(e) {
-    if (!слой) { const ц0 = e.target; if (ц0 && ц0.closest && ц0.closest('#roomOverlay')) балонътНастрана(); }
+    if (!слой) { const ц0 = e.target; if (ц0 && ц0.closest && ц0.closest('#roomOverlay')) балонътНастрана(ц0); }
     if (тихо || !слой) return;
     const ц = e.target; if (!ц || ц.nodeType !== 1 || !ц.closest || !ц.closest('#roomOverlay')) return;
-    балонътНастрана();
+    балонътНастрана(ц);
     последен = ц;
     if (чакаП) return; чакаП = true;
     requestAnimationFrame(() => { чакаП = false; const y = Math.min(110, (последен.scrollTop || 0) * 0.12); слой.style.setProperty('--zh-y', (-y).toFixed(1) + 'px'); });
@@ -99,7 +107,7 @@
   function бутони(корен) { if (!набл) return; (корен || document).querySelectorAll(ГЕЛ).forEach(б => { if (!видени.has(б)) { видени.add(б); набл.observe(б); } }); }
 
   let чака = false;
-  function отложено() { if (чака) return; чака = true; setTimeout(() => { чака = false; стая(); начало(); бутони(document); }, 60); }
+  function отложено() { if (чака) return; чака = true; setTimeout(() => { чака = false; стая(); начало(); бутони(document); if (document.documentElement.classList.contains('pl-fab-away')) върниБалона(); }, 60); }
   function върви() {
     начало(); стая(); бутони(document);
     const ов = document.getElementById('roomOverlay');

@@ -5311,7 +5311,10 @@ function findEntry(text, room, exclude) {
       //    приписана на бебето ѝ. В тези три стаи субектът е тя, не то.
       const ЗА_НЕЯ = currentRoom === 'Бременност' || currentRoom === 'Жената в мен' ||
                      currentRoom === 'Дневник на мама';
-      if (!caring && !opener && !ЗА_НЕЯ && baby.name && Math.random() < 0.25) {
+      // 20.12 (обиколка): „За Алекс (на 9 месеца) — Новороденото спи…“ — префиксът с възрастта пред текст за новородено
+      //   си противоречи → без него, щом отговорът започва с „Новород…“ и бебето е над месец.
+      const заНоворОдено = /^\s*Новород/.test(String(entry.core || '')) && age && age.ym >= 1;
+      if (!caring && !opener && !ЗА_НЕЯ && !заНоворОдено && baby.name && Math.random() < 0.25) {
         opener = `За ${esc(baby.name)}${age && age.ym > 0 ? ` (на ${age.ym} ${age.ym === 1 ? 'месец' : 'месеца'})` : ''} — `;
       }
       if (ctxFollow) opener = 'И покрай това — ';
@@ -6106,6 +6109,9 @@ function findEntry(text, room, exclude) {
     setTab(пренесен ? 'chat' : first);
 
     ov.hidden = false;
+    // 20.12 (обиколка): превъртащият се е РОДИТЕЛ на #roRoom (платформата), не самият таб → новата стая се
+    //   отваряше там, където е спряла предишната (Бременност на „План за раждане“, scrollTop ≈ 2170). Нулираме веригата.
+    for (let е = $('roRoom').parentElement; е && е !== document.body; е = е.parentElement) if (е.scrollTop) е.scrollTop = 0;
     document.body.style.overflow = 'hidden';
     // 🔋 12.08 (ИЗМЕРЕНО): при отворена стая на телефон вървят 167 анимации,
     //    а мама вижда 29 от тях. Останалите 138 се въртят ЗАД панела —

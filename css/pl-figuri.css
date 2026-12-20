@@ -12,7 +12,7 @@
 
 /* клетка от листа: x = колона·33.333%, y = ред·100% */
 .pl-mira > i.pl-mira-av.pl-mira-av {
-  background-image: url(../img/art/persony.webp) !important; background-size: 300% 300% !important; background-position: 50% 0 !important;   /* Мира — зайчето с метъра */
+  background-image: url(../img/art/persony.webp) !important; background-size: 300% 300% !important; background-position: var(--pl-mira-pos, 50% 0) !important;   /* Мира — зайчето с метъра */
   background-color: #fff !important; background-blend-mode: normal !important;
   width: 62px; height: 62px; box-shadow: 0 0 0 3px #fff, 0 6px 14px rgba(110, 76, 52, .2);
 }

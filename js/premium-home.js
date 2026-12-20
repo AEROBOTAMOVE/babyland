@@ -165,6 +165,8 @@
   }
   // 25.11 (одит A-10): „Мира е до теб — сънят, храненето и здравето“ стоеше на всички. Сега — помощничката за сегашния етап
   //   (същите граници като nav2.js стаятаЗаСега: 4,5 и 13 месеца). ПЪТ НАЗАД: върни твърдия бутон с Мира.
+  // 20.12: лицето в „X е до теб“ = клетката на същата помощничка в persony.webp (беше винаги Мира)
+  function лицеНа(име) { const i = Math.max(0, ПОМОЩНИЧКИ.findIndex(п => п.име === име)); return (i % 3) * 50 + '% ' + Math.floor(i / 3) * 50 + '%'; }
   function доТеб(б) {
     if (б.бр) return { име: 'Мила', стая: 'Бременност', т: 'Седмиците, ритниците, прегледите.' };
     const р = (чети('bl_baby', {}) || {}).birth; const м = р ? (Date.now() - new Date(р)) / (30.4375 * 864e5) : NaN;
@@ -235,7 +237,7 @@
           '<b>' + esc(п.име) + '</b><small>' + esc(п.роля) + '</small></button>').join('') +
       '</div></div>' +
       '<button type="button" class="pl-mira" data-room="' + esc(до.стая) + '">' +
-        '<i class="pl-art pl-mira-av" aria-hidden="true" style="background-image:url(img/art/ico-e.webp);background-position:33.333% 66.667%"></i>' +
+        '<i class="pl-art pl-mira-av" aria-hidden="true" style="background-image:url(img/art/ico-e.webp);background-position:33.333% 66.667%;--pl-mira-pos:' + лицеНа(до.име) + '"></i>' +
         '<span><b>' + esc(до.име) + ' е до теб</b><small>' + esc(до.т) + '</small></span>' +
         '<em>Попитай ›</em>' +
       '</button>';
