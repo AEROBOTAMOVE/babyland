@@ -567,7 +567,7 @@
     ta.dataset.bezChernova = '1';
     stage.appendChild(ta);
     c4.appendChild(stage);
-    const tearBtn = el('button', 'jr-btn jr-tearbtn', 'СКЪСАЙ ГО! 💥');
+    const tearBtn = el('button', 'jr-btn jr-tearbtn', 'Скъсай го 💥');
     tearBtn.type = 'button';
     // 🟢 26.08 — dev/pylna_pamet.js обявява този бутон за „ЧИСТИ ПОЛЕТО при
     //    ПЪЛНА ПАМЕТ". ИЗМЕРЕНО е, че НЕ Е дефект, и затова НЕ се пипа:

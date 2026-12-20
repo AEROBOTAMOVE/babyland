@@ -330,7 +330,7 @@
       if (!з.t) {
         кога.textContent = '—';
         кога.classList.remove('ch-warn', 'ch-soon');
-        под.innerHTML = '<span class="ch-tih">Още нищо. Бутни, щом стане.</span>';
+        под.innerHTML = '<span class="ch-tih">Още нищо. Натисни, щом стане.</span>';
         return;
       }
       const мин = сега - з.t;

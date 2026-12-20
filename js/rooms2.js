@@ -1371,7 +1371,7 @@
           // Името и начинът на поднасяне минават през esc().
           cardE.innerHTML = `<span class="fd-emoji">${esc(f.e)}</span><span class="fd-name">${esc(f.n)}${f.alrg ? ' ⚠️' : ''}</span>` +
             `<span class="fd-from">от ${esc(f.from)} м.</span><span class="fd-how">${esc(f.how)}</span>` +
-            (done ? `<span class="fd-badge">${esc(done)}</span>` : '<span class="fd-tap">докосни: опитахме!</span>');
+            (done ? `<span class="fd-badge">${esc(done)}</span>` : '<span class="fd-tap">опитахме?</span>');
           cardE.addEventListener('click', () => cycleTried(f.n, cardE));
           // ✕ 05.08: „Добави своя храна" беше еднопосочна врата — сгрешено име
           //    („Тиквичкаа") оставаше в календара и в дневника за педиатъра
@@ -1609,7 +1609,7 @@
       needRow.appendChild(b);
     });
     c2.appendChild(needRow);
-    const spin = el('button', 'jr-btn', '🎡 Дай ни идея!'); spin.type = 'button';
+    const spin = el('button', 'jr-btn', '🎡 Дай идея'); spin.type = 'button';
     c2.appendChild(spin);
     const actOut = el('div', 'dv-act', ''); c2.appendChild(actOut);
     spin.addEventListener('click', () => {
@@ -2314,7 +2314,7 @@
     });
     c2.appendChild(ageRow);
     if (безДата) {
-      c2.appendChild(el('p', 'jr-hint', 'Още не знам възрастта на бебето, затова говоря по НАЙ-СТРОГОТО правило (под 3 месеца). Избери възрастта горе или попълни рождената дата, за да съм точна.'));
+      c2.appendChild(el('p', 'jr-hint', 'Не знам възрастта, затова отговарям по най-строгото правило (под 3 месеца). Избери възрастта горе или дай рождената дата.'));
     }
     const tI = el('input', 'jr-word'); tI.type = 'number'; tI.step = '0.1'; tI.placeholder = 'Температура (°C)…';
     c2.appendChild(tI);

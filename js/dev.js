@@ -86,7 +86,7 @@
     c.appendChild(el('p', 'dv-flabel', '🎁 Какво имаме подръка:'));
     c.appendChild(chipRow(NEED_FILTER, 'всичко', v => { need = v; }));
 
-    const spin = el('button', 'jr-btn', '🎡 Дай ни идея!'); spin.type = 'button';
+    const spin = el('button', 'jr-btn', '🎡 Дай идея'); spin.type = 'button';
     const out = el('div', 'dv-act');
     c.appendChild(spin); c.appendChild(out);
 

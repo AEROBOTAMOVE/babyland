@@ -377,7 +377,7 @@
   }
   function bubbleCard() {
     const c = card('Пукни балончето 🎈 <span class="jr-sub">30 секунди за разпускане</span>');
-    const b = el('button', 'jr-btn', 'Играй! 🎈'); b.type = 'button';
+    const b = el('button', 'jr-btn', 'Играй 🎈'); b.type = 'button';
     b.addEventListener('click', bubbleGame);
     c.appendChild(b);
     return c;

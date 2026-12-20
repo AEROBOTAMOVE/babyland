@@ -49,7 +49,7 @@ const ПОМОЩ = `window.__П = {
   await send('Fetch.enable', { patterns: [{ urlPattern: '*/api/*', requestStage: 'Request' }] });
   await send('Emulation.setDeviceMetricsOverride', { width: 360, height: 800, deviceScaleFactor: 2, mobile: true });
   await send('Page.navigate', { url: АДРЕС }); await пауза(2500);
-  await изр(`(() => { localStorage.clear(); const s = (k, v) => localStorage.setItem(k, JSON.stringify(v)); s('bl_onboarded', true); localStorage.setItem('bl_tour_done','1'); s('bl_hero_toured', true); s('bl_baby', { name: 'Алекс', birth: '2026-07-19', sex: 'boy' }); return 1; })()`);
+  await изр(`(() => { localStorage.clear(); const s = (k, v) => localStorage.setItem(k, JSON.stringify(v)); s('bl_onboarded', true); localStorage.setItem('bl_tour_done','1'); s('bl_hero_toured', true); s('bl_baby', { name: 'Алекс', birth: new Date(Date.now() - 130 * 864e5).toISOString().slice(0, 10), sex: 'boy' }); return 1; })()`);
   await send('Page.reload');
   await чакай("!!document.getElementById('blSplash')", 20000);
   if (await чакай("!document.getElementById('blSplash') && document.querySelectorAll('.pl-room[data-room]').length >= 9 && !!window.MamaHelper", 120000) < 0) { console.log('🔴 началото не излезе'); return край(2); }
