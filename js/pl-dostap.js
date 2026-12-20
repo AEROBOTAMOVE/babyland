@@ -292,9 +292,8 @@
     return '<div class="bl-dg-card pl-felt">' +
       '<p class="bl-dg-kick">Бейби Ленд</p>' +
       (рег
-        ? '<h2 class="bl-dg-t" id="blDgT">' + дниПробни + ' дни безплатно</h2>' +
-          '<p class="bl-dg-lead">Пробният период е с пълен достъп. Без карта и без обвързване.</p>' +
-          '<p class="bl-dg-small">След това ни пиши и ще удължим достъпа ти.</p>'
+        ? '<h2 class="bl-dg-t" id="blDgT">Пробвай платформата само с имейл регистрация</h2>' +
+          '<p class="bl-dg-lead">Поддръжка във Facebook и Instagram</p>'
         : '<h2 class="bl-dg-t" id="blDgT">Добре дошла отново</h2>' +
           '<p class="bl-dg-lead">Влез с имейла и паролата си.</p>') +
       '<form class="bl-dg-form" novalidate autocomplete="on">' +
@@ -304,7 +303,7 @@
           '<input id="blDgPass" name="password" type="password" autocomplete="' + (рег ? 'new-password' : 'current-password') + '" minlength="8" maxlength="200" placeholder="' + (рег ? 'измисли си парола' : 'твоята парола') + '"></span>' +
           '<button type="button" class="bl-dg-eye" data-act="око" aria-pressed="false" aria-label="Покажи паролата">Покажи</button></label>' +
         '<p class="bl-dg-err" role="alert" hidden></p>' +
-        '<button type="submit" class="bl-dg-cta pl-gel">' + (рег ? 'Започни ' + дниПробни + '-те дни' : 'Вход') + '</button>' +
+        '<button type="submit" class="bl-dg-cta pl-gel">' + (рег ? 'Регистрирай се' : 'Вход') + '</button>' +
       '</form>' +
       '<button type="button" class="bl-dg-switch" data-act="' + (рег ? 'вход-вид' : 'рег-вид') + '">' +
         (рег ? 'Вече имам профил · <b>Вход</b>' : 'Нямам профил · <b>' + дниПробни + ' дни безплатно</b>') + '</button>' +
