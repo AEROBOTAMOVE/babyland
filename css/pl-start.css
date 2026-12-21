@@ -282,7 +282,10 @@ html body .bottom-nav .bn-item.bn-sos::before { animation: none !important; }
 
 /* 2 · балончето в стаята „диша“ както преди, но върху бутона (scale — композира се заедно с fabBob), не върху <svg> */
 html body #roomOverlay #roFab.ro-fab .ro-balloon { animation: none !important; }
-html body #roomOverlay #roFab.ro-fab { animation: fabBob 3.4s ease-in-out infinite, plFabDiha 3.8s ease-in-out infinite; }
+/* 21.12 (анимации A7): два цикъла с различен такт (3,4 и 3,8 s) — балончето „шаваше“ неспокойно; сега ЕДИН тих цикъл,
+   ≤ 6 px и ±1,5° (ambient по ANIMACII_UMENIYA_20_12.md). ПЪТ НАЗАД: върни „fabBob 3.4s …, plFabDiha 3.8s …“. */
+html body #roomOverlay #roFab.ro-fab { animation: plFabLeko 4.2s ease-in-out infinite; }
+@keyframes plFabLeko { 0%, 100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-5px) rotate(1.5deg); } }
 @keyframes plFabDiha { 0%, 100% { scale: 1; } 50% { scale: 1.035; } }
 @media (prefers-reduced-motion: reduce) { html body #roomOverlay #roFab.ro-fab { animation: none !important; } }
 
@@ -503,7 +506,9 @@ html body .pl-bb:has(.pl-bb-empty) .pl-bb-a::after {
 html body .pl-bb:has(.pl-bb-empty) .pl-bb-a.t-feed::after   { animation-delay: 1.4s; }
 html body .pl-bb:has(.pl-bb-empty) .pl-bb-a.t-sleep::after  { animation-delay: 2.2s; }
 html body .pl-bb:has(.pl-bb-empty) .pl-bb-a.t-diaper::after { animation-delay: 3.0s; }
-@keyframes plBbInviteR { 0%, 70%, 100% { transform: scale(.72); opacity: 1; } 85% { transform: scale(1); opacity: 0; } }
+/* 21.12 (анимации A4): между 85 % и 100 % пръстенът се „всмукваше“ обратно видим (фаза 93 %: op .72) — сега изчезва навън
+   и се връща невидим (при scale .72 е Ø46 = копчето, скрит зад него) */
+@keyframes plBbInviteR { 0%, 70% { transform: scale(.72); opacity: 1; } 88%, 100% { transform: scale(1.04); opacity: 0; } }
 /*    Бликът на „Нов запис“ (plBbGloss, background-position, pl-bebe.css:401): докато бутонът е в кадър — 78 Paint / 3 s
       (мерено, plav_bis.js --skrol .pl-bb-cta). Същият градиент върху ивица 260 % широка (= background-size 260 %, значи
       ъгълът и лентата са същите), плъзгана с translateX: background-position 132 % → −32 % = отместване −2.112W → +0.512W

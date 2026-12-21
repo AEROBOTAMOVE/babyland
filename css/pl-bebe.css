@@ -408,10 +408,13 @@
 .pl-bb-a.t-sleep  .pl-bb-ico { animation: plBbBreath 5.3s ease-in-out 1.6s infinite; }
 .pl-bb-a.t-diaper .pl-bb-ico { animation: plBbBreath 4.7s ease-in-out 1.35s infinite; }
 /* звездичките: четири различни периода, за да не мигат в такт */
-.pl-bb-st.s1 { animation: plBbTwinkle 3.1s ease-in-out .4s infinite; }
-.pl-bb-st.s2 { animation: plBbTwinkle 4.3s ease-in-out 1.1s infinite; }
-.pl-bb-st.s3 { animation: plBbTwinkle 3.7s ease-in-out .8s infinite; }
-.pl-bb-st.s4 { animation: plBbTwinkle 5.1s ease-in-out 1.6s infinite; }
+/* 21.12 (анимации A8): четирите такта (3,1–5,1 s) мигаха нервно — еднакво бавно 6 s, закъсненията пазят разминаването */
+.pl-bb-st.s1 { animation: plBbTwinkle 6s ease-in-out .4s infinite; }
+.pl-bb-st.s2 { animation: plBbTwinkle 6s ease-in-out 1.9s infinite; }
+.pl-bb-st.s3 { animation: plBbTwinkle 6s ease-in-out 3.4s infinite; }
+.pl-bb-st.s4 { animation: plBbTwinkle 6s ease-in-out 4.9s infinite; }
+/* 21.12 (анимации A8): докато тече поканата („+“ с пръстен), иконата на арката стои — едно движение на арка, не две */
+html body .pl-bb:has(.pl-bb-empty) .pl-bb-ico { animation: none; }
 .pl-bb-st.s0 { animation: plBbSway 7.4s ease-in-out infinite; }
 .pl-bb-eico  { animation: plBbBob 5.6s ease-in-out infinite; }
 /* бликът по розовия гел: минава веднъж на ~6 секунди, останалото време е извън бутона */

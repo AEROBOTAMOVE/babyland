@@ -717,7 +717,7 @@
   position: absolute; top: 2px; right: 0;
   width: 13px; height: 13px; border-radius: 50%;
   background: #e8574f; border: 2.5px solid #fff;
-  animation: csTw 1.6s ease-in-out infinite;
+  animation: none;   /* 21.12 (анимации A3): мигаше безкрайно на 1,6 s като аларма — точката стои. csTw остава за записа (.vc-rec, .nt-mic) */
 }
 .ro-fab-hint.show { opacity: 1 !important; }
 
