@@ -761,3 +761,14 @@ body > main, body > footer.footer { contain-intrinsic-size: auto 1200px; }
   min-height: 44px;
   box-sizing: border-box;
 }
+
+/* 20.12 · A5 (ANIM_ODIT_NACHALO): профилът, търсенето и SOS покриват целия екран, а началото отдолу продължаваше
+   с 46–75 безкрайни анимации. Както при стаите (ro-otvorena горе): под 600px фонът спира, докато са отворени.
+   Ползва белега .bl-dvizhi на plavno.js. При затваряне всичко продължава оттам, където е спряло. ПЪТ НАЗАД: махни блока. */
+@media (max-width: 599px) {
+  html:has(body > .prof-overlay, #searchOverlay:not([hidden]), #sosOverlay:not([hidden])) .bl-dvizhi:not(.prof-overlay *, #searchOverlay *, #sosOverlay *),
+  html:has(body > .prof-overlay, #searchOverlay:not([hidden]), #sosOverlay:not([hidden])) .bl-dvizhi:not(.prof-overlay *, #searchOverlay *, #sosOverlay *)::before,
+  html:has(body > .prof-overlay, #searchOverlay:not([hidden]), #sosOverlay:not([hidden])) .bl-dvizhi:not(.prof-overlay *, #searchOverlay *, #sosOverlay *)::after {
+    animation-play-state: paused !important;
+  }
+}

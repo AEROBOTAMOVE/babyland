@@ -510,6 +510,9 @@ html[data-theme="dark"] body #roomOverlay #roRoom > .jr-card[data-blkey^="Инс
 /* 1 · РЕЧНИК — редовете не се свиват; стрелка в кръгче; златна лента; SVG лупа */
 html body #roomOverlay #roRoom > .jr-card[data-blkey^="Инструменти|Речник"] .gl-list { scrollbar-width: thin; scrollbar-color: #e3c39c transparent; padding-right: 2px; }
 html body #roomOverlay #roRoom > .jr-card[data-blkey^="Инструменти|Речник"] .gl-list > .gl-row { flex-shrink: 0; align-items: center; }
+/* 20.12: G5.10 — списъкът расте с картата (първите 8 + „Още термини“ в rooms2.js), без второ превъртане вътре */
+html body #roomOverlay #roRoom > .jr-card[data-blkey^="Инструменти|Речник"] .gl-list { max-height: none !important; overflow: visible !important; }
+html body #roomOverlay #roRoom > .jr-card[data-blkey^="Инструменти|Речник"] .gl-list > .gl-more { align-self: center; margin-top: 4px; }
 html body #roomOverlay #roRoom > .jr-card[data-blkey^="Инструменти|Речник"] .gl-term { overflow: visible; text-overflow: clip; color: var(--pl-navy, #1d2a5c); font-size: 15px; line-height: 1.3; }
 html body #roomOverlay #roRoom > .jr-card[data-blkey^="Инструменти|Речник"] .gl-def { font-size: 13.5px; line-height: 1.5; color: var(--pl-ink, #3b3f5c); padding-top: 6px; }
 html body #roomOverlay #roRoom > .jr-card[data-blkey^="Инструменти|Речник"] .gl-arr {
@@ -677,3 +680,71 @@ html:not([data-theme="dark"]) body #roomOverlay #roRoom:has(> .pl-in) .pg20-size
 html body #roomOverlay #roRoom > .jr-card[data-blkey^="Инструменти|Пътуването"] .tv-out li { font-size: 14px; }
 html:not([data-theme="dark"]) body #roomOverlay #roRoom > .jr-card[data-blkey^="Инструменти|Пътуването"] .tv-out li { color: var(--pl-ink, #3b3f5c); }
 /* край 20.10 */
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   20.12 · ОБИКОЛКАТА, група G5 (Инструменти + „Жената в мен“ + общите за #roRoom)
+   ПЪТ НАЗАД: махни този блок (до „край 20.12 G5“).
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+/* 20.12: G5.2 докато се търси с хапчето — и плочките на разделите (.sec-nav, premium.css:455 #roRoom .sec-nav = 1-1-0 !important)
+   се прибират, иначе намерените карти стоят ~550 px по-долу, извън екрана */
+html body #roomOverlay #roRoom > .pl-in.pl-in-q ~ .sec-nav { display: none !important; }
+
+/* 20.12: G5.8 заглавията на разделите лежаха голи върху пъстрата сцена — кремава подложка (като pl-hranene.css:681 в „Захранване“) */
+html:not([data-theme="dark"]) body #roomOverlay #roRoom > .pl-in ~ .sec-head,
+html:not([data-theme="dark"]) body #roomOverlay .ro-panel.ro-rose #roRoom > .sec-head {
+  padding: 6px 14px 6px 10px !important; border-radius: 16px;
+  background-color: rgba(255, 250, 243, .94);
+  box-shadow: inset 0 0 0 1px rgba(214, 186, 158, .55), 0 3px 8px rgba(110, 76, 52, .14);
+}
+
+/* 20.12: G5.14 „Изтрий всичко от този телефон“ — червеният .wipe-btn (mega.css:1105) губеше от розовия гел
+   (pl-ui.css:37 html body .jr-btn.jr-btn = 0-2-2 !important); тук 2-2-2. Червено #c14a4a→#a83a3a, бяло 5.4:1 (mega.css) */
+html body #roomOverlay #roRoom .jr-btn.wipe-btn {
+  background-color: #b3392f !important;
+  background-image:
+    radial-gradient(120% 70% at 50% -10%, rgba(255, 255, 255, .42) 0, rgba(255, 255, 255, .12) 38%, rgba(255, 255, 255, 0) 55%),
+    linear-gradient(180deg, #c14a4a 0%, #a83a3a 100%) !important;
+  text-shadow: 0 1px 0 rgba(90, 20, 20, .35);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .45), inset 0 -3px 0 rgba(90, 20, 20, .22), 0 3px 0 #7f2a2a, 0 10px 20px rgba(168, 58, 58, .3) !important;
+}
+html body #roomOverlay #roRoom .jr-btn.wipe-btn:active {
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .4), inset 0 -2px 0 rgba(90, 20, 20, .2), 0 0 0 #7f2a2a, 0 4px 10px rgba(168, 58, 58, .26) !important;
+}
+
+/* 20.12: G5.14 (проверката) — пръстенът на фокуса като pl-ui.css:59, иначе клавиатурата не вижда къде е */
+html body #roomOverlay #roRoom .jr-btn.wipe-btn:focus-visible { outline: none; box-shadow: var(--ui-ring), 0 3px 0 #7f2a2a !important; }
+
+/* 20.12: G5.26 обяснителният ред под голям бутон беше залепен за ръба му („Възстанови от файл“, „Днес се харесах“) */
+html body #roomOverlay #roRoom .jr-card > .jr-btn + p.jr-privacy:not(:empty) { margin-top: 12px !important; }
+/* 20.12: G5.26 (проверката) — в „Огледалото“ между бутона и бележката е скритият чип „↩ не беше днес“ (rooms11.js:77) */
+html body #roomOverlay #roRoom .jr-card > .jr-btn + .jr-chip + p.jr-privacy:not(:empty) { margin-top: 12px !important; }
+
+/* 20.12: G5.27 „Попълни веднъж…“ (Картичка за бабата) и „3 минути свободно писане“ — без голия системен ▶,
+   с мека стрелка вдясно (като pl-zamama.css:507); в чиповете отметката и стикерът не се застъпват */
+html body #roomOverlay #roRoom .jr-card details.lb-sitter > summary,
+html body #roomOverlay #roRoom .jr-card details.wm-3min > summary {
+  list-style: none; display: flex; align-items: center; gap: 10px; min-height: 48px; cursor: pointer;
+  font-family: Nunito, Nunito-fallback, system-ui, sans-serif !important; font-size: 15px !important; font-weight: 800 !important; line-height: 1.3;
+}
+html:not([data-theme="dark"]) body #roomOverlay #roRoom .jr-card :is(details.lb-sitter, details.wm-3min) > summary { color: var(--pl-navy, #1d2a5c) !important; }
+html[data-theme="dark"] body #roomOverlay #roRoom .jr-card :is(details.lb-sitter, details.wm-3min) > summary { color: #fff !important; }
+html body #roomOverlay #roRoom .jr-card :is(details.lb-sitter, details.wm-3min) > summary::-webkit-details-marker { display: none; }
+html body #roomOverlay #roRoom .jr-card :is(details.lb-sitter, details.wm-3min) > summary::marker { content: ''; }
+html body #roomOverlay #roRoom .jr-card :is(details.lb-sitter, details.wm-3min) > summary > .pl-em { flex: none; margin: 0 !important; }
+html body #roomOverlay #roRoom .jr-card :is(details.lb-sitter, details.wm-3min) > summary::after {
+  content: ''; flex: none; margin-left: auto; width: 26px; height: 26px; border-radius: 50%;
+  background: rgba(196, 160, 124, .16) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a6a5c' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center / 14px 14px no-repeat;
+  transition: transform .25s ease;
+}
+html body #roomOverlay #roRoom .jr-card :is(details.lb-sitter, details.wm-3min)[open] > summary::after { transform: rotate(180deg); }
+html[data-theme="dark"] body #roomOverlay #roRoom .jr-card :is(details.lb-sitter, details.wm-3min) > summary::after {
+  background-color: rgba(255, 255, 255, .1);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e8e9f5' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+}
+/* .pl-em има margin-left -.35em (pl-ui.css:177) — до квадратчето за отметка влизаше в него */
+html body #roomOverlay #roRoom .jr-chip > input[type="checkbox"] + .pl-em { margin-left: 6px !important; }
+@media (prefers-reduced-motion: reduce) {
+  html body #roomOverlay #roRoom .jr-card :is(details.lb-sitter, details.wm-3min) > summary::after { transition: none; }
+}
+/* край 20.12 G5 */

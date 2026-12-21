@@ -225,7 +225,7 @@
 .pr-big { font-size: 16px; font-weight: 800; margin-bottom: 10px; }
 .pr-list { padding-left: 20px; display: flex; flex-direction: column; gap: 5px; }
 .pr-note { margin-top: 14px; font-size: 12.5px; color: #8a80a0; }
-.pr-foot { margin-top: 22px; text-align: center; font-size: 11px; color: #b0a8c5; }
+.pr-foot { margin-top: 22px; text-align: center; font-size: 11px; color: #6f6880; } /* 20.12 (G3.27): беше #b0a8c5 — почти нечетим на бяло */
 
 /* Годишникът */
 .yb-book { padding: 0; overflow: hidden; }

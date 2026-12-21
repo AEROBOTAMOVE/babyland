@@ -62,7 +62,7 @@ const ПОМОЩ = `window.__П = {
   console.log('\n⏳ ПРЕДИ КОЛКО ВРЕМЕ? — Ибупрофен');
   await чакай('!!__П.ред()', 8000);
   пров('час-1 редът Ибупрофен е на началото', await изр("!!__П.ред() && __П.т(__П.ред().querySelector('.ch-ime'))"), await изр("__П.ред() && __П.т(__П.ред().querySelector('.ch-ime'))"), 'Ибупрофен');
-  пров('час-2 празно: „—“ и „Още нищо…“', (await изр("__П.т(__П.ред().querySelector('.ch-kolko'))")) === '—' && /Още нищо/.test(await изр("__П.т(__П.ред().querySelector('.ch-pod'))")), [await изр("__П.т(__П.ред().querySelector('.ch-kolko'))"), await изр("__П.т(__П.ред().querySelector('.ch-pod'))")], ['—', 'Още нищо. Бутни, щом стане.']);
+  пров('час-2 празно: „още не“ и „Още нищо…“', (await изр("__П.т(__П.ред().querySelector('.ch-kolko'))")) === 'още не' /* 20.12 (G2.27) */ && /Още нищо/.test(await изр("__П.т(__П.ред().querySelector('.ch-pod'))")), [await изр("__П.т(__П.ред().querySelector('.ch-kolko'))"), await изр("__П.т(__П.ред().querySelector('.ch-pod'))")], ['още не', 'Още нищо. Натисни, щом стане.']);
   await доза();
   const к1 = await изр("({ k: __П.т(__П.ред().querySelector('.ch-kolko')), p: __П.т(__П.ред().querySelector('.ch-pod')), set: !__П.ред().querySelector('.ch-set').hidden, h: (__П.ред().querySelector('input[aria-label=\"На колко часа\"]')||{}).value, m: (__П.ред().querySelector('input[aria-label=\"Най-много дози за 24 часа\"]')||{}).value, ls: __П.ls('bl_chas') })");
   пров('час-3 една доза: „току-що“, „1 доза за 24 ч“', к1.k === 'току-що' && /1 доза за 24 ч/.test(к1.p) && к1.ls && к1.ls.nurofen && к1.ls.nurofen.hist.length === 1, к1, 'току-що · … 1 доза за 24 ч');
@@ -173,7 +173,7 @@ const ПОМОЩ = `window.__П = {
   // ── Парацетамол: целият ред (начални 6 ч / 4 дози) ──
   await чистРед('paracet');
   const ПЕТ = () => изр("({ ime: __П.т(__П.ред().querySelector('.ch-ime')), k: __П.т(__П.ред().querySelector('.ch-kolko')), p: __П.т(__П.ред().querySelector('.ch-pod')), вис: Math.round(__П.ред().querySelector('.ch-set').getBoundingClientRect().height), aria: __П.зъб() && __П.зъб().getAttribute('aria-expanded'), етикет: __П.зъб() && __П.зъб().getAttribute('aria-label'), h: __П.ред().querySelector('input[aria-label=\"На колко часа\"]').value, m: __П.ред().querySelector('input[aria-label=\"Най-много дози за 24 часа\"]').value, warn: __П.ред().querySelector('.ch-kolko').classList.contains('ch-warn'), ls: __П.ls('bl_chas'), н: __П.ls('bl_chas_nastr') })");
-  let п0 = await ПЕТ(); пров('час-19 Парацетамол: празен ред, бутонът носи името му', п0.ime === 'Парацетамол' && п0.k === '—' && п0.етикет === 'Числата от кутията: интервал и таван за Парацетамол' && п0.aria === 'false', п0, '— · Числата от кутията: интервал и таван за Парацетамол');
+  let п0 = await ПЕТ(); пров('час-19 Парацетамол: празен ред, бутонът носи името му', п0.ime === 'Парацетамол' && п0.k === 'още не' /* 21.12: G2.27 „—“ → „още не“ (chasovnik.js:334) */ && п0.етикет === 'Числата от кутията: интервал и таван за Парацетамол' && п0.aria === 'false', п0, '— · Числата от кутията: интервал и таван за Парацетамол');
   const б1П = await натисни(); await натисни();
   пров('час-19а бутонът на Парацетамола е поне 44 × 44 и нищо не го закрива', б1П && б1П.w >= 44 && б1П.h >= 44 && б1П.отгоре === 'бутонът', б1П, '≥ 44 × 44');
   await доза(); п0 = await ПЕТ(); const п6 = await изр("(() => { const d = new Date(__П.ls('bl_chas').paracet.t + 6 * 3600e3); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); })()");
@@ -315,8 +315,8 @@ const ПОМОЩ = `window.__П = {
   пров('днев-4 „Върни предишното“ → пак лявата, логът 1', х.f === 'Последно (лявата гърда) преди 0 мин.' && х.feed.s === 'left' && х.log.length === 1, х, 'Последно (лявата гърда) · лог 1');
   пров('днев-5 кръгът показва храненето', await изр(`!${К}.querySelector('.bb-clockempty') && !!${К}.querySelector('circle[fill="#e56ba4"]')`), await изр(`__П.т(${К}.querySelector('.bb-clockbox'))`), 'кръг с точка за храненето');
   await цък(`${П}.querySelector('button[aria-label="Едно повече: мокри"]')`); await цък(`${П}.querySelector('button[aria-label="Едно повече: мокри"]')`);
-  await цък(`${П}.querySelector('button[aria-label="Едно повече: каки"]')`); await цък(`${П}.querySelector('button[aria-label="Едно по-малко: каки"]')`); await цък(`${П}.querySelector('button[aria-label="Едно по-малко: каки"]')`);
-  const пл = await изр(`({ м: __П.т(${П}.querySelector('[aria-label="мокри днес"]')), к: __П.т(${П}.querySelector('[aria-label="каки днес"]')), ls: __П.ls('bl_diapers')[__П.днес()] })`);
+  await цък(`${П}.querySelector('button[aria-label="Едно повече: с изхождане"]')`); await цък(`${П}.querySelector('button[aria-label="Едно по-малко: с изхождане"]')`); await цък(`${П}.querySelector('button[aria-label="Едно по-малко: с изхождане"]')`);
+  const пл = await изр(`({ м: __П.т(${П}.querySelector('[aria-label="мокри днес"]')), к: __П.т(${П}.querySelector('[aria-label="с изхождане днес"]')), ls: __П.ls('bl_diapers')[__П.днес()] })`);
   пров('днев-6 пелени: 2 мокри, каки +1 −1 −1 = 0', пл.м === '2' && пл.к === '0' && пл.ls.wet === 2 && пл.ls.dirty === 0, пл, { м: '2', к: '0' });
   await цък(`${С}.querySelector(':scope > button.jr-btn')`);
   let с = await изр(`({ b: __П.т(${С}.querySelector(':scope > button.jr-btn')), win: __П.т(${С}.querySelector('.bb-sleepwin')), open: (__П.ls('bl_sleep') || {}).open })`);
@@ -343,7 +343,7 @@ const ПОМОЩ = `window.__П = {
 
   // ═══════════ 5 · ТЕГЛО / РАСТЕЖ ═══════════
   console.log('\n⭐ ТЕГЛОТО И РАСТЕЖЪТ');
-  const W = "__П.к('Моето бебе|Калкулатор на растежа')", WТ = W + ".querySelector('.bb-grow > input.jr-word:nth-child(1)')", WВ = W + ".querySelector('.bb-grow > input.jr-word:nth-child(2)')", WБ = W + ".querySelector(':scope > button.jr-btn')";
+  const W = "__П.к('Моето бебе|Калкулатор на растежа')", WТ = W + ".querySelectorAll('.bb-grow input.jr-word')[0]", WВ = W + ".querySelectorAll('.bb-grow input.jr-word')[1]" /* 21.12: G1.17 обви полетата в <label class=pl-fld> (rooms2.js:357) */, WБ = W + ".querySelector(':scope > button.jr-btn')";
   const снимкаW = () => изр(`({ res: __П.т(${W}.querySelector('.bb-res')), dir: __П.т(${W}.querySelector('.bb-dir')), редове: [...${W}.querySelectorAll('.bb-hist .bb-histrow')].map(__П.т), линия: !!${W}.querySelector('.bb-chartbox polyline[stroke-dasharray]'), точки: ${W}.querySelectorAll('.bb-chartbox circle.bb-pt').length, ls: __П.ls('bl_growth'), rz: __П.т(document.querySelector('section.pl-rz .pl-rz-lv')) })`);
   пров('рас-1 картата е тук, възрастта е попълнена с 4', (await изр(`${WВ} && ${WВ}.value`)) === '4', await изр(`${WВ} && ${WВ}.value`), '4');
   await изр(`(() => { ${WТ}.value = ''; return 1; })()`); await цък(WБ); let w = await снимкаW();
@@ -355,10 +355,10 @@ const ПОМОЩ = `window.__П = {
   await пиши(WТ, '7'); await пиши(WВ, '25'); await цък(WБ); w = await снимкаW();
   пров('рас-5 възраст 25 → отказ', w.res === 'Възрастта е между 0 и 24 месеца.' && !w.ls, w.res, 'Възрастта е между 0 и 24 месеца.');
   await пиши(WВ, '4'); await цък(WБ, 1000); w = await снимкаW();
-  пров('рас-6 7 кг / 4 мес → 50-ия персентил, 1 ред', /около 50-ия персентил/.test(w.res || '') && w.редове.length === 1 && w.ls.length === 1 && w.ls[0].p === 50, w, 'около 50-ия персентил · 1 ред');
-  пров('рас-7 изречението след точката започва с главна буква', !/\. [а-я]/.test((w.res || '').split('персентил')[1] || ''), w.res, '„…на тази възраст. Точно в милото средно.“');
+  пров('рас-6 7 кг / 4 мес → 50-ия персентил, 1 ред', /около 50-ия перцентил/.test(w.res || '') && w.редове.length === 1 && w.ls.length === 1 && w.ls[0].p === 50, w, 'около 50-ия перцентил · 1 ред');
+  пров('рас-7 изречението след точката започва с главна буква', !/\. [а-я]/.test((w.res || '').split('перцентил')[1] || ''), w.res, '„…на тази възраст. Точно в милото средно.“');
   await пиши(WТ, '7,5'); await цък(WБ, 1000); w = await снимкаW();
-  пров('рас-8 7,5 кг в същия ден → 72-ия, ЗАМЕНЯ днешния ред (1 ред)', /около 72-ия персентил/.test(w.res || '') && w.редове.length === 1 && w.ls.length === 1 && w.ls[0].w === 7.5, w, '72-ия · 1 ред (7.5)');
+  пров('рас-8 7,5 кг в същия ден → 72-ия, ЗАМЕНЯ днешния ред (1 ред)', /около 72-ия перцентил/.test(w.res || '') && w.редове.length === 1 && w.ls.length === 1 && w.ls[0].w === 7.5, w, '72-ия · 1 ред (7.5)');
   пров('рас-9 панелът „Моите измервания“: 7,5 кг', w.rz === '7,5 кг', w.rz, '7,5 кг');
   // мерене от предишен ден → посоката; повторно натискане не дублира
   await изр(`(() => { localStorage.setItem('bl_growth', JSON.stringify([{ d: '2026-10-21', m: 3, w: 7.0, p: 65 }].concat(__П.ls('bl_growth')))); return 1; })()`);
@@ -376,13 +376,13 @@ const ПОМОЩ = `window.__П = {
   пров('рас-11 махнато до 7 кг: историята 1 ред, панелът 7,0 кг', w.редове.length === 1 && w.ls.length === 1 && w.rz === '7,0 кг', { модал: мт, ...w }, '1 ред · 7,0 кг');
   пров('рас-12 след махането графиката и текстът не показват махнатото', !w.линия && !/72-ия/.test(w.res || '') && !/качи 500 г/i.test(w.dir || ''),{ res: w.res, dir: w.dir, линия: w.линия, точки: w.точки }, 'без пунктира и без „72-ия… качи 500 г“');
   // Ръст и главичка
-  const L = "__П.к('Моето бебе|Ръст и главичка')", LС = L + ".querySelectorAll(':scope > input.jr-word')[0]", LВ = L + ".querySelectorAll(':scope > input.jr-word')[1]", LБ = L + ".querySelector(':scope > button.jr-btn')";
+  const L = "__П.к('Моето бебе|Ръст и главичка')", LС = L + ".querySelectorAll(':scope > input.jr-word')[0]", LВ = L + ".querySelector(':scope > label.pl-fld > input.jr-word')" /* 21.12: G1.17 обви възрастта в <label class=pl-fld> (extras.js) */, LБ = L + ".querySelector(':scope > button.jr-btn')";
   const снимкаL = () => изр(`({ res: __П.т(${L}.querySelector('.bb-res')), undo: __П.т(${L}.querySelector('.bb-undo')), len: __П.ls('bl_growth_len'), head: __П.ls('bl_growth_head'), гр: !!${L}.querySelector('.bb-chartbox svg') })`);
   пров('рас-13 картата „Ръст и главичка“ е тук, възраст 4', (await изр(`${LВ} && ${LВ}.value`)) === '4', await изр(`${LВ} && ${LВ}.value`), '4');
   await пиши(LС, '7'); await цък(LБ); let л = await снимкаL();
   пров('рас-14 ръст 7 см → извън 30–120', /между 30 и 120 см/.test(л.res || '') && !(л.len && л.len.length), л, 'между 30 и 120 см…');
   await пиши(LС, '65'); await цък(LБ, 600); л = await снимкаL();
-  пров('рас-15 ръст 65 → „между 50-ия и 97-ия“, записано', /65 см на 4 м\. — между 50-ия и 97-ия персентил/.test(л.res || '') && л.len && л.len.length === 1 && л.len[0].v === 65 && л.гр, л, 'Алекс: 65 см на 4 м. — между 50-ия и 97-ия…');
+  пров('рас-15 ръст 65 → „между 50-ия и 97-ия“, записано', /65 см на 4 м\. — между 50-ия и 97-ия перцентил/.test(л.res || '') && л.len && л.len.length === 1 && л.len[0].v === 65 && л.гр, л, 'Алекс: 65 см на 4 м. — между 50-ия и 97-ия…');
   await пиши(LС, '66'); await цък(LБ, 600); л = await снимкаL();
   пров('рас-16 поправка в същия ден (66): 65 не се брои за „предишно мерене“', л.len.length === 1 && л.len[0].v === 66 && !/Предишните мерения на ръста: 65/.test(л.res || ''), л, '1 запис (66), без „Предишните мерения на ръста: 65 см“');
   await цък(`__П.бут(${L}.querySelector('.bb-undo'), '↩️ Отмени записа')`); л = await снимкаL();
@@ -391,7 +391,7 @@ const ПОМОЩ = `window.__П = {
   await цък(`__П.бут(${L}.querySelector('.bb-undo'), '↩️ Отмени записа')`); л = await снимкаL();
   пров('рас-17б „Отмени записа“ без друго мерене за деня → махнат', /Записът е махнат/.test(л.undo || '') && Array.isArray(л.len) && л.len.length === 0, л, '↩️ Записът е махнат… · bl_growth_len = []');
   await цък(`__П.бут(${L}.querySelector('.jr-quick'), '⭕ Обиколка')`); await пиши(LС, '42'); await цък(LБ, 600); л = await снимкаL();
-  пров('рас-18 главичка 42 → в границите, записано', /42 см на 4 м\. — между 50-ия и 97-ия персентил/.test(л.res || '') && л.head && л.head.length === 1 && л.head[0].v === 42, л, 'Алекс: 42 см на 4 м. — между 50-ия и 97-ия…');
+  пров('рас-18 главичка 42 → в границите, записано', /42 см на 4 м\. — между 50-ия и 97-ия перцентил/.test(л.res || '') && л.head && л.head.length === 1 && л.head[0].v === 42, л, 'Алекс: 42 см на 4 м. — между 50-ия и 97-ия…');
 
   console.log('\nJS грешки на страницата: ' + (грешки.length ? грешки.slice(0, 8).join(' | ') : 'няма'));
   рез.push({ ид: 'js-грешки', добре: !грешки.length, получено: грешки.slice(0, 8), очаквано: [] });

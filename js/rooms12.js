@@ -283,7 +283,7 @@
       'Тук пиши нещата, които <strong>са работили и после спряха</strong>. Не за да се ядосваш — за да видиш, че се повтаря на вълни. И че някои се връщат.'));
     // 🔴 11.08 капанът на снимката (виж картата с местата горе)
     let st = load('bl_lab_flipped', []);
-    const inp = el('input', 'jr-word'); inp.placeholder = 'напр. „повиването“, „люлеенето“, „биберонът“…'; inp.maxLength = 70;
+    const inp = el('input', 'jr-word'); inp.placeholder = 'напр. „люлеенето“'; inp.maxLength = 70;
     const add = el('button', 'jr-chip', '+ Добави'); add.type = 'button'; пръст(add);
     const list = el('div', 'jr-wins');
     // ↩ 12.08 (ъпгрейд): 🗑 е 40px и стои ДО „✔ върна се“ — двата бутона се

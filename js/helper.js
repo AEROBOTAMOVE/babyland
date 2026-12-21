@@ -54,7 +54,7 @@
       role: 'помощничка за растежа и грижите',
       greet: [
         'Здравей! 📏 Аз съм Мира — знам за растежа, храненето и съня на бебето. Какво те вълнува днес?',
-        'Добре дошла! Мира на твоите услуги 📏 — растеж, сън, хранене… питай смело!'
+        'Добре дошла! Мира на твоите услуги — растеж, сън, хранене… питай смело! 📏'   // 20.12 (G1.31): иконата в края, не посред изречението
       ],
       пак: [
         'Здравей. 📏 Кое число те гложди днес?',
@@ -372,8 +372,22 @@
   //    Виц без поанта в три сутринта е по-лошо от виц с удивителна.
   const кратко = t => нощ() ? приглуши(t) : t;
 
+  // 20.12 · G4.11: след „За Алекс (на 9 месеца) — “ отговорът продължава с малка буква.
+  //   Не пипаме съкращения (НЗОК, NHS) и имена (помощничките, бебето): малка става само дума,
+  //   чиято втора буква е малка и не е име. Ако текстът почва с HTML — оставяме го.
+  function продължи(t, opener) {
+    t = String(t || '');
+    if (!opener || !/— $/.test(opener) || /^\s*</.test(t)) return t;
+    const м = /^([А-ЯЁ])([а-яё]+)/.exec(t); if (!м) return t;
+    const дума = м[1] + м[2];
+    const имена = new Set(Object.values(PERSONAS || {}).map(p => p && p.name).filter(Boolean));
+    try { const b = (window.BL_PROFILE && BL_PROFILE.baby && BL_PROFILE.baby()) || {}; if (b.name) имена.add(String(b.name)); } catch (e) {}
+    if (имена.has(дума)) return t;
+    return м[1].toLocaleLowerCase('bg') + t.slice(1);
+  }
   function тихо(t, opener) {
     тихо.отрязано = '';
+    t = продължи(t, opener);
     if (!нощ()) return (opener || '') + String(t || '');
     let s = приглуши(t);
     // 12.11.3: нощем и по-КЪСО — уморената мама в 3 ч. не чете абзаци.
@@ -620,7 +634,7 @@
           const пред = ръст.length > 1 ? ръст[ръст.length - 2] : null;
           const спад = пред && typeof пред.p === 'number' && typeof g.p === 'number' ? (g.p - пред.p) : null;
           const спокойно = пред && спад !== null && спад > -12 && g.p > 3 && g.p < 97;
-          f.push(`Виждам последното мерене: <strong>${g.w} кг</strong> (${g.d}) — ${g.p}-и персентил.` +
+          f.push(`Виждам последното мерене: <strong>${g.w} кг</strong> (${g.d}) — ${g.p}-и перцентил.` +
                  (спокойно ? ' Кривата си върви. 📏' : ' Ще я гледаме заедно. 📏'));
         }
         const feed = lsGet('bl_feed', null);
@@ -808,7 +822,7 @@
       return `📎 Между другото: последното хранене беше преди ${Math.floor(mm / 60) ? Math.floor(mm / 60) + ' ч ' : ''}${mm % 60} мин.`;
     }
     const g = lsGet('bl_growth', []).slice(-1)[0];
-    if (/тегло|наддава|растеж|персентил/.test(keys) && g) return `📎 Вашето последно мерене: ${g.w} кг на ${g.m} м. (${g.p}-и персентил, ${g.d}).`;
+    if (/тегло|наддава|растеж|персентил|перцентил/.test(keys) && g) return `📎 Вашето последно мерене: ${g.w} кг на ${g.m} м. (${g.p}-и перцентил, ${g.d}).`;
     const t = lsGet('bl_temps', []).slice(-1)[0];
     if (/температура|треска/.test(keys) && t && daysAgo(t.ts) <= 2) return `📎 От дневника ви: ${t.v}° ${agoWord(daysAgo(t.ts))}.`;
     const tried = lsGet('bl_tried', {});
@@ -4328,6 +4342,7 @@ function findEntry(text, room, exclude) {
         ? ((window.KB && Array.isArray(KB.entries) && KB.entries.find(e => e.id === item)) || {}).title   // 14.11: без знание — чипът се пропуска
         : item.label;
       if (!label) return;
+      if (typeof item === 'string' && чипЗаминал(KB.entries.find(e => e.id === item))) return;   // 20.12: G1.13
       const b = el('button', 'ro-chip' + (item.art ? ' ro-chip-lib' : '') + (item.go ? ' ro-chip-go' : ''), label);
       b.type = 'button';
       b.addEventListener('click', () => {
@@ -4389,6 +4404,28 @@ function findEntry(text, room, exclude) {
     'Жената в мен': ['Каква е зодията ми?', 'Изгубих ли себе си?', 'Изтегли карта за днес'],
     'Лабораторията': ['Как се прави опит?', 'Защо 7 вечери?', 'Кое НЕ се проверява?']
   };
+  // 20.12 (обиколка G1.13): на 27-ма седмица чиповете предлагаха „Кога ще усетя бебето?“, а след отговора — „Гаденето
+  //   отшумява към 12–14 седмица“. Чиповете в „Бременност“ вече гледат седмицата: от 24-та „усетя“ → броенето на
+  //   движенията; картите-чипове с до (месеци, бременност < 0) отвъд допуска ±1,5 м. (същият като гейта по-горе) не се
+  //   предлагат. ПЪТ НАЗАД: бремПърви → връща списъка непроменен; махни реда с чипЗаминал в setChips.
+  function бремСедмицаЧип() {
+    try {
+      if (window.BL_EXPECT && BL_EXPECT.paused && BL_EXPECT.paused()) return null;
+      const lmp = window.BL_EXPECT ? BL_EXPECT.lmp() : lsGet('bl_lmp', '');
+      const с = (lmp && window.BL_PREG) ? BL_PREG.седмица(new Date(lmp)) : null;
+      return (typeof с === 'number' && с >= 1 && с <= 45) ? с : null;
+    } catch (e) { return null; }
+  }
+  function бремПърви(списък) {
+    const w = бремСедмицаЧип();
+    if (!w || w < 24 || !Array.isArray(списък)) return списък;
+    return списък.map(q => q === 'Кога ще усетя бебето?' ? 'Как се броят движенията?' : q);
+  }
+  function чипЗаминал(e) {
+    if (currentRoom !== 'Бременност' || !e || typeof e.до !== 'number' || e.до >= 0) return false;
+    const w = бремСедмицаЧип();
+    return !!w && (w - 40) / 4.35 > e.до + 1.5;
+  }
 
   // ⚡ 15.11 · чакащите въпроси (знанието още не е дошло) и номерът на посещението на стаята
   //   (open/close/„назад“ го вдигат) — виж respond(). ПЪТ НАЗАД: заедно с блока в respond().
@@ -5325,7 +5362,9 @@ function findEntry(text, room, exclude) {
       // основния отговор (празен ред между тях), както човек пише всичко
       // наведнъж, не в три отделни съобщения.
       const fact = factForEntry(entry);   // 🧠 лични данни по темата
-      const трик = entry.tip ? '💡 <strong>Малък трик:</strong> ' + entry.tip : '';
+      // 20.12 (обиколка G1.14): „Малък трик: … звънни веднага в родилното“ омаловажаваше спешното → такъв съвет е „Важно:“
+      const спешенСъвет = /(звънни|звъни|обади се)[^.]{0,30}(веднага|още сега|денем и нощем)|^спешно|— 112|на лекар веднага|112 и спешното/i.test(String(entry.tip || ''));
+      const трик = entry.tip ? (спешенСъвет ? '⚠️ <strong>Важно:</strong> ' : '💡 <strong>Малък трик:</strong> ') + entry.tip : '';
 
       // Е1.1/Е1.6: „пише…“ работи РЕАЛНО преди балона. Външният delay (горе,
       // ~550-1050ms) вече показа първия удар на „пише…“; тук добавяме толкова,
@@ -5637,7 +5676,8 @@ function findEntry(text, room, exclude) {
       fab = el('button', 'ro-fab'); fab.id = 'roFab'; fab.type = 'button';
       document.querySelector('.ro-panel').appendChild(fab);
       fab.addEventListener('click', () => {
-        setTab('chat');
+        // 20.12 (обиколка G1.6): през обвитото MamaHelper.showTab (tabs.js), за да светне и таб „Мила“ горе
+        if (window.MamaHelper && MamaHelper.showTab) MamaHelper.showTab('chat'); else setTab('chat');
         // ако носи конкретно предложение — попълва го, за да пита с едно докосване
         const пред = fabHint(currentRoom);
         setTimeout(() => {
@@ -5665,7 +5705,7 @@ function findEntry(text, room, exclude) {
       'Жената в мен': ['Каква е зодията ми?', 'Изгубих ли себе си?', 'Изтегли карта за днес'],
       'Лабораторията': ['Как се прави опит?', 'Защо 7 вечери?', 'Кое НЕ се проверява?']
     };
-    const списък = ПРЕДЛОЖЕНИЯ[room];
+    const списък = room === 'Бременност' ? бремПърви(ПРЕДЛОЖЕНИЯ[room]) : ПРЕДЛОЖЕНИЯ[room];   // 20.12: G1.13
     if (!списък) return null;
     const ден = Math.floor(Date.now() / 86400000);
     return списък[ден % списък.length];
@@ -6165,7 +6205,7 @@ function findEntry(text, room, exclude) {
         setChips([]);
       } else if (!посетени[room] && ПЪРВИ_ВЪПРОСИ[room]) {
         lsSet('bl_room_asked', Object.assign(посетени, { [room]: 1 }));
-        setChips(ПЪРВИ_ВЪПРОСИ[room].map(q => ({ label: q, ask: q }))
+        setChips((room === 'Бременност' ? бремПърви(ПЪРВИ_ВЪПРОСИ[room]) : ПЪРВИ_ВЪПРОСИ[room]).map(q => ({ label: q, ask: q }))   // 20.12: G1.13
           .concat([{ label: '💬 Как си, ' + p.name + '?' }]));
       } else {
         // Е1.5: при отваряне — 2 чипа, не 5. Мама има поле за писане;

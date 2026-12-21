@@ -202,6 +202,8 @@
       row.appendChild(b);
     });
     pick.appendChild(row);
+    // 20.12 (обиколка G3.2): избраният чип стоеше отрязан на десния ръб — центрираме го в лентата (без скрол на страницата)
+    setTimeout(() => { const о = row.querySelector('.jr-chip.on'); if (о && row.clientWidth) row.scrollLeft = Math.max(0, о.offsetLeft - (row.clientWidth - о.offsetWidth) / 2); }, 350);
     const box = el('div', 'dv-ms2');
     pick.appendChild(box);
 
@@ -212,7 +214,9 @@
       // никога „сега“, за да не се чете като мярка, на която детето не отговаря.
       const isNow = a && ms.m === cur.m;
       const isPast = a && ms.m < cur.m;
-      box.innerHTML = `<p class="dv-mstitle">${isNow ? '📍 Сега — около' : isPast ? '💭 Спомен — около' : '🔮 Очаква ви — около'} ${ms.m}-ия месец:</p>`;
+      // 20.12 (обиколка G3.2): горе пише „9 месеца“, а тук „Сега — около 8-ия месец“ — две възрасти на един екран.
+      //   Сега казваме и истинската възраст, и кой е последният етап в таблицата.
+      box.innerHTML = `<p class="dv-mstitle">${isNow ? '📍 На ' + Math.floor(a.devMonths) + (Math.floor(a.devMonths) === 1 ? ' месец' : ' месеца') + ' — последният етап е около' : isPast ? '💭 Спомен — около' : '🔮 Очаква ви — около'} ${ms.m}-ия месец:</p>`;
       rows.forEach(([k, lbl]) => {
         const id = ms.m + '_' + k;
         const r = el('button', 'dv-msrow' + (done[id] ? ' done' : ''));
@@ -326,26 +330,27 @@
     const lc = [...root.querySelectorAll(':scope > .jr-card')].find(c => /Приспивни песнички/.test(c.textContent));
     if (!lc || lc.querySelector('.lul-fav')) return;
     const box = el('div', 'lul-fav');
+    // 20.12 (обиколка G3.10): трите песни стояха ДВА пъти в картата (горе и пак със сърца) — изглеждаше като
+    //   повторен блок. Сега редът е един: докоснатата горе песен получава едно копче „💜 … е нашата песен“.
+    //   bl_lullaby_fav е същият. ПЪТ НАЗАД: върни втория ред с „💜 “ + името на всяка песен.
+    let последна = '';
+    lc.addEventListener('click', e => {
+      const ch = e.target.closest('.jr-quick > .jr-chip');
+      if (!ch || ch.closest('.lul-fav') || !lc.contains(ch)) return;
+      последна = ch.textContent.trim(); if (!load('bl_lullaby_fav', '')) draw();
+    });
     function draw() {
       const fav = load('bl_lullaby_fav', '');
       box.innerHTML = fav
         ? `<p class="dv-flabel">💜 Вашата песен: <strong>${esc(fav)}</strong> <button class="jr-chip lul-x" type="button">смени</button></p>`
-        : '<p class="dv-flabel">Докосни песничка горе, после ѝ сложи сърце — да я помним като „вашата“. 💜</p>';
+        : '<p class="dv-flabel">Докосни песничка горе — после я направи „вашата“. 💜</p>';
       const x = box.querySelector('.lul-x');
       if (x) x.addEventListener('click', () => { save('bl_lullaby_fav', ''); draw(); });
-      if (!fav) {
-        const row = el('div', 'jr-quick');
-        // г07/252: „.jr-chip“ хващаше и бутона „🔊 Изпей я вместо мен“ (той стои
-        //   в .lul-out, не в реда с песните) и той се предлагаше като име на песен.
-        //   Имената на песничките живеят само в реда .jr-quick.
-        lc.querySelectorAll('.jr-quick > .jr-chip').forEach(ch => {
-          if (ch.closest('.lul-fav')) return;
-          const nm = ch.textContent.trim();
-          const b = el('button', 'jr-chip', '💜 ' + nm); b.type = 'button';
-          b.addEventListener('click', () => { save('bl_lullaby_fav', nm); fx().buzz(10); draw(); });
-          row.appendChild(b);
-        });
-        if (row.children.length) box.appendChild(row);
+      if (!fav && последна) {
+        const b = el('button', 'jr-chip', '💜 „' + esc(последна.replace(/[^\p{L}\p{N}\s-]+$/u, '').trim()) + '“ е нашата песен'); b.type = 'button';   // емоджито извън кавичките (като G3.13)
+        const nm = последна;
+        b.addEventListener('click', () => { save('bl_lullaby_fav', nm); fx().buzz(10); draw(); });
+        box.appendChild(b);
       }
     }
     draw();

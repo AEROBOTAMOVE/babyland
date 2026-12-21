@@ -161,6 +161,7 @@
         //    в лента 72px широка и 166px висока (измерено). Първото, което вижда
         //    мама в тази карта, беше нечетимо. Заема целия ред.
         const p = el('p', 'jr-privacy', opts.empty || 'Първата снимка чака своето докосване. 📸');
+        p.style.marginTop = '14px';   // 20.12 (обиколка G3.8): текстът лягаше в сянката на „Добави снимка“
         p.style.gridColumn = '1 / -1';
         grid.appendChild(p); return;
       }
@@ -496,11 +497,13 @@
     const надЦел = el('p', 'jr-hint', 'За какво е записът?');
     const редЦел = el('div', 'jr-quick');
     const редЕтикет = el('div', 'jr-quick');
+    const надЕтикет = el('p', 'dv-flabel', 'Етикет (по желание):');   // 20.12 (обиколка G3.7): редът думи нямаше етикет
     const надПесен = el('p', 'jr-hint', 'Коя песен? (по избор)');
     const редПесен = el('div', 'jr-quick');
     const думи = el('details', 'jr-hint'); думи.hidden = true;
     const надпис = () => '🎙️ Запиши ' + цел.id + ' (до ' + цел.maxSec + ' сек)';
     const recB = el('button', 'jr-btn vc-rec', надпис()); recB.type = 'button';
+    recB.style.marginTop = '14px';   // 20.12 (обиколка G3.7): чиповете с етикетите опираха в бутона
     const бележка = el('p', 'jr-reply'); бележка.hidden = true;
     const отмяна = el('button', 'jr-chip', '↺ Върни записа'); отмяна.type = 'button'; отмяна.hidden = true;
     const редФилтър = el('div', 'jr-quick');
@@ -656,7 +659,7 @@
       if (!ощеБ.hidden) ощеБ.textContent = 'покажи още (' + (показ.length - показани) + ')';
     }
 
-    [надЦел, редЦел, редЕтикет, надПесен, редПесен, думи, recB, бележка, отмяна, редФилтър, list, ощеБ].forEach(n => c.appendChild(n));
+    [надЦел, редЦел, надЕтикет, редЕтикет, надПесен, редПесен, думи, recB, бележка, отмяна, редФилтър, list, ощеБ].forEach(n => c.appendChild(n));
     c.appendChild(el('p', 'jr-privacy', '🔒 Записите стоят само на телефона ти. Мястото е малко, затова са кратки.'));
     рисувайЦели();
     draw();

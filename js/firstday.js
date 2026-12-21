@@ -321,9 +321,9 @@
 
   function постройQ30(inner, ден, началенТекст, старОтговор) {
     const к = el('div', 'fd-q30');
-    к.innerHTML = `<span class="fd-qn">🌱 ${ден}/30</span>
+    к.innerHTML = `<span class="fd-qn">🌱 Въпрос ${ден} от 30</span>
       <p class="fd-qt">${esc(въпросЗа(ден))}</p>
-      <div class="fd-qrow"><input class="fd-qi" type="text" maxlength="140" placeholder="Едно изречение стига…" aria-label="Отговорът ти за днес">
+      <div class="fd-qrow"><input class="fd-qi" type="text" maxlength="140" placeholder="Една дума или едно изречение…" aria-label="Отговорът ти за днес">
       <button class="fd-qb" type="button" aria-label="Запиши отговора">✔</button></div>`;
     const вход = к.querySelector('.fd-qi');
     // 🔴 12.08 (обиколка на телефона, ИЗМЕРЕНО): полето беше 218×38, а ✔ — 38×38.
@@ -396,8 +396,8 @@
   function готовРед(inner, ден, отговор, прясно) {
     const г = el('div', 'fd-q30');
     г.innerHTML = прясно
-      ? `<span class="fd-qn">🌱 ${ден}/30</span><p class="fd-qt">Записано — тече към Реката. 💜${ден >= 30 ? ' Трийсетте дни са ИСТОРИЯ — виж я в Дневника!' : ''}</p>`
-      : `<span class="fd-qn">🌱 ${ден}/30</span><p class="fd-qt">Отговори за днес ✔ Утре — нов въпрос.</p>`;
+      ? `<span class="fd-qn">🌱 Въпрос ${ден} от 30</span><p class="fd-qt">Записано — тече към Реката. 💜${ден >= 30 ? ' Трийсетте дни вече са история — виж я в Дневника.' : ''}</p>`
+      : `<span class="fd-qn">🌱 Въпрос ${ден} от 30</span><p class="fd-qt">Отговори за днес ✔ Утре — нов въпрос.</p>`;
     const п = el('button', 'fd-tb fd-q30fix', '✏️ Допиши или поправи'); п.type = 'button';
     п.style.minHeight = '44px'; п.style.boxSizing = 'border-box';
     п.addEventListener('click', () => {

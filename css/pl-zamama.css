@@ -92,8 +92,11 @@ html body .pl-zm .pl-zm-gel.pl-gel.pl-gel {
 .pl-zm-rule:last-child { background: linear-gradient(90deg, #c9a05a, rgba(201, 160, 90, 0)); }
 
 /* 🪤 мерено 22.09: „Вдъхновение“ = 92 px в колона от 81 px (равни колони) — прелива в съседа.
-   minmax(min-content, 1fr): всяка колона поне колкото надписа си, останалото се дели поравно. */
-.pl-zm-needs { display: grid; grid-template-columns: repeat(4, minmax(min-content, 1fr)); gap: 4px; }
+   minmax(min-content, 1fr): всяка колона поне колкото надписа си, останалото се дели поравно.
+   20.12: G5.30 при 4 px хапчетата почти се допираха (снимка instr_zhena_5_z01) → 7 px. Сборът не расте:
+   надписът е 13 px от pl-start.css (!important), затова −1 px отстрани на хапчето и −.1 px разредка го
+   връщат (+9 px процепи срещу −8 px подплънка и ≈ −4 px разредка). ≤ 360 px остава 4 px (виж долу). */
+.pl-zm-needs { display: grid; grid-template-columns: repeat(4, minmax(min-content, 1fr)); gap: 7px; }
 #roRoom .pl-zm-need {
   display: flex; flex-direction: column; align-items: center; min-width: 0; margin: 0; padding: 0 0 2px;
   background: transparent; border: 0; cursor: pointer; font: inherit; color: inherit; -webkit-tap-highlight-color: transparent;
@@ -115,8 +118,8 @@ html body .pl-zm .pl-zm-gel.pl-gel.pl-gel {
 /* надписът — малко филцово хапче, застъпва дъното на кръга (материалът е .pl-soft) */
 html body .pl-zm .pl-zm-nl.pl-soft.pl-soft {
   /* 🪤 мерено 22.09: с 6 px отстрани сборът на надписите беше 340 px в 338 px — последното хапче опираше в шева */
-  display: block; margin: -12px 0 0; padding: 5px 4px; min-width: 100%; border-radius: 999px;
-  font-family: var(--pl-serif, Georgia, serif); font-weight: 700; font-size: 12.5px; line-height: 1.15; letter-spacing: -.25px;
+  display: block; margin: -12px 0 0; padding: 5px 3px; min-width: 100%; border-radius: 999px;   /* 20.12: G5.30 беше 5px 4px */
+  font-family: var(--pl-serif, Georgia, serif); font-weight: 700; font-size: 12.5px; line-height: 1.15; letter-spacing: -.35px;   /* 20.12: G5.30 беше -.25px */
   white-space: nowrap; text-align: center; position: relative; z-index: 1;
 }
 #roRoom .pl-zm-need:focus-visible { outline: none; }
@@ -197,6 +200,7 @@ html body .pl-zm .pl-zm-nl.pl-soft.pl-soft {
   .pl-zm-nic { width: 62px; height: 62px; }
   .pl-zm-nic i { width: 50px; height: 50px; }
   html body .pl-zm .pl-zm-nl.pl-soft.pl-soft { font-size: 11.5px; letter-spacing: -.35px; padding: 4px 3px; }
+  .pl-zm-needs { gap: 4px; }   /* 20.12: G5.30 тук подплънката вече е 3 px — по-широк процеп би прелял */
   .pl-zm-t { font-size: 25px; }
 }
 /* по-широк телефон: надписите растат */

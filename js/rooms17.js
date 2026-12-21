@@ -58,7 +58,7 @@
     // ♿ 11.08 (клавиатура-четец): числото стоеше без име — четецът казваше само
     //    „поле за число" и не личеше, че се пита за седмицата.
     wInp.setAttribute('aria-label', 'Коя седмица е ехото');
-    const note = el('input', 'jr-word'); note.placeholder = 'Какво видяхме? („маха с ръчичка“)'; note.maxLength = 90;
+    const note = el('input', 'jr-word'); note.placeholder = 'Какво видяхме?'; /* 20.12 (обиколка G1.16): дългата подсказка се режеше */ note.maxLength = 90;
     // 🟠 25.08: тук се пишат ДУМИТЕ НА ЛЕКАРЯ от прегледа — най-скъпият текст в
     //    картата, защото се помни само първите минути. Полето живееше само
     //    докато стаята е отворена, а изборът на снимка минава през системния
@@ -108,7 +108,9 @@
       });
     });
     const ред = el('div', 'jr-addrow');
-    ред.appendChild(wInp); ред.appendChild(note);
+    // 20.12 (обиколка G1.17): „27“ стоеше без „седмица“ → видим надпис над числото
+    const седПоле = el('label', 'pl-fld pl-fld-w'); седПоле.appendChild(el('span', 'pl-fld-t', 'Седмица')); седПоле.appendChild(wInp);
+    ред.appendChild(седПоле); ред.appendChild(note);
     c.appendChild(ред); c.appendChild(btn); c.appendChild(grid); рисувай();
     if (st.length >= 2) {
       c.appendChild(el('p', 'jr-privacy', st.length + ' снимки от чакането. След години те ще са първата глава от историята му.'));
@@ -183,7 +185,7 @@
       if (покажиСега) имаСега = true;
       const сега = покажиСега ? `<span class="rg-now" style="left:${Math.min(98, Math.round(мес / МАКС * 100))}%" title="сега: ${Math.round(мес)} м."></span>` : '';
       r.innerHTML = `<span class="rg-e">${д.e}</span>
-        <div class="rg-mid"><p class="rg-n">${esc(д.н)} <small>обикновено ${д.от}-${д.до} м.</small></p>
+        <div class="rg-mid"><p class="rg-n">${esc(д.н)} <small>обикновено ${String(д.от).replace('.', ',')}–${String(д.до).replace('.', ',')} м.</small></p>
         <div class="rg-bar"><span class="rg-fill" style="left:${л}%;width:${ш}%"></span>${маркер}${сега}</div></div>
         <button class="rg-mark" type="button" title="отбележи кога стана" aria-label="${моя != null ? 'Махни отметката: ' : 'Отбележи кога стана: '}${esc(д.н)}" aria-pressed="${моя != null}">${моя != null ? '✔' : '+'}</button>`;
       r.querySelector('.rg-mark').addEventListener('click', () => {
@@ -406,6 +408,9 @@
     });
     if (!карта || карта.querySelector('.st-print')) return;
     const b = el('button', 'jr-chip st-print', '🖨️ Отпечатай дървото'); b.type = 'button';
+    // 20.12 (обиколка G3.27): при голо дърво печатът даваше лист само с клони — бутонът е скрит, докато няма отметнато умение
+    const имаЦвят = () => { const д0 = load('bl_ms_done', {}); return Object.keys(д0).some(k => д0[k]); };
+    b.hidden = !имаЦвят(); if (!root._stPrintL) { root._stPrintL = true; root.addEventListener('click', () => setTimeout(() => { const бб = root.querySelector('.st-print'); if (бб) бб.hidden = !имаЦвят(); }, 120)); }
     b.addEventListener('click', () => {
       if (!window.BL_EXPR || !BL_EXPR.printOverlay) return;
       const svg = карта.querySelector('svg');

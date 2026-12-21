@@ -275,7 +275,7 @@ document.querySelectorAll('[data-room]').forEach(item => {
   navMap.set(днес, дом);          // и точката в лентата да свети вярно
   navIO.observe(днес);
   дом.addEventListener('click', (e) => {
-    if (днес.hidden) return;
+    if (днес.hidden || !днес.offsetParent) return;   // 21.12: скрита с CSS → обикновеният скок до #начало
     e.preventDefault();
     днес.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
     document.querySelectorAll('.bn-item').forEach(i => i.classList.remove('bn-active'));

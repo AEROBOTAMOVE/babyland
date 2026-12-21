@@ -1048,8 +1048,9 @@ h1, h2, h3 { font-family: 'Comfortaa', 'Comfortaa-fallback', 'Nunito', sans-seri
 .bn-item span { font-size: 20px; }
 /* 15.09 (E2E „трудни случаи“, T3): на 320 px лентата беше 370 px (от −25 до 345) — „Начало“ и
    „Профил“ отрязани, а overflow-x:clip скриваше беля от обичайната проверка. На тесен екран
-   лентата стои между двата ръба и петте бутона се делят поравно. */
-@media (max-width: 380px) {
+   лентата стои между двата ръба и петте бутона се делят поравно.
+   20.12 (обиколка G0.3): на 390 px лентата беше 413 px (от −11,7 до 401,7) — същото важи до 440 px. */
+@media (max-width: 440px) {
   .bottom-nav { left: 8px; right: 8px; transform: none; justify-content: space-between; gap: 0; padding: 6px 6px; }
   .bn-item { flex: 1 1 0; min-width: 0; padding: 6px 2px; font-size: 10px; }
   .bn-item span { font-size: 18px; }
@@ -1489,6 +1490,8 @@ h1, h2, h3 { font-family: 'Comfortaa', 'Comfortaa-fallback', 'Nunito', sans-seri
   animation: bbPop 0.6s var(--bl-ease-spring);
 }
 [data-theme="dark"] .td-cheer { background: linear-gradient(135deg, #3a2b36, #3a3320); }
+/* 20.12 ЕКРАНИ Д3: розовото (--pink-deep) върху кафявия фон беше ≈4,3:1 при 15px → по-светло розово ≈7,7:1. ПЪТ НАЗАД: махни реда. */
+html[data-theme="dark"] body .td-cheer { color: #ffb3cf; }
 
 /* ═══════════════ ГЛОБАЛНА ТЪРСАЧКА ═══════════════ */
 .search-trigger {

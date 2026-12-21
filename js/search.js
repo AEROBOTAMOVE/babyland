@@ -40,7 +40,7 @@
   };
   const САМО_БРЕМЕННА = new Set(['Калкулатор на термина', 'Брояч на ритания', 'Брояч на контракции', 'Чанта за болницата']);
   const SHORTCUTS = [
-    { kw: 'растеж тегло персентил крива сзо колко', label: 'Калкулатор на растежа', room: 'Моето бебе', e: '📏' },
+    { kw: 'растеж тегло персентил перцентил крива сзо колко', label: 'Калкулатор на растежа', room: 'Моето бебе', e: '📏' },
     { kw: 'хранене мляко шише кърма колко яде', label: 'Хранене — кога/колко', room: 'Моето бебе', e: '🍼' },
     { kw: 'сън спи заспива нощем', label: 'Сънят на бебето', room: 'Моето бебе', e: '😴' },
     { kw: 'зъб зъбки пробива', label: 'Първите зъбки', room: 'Моето бебе', e: '🦷' },
@@ -186,7 +186,11 @@
     const hitЗапомни = hay => { const s = _hit(hay); if (s > 0) точни.има = true; return s; };
     // статии
     const сложи = (s, о) => { if (s) out.push(Object.assign(о, { s: Math.abs(s) + (о.доп || 0), прилича: s < 0 })); };
-    (window.BL_ARTICLES_DATA || []).forEach(a => сложи(hitЗапомни(a.title + ' ' + a.summary + ' ' + a.tags.join(' ') + ' ' + a.room), { type: 'article', id: a.id, label: a.title, sub: a.room, e: a.emoji }));
+    // 20.12 (обиколка G0.12): „температура“ — главната статия беше 16-а (всички с 2 т., редът случаен). Думата в заглавието → +0,5,
+    //   заглавие, което ЗАПОЧВА с нея → още +0,5. Под +1,5 на инструментите (G-05 остава). ПЪТ НАЗАД: махни „доп: вЗаглавието(a.title), “.
+    const тежкиДуми = words.filter(w => w.length > 3 && !СЛУЖЕБНИ.has(w));
+    const вЗаглавието = t => { const h = norm(t).trim(); return (тежкиДуми.some(w => h.includes(w)) ? 0.5 : 0) + (тежкиДуми.some(w => h.startsWith(w)) ? 0.5 : 0); };
+    (window.BL_ARTICLES_DATA || []).forEach(a => сложи(hitЗапомни(a.title + ' ' + a.summary + ' ' + a.tags.join(' ') + ' ' + (a.keys || []).join(' ') + ' ' + a.room), { доп: вЗаглавието(a.title), type: 'article', id: a.id, label: a.title, sub: a.room, e: a.emoji }));
     // храни
     (window.BL_DATA ? BL_DATA.foods : []).forEach(f => сложи(hitЗапомни(f.n + ' ' + f.cat + ' ' + f.how), { доп: 0.5, type: 'room', room: 'Захранване', label: f.n, sub: 'Храна · от ' + f.from + ' м.', e: f.e }));
     // инструменти (25.11, G-05: +1,5 — търсеният бутон е над статиите за него; бременните — само при бременност)
@@ -269,7 +273,7 @@
       ${скорошни.length ? `<p class="sf-lead">Скоро търси:</p>
       <div class="sf-ideas">${скорошни.map(t => `<button class="sf-idea sf-recent" type="button" data-q="${esc(t)}">🕐 ${esc(t)}</button>`).join('')}<button class="sf-idea sf-forget" type="button">✕ забрави ги</button></div>` : ''}
       <p class="sf-lead">Например:</p>
-      <div class="sf-ideas">${поЧаса.concat(IDEAS.slice(5)).map(([e, t]) => `<button class="sf-idea" type="button" data-q="${t}">${e} ${t}</button>`).join('')}</div>`;
+      <div class="sf-ideas">${поЧаса.concat(IDEAS.slice(5)).filter((x, i, a) => a.findIndex(y => y[1] === x[1]) === i /* 20.12: без двоен чип („разсмей ме“ 11–18 ч.) */).map(([e, t]) => `<button class="sf-idea" type="button" data-q="${t}">${e} ${t}</button>`).join('')}</div>`;
     box.querySelectorAll('.sf-idea:not(.sf-forget)').forEach(b => b.addEventListener('click', () => {
       $('searchInput').value = b.dataset.q;
       draw(b.dataset.q);

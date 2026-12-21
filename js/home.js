@@ -692,6 +692,9 @@
         c2.setAttribute('class', 'net-leaf'); c2.setAttribute('fill', n.c); c2.style.setProperty('--d', (k * 0.05) + 's');
         gLeaves.appendChild(c2);
       });
+      // 20.12: плюшената рисунка се слага веднъж (data-pl-pl) → при смяна на стаята иконката оставаше старата.
+      //   Нулираме стикера, за да го нарисува pl-plyush наново по новото емоджи.
+      if (pe.textContent !== n.e) { delete pe.dataset.plPl; pe.removeAttribute('style'); pe.classList.remove('pl-pl', 'pl-pl-i', 'pl-pl-x'); }
       pe.textContent = n.e; pt.textContent = n.room;
       ps.textContent = n.f.length + ' неща в тази стая';
       // 8.4.2: „твоите“ функции светят — тези от кътчетата, които мама

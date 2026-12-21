@@ -381,7 +381,7 @@
       const ред = (ик, време, текст, към, клас) => '<li style="--i:' + (нр++) + '"><button type="button" class="pl-bb-row pl-soft' + (клас ? ' ' + клас : '') + '" data-go="' + към + '" data-view="1">' +
         ико(ик, 'pl-bb-ri') + '<b>' + време + '</b><span>' + текст + '</span><em class="pl-bb-ch" aria-hidden="true"></em></button></li>';
       const редове = д.събития.slice(0, 4).map(с => ред(с.вид === 'храна' ? 'шише' : 'луна', с.жив ? 'сега' : часът(с.ts), esc(с.текст), с.към, с.жив ? 'is-live' : ''));
-      if (д.пелени) редове.push(ред('боди', 'днес', 'Пелени днес: ' + д.пелени + (д.мокри && д.каки ? ' <small>(' + д.мокри + ' мокри, ' + д.каки + ' каки)</small>' : ''), 'пелени', 'is-day'));
+      if (д.пелени) редове.push(ред('боди', 'днес', 'Пелени днес: ' + д.пелени + (д.мокри && д.каки ? ' <small>(' + д.мокри + ' мокри, ' + д.каки + ' с изхождане)</small>' : ''), 'пелени', 'is-day'));
       html += '<div class="pl-bb-logh"><h3>Днешни записи</h3><button type="button" class="pl-bb-all" data-go="всички" data-view="1">Виж всички <i class="pl-bb-ch" aria-hidden="true"></i></button></div>' +
         '<ul class="pl-bb-log">' + редове.join('') + '</ul>' +
         (д.събития.length > 4 ? '<p class="pl-bb-more">и още ' + (д.събития.length - 4) + ' по-рано днес</p>' : '') +

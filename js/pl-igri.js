@@ -498,7 +498,8 @@
       '<div class="pl-ig-sheet" role="dialog" aria-modal="true" aria-labelledby="plIgT" tabindex="-1">' +
         '<div class="pl-ig-bar">' +
           '<button type="button" class="pl-ig-x" data-ig="x" aria-label="Затвори играта">✕</button>' +
-          '<a class="pl-ig-112" href="tel:112" aria-label="Спешен телефон 112">SOS 112</a>' +
+          // 20.12 (обиколка G3.3): „112“ стои само на спешните карти — от играта бутонът води до стая „Здраве и SOS“
+          '<button type="button" class="pl-ig-112" data-ig="sos" aria-label="Към „Здраве и SOS“">SOS</button>' +
         '</div>' +
         '<div class="pl-ig-hero">' +
           '<div class="pl-ig-hero-t">' +
@@ -535,6 +536,7 @@
       else if (д === 'reset') отначало();
       else if (д === 'fav') любима();
       else if (д === 'done') направихме();
+      else if (д === 'sos') { затвориЛист(true); if (window.MamaHelper) setTimeout(() => MamaHelper.open('Здраве и SOS'), 60); }   // 20.12 (G3.3)
     });
     // 20.10 · при плъзгане бутоните ✕ и SOS 112 висят над текста (снимка ig20_C3_l_v: „SOS 112“ легна върху
     //   хапчето „Игра заедно“) → щом листът е превъртян, под лентата светва меко кремаво було (css/pl-igri.css).

@@ -266,7 +266,8 @@ html.pl-gl20 #plHome .pl-rooms .pl-room.pl-sega::before, html.pl-gl20 #plHome .p
   font: 800 11.5px/1.1 Nunito, Nunito-fallback, sans-serif; box-shadow: 0 3px 8px rgba(110, 76, 52, .2);
 }
 html.pl-gl20 #plHome .pl-rooms .pl-room.pl-sega::before { content: 'сега'; background: linear-gradient(180deg, #f8e2b3, #e9c37f); color: #4e3210; }
-html.pl-gl20 #plHome .pl-rooms .pl-room.pl-spi-st::before { content: 'спи'; background: #eef0fb; color: #3b4170; }
+/* 20.12 (обиколка G1.21): „спи“ не казваше дали бебето спи или стаята е заключена → „по-късно“ (кратко — арката е ~100 px на 360) */
+html.pl-gl20 #plHome .pl-rooms .pl-room.pl-spi-st::before { content: 'по-късно'; background: #eef0fb; color: #3b4170; white-space: nowrap; }
 html.pl-gl20 #plHome .pl-rooms .pl-room.pl-spi-st .pl-arch img { opacity: .62; }
 /* нощем */
 html[data-theme="dark"].pl-gl20 #plHome .pl-shelf { background: rgba(31, 43, 92, .96); border-color: rgba(255, 255, 255, .14); box-shadow: 0 16px 32px -8px rgba(0, 0, 0, .45); }

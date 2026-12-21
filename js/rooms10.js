@@ -117,7 +117,7 @@
       if (i < 0) return;
       const стар = мои[i];
       const b = el('div', 'fr-old');
-      b.innerHTML = `<p class="fr-h">📬 На <strong>${esc(стар.w)}-та седмица</strong> те беше страх от това:</p>
+      b.innerHTML = `<p class="fr-h">📬 На <strong>${esc(window.BL_REDNA ? BL_REDNA(стар.w) : стар.w + '-та')} седмица</strong> те беше страх от това:</p>
         <p class="fr-q">„${esc(стар.t)}“</p>
         <p class="jr-privacy">Минаха ${w - стар.w} седмици. Как ти се вижда сега?</p>`;
       реже(b.querySelector('.fr-q'));

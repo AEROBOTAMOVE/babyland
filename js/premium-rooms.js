@@ -98,7 +98,7 @@
       if (!б.getAttribute('aria-label')) б.setAttribute('aria-label', име);
       б.innerHTML = '<span class="pl-ti' + (ик ? ' has-art' : '') + '" aria-hidden="true"' +
         (ик ? ' style="background-image:url(img/art/' + ик[0] + '.webp);background-position:' + (ик[2] * 100 / 3) + '% ' + (ик[1] * 100 / 3) + '%"' : '') +
-        '>' + esc(знак) + '</span><span class="pl-tl">' + esc(кратко) + '</span>';
+        '>' + esc(знак) + '</span><span class="pl-tl">' + esc(кратко).replace(/(^|\s)([свкиоуаСВКИОУА])\s(?=\S)/g, '$1$2\u00a0') /* 20.12 (G2.23): „с това“ заедно */ + '</span>';
     });
   }
 

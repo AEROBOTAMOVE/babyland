@@ -1099,3 +1099,7 @@ html[data-theme="dark"] body #roomOverlay .ro-lav .sec-nav .sec-find[data-pl-dn-
 /* ── 53 · СЕДМИЦАТА: плочките бяха 39 px широки (< 40 за пръст, obikolka dn20_sled_L) → по-тесни пролуки ── */
 html body #roomOverlay .ro-lav .jr-week { gap: 4px !important; }
 /* край 20.10 */
+/* ── 20.12 (обиколка G3.20) · „⬇️Запази като PDF“ без въздух — стрелката (.pl-ar) получава отстъп вдясно ── */
+html body #roomOverlay .yb2-pdf .pl-ar { margin-right: 6px; }   /* в px: .pl-ar е с font-size:0 (pl-ui.css:531), em = 0 */
+/* ── 20.12 (обиколка G3.28) · тъмна тема: вътрешният бял отблясък (inset 0 2px rgba(255,255,255,.9)) светеше като бяла дъга по горния ръб ── */
+html[data-theme="dark"] body #roomOverlay .ro-panel #roRoom .jr-card { box-shadow: 0 16px 34px rgba(0, 0, 0, .28), 0 3px 8px rgba(0, 0, 0, .16), inset 0 1px 0 rgba(255, 255, 255, .08) !important; }   /* !important: premium.css:1041 е с !important */

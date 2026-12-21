@@ -338,6 +338,8 @@
         //    кутийка). Денят се показва като неотбелязан, което той и е.
         const cell = el('button', 'jr-day' + (key === t ? ' today' : '') + (имаЛице(rec) ? ' ck-d' + rec.m : ''), лице(rec));
         cell.type = 'button';
+        // 20.12 (обиколка G3.15): седем еднакви „·“ без опора — под всяка кутийка денят от седмицата
+        cell.insertAdjacentHTML('beforeend', '<small class="jr-dow" style="display:block;font-size:10px;line-height:1;opacity:.75;margin-top:2px">' + d.toLocaleDateString('bg-BG', { weekday: 'short' }).slice(0, 2) + '</small>');
         // ♿ 11.08 (клавиатура-четец): подсказката беше суровата дата „2026-08-11",
         //    а навсякъде другаде в стаята датите са по нашенски. Седемте кутийки
         //    се четяха като „точка, точка, точка".

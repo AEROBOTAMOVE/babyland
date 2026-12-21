@@ -87,7 +87,7 @@
         const вкл = () => load('bl_night_off', 0) !== 1;
         b.className = 'set-tgl' + (вкл() ? ' on' : '');
         b.type = 'button';
-        b.innerHTML = '🌙 Нощен вид (23-6ч)<span class="set-dot"></span>';
+        b.innerHTML = '🌙 Нощен вид (23–6 ч)<span class="set-dot"></span>';   // 20.12: G5.24 средно тире и интервал
         b.addEventListener('click', () => {
           save('bl_night_off', вкл() ? 1 : 0);
           b.classList.toggle('on', вкл());

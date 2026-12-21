@@ -391,3 +391,9 @@ html[data-theme="dark"] #searchOverlay .pl-ts-112 {
   box-shadow: 0 2px 0 #18214a, 0 8px 18px rgba(0, 0, 0, .3);
 }
 /* край 21.10 */
+
+/* 20.12 (обиколка G0.20): докато се пише, сцената отгоре се сгъва — списъкът получаваше 398 от 844 px (една-две карти).
+   Рисунката е същата, листът само се качва над нея (pl-tarsene.js слага .pl-ts-pisane при непразно поле). ПЪТ НАЗАД: махни блока. */
+html body #searchOverlay[data-pl-ts] { transition: padding-top .25s ease; }
+html body #searchOverlay[data-pl-ts].pl-ts-pisane { --pl-ts-top: 96px; }
+@media (prefers-reduced-motion: reduce) { html body #searchOverlay[data-pl-ts] { transition: none; } }

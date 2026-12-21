@@ -355,7 +355,9 @@
     const mI = el('input', 'jr-word'); mI.type = 'number'; mI.step = '1'; mI.min = '0'; mI.max = '24';
     const a0 = ageFromBirth(baby.birth);
     mI.placeholder = 'Възраст (месеци)…'; if (a0) mI.value = Math.round(a0.devMonths); // М1: СЗО кривите искат КОРИГИРАНА възраст
-    inRow.appendChild(wI); inRow.appendChild(mI);
+    // 20.12 (обиколка G1.17): попълнената възраст стоеше като голо „9“ (подсказката изчезва) → видим надпис над всяко поле
+    const поле = (надпис, вх) => { const л = el('label', 'pl-fld'); л.appendChild(el('span', 'pl-fld-t', надпис)); л.appendChild(вх); return л; };
+    inRow.appendChild(поле('Тегло (кг)', wI)); inRow.appendChild(поле('Възраст (месеци)', mI));
     c2.appendChild(inRow);
     const calcBtn = el('button', 'jr-btn', 'Изчисли 📊'); calcBtn.type = 'button';
     c2.appendChild(calcBtn);
@@ -473,7 +475,7 @@
         ? 'дребничко — само по себе си първото число не значи нищо, защото още няма крива, по която да се чете. Покажи го на педиатъра, за да го впише'
         : bandWord(r.p);
       const присъда = присъдаМ.charAt(0).toUpperCase() + присъдаМ.slice(1);   // 21.11: стои след точка
-      resOut.innerHTML = `${esc(nm)} е около <strong>${pref} персентил</strong> — ${r.lt ? 'по-дребно от' : r.gt ? 'по-едро от' : 'по-голямо от ' + r.p + ' от 100 бебета на тази възраст'}${r.lt || r.gt ? ' повечето връстници' : ''}. ${присъда}. ${посока}${аналог}<br><span class="bb-note">Всичко между кривите е нормално — важна е ПОСОКАТА, не точката. Официалното мерене прави педиатърът.</span>`;
+      resOut.innerHTML = `${esc(nm)} е около <strong>${pref} перцентил</strong> — ${r.lt ? 'по-дребно от' : r.gt ? 'по-едро от' : 'по-голямо от ' + r.p + ' от 100 бебета на тази възраст'}${r.lt || r.gt ? ' повечето връстници' : ''}. ${присъда}. ${посока}${аналог}<br><span class="bb-note">Всичко между кривите е нормално — важна е ПОСОКАТА, не точката. Официалното мерене прави педиатърът.</span>`;
       resOut.classList.remove('bb-pop'); void resOut.offsetWidth; resOut.classList.add('bb-pop');
       if (window.BL_FX) BL_FX.countUp(resOut); // числото отброява до персентила
       // 21.11 (instrumenti_funkc_proba): всяко натискане БУТАШЕ нов ред — 7 → 7,5 → пак 7,5
@@ -496,7 +498,7 @@
       //    дума — а редът си остава триещ се, за да може да се махне.
       const ч = v => (v === undefined || v === null || v === '' || (typeof v === 'number' && isNaN(v))) ? '—' : esc(String(v));
       histBox.innerHTML = '<p class="jr-weekcap">История: <span class="jr-sub">(✕ маха сгрешен ред)</span></p>' + hist.slice(-6).reverse().map((h, i) =>
-        `<div class="bb-histrow"><span>${ч((h || {}).d)}</span><span>${ч((h || {}).m)} мес</span><span>${ч((h || {}).w)} кг</span><span class="bb-hp" title="персентил">${(h && h.p != null && !isNaN(h.p)) ? 'п' + esc(String(h.p)) : '—'}</span><button type="button" class="bb-del" data-i="${hist.length - 1 - i}" aria-label="Изтрий този ред">✕</button></div>`).join('');
+        `<div class="bb-histrow"><span>${ч((h || {}).d)}</span><span>${ч((h || {}).m)} мес</span><span>${ч((h || {}).w)} кг</span><span class="bb-hp" title="перцентил">${(h && h.p != null && !isNaN(h.p)) ? 'п' + esc(String(h.p)) : '—'}</span><button type="button" class="bb-del" data-i="${hist.length - 1 - i}" aria-label="Изтрий този ред">✕</button></div>`).join('');
     }
     histBox.addEventListener('click', e => {
       const b = e.target.closest('.bb-del'); if (!b) return;
@@ -703,7 +705,7 @@
       Object.keys(броячи).forEach(k => { броячи[k].textContent = (o[д][k] || 0); });
     };
     const grid = el('div', 'bb-dip');
-    [['wet', '💧 Мокри'], ['dirty', '💩 Каки']].forEach(([k, lbl]) => {
+    [['wet', '💧 Мокри'], ['dirty', '💩 С изхождане']].forEach(([k, lbl]) => {
       const box = el('div', 'bb-dipbox');
       box.appendChild(el('span', 'bb-diplbl', lbl));
       const minus = el('button', 'bb-dipbtn', '−'); minus.type = 'button';
@@ -747,7 +749,7 @@
     //    — а числото е само това, което мама е успяла да ЦЪКНЕ. Картата за съня
     //    в същата стая си го признава („броя само това, което си отбелязала“);
     //    тази — не. Празно поле не е доказателство.
-    c4.appendChild(el('p', 'jr-privacy', '6+ мокри пелени на ден = млякото стига. 💪 Броя само пелените, които отбележиш.'));
+    c4.appendChild(el('p', 'jr-privacy', '6+ мокри пелени на ден = млякото стига. Броя само пелените, които отбележиш. 💪' /* 20.12 (G1.31): иконата в края */));
     root.appendChild(c4);
 
     // 5. Сън днес
@@ -806,7 +808,7 @@
       } else {
         const котва = s.segs.length ? s.segs[s.segs.length - 1].e : null;
         if (!котва) {
-          sleepWin.innerHTML = `Отбележи събуждането долу 👇 и ще ти казвам кога наближава следващата дрямка.`;
+          sleepWin.innerHTML = `Отбележи събуждането с бутона и ще ти казвам кога наближава следващата дрямка.`;   // 20.12 (G1.31): без 👇 посред изречението (и бутонът е горе)
         } else {
           const буден = Math.floor((Date.now() - котва) / 60000);
           if (буден > hi * 2) {
@@ -1015,7 +1017,7 @@
     //    сметка като НЕЙНИ думи. Ако тя „поправи“ на истинската си ПМ, цялата
     //    пътека и всички прегледи скачат с две седмици. Датата вече се нарича
     //    с това, което е: датата, по която броим.
-    const c1 = card('Кога е терминът? 🗓️ <span class="jr-sub">по първия ден на цикъла — или изчислена от термина</span>');
+    const c1 = card('Кога е терминът? 🗓️ <span class="jr-sub">по първия ден на последния цикъл или по термина от лекаря</span>');
     const lmpI = el('input', 'jr-word'); lmpI.type = 'date'; lmpI.max = today();
     lmpI.value = load('bl_lmp', '');
     const етикетДата = el('label', 'bb-lbl', 'Дата, по която броим (първи ден на цикъла или изчислена от термина):');
@@ -1071,7 +1073,7 @@
       const note = D.pregNotes[noteKey];
       out.innerHTML =
         `<div class="pg-hero"><span class="pg-fruit">${fruit[1]}</span><div><div class="pg-week">Седмица <span data-cnt="${week}">${week}</span></div>` +
-        `<div class="pg-sub">${tri} триместър · термин ${edd.toLocaleDateString('bg-BG')}</div></div></div>` +
+        `<div class="pg-sub">${tri} триместър · термин&nbsp;${edd.toLocaleDateString('bg-BG').replace(/\s*г\.$/, '\u00a0г.')}</div></div></div>` +
         `<p class="pg-size">Бебето е горе-долу колкото <strong>${fruit[0]}</strong>.</p>` +
         `<div class="pg-note"><p>👶 <strong>Бебето:</strong> ${note.baby}</p><p>🌸 <strong>Ти:</strong> ${note.mama}</p><p>💡 <strong>Съвет:</strong> ${note.tip}</p></div>` +
         `<p class="pg-left">${left > 0 ? 'Остават около <strong><span data-cnt="' + left + '">' + left + '</span> дни</strong> 🎈' : 'Терминът мина — бебето идва всеки момент! 💜'}</p>`;
@@ -1307,10 +1309,15 @@
 
   function renderFeeding(root) {
     // 1. Готови ли сме
-    root.appendChild(checklistCard('Готови ли сме за захранване? ✅', 'bl_ready', [
+    // 20.12 (обиколка G2.26): при 9-месечно бебе, което вече яде, чеклистът за готовност беше първата разгъната карта
+    //   и отлагаше календара с цял екран. От 7 (коригирани) месеца е сгънат и стои СЛЕД календара (keepOrder пази реда).
+    //   ПЪТ НАЗАД: къснаГотовност = false.
+    const готовност = checklistCard('Готови ли сме за захранване? ✅', 'bl_ready', [
       'Бебето е около 6-месечно', 'Седи стабилно с малко опора', 'Държи главата си уверено',
       'Гледа лакомо как ядете и посяга', 'Изчезнал е рефлексът да избутва с езиче'
-    ]));
+    ]);
+    const къснаГотовност = (() => { const в = ageFromBirth(getBaby().birth); return !!(в && в.devMonths >= 7); })();
+    if (!къснаГотовност) root.appendChild(готовност);
 
     // 2. Календар на храните
     const c2 = card('Календар на храните 🍓 <span class="jr-sub">кое кога и как се дава</span>');
@@ -1400,7 +1407,12 @@
             grid.appendChild(wrap);
           } else grid.appendChild(cardE);
         });
-      if (!grid.children.length) grid.appendChild(el('p', 'jr-privacy', 'За тази възраст още няма храни в списъка.'));
+      // 20.12 (обиколка G2.7): при празно „Мои“ стояха две противоречащи си изречения — сега едно, с ясен следващ ход
+      if (!grid.children.length) {
+        if (curCat === 'Мои') ageNote.innerHTML = '';
+        grid.appendChild(el('p', 'jr-privacy', curCat === 'Мои' ? 'Още нямаш свои храни. Добави първата в „Добави своя храна“ по-долу в стаята.' : 'За тази възраст още няма храни в списъка.'));
+      }
+      ageNote.hidden = !ageNote.innerHTML;
     }
     const REACT = ['😋 хареса', '😐 неутрално', '🤢 отказа', '⚠️ реакция'];
     function cycleTried(name, cardE) {
@@ -1427,6 +1439,7 @@
     }
     draw();
     root.appendChild(c2);
+    if (къснаГотовност) { готовност.classList.add('folded'); root.appendChild(готовност); }   // 20.12 (G2.26)
 
     // 3. Опитани + алергени
     const c3 = card('Дневник на опитаното 📓 <span class="jr-sub">готов за педиатъра</span>');
@@ -1651,6 +1664,13 @@
       // ♿ 11.08 (клавиатура-четец): етикетът стои в съседен <span>, който не сочи
       //    към полето — четецът редеше седем пъти „поле за дата" едно след друго.
       di.setAttribute('aria-label', 'Дата: ' + f);
+      // 20.12 (обиколка G3.1): на телефон с английски полето показва „mm/dd/yyyy“ (месецът преди деня) — форматът
+      //   идва от телефона и не се сменя оттук. lang=bg помага, където браузърът го чете; до полето стои датата по
+      //   нашенски (или „ден.месец.година“), за да види мама какво е записала. ПЪТ НАЗАД: махни „нашДен“.
+      di.lang = 'bg';
+      const нашДен = el('small', 'dv-firstbg', ''); нашДен.style.cssText = 'display:block;font-size:11px;opacity:.8;margin-top:2px';
+      const покажиНаш = () => { нашДен.textContent = di.value ? '✓ ' + new Date(di.value + 'T12:00:00').toLocaleDateString('bg-BG') : 'ден.месец.година'; };
+      покажиНаш(); di.addEventListener('input', покажиНаш); di.addEventListener('change', покажиНаш);
       di.addEventListener('change', () => {
         if (!di.value) { const сега = load('bl_firsts', {}); delete сега[f]; save('bl_firsts', сега); delete fdata[f]; бележкаД.hidden = true; return; }
         const d = new Date(di.value);
@@ -1676,6 +1696,7 @@
         row.classList.add('pp'); setTimeout(() => row.classList.remove('pp'), 400);
         if (window.BL_FX) { BL_FX.confetti(row); BL_FX.cheer(f.replace(/^\S+\s/, '') + '! 🎉'); }
       });
+      lbl.appendChild(нашДен);   // 20.12 (G3.1): датата по нашенски — под името на мига
       row.appendChild(lbl); row.appendChild(di);
       fBox.appendChild(row);
     });
@@ -1897,7 +1918,9 @@
     };
     Object.keys(D.checklists)
       .map((name, i) => ({ name, i }))
-      .sort((x, y) => далеч(x.name) - далеч(y.name) || x.i - y.i)
+      // 20.12: G5.17 — при равенство по-тесният, по-късен прозорец е по-актуален (на 9 м. „Обезопасяване“ пред „Чанта“).
+      //   Без рождена дата редът е старият. ПЪТ НАЗАД: махни средното условие.
+      .sort((x, y) => далеч(x.name) - далеч(y.name) || (мес == null ? 0 : (ПРОЗОРЕЦ[y.name] || [0])[0] - (ПРОЗОРЕЦ[x.name] || [0])[0]) || x.i - y.i)
       .forEach(({ name, i }) => {
       const ключ = 'bl_chk_' + name.replace(/\s+/g, '_');
       try {
@@ -2457,6 +2480,10 @@
         localStorage.setItem(key + '_k', '1');
       }
     } catch (e) {}
+    // 20.12: G5.19/G5.20 — поправени редове в data.js; отметката, записана по стария текст, се пренася веднъж.
+    //   ПЪТ НАЗАД: махни ПРЕИМЕН (старите ключове остават непокътнати до първия пренос).
+    const ПРЕИМЕН = { 'Мляко/шише, ако не кърмиш': 'Мляко/шише ако не кърмиш', 'Биберон-залъгалка (ако ползваш)': 'Биберон-залъгалка (ако ползвате)', 'Лекарства и препарати — на високо': 'Лекарства и препарати НАВИСОКО' };
+    ключове.forEach(к => { const ст = ПРЕИМЕН[к]; if (ст && state[ст] !== undefined) { if (state[к] === undefined) state[к] = state[ст]; delete state[ст]; save(key, state); } });
     const list = el('div', 'jr-wins');
     let doneN = 0;
     const capt = el('p', 'chk-count', '');
@@ -2572,7 +2599,7 @@
         const дни = Math.max(0, Math.ceil((new Date(lmp).getTime() + 280 * 86400000 - Date.now()) / 86400000));
         const плод = ((window.BL_DATA || {}).pregWeeks || {})[Math.min(42, Math.max(4, w))] || ['—', '🤍'];
         container.innerHTML =
-          `<div class="td-inner td-welcome reveal">
+          `<div class="td-inner td-welcome td-wpreg reveal">
             <div class="td-ava"><svg viewBox="0 0 60 96"><use href="#balloonShape"/></svg></div>
             <div class="td-whello">Седмица ${w} 🤰</div>
             <p class="td-wtext">Бебето е колкото ${esc(плод[0])} ${плод[1]}${дни > 0 ? ` · още <strong>${дни}</strong> ${дни === 1 ? 'ден' : 'дни'} до срещата` : ' · всеки момент! 💜'}</p>
@@ -2884,7 +2911,7 @@
     } else { двама = false; }
     ВЪПРОСИ.forEach(q => {
       c.appendChild(el('label', 'onb-lbl', q));
-      const inp = el('textarea', 'jr-paper lx-inp'); inp.rows = 1; inp.placeholder = '🌸 мама…';
+      const inp = el('textarea', 'jr-paper lx-inp'); inp.rows = 1; inp.placeholder = /според тати/i.test(q) ? '👨 какво казва тати…' : '🌸 мама пише тук…';   // 20.12 (обиколка G1.18): „🌸 мама…“ стоеше и на „според тати“
       inp.value = lex[q] || '';
       inp.addEventListener('input', () => {
         const пресен = load('bl_baby_lexicon', {});   // пресен прочит ПРЕДИ записа
@@ -2928,19 +2955,26 @@
   // ── Речник на мама (термините, човешки) ──
   function glossaryCard() {
     const c = card('Речник на мама 📖 <span class="jr-sub">какво значат всички тези думи</span>');
-    const si = el('input', 'jr-word'); si.type = 'text'; si.placeholder = '🔍 Търси термин… (напр. „персентил“)';
+    const si = el('input', 'jr-word'); si.type = 'text'; si.placeholder = '🔍 Търси термин… (напр. „перцентил“)';   // 20.12: G5.11 книжовното е „перцентил“
     c.appendChild(si);
     const list = el('div', 'gl-list');
     c.appendChild(list);
+    // 20.12: G5.11 — търсенето приема и „персентил“, и „перцентил“ (и двете страни се свеждат до „перц…“, още от „перс“)
+    const свел = s => String(s || '').toLowerCase().replace(/перс/g, 'перц');
+    let всичкиОтв = false;   // 20.12: G5.10 — мама е поискала целия списък
     function draw(q) {
-      const nq = (q || '').toLowerCase();
+      const nq = свел(q);
       list.innerHTML = '';
-      D.glossary.filter(g => !nq || (g.t + ' ' + g.d).toLowerCase().includes(nq)).forEach(g => {
+      // 20.12: G5.10 — без търсене: първите 8, останалите зад „Още термини (N) ▾“ (беше вътрешна кутия 420 px с отрязан долен ред)
+      const всички = D.glossary.filter(g => !nq || свел(g.t + ' ' + g.d).includes(nq));
+      const показ = (!nq && !всичкиОтв && всички.length > 10) ? всички.slice(0, 8) : всички;
+      показ.forEach(g => {
         const row = el('button', 'gl-row'); row.type = 'button';
         row.innerHTML = `<span class="gl-term">${g.t}</span><span class="gl-arr">▾</span><span class="gl-def">${g.d}</span>`;
         row.addEventListener('click', () => row.classList.toggle('open'));
         list.appendChild(row);
       });
+      if (показ.length < всички.length) { const още = el('button', 'jr-chip gl-more', 'Още термини (' + (всички.length - показ.length) + ') ▾'); още.type = 'button'; още.addEventListener('click', () => { всичкиОтв = true; draw(si.value); }); list.appendChild(още); }
       if (!list.children.length) list.appendChild(el('p', 'jr-privacy', 'Няма такъв термин още — питай помощничката!'));
     }
     si.addEventListener('input', () => draw(si.value));
@@ -2952,7 +2986,7 @@
   function customListsCard(root) {
     const c = card('Моите списъци ✍️ <span class="jr-sub">създай си собствен чеклист за каквото искаш</span>');
     const row = el('div', 'jr-addrow');
-    const inp = el('input', 'jr-word'); inp.type = 'text'; inp.maxLength = 40; inp.placeholder = 'Име на нов списък… (напр. „За морето“)';
+    const inp = el('input', 'jr-word'); inp.type = 'text'; inp.maxLength = 40; inp.placeholder = 'Име, напр. „За морето“'; inp.setAttribute('aria-label', 'Име на нов списък');   // 20.12: G5.23 подсказката се режеше на 390 px
     const btn = el('button', 'jr-chip', '+ Създай'); btn.type = 'button';
     row.appendChild(inp); row.appendChild(btn);
     c.appendChild(row);

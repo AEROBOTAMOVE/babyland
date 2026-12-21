@@ -74,7 +74,7 @@
 
     // 4) компасът — отделно кръгче, не е дял
     if (window.BL_ROOMMAP) {
-      const к = el('button', 'st-map', '🧭');
+      const к = el('button', 'st-map', '🧭<span class="st-n st-mn">Карта</span>');   // 20.12 (G2.21): с надпис като другите табове
       к.type = 'button';
       к.setAttribute('aria-label', 'Картата на стаята — всичко вътре');
       к.title = 'Картата на стаята';

@@ -356,6 +356,24 @@
   }
   /* край 21.10 */
 
+  // 20.12 (обиколка G0.27): едно дете — едно лице. Визитката горе рисува бебето с коеБебе().и (ico-d), а редът му
+  //   в „Семейството“ взимаше плюша на 👦/👧 (кукла в гащеризон). Плюшеното кръгче на реда (pl-plyush.js .pl-em.pl-pl)
+  //   получава същата рисунка. Пише се веднъж на рисунка (data-pl-dete), за да не върти наблюдателя.
+  function детеНаРеда(кутия) {
+    const б = коеБебе();
+    if (!б || б.вид !== 'бебе' || !б.и) return;
+    const р = [...кутия.querySelectorAll('.prof-fam')].find(х => ((х.querySelector('.prof-fammid > strong') || {}).textContent || '') === б.име);
+    const е = р && р.querySelector('.prof-fame > .pl-em.pl-pl');
+    if (!е) return;
+    const ключ = б.и.join('|');
+    if (е.getAttribute('data-pl-dete') === ключ) return;
+    const пр = н => parseFloat((н * 100 / 3).toFixed(3)) + '%';
+    е.style.setProperty('background-image', 'url("img/art/' + б.и[0] + '.webp")', 'important');
+    е.style.setProperty('background-position', пр(б.и[2]) + ' ' + пр(б.и[1]), 'important');
+    е.style.setProperty('background-size', '400% 400%', 'important');
+    if (б.и[3]) е.style.setProperty('--pl-plt', б.и[3]);
+    е.setAttribute('data-pl-dete', ключ);
+  }
   // ═══ ОБЛИЧАНЕТО ═══
   function облечи(кутия) {
     if (!кутия || !кутия.isConnected) return;
@@ -387,6 +405,7 @@
     });
     кутия.querySelectorAll('.prof-legal').forEach(голиЕмоджи);   // 21.10 — ПЪТ НАЗАД: махни този ред
     визитка(кутия, т);
+    детеНаРеда(кутия);   // 20.12 (G0.27) — ПЪТ НАЗАД: махни този ред
     спешно(т);
     спешноГоре(кутия.parentElement);
   }

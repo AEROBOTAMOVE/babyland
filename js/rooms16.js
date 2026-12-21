@@ -111,7 +111,7 @@
     { см: 92, eu: '92', възр: '18-24 м.' }, { см: 98, eu: '98', възр: '2-3 г.' }
   ];
   function sizeNowCard() {
-    const c = card('Какво му става сега 👕 ' + sub('размерите са по РЪСТ, не по възраст'));
+    const c = card('Какво му става сега 👕 ' + sub('размерите са по ръст, не по възраст'));
     const ръст = load('bl_growth_len', []);
     const посл = ръст.slice(-1)[0];
     const baby = load('bl_baby', {});
@@ -202,9 +202,14 @@
         катИзбор = k.id;
         кг.querySelectorAll('.sp-cat').forEach(x => { x.classList.remove('on'); x.setAttribute('aria-pressed', 'false'); });
         b.classList.add('on'); b.setAttribute('aria-pressed', 'true');
+        пишиКат();
       });
       кг.appendChild(b);
     });
+    // 20.12: G5.25 — шестте иконки са без думи → над тях стои името на избраната категория. ПЪТ НАЗАД: махни катИме/пишиКат.
+    const катИме = el('p', 'sp-katname'); катИме.style.cssText = 'margin:0 0 6px;font-size:13px;opacity:.85';
+    function пишиКат() { const к = КАТ.find(x => x.id === катИзбор); катИме.innerHTML = 'Категория: <strong>' + (к ? к.н : '') + '</strong>'; }
+    пишиКат();
     const сума = el('input', 'jr-word'); сума.type = 'number'; сума.min = 0; сума.placeholder = '€…'; /* 22.10 · евро (беше 'лв…') */ сума.style.maxWidth = '90px';
     сума.setAttribute('aria-label', 'Колко евро');
     const доб = el('button', 'jr-chip', '+'); доб.type = 'button';
@@ -214,6 +219,7 @@
     доб.style.minWidth = '44px'; доб.style.minHeight = '44px'; доб.style.boxSizing = 'border-box';
     ред.style.flexWrap = 'wrap';
     ред.appendChild(кг); ред.appendChild(сума); ред.appendChild(доб);
+    c.appendChild(катИме);   // 20.12: G5.25
     c.appendChild(ред);
     // 🔴 12.08 (обиколка на телефона, ИЗМЕРЕНО): въведох 99999999 в полето и
     //    бутонът го прие мълчаливо. Стълбчето се сплеска, а редът отдолу вече
@@ -245,7 +251,7 @@
         const s = (+оц.pel || 0) + (+оц.milk || 0) + (+оц.other || 0);
         box.appendChild(el('p', 'jr-privacy',
           s ? `Още нищо записано. Оценката ти в „Бебешки бюджет“ е ~${s} €/месец — тук се пише какво реално си похарчила. Първият запис е горе. 👆`
-            : 'Записвай каквото похарчиш — по категория. След 2-3 месеца тук ще има истинска графика, не оценка.'));
+            : 'Записвай каквото похарчиш — по категория. След 2–3 месеца тук ще има истинска графика, не оценка.' /* 20.12: G5.24 средно тире */));
         return;
       }
       const поМесец = {};

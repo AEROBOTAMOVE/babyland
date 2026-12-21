@@ -87,6 +87,20 @@ html[data-theme="dark"].pl-on .td-top > .td-ava.bb-ava > svg.bb-sil { fill: #f59
 html.pl-on header.hero .sky-layer .sk-bird { font-size: 22px; }
 html.pl-on:not([data-theme="dark"]) header.hero .sky-layer .pl-pl { background-color: transparent !important; box-shadow: none !important; border-radius: 0; mix-blend-mode: multiply; }
 html[data-theme="dark"].pl-on header.hero .sky-layer .pl-pl { box-shadow: 0 0 22px rgba(255, 236, 190, .35) !important; }
+/* 20.12 (собственикът: „странно въртящо се слънце“): слънцето над облака се въртеше 360° (home.css skSpin 40 s), а
+   плюшената му картинка е квадратна плочка → въртеше се квадрат. Сега: без въртене, кръгло (ъглите на плочката
+   изчезват в мек ръб) и спокойно „диша“ — леко се издига и топлият ореол пулсира. ПЪТ НАЗАД: махни тези редове. */
+html.pl-on header.hero .sky-layer .sk-sun.pl-pl {
+  border-radius: 50% !important;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 56%, transparent 71%); mask-image: radial-gradient(circle at 50% 50%, #000 56%, transparent 71%);
+  animation: plSlanceDishe 7s ease-in-out infinite !important;
+}
+html.pl-on header.hero .sky-layer .sk-sun.dawn.pl-pl { animation: skRise 3s ease-out forwards, plSlanceDishe 7s ease-in-out 3s infinite !important; }
+@keyframes plSlanceDishe {
+  0%, 100% { transform: translateY(0) scale(1); filter: drop-shadow(0 0 14px rgba(255, 200, 90, .45)); }
+  50% { transform: translateY(-5px) scale(1.04); filter: drop-shadow(0 0 24px rgba(255, 200, 90, .7)); }
+}
+@media (prefers-reduced-motion: reduce) { html.pl-on header.hero .sky-layer .sk-sun.pl-pl, html.pl-on header.hero .sky-layer .sk-sun.dawn.pl-pl { animation: none !important; } }
 /* светулките ✨ (12px — твърде дребни за рисунка): златни ✦, като звездите на същото небе */
 html.pl-on header.hero .sky-layer .sk-fly { font-size: 0 !important; }
 html.pl-on header.hero .sky-layer .sk-fly::before { content: '✦'; font-size: 13px; color: #f3d38a; text-shadow: 0 0 8px rgba(255, 220, 150, .7); }
@@ -781,3 +795,42 @@ html body #todaySection .wk-head > .wk-title > .pl-em { display: none !important
 html body #artOverlay #artDisc.art-disc { text-wrap: balance; }
 /* край 26 */
 /* край 16.11 · цветове и бутони */
+
+/* 20.12 · G4.3 (обиколката): балончето #roFab стоеше върху текста. В „Статии“ не служи за нищо → скрито;
+   в „Стаята“ краят на съдържанието получава място под него. */
+html body #roomOverlay .ro-panel[data-tab="articles"] #roFab { display: none !important; }
+html body #roomOverlay #roRoom { scroll-padding-bottom: 96px; }   /* долното място (120px) вече го дава pl-ui.css:571 */
+
+/* ── 20.12 · анимациите на НАЧАЛОТО + SOS (dev/proba/ANIM_ODIT_NACHALO_20_12.md, ANIM_ODIT_STAI A1/A2/A5; правила ANIMACII_UMENIYA_20_12.md)
+   ПЪТ НАЗАД: махни всичко до „край 20.12 · анимации“ (и реда в touch.css със същата дата) — старите правила стоят непокътнати по-горе/в другите файлове. */
+/* A1 · гълъбите: плюшената им картинка е непрозрачна бежова плочка 28×28 → по небето прелиташе квадрат. Слънцето и облаците остават. */
+html.pl-on header.hero .sky-layer .sk-bird { display: none !important; }
+/* A2 + SOS A1/A2 · спешният екран не мърда (правило 9): сиянието под 112 стои неподвижно, редът „Моят бърз номер“ не диша */
+html body .sos-big.sos-112::after { animation: none !important; opacity: .6; transform: none; }
+html body .sos-empty { animation: none !important; }
+/* SOS A5 · без размазване на цял екран над работещ фон — плътен тъмен воал (фонът спира в touch.css) */
+html body .sos-ov { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(60, 20, 30, .82); }
+/* A3 · часовникът: двоеточието мигаше рязко на всяка секунда, а целият час отделно пулсираше → едно меко мигане на 2 s */
+html.pl-on .d24-svg tspan.pl-chas-kol { animation: plChasKolMek 2s ease-in-out infinite !important; }
+@keyframes plChasKolMek { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+html.pl-on .d24-svg :is(text.pl-chas-vreme, text.pl-chas-chast) { animation: none !important; }
+/* A4 · небето: 74 безкрайни нощем при граница 25 → фоновите ✦ и точките на логото светят неподвижно, облакът на логото
+   не плува втори път (logoFloat вече го носи), мигат само 9 от 26-те звезди на героя */
+html.pl-on .sky .star { animation: none !important; opacity: .45; }
+html.pl-on header.hero .lg-cloud { animation: none !important; }
+html.pl-on header.hero :is(.lg-dot, .lg-spk) { animation: none !important; opacity: .7; }
+html.pl-on header.hero .sky-layer .sk-star:not(:nth-child(3n+1)) { animation: none !important; opacity: .55; }
+/* A6 · „Важно днес“: пръстенът изскачаше наведнъж с .9 на шева → ражда се от 0, по-бавно */
+html.pl-gl20 #plHome .pl-napomni.is-hot .pl-np-i::after { animation: plGlDishMek 3.6s cubic-bezier(.45, 0, .55, 1) infinite; }
+@keyframes plGlDishMek { 0% { transform: scale(1); opacity: 0; } 12% { opacity: .9; } 70%, 100% { transform: scale(1.32); opacity: 0; } }
+/* A9 · луната плуваше под бутона за тема горе вдясно → вляво от него */
+html.pl-on header.hero .sky-layer .sk-moon { right: 24% !important; top: 11% !important; }
+/* Нощ (тъмна тема), втори пас: петната на фона стоят на мястото си; от 4-те светулки мърдат 2 (15% и 59%),
+   другите две светят неподвижно на средна яркост. Балоните и облаците остават живи. */
+html[data-theme="dark"].pl-on .sky .blob { animation: none !important; }
+html[data-theme="dark"].pl-on header.hero .sky-layer .sk-fly:is([style*="left:37%"], [style*="left:81%"]) { animation: none !important; opacity: .6; }
+/* край 20.12 · анимации */
+
+/* 20.12 (обиколка G2.27): празният ред в „Преди колко време?“ казва „още не“ (беше „—“, четеше се като „махни“) — по-дребно и тихо */
+html body .ch-row .ch-kolko.ch-prazno { font-size: 13px; font-weight: 700; color: #6f6880; }
+html[data-theme="dark"] body .ch-row .ch-kolko.ch-prazno { color: #b9b3cc; }

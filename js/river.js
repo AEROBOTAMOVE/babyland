@@ -136,7 +136,7 @@
     //    ПЪТ НАЗАД: върни едноредовата версия от git.
     load('bl_growth', []).forEach(x => {
       if (!x || !x.d || x.w == null || x.w === '') return;
-      const прц = (x.p == null || x.p === '') ? '' : ' (' + x.p + '-и персентил)';
+      const прц = (x.p == null || x.p === '') ? '' : ' (' + x.p + '-и перцентил)';
       R.push({ ts: new Date(x.d + 'T12:00').getTime(), e: '📏', txt: nm + ': ' + x.w + ' кг' + прц });
     });
     Object.entries(load('bl_firsts', {})).forEach(([f, d]) => { if (d) R.push({ ts: new Date(d + 'T12:00').getTime(), e: '🌟', txt: 'ПЪРВО: ' + trim(f, 60), big: true }); });

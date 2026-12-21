@@ -1141,3 +1141,23 @@ html[data-theme="dark"] body #roomOverlay .ro-panel.ro-carrot #roRoom .jr-win > 
   html body #roomOverlay .ro-panel.ro-carrot #roRoom :is(.fz-row > summary, .jr-card details.cm-row > summary)::after { transition: none; }
 }
 /* край 20.10 */
+
+/* 20.12 (обиколка G2.22): „Дъгата на седмицата“ — шестте цвята бяха 5 + 1 (млякото само на втори ред) и със
+   ситни знаци. Една редица по 6, кръгли, по-едри. ПЪТ НАЗАД: махни двете правила (и класа rb-row в rooms3.js). */
+html body #roomOverlay .ro-panel.ro-carrot #roRoom .jr-quick.rb-row { display: grid !important; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+html body #roomOverlay .ro-panel.ro-carrot #roRoom .jr-quick.rb-row > .jr-chip {
+  min-width: 0 !important; width: 100%; height: auto; aspect-ratio: 1 / 1; padding: 0 !important; margin: 0 !important;
+  display: grid; place-items: center; font-size: 22px !important; border-radius: 50% !important;
+}
+html body #roomOverlay .ro-panel.ro-carrot #roRoom .jr-quick.rb-row > .jr-chip > .pl-em { width: 32px !important; height: 32px !important; margin: 0 !important; font-size: 20px !important; vertical-align: middle; }
+
+/* 20.12 (обиколка G2.24): гелът е само на ИЗБРАНИЯ ден (pl-hranene.js); днешният, когато не е избран, има точица горе,
+   а точицата „има храна“ долу остава розова. ПЪТ НАЗАД: махни правилата и върни изб → еДнес в pl-hranene.js. */
+.pl-hr-d.is-today:not(.pl-gel) > i { background: #c8457a; }
+html[data-theme="dark"] .pl-hr-d.is-today:not(.pl-gel) > i { background: #ffb8d2; }
+html body .pl-hr .pl-hr-d.pl-gel > i { background: #fff; }
+html body .pl-hr .pl-hr-d.is-today:not(.pl-gel)::before {
+  content: ''; position: absolute; top: 4px; left: 50%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%;
+  background: #d4588b; pointer-events: none;
+}
+html[data-theme="dark"] body .pl-hr .pl-hr-d.is-today:not(.pl-gel)::before { background: #f59cbb; }

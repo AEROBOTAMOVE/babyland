@@ -94,7 +94,7 @@
     const м = чети('bl_temps', []) || [];
     for (let i = м.length - 1; i >= 0; i--) {
       const x = м[i];
-      if (x && typeof x.v === 'number' && isFinite(x.v) && isFinite(x.ts)) return { т: 'Последно: ' + x.v + ' °C · ' + кога(x.ts), празно: false };
+      if (x && typeof x.v === 'number' && isFinite(x.v) && isFinite(x.ts)) return { т: 'Последно: ' + String(x.v).replace('.', ',') + '° · ' + кога(x.ts), празно: false };   // 20.12 (G2.5): 38,4° като в другите карти
     }
     return { т: 'Запиши първото измерване', празно: true };
   }

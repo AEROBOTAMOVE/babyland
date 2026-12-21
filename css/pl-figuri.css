@@ -80,6 +80,10 @@ html body #roomOverlay .ro-panel.ro-rose   .pl-rhero-t::after { background-posit
 html body #roomOverlay .ro-panel.ro-cork   .pl-rhero-t::after { background-position: 100% 100%; }
 html[data-theme="dark"] body #roomOverlay .ro-panel .pl-rhero-t::after { box-shadow: 0 0 0 3px #fff, 0 0 0 5px rgba(255, 194, 214, .4), 0 8px 16px rgba(0, 0, 0, .35); }
 @media (prefers-reduced-motion: reduce) { html body #roomOverlay .ro-panel .pl-rhero-t::after { animation: none; } }
+/* 20.12 (обиколка G1.22): заглавието („С всяка седмица…“) влизаше под медальона — „седмица“ опираше в кръга (313 > 295 px).
+   Отдръпване на текста (padding/плаващ ъгъл) правеше заглавието на три реда → медальонът се качва 8 px нагоре и
+   8 px навън, кръгът му вече не стига първия ред. ПЪТ НАЗАД: махни реда. */
+html body #roomOverlay .ro-panel .pl-rhero-t::after { right: -26px; top: -34px; }
 
 /* 📚 новите листове за рафтовете на статиите (js/pl-statii.js: „t“ и „h“) — url-ът трябва да е в CSS файл */
 #roArticles .art-card.pl-sa-t::before, .pl-sa-medal.pl-sa-t { background-image: url(../img/art/statii-t.webp); }

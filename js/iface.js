@@ -34,7 +34,8 @@
       const w = (window.BL_PREG ? BL_PREG.седмица(new Date(л)) : Math.floor((Date.now() - new Date(л)) / 604800000));
       if (w < 1 || w > 45) return null;
       const дни = Math.ceil((new Date(л).getTime() + 280 * 86400000 - Date.now()) / 86400000);
-      return '🤰 ' + w + '-та седмица' + (дни > 0 ? ' · още ' + дни + ' съня' : ' · всеки момент 💜');
+      // 20.12 (обиколка G1.10): „27-та“ тук срещу „27-ма“ в картата на седмицата → една наставка (redna.js)
+      return '🤰 ' + (window.BL_REDNA ? BL_REDNA(w) : w + '-та') + ' седмица' + (дни > 0 ? ' · още ' + дни + ' съня' : ' · всеки момент 💜');
     }
     if (стая === 'Лабораторията') {
       const опити = (load('bl_lab', { list: [] }).list || []).filter(x => !x.closed);

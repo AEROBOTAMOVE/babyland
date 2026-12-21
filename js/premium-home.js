@@ -249,7 +249,13 @@
       if (e.target.closest('[data-pl="vse"]')) { if (window.BL_PL_GL20) BL_PL_GL20.стаите(); return; }
       if (e.target.closest('#plNapomni')) { if (window.BL_PL_GL20) BL_PL_GL20.напомни(); return; }
       const ст = e.target.closest('[data-room]');
-      if (ст) { отвори(ст.getAttribute('data-room')); return; }
+      if (ст) {
+        отвори(ст.getAttribute('data-room'));
+        // 20.12 (обиколка G0.18): „Виж всички ›“ в „Нашият ден“ водеше само до върха на стаята — сега до картата с всички записи
+        //   (същият път като „Виж всички“ в самата стая: pl-bebe.js иди(…, 'всички')). ПЪТ НАЗАД: махни следващия ред.
+        if (ст.classList.contains('pl-all') && ст.getAttribute('data-room') === 'Моето бебе') [900, 1900].forEach(function (мс) { setTimeout(function () { try { var р = document.getElementById('roRoom'); if (р && window.BL_PL_BEBE) BL_PL_BEBE.иди(р, 'всички', true); } catch (x) {} }, мс); });   // втори път: стаята се дорисува и връща нагоре
+        return;
+      }
       if (e.target.closest('[data-pl="add"]')) { добави(); return; }
       // 🔎 старият вход за търсене (#searchTrigger) стои в скритата секция „Деветте вълшебни стаи“ —
       //   хванато от проверителя на екрана „Търсене“. Оттук викаме СЪЩОТО търсене.
@@ -703,7 +709,10 @@
       var база = (gi + 1) * 100, видимиБр = 0, скритиБр = 0, първо = null, последно = null;
       var хедър = ин.querySelector(':scope > .pl-dg-hh[data-pl-dg="' + г.к + '"]');
       var още = ин.querySelector(':scope > .pl-dg-more[data-pl-dg="' + г.к + '"]');
-      var членове = поГрупи[gi].filter(function (м) { return !м.е.classList.contains('pl-np-vzeto'); });
+      // 20.12 (обиколка G0.9): месечнината вече стои горе (home2.js .big-mes) → „🎉 Днес … празнува“ (rooms2.js .td-cheer) не я повтаря;
+      //   остава само когато носи бележката за късия месец (<small>). ПЪТ НАЗАД: махни тези 3 реда и „pl-dg-dubl“ от филтъра.
+      if (gi === 0) { var мес = !!ин.querySelector(':scope > .big-mes'); [].forEach.call(ин.querySelectorAll(':scope > .td-cheer'), function (е) { var д = мес && !е.querySelector('small'); if (е.classList.contains('pl-dg-dubl') !== д) е.classList.toggle('pl-dg-dubl', д); }); }
+      var членове = поГрупи[gi].filter(function (м) { return !м.е.classList.contains('pl-np-vzeto') && !м.е.classList.contains('pl-dg-dubl'); });
       if (!членове.length) { if (хедър) хедър.remove(); if (още) още.remove(); return; }
       if (г.загл) {
         if (!хедър) {
@@ -784,6 +793,17 @@
     ['.faq', 'Питат ни често', 'кратки отговори'],
     ['#инсталирай', 'Добави ме на телефона', 'като приложение, без Google Play']
   ];
+  // 20.12 (обиколка G0.24): съседът на отворен ред беше отрязан (горе заоблен, долу прав) — между тях стоят скрити секции
+  //   (#помощничките, понякога #дневник), затова CSS „+ section.pl-svit-on“ (premium.css) не ги хваща. Тук се гледат само
+  //   ВИДИМИТЕ съседи: pl-svit-pon = отгоре е отворен ред, pl-svit-son = отдолу е отворен ред. ПЪТ НАЗАД: махни функцията и двата ѝ извиквания.
+  function краищата(редът) {
+    var видими = редът.filter(function (с) { return с.getClientRects().length; });
+    видими.forEach(function (с, i) {
+      var п = !!(видими[i - 1] && видими[i - 1].classList.contains('pl-svit-on')), н = !!(видими[i + 1] && видими[i + 1].classList.contains('pl-svit-on'));
+      if (с.classList.contains('pl-svit-pon') !== п) с.classList.toggle('pl-svit-pon', п);
+      if (с.classList.contains('pl-svit-son') !== н) с.classList.toggle('pl-svit-son', н);
+    });
+  }
   function прибериСтарите() {
     var main = document.querySelector('main'); if (!main) return false;
     var редът = [];
@@ -797,6 +817,7 @@
       б.addEventListener('click', function () {
         var отв = !с.classList.contains('pl-svit-on');
         с.classList.toggle('pl-svit-on', отв);
+        краищата(редът);   // 20.12 (G0.24)
         б.setAttribute('aria-expanded', String(отв));
         if (отв) [].forEach.call(с.querySelectorAll('.reveal'), function (е) { е.classList.add('shown'); });
       });
@@ -807,6 +828,7 @@
     if (!заглавие) { заглавие = document.createElement('h2'); заглавие.className = 'pl-oshte-h'; заглавие.textContent = 'Още за Бейби Ленд'; }
     if (заглавие.nextElementSibling !== редът[0]) main.insertBefore(заглавие, редът[0]);
     редът.forEach(function (с, i) { с.classList.toggle('pl-svit-1', i === 0); с.classList.toggle('pl-svit-z', i === редът.length - 1); });
+    краищата(редът);   // 20.12 (G0.24)
     return редът.length === СТАРИ.length;
   }
 

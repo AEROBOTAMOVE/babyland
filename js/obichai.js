@@ -146,13 +146,14 @@
     своя.appendChild(списък);
     const ред = el('div', 'jr-addrow');
     const вход = el('input'); вход.type = 'text'; вход.maxLength = 160;
-    вход.placeholder = 'напр. „У нас първата хапка е от бабината пита…“';
+    вход.placeholder = 'напр. „хапка от питата“';
     вход.setAttribute('aria-label', 'Запиши обичай на твоя род');
     вход.className = 'jr-word';
     const добави = el('button', 'jr-chip', '+ Запиши'); добави.type = 'button';
     function запиши() {
       const v = вход.value.trim();
-      if (!v) return;
+      // 20.12: празното поле вече казва какво чака (като „Какво се смени“), не мълчи
+      if (!v) { вход.focus(); вход.placeholder = 'Напиши обичая — пазя го аз 🌿'; if (window.BL_FX && BL_FX.buzz) BL_FX.buzz(8); return; }
       const д = load('bl_obichai_moi', []);
       // 🔴 26.08 (ИЗМЕРЕНО с пълна памет): полето се чистеше и при паднал
       //    запис — написаният обичай изчезваше без дума. ПЪТ НАЗАД: голото save.

@@ -26,10 +26,13 @@
     if (!т) return '';
     return [...т.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim();
   }
-  function емоджитоНа(карта) {
+  // 20.12 (обиколка G1.27): карта без медал („Тази седмица“, „Прегледът“…) показваше празен кръг с „•“ — като заместител.
+  //   Сега взима иконата на раздела си (⭐ Стаята, 📅 …). ПЪТ НАЗАД: махни „резерва“.
+  function емоджитоНа(карта, резерва) {
     const м = карта.querySelector('.jr-title .jr-medal');
-    return м ? м.textContent.trim() : '•';
+    return м ? м.textContent.trim() : (резерва || '•');
   }
+  const емоджиНаРаздел = име => (String(име).match(/^[^\p{L}\p{N}\s]+/u) || [''])[0];
 
   // ═══════════ панелът-карта ═══════════
   function отвориКарта(стая) {
@@ -48,7 +51,7 @@
         текуща = { име: дете.textContent.replace(/\d+$/, '').trim(), карти: [] };
       } else if (дете.classList.contains('jr-card')) {
         const име = иметоНа(дете);
-        if (име) текуща.карти.push({ име, е: емоджитоНа(дете), ключ: дете.dataset.blkey, ел: дете });
+        if (име) текуща.карти.push({ име, е: емоджитоНа(дете, емоджиНаРаздел(текуща.име)), ключ: дете.dataset.blkey, ел: дете });
       }
     });
     if (текуща.карти.length) групи.push(текуща);
@@ -60,7 +63,7 @@
         <div class="rm-head"><p class="rm-h">🧭 Картата на стаята</p>
           <span class="rm-count">${разгледани} от ${общо} разгледани</span>
           <button class="rm-x" type="button" aria-label="Затвори">✕</button></div>
-        <input class="jr-word rm-find" type="search" placeholder="🔍 Търси в стаята… (напр. „чанта“)">
+        <input class="jr-word rm-find" type="search" placeholder="🔍 Търси в стаята…">
         <div class="rm-scroll">${групи.map(g => `
           <p class="rm-g">${esc(g.име)}</p>
           <div class="rm-list">${g.карти.map(k => `

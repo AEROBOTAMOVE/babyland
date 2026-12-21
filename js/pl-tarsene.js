@@ -182,6 +182,13 @@
     кут.querySelectorAll('.sf-answer:not(.sf-sos)').forEach(а => атр(а, 'data-pl-ts-off', (тип === 'all' || избран === 'k:help') ? null : ''));
     const водещ = кут.querySelector('.sf-found');
     if (водещ) атр(водещ, 'data-pl-ts-off', избран === 'k:help' ? '' : null);
+    // 20.12 (обиколка G0.19): при филтър отговорът е скрит → „И ето какво ОЩЕ намерих“ няма към какво „още“.
+    //   Първоначалният текст (search.js) се пази и се връща при „Всичко“. Пише се само при разлика.
+    if (водещ) {
+      if (!водещ.hasAttribute('data-pl-ts-t')) водещ.setAttribute('data-pl-ts-t', водещ.textContent);
+      const т = тип === 'all' ? водещ.getAttribute('data-pl-ts-t') : 'Ето какво намерих за теб:';
+      if (водещ.textContent !== т) водещ.textContent = т;
+    }
   }
 
   // ── подсказката в полето ──
@@ -242,6 +249,9 @@
     емоджита(кут);   // 21.10 — ПЪТ НАЗАД: махни този ред
     скорошни(кут, вход);
     филтри(лента, кут);
+    // 20.12 (G0.20): написано поле → сцената се сгъва (css/pl-tarsene.css „pl-ts-pisane“); само при разлика
+    const пише = !!(вход.value || '').trim();
+    if (ов.classList.contains('pl-ts-pisane') !== пише) ов.classList.toggle('pl-ts-pisane', пише);
   }
 
   function скелет() {

@@ -50,8 +50,8 @@
     { id: 'paracet', ime: 'Парацетамол', emo: '💊', h: 6, max: 4, lek: true, pod: '' },
     { id: 'temp', ime: 'Мерих температура', emo: '🌡️', h: 0, max: 0 },
     { id: 'hrana', ime: 'Хранене', emo: '🍼', h: 0, max: 0 },
-    { id: 'aki', ime: 'Аки', emo: '💩', h: 0, max: 0 },
-    { id: 'drugo', ime: 'Друго лекарство', emo: '🧴', h: 0, max: 0, lek: true },
+    { id: 'aki', ime: 'Изхождане', emo: '💩', h: 0, max: 0 },
+    { id: 'drugo', ime: 'Друго лекарство', emo: '💊', h: 0, max: 0, lek: true },   // 20.12: 🧴 ставаше ваничката за къпане
   ];
   const наИме = {}; РЕДОВЕ.forEach(р => { наИме[р.id] = р; });
 
@@ -287,7 +287,10 @@
       const л1б = el('span', 'ch-lab', 'ч');
       const л2 = el('label', 'ch-lab', '· най-много'); const и2 = el('input', 'ch-num'); и2.type = 'text'; и2.inputMode = 'numeric'; и2.maxLength = 2; и2.setAttribute('aria-label', 'Най-много дози за 24 часа');
       const л2б = el('span', 'ch-lab', 'дози / 24 ч');
-      р1.appendChild(л1); р1.appendChild(и1); р1.appendChild(л1б); р1.appendChild(л2); р1.appendChild(и2); р1.appendChild(л2б);
+      р1.appendChild(л1); р1.appendChild(и1); р1.appendChild(л1б);
+      // 20.12 (обиколка G2.28): „дози / 24 ч“ падаше сам на нов ред → втората половина се пренася цялата
+      const гр2 = el('span', 'ch-set-grp'); гр2.style.cssText = 'display:inline-flex;align-items:center;gap:6px;white-space:nowrap';
+      гр2.appendChild(л2); гр2.appendChild(и2); гр2.appendChild(л2б); р1.appendChild(гр2);
       настр.appendChild(р1);
       const бел = el('p', 'ch-set-warn'); настр.appendChild(бел);
       const потв = el('button', 'ch-cancel', 'Така е на кутията'); потв.type = 'button'; потв.style.minHeight = '44px'; потв.style.marginTop = '8px';   // тих бутон: мама първо гледа кутията
@@ -328,13 +331,13 @@
     function опресни() {
       const вс = load(КЛЮЧ(), {}); const з = запис(вс, р.id); const сега = Date.now();
       if (!з.t) {
-        кога.textContent = '—';
-        кога.classList.remove('ch-warn', 'ch-soon');
+        кога.textContent = 'още не';   // 20.12 (G2.27): „—“ се четеше като „минус/махни“
+        кога.classList.remove('ch-warn', 'ch-soon'); кога.classList.add('ch-prazno');
         под.innerHTML = '<span class="ch-tih">Още нищо. Натисни, щом стане.</span>';
         return;
       }
       const мин = сега - з.t;
-      кога.textContent = предиДумите(мин);
+      кога.textContent = предиДумите(мин); кога.classList.remove('ch-prazno');
       кога.title = 'в ' + часДумите(з.t) + ' — докосни, за да поправиш';
       кога.classList.remove('ch-warn', 'ch-soon');
       const н = настройка(р);
@@ -383,6 +386,7 @@
       б.addEventListener('click', () => {
         clearTimeout(таймерВ); върни.hidden = true; if (град) град.hidden = true;
         if (!махниДоза(р.id, t)) { под.innerHTML = '<span class="ch-red">😕 Не успях да го махна — пробвай пак.</span>'; return; }
+        if (настр && !настр.hidden) { настр.hidden = true; if (ред._опресниНастр) ред._опресниНастр(); }   // 20.12 (G2.28): записът го няма → и числата се прибират
         fx().buzz(8); опресни();
       });
       рВ.appendChild(б); върни.appendChild(рВ); върни.hidden = false;
@@ -535,7 +539,9 @@
       const вкл = load('bl_chas_napomni', false) === true;
       нБ.textContent = вкл ? '🔔 Тихо напомняне: включено' : '🔕 Тихо напомняне: изключено';
       нБ.setAttribute('aria-pressed', String(вкл));
-      нК.textContent = каз || 'Когато минат ТВОИТЕ часове от кутията (само ако си ги записала), телефонът ти казва тихо. Работи, докато приложението е отворено или скоро ползвано — не е будилник.';
+      // 20.12 (G0.15): без главни букви като викане — „твоите“ е получер
+      if (каз) нК.textContent = каз;
+      else нК.innerHTML = 'Когато минат <strong>твоите</strong> часове от кутията (само ако си ги записала), телефонът ти казва тихо. Работи, докато приложението е отворено или скоро ползвано — не е будилник.';
     };
     нБ.addEventListener('click', () => {
       if (load('bl_chas_napomni', false) === true) { save('bl_chas_napomni', false); нарисувайН(); return; }

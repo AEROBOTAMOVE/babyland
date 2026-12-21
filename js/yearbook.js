@@ -157,7 +157,7 @@
     if (stats.length) {
       html += `<div class="yb-page"><h2>🔢 Числата на любовта</h2><div class="yb-stats">` +
         stats.map(([e, n, lbl]) => `<div class="yb-stat"><span class="yb-se">${e}</span><strong>${n}</strong><span>${lbl}</span></div>`).join('') + `</div>` +
-        (gLast ? `<p class="pr-note">Последно мерене: ${gLast.w} кг на ${gLast.m} м. (${gLast.p}-и персентил, ${gLast.d})</p>` : '') + `</div>`;
+        (gLast ? `<p class="pr-note">Последно мерене: ${gLast.w} кг на ${gLast.m} м. (${gLast.p}-и перцентил, ${gLast.d})</p>` : '') + `</div>`;
     }
 
     // редовете на мама
@@ -184,7 +184,7 @@
     const тайни = !!String(load('bl_wm_secret', '') || '').trim();
     const жКомплимент = load('bl_wm_compl', []).slice(-1)[0];
     if (жСтат.length || тайни || жКомплимент) {
-      html += `<div class="yb-page"><h2>🌸 Годината на ЖЕНАТА</h2>
+      html += `<div class="yb-page"><h2>🌸 Годината на жената</h2>
         <p class="pr-note">Не мама. Не съпруга. Просто ти — годината, в която не се изгуби напълно.</p>` +
         (жСтат.length ? `<div class="yb-stats">${жСтат.map(([e, n, lbl]) => `<div class="yb-stat"><span class="yb-se">${e}</span><strong>${n}</strong><span>${esc(lbl)}</span></div>`).join('')}</div>` : '') +
         (жКомплимент ? `<p class="yb-line">„${esc(жКомплимент.t)}“<span class="yb-ld">— ${esc(жКомплимент.w || 'някой, който те гледаше')}</span></p>` : '') +

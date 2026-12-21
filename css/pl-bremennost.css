@@ -683,3 +683,7 @@ html[data-theme="dark"] body #roomOverlay .ro-panel.ro-peach #roRoom textarea.jr
   background-image: repeating-linear-gradient(180deg, rgba(255, 255, 255, 0) 0 26px, rgba(255, 255, 255, .07) 26px 27px) !important;
 }
 /* край 20.10 */
+/* 20.12 (обиколка G1.16): Ехо-албумът — празният текст стоеше в една клетка на решетката (.ec-grid, 110 px) и
+   оставяше дясната половина празна; бутонът-label „Добави ехо-снимка“ беше залепен вляво. ПЪТ НАЗАД: махни двата реда. */
+html body #roomOverlay #roRoom .ec-grid > p.jr-privacy { grid-column: 1 / -1; text-align: center; max-width: none; }
+html body #roomOverlay #roRoom .jr-card:has(.ec-grid) label.jr-btn { display: flex; align-items: center; justify-content: center; }

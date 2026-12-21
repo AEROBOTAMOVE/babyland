@@ -289,7 +289,7 @@
     function draw() {
       const cut = Date.now() - 7 * 86400000;
       const items = []
-        .concat(load('bl_temps', []).filter(x => x.ts > cut).map(x => ({ ts: x.ts, e: '🌡️', t: x.v + '°', hot: x.v >= 38 })))
+        .concat(load('bl_temps', []).filter(x => x.ts > cut).map(x => ({ ts: x.ts, e: '🌡️', t: String(x.v).replace('.', ',') + '°', hot: x.v >= 38 })))   // 20.12 (G2.5): 38,4°
         .concat(load('bl_meds', []).filter(x => x.ts > cut).map((window.BL_MEDS_IME || (x => x))).map(x => ({ ts: x.ts, e: '💊', t: x.n })))
         // 25.11 (одит G-02): дозите от „⏳ Преди колко време?“ — мама, натискала на Начало, вече не носи празна линия
         .concat((typeof window.BL_LEK_DOZI === 'function' ? window.BL_LEK_DOZI(cut) : []).map(x => ({ ts: x.ts, e: '💊', t: x.n })))
@@ -314,7 +314,7 @@
     c.appendChild(box);
     // секционирането пренарежда картите → „Бележка за прегледа" вече е ПОД тази
     // (в „🩺 За лекаря"), не над нея (одит-флот П23, проход 2 №18)
-    c.appendChild(el('p', 'jr-privacy', 'Печатният вариант е в „Бележка за прегледа“ по-долу.'));
+    c.appendChild(el('p', 'jr-privacy', 'Печатният вариант е в „Бележка за прегледа“ по‑долу.' /* 20.12 (G2.17): неделимо тире */));
     return c;
   }
 
@@ -382,12 +382,18 @@
       горе.innerHTML = нейни.map(x => '<p class="cs-note">💊 <strong>' + esc(x.ime) + '</strong>: ' + (сега < x.следв
         ? 'следващата най-рано в <strong>' + чч(x.следв) + '</strong> <span class="jr-sub">(по твоята бележка: на ' + x.h + ' ч)</span>'
         : 'твоите ' + x.h + ' ч минаха в ' + чч(x.следв) + '') + '</p>').join('')
-        + (други.length ? '<p class="jr-privacy">Запиши числата от кутията в „⏳ Преди колко време?“ (⚙) — тогава тук ще стои кога е следващата.</p>' : '');
-      лента.innerHTML = (пел ? '<p class="jr-privacy">💧 Пелени днес: ' + пел.мокри + ' мокри · ' + пел.каки + ' каки <span class="jr-sub">(броят се за деня, без часове)</span></p>' : '')
+        // 20.12 (обиколка G2.6): часовникът е на Начало, не в стаята — изречението вече е и бутон дотам (като search.js отидиДоКарта)
+        + (други.length ? '<p class="jr-privacy">Запиши числата от кутията в „Преди колко време?“ на Начало (бутонът „Числата от кутията“) — тогава тук ще стои кога е следващата.</p><button type="button" class="jr-chip nk-chas">Отвори „Преди колко време?“ на Начало ›</button>' : '');
+      лента.innerHTML = (пел ? '<p class="jr-privacy">💧 Пелени днес: ' + пел.мокри + ' мокри · ' + пел.каки + ' с изхождане <span class="jr-sub">(броят се за деня, без часове)</span></p>' : '')
         + (ред.length ? ред.slice(0, 40).map(x => '<div class="ep-row' + (x.hot ? ' hot' : '') + '"><span class="ep-e">' + x.e + '</span><span class="ep-t">' + esc(x.t) + '</span><span class="ep-d">' + чч(x.ts) + '</span></div>').join('')
-          : '<p class="jr-privacy">Последните 24 часа са празни. Каквото отбележиш — доза, градуси, хранене — идва тук само.</p>');
+          : '<p class="jr-privacy">Последните 24 часа са празни. Каквото отбележиш — доза, градуси, хранене — ще се появи тук от само себе си.</p>' /* 20.12 (G2.18) */);
       покажи.disabled = !ред.length && !пел;
     }
+    горе.addEventListener('click', e => {   // 20.12 (G2.6): затваря стаята и отива при часовника на Начало
+      if (!e.target.closest || !e.target.closest('.nk-chas')) return;
+      try { if (window.MamaHelper) MamaHelper.close(); } catch (er) {}
+      setTimeout(() => { const к = document.querySelector('#todaySection .ch-card'); if (к) { к.scrollIntoView({ behavior: 'auto', block: 'start' }); к.classList.add('pb-flash'); setTimeout(() => к.classList.remove('pb-flash'), 1700); } }, 120);
+    });
     function текст() {
       const { д, ред, пел, следв } = събери(); const име = две() ? Ч().имеДете(д) : (getBaby().name || '');
       const редове = ред.slice().reverse().map(x => new Date(x.ts).toLocaleString('bg-BG', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' — ' + x.e + ' ' + x.t);
@@ -396,14 +402,14 @@
     покажи.addEventListener('click', () => {
       const т = текст(); if (!т.ред.length && !т.пел) return;
       const тяло = (т.име ? '<p><strong>' + esc(т.име) + '</strong></p>' : '')
-        + (т.пел ? '<p>Пелени днес: ' + т.пел.мокри + ' мокри · ' + т.пел.каки + ' каки</p>' : '')
+        + (т.пел ? '<p>Пелени днес: ' + т.пел.мокри + ' мокри · ' + т.пел.каки + ' с изхождане</p>' : '')
         + '<ul class="pr-list">' + т.редове.map(р => '<li>' + esc(р) + '</li>').join('') + '</ul>'
         + '<p><small>Записано от мама в Бейби Ленд: какво и кога. Дозите са по лекар/кутия; тук няма препоръки.</small></p>';
       if (window.BL_EXPR && BL_EXPR.printOverlay) BL_EXPR.printOverlay('Последните 24 часа', тяло);
       else { каз.textContent = 'Печатът не е зареден — пробвай „📤 Сподели“.'; каз.hidden = false; }
     });
     сподели.addEventListener('click', async () => {
-      const т = текст(); const тх = 'Последните 24 часа' + (т.име ? ' · ' + т.име : '') + '\n' + (т.пел ? 'Пелени днес: ' + т.пел.мокри + ' мокри · ' + т.пел.каки + ' каки\n' : '') + т.редове.join('\n');
+      const т = текст(); const тх = 'Последните 24 часа' + (т.име ? ' · ' + т.име : '') + '\n' + (т.пел ? 'Пелени днес: ' + т.пел.мокри + ' мокри · ' + т.пел.каки + ' с изхождане\n' : '') + т.редове.join('\n');
       каз.hidden = false;
       try {
         if (navigator.share) { await navigator.share({ title: 'Последните 24 часа', text: тх }); каз.textContent = '✔ Споделено.'; return; }
@@ -476,7 +482,7 @@
       return c;
     }
     // предпопълване от Реката: миговете на този месец (събрани по-горе)
-    const seed = мигове.length ? 'Този месец: ' + мигове.map(m => m.txt).join(' · ') + '.\n\n' : '';
+    const seed = мигове.length ? 'Този месец — ' + мигове.map(m => String(m.txt).replace(/:\s*/, ' ')).join(' · ') + '.\n\n' : '';   // 20.12 (G3.26): без двете двоеточия
     const ta = el('textarea', 'jr-paper'); ta.rows = 5;
     // 🔴 25.08: писмото за месеца е петредово поле БЕЗ чернова — най-дългият
     //    текст в стаята изчезваше при излизане. Черновата бие предпопълването:

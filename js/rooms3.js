@@ -154,8 +154,10 @@
         const key = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
         if (cks[key]) pts.push({ d, m: cks[key].m, e: cks[key].e || 50, key, w: cks[key].w || '' });
       }
-      let svg = `<svg viewBox="0 0 320 170" class="cs-svg" role="img" aria-label="Съзвездие на настроенията">`;
-      svg += `<rect x="0" y="0" width="320" height="170" rx="16" class="cs-sky"/>`;
+      // 20.12 (обиколка G3.12): празното небе беше 170 px тъмен правоъгълник без следващ ход — докато няма звезди, е ниско
+      const Н = pts.length ? 170 : 90;
+      let svg = `<svg viewBox="0 0 320 ${Н}" class="cs-svg" role="img" aria-label="Съзвездие на настроенията">`;
+      svg += `<rect x="0" y="0" width="320" height="${Н}" rx="16" class="cs-sky"/>`;
       // фонови звездички
       for (let i = 0; i < 26; i++) svg += `<circle cx="${(i * 137) % 320}" cy="${(i * 61) % 170}" r="0.8" class="cs-dust"/>`;
       const P = pts.map(p => ({ x: 14 + (p.d - 1) / (days - 1) * 292, y: seedY(p.key), ...p }));
@@ -173,7 +175,8 @@
           //    „1 звезди този месец“ — първото изречение, което мама вижда
           //    след като си е отделила време, беше сгрешено.
           ? `<p class="cs-note">${pts.length} ${pts.length === 1 ? 'звезда' : 'звезди'} този месец. ${pts.length >= days - 2 ? 'Цяло небе! ✨' : 'Всяка минутка пали нова. ✨'}</p>`
-          : '<p class="jr-privacy">Тук ще растат звездите ти. Първата е на една минутка разстояние. ✨</p>');
+          : '<p class="jr-privacy">Всяко „Как си днес?“ пали звезда. Първата е на 30 секунди разстояние. ✨</p><button type="button" class="jr-chip cs-go">💜 Как си днес?</button>');
+      { const бк = box.querySelector('.cs-go'); if (бк) бк.addEventListener('click', () => { const к = [...document.querySelectorAll('#roRoom .jr-card')].find(x => /Как си днес/.test((x.querySelector('.jr-title') || {}).textContent || '')); if (к) к.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); }   // 20.12 (G3.12): ясният следващ ход
       // проход 4: звездите тап-достъпни на телефон (title е само desktop hover) —
       // тап отваря малко балонче с деня, личицето и думата, която е записала.
       // 👆 12.08 (мерено): прозрачните кръгчета .cs-hit излизаха 15.2×15.4 px.
@@ -503,8 +506,11 @@
     let data = load('bl_pregsym', {});
     const cur = new Set(data[w] || []);
     const grid = el('div', 'jr-quick sy-grid');
+    // 20.12 (обиколка G1.30): „апетит-чудо“ звучеше неясно → на екрана „силен апетит“. Записаната стойност
+    //   (bl_pregsym) остава старата, за да не изчезнат вече отбелязаните седмици. ПЪТ НАЗАД: показ = s => s.
+    const показ = s => String(s).replace('апетит-чудо', 'силен апетит');
     SYMPTOMS.forEach(s => {
-      const b = el('button', 'jr-chip' + (cur.has(s) ? ' on' : ''), s); b.type = 'button';
+      const b = el('button', 'jr-chip' + (cur.has(s) ? ' on' : ''), показ(s)); b.type = 'button';
       b.addEventListener('click', () => {
         // 🔴 25.08 (същият клас като плана за раждане): чипът светваше „on“ и
         //    при паднал запис. Мама отбелязва симптомите за прегледа, връща се
@@ -523,7 +529,7 @@
     const hist = Object.keys(data).map(Number).sort((a, b) => b - a).filter(x => x !== w && data[x].length).slice(0, 3);
     if (hist.length) {
       const h = el('div', 'sy-hist');
-      hist.forEach(hw => h.appendChild(el('p', 'sy-hrow', `<strong>седм. ${hw}:</strong> ${data[hw].join(' · ')}`)));
+      hist.forEach(hw => h.appendChild(el('p', 'sy-hrow', `<strong>седм. ${hw}:</strong> ${data[hw].map(показ).join(' · ')}`)));
       c.appendChild(h);
     }
     return c;
@@ -1093,7 +1099,7 @@
 
   // 📅 Меню-планер за седмицата
   function menuCard() {
-    const c = card('Меню за седмицата 📅 <span class="jr-sub">докосни ден — избери от опитаното</span>');
+    const c = card('Меню за седмицата 📅 <span class="jr-sub">цялата седмица наведнъж — същото като „Нашето меню“ горе</span>');   // 20.12 (G2.25)
     // 🔴 11.08 капанът на снимката (виж dayPhotoCard горе)
     let menu = load('bl_menu', {});
     // 05.08 (одит г06, №173): изборът се смяташе ВЕДНЪЖ, при строежа на картата.
@@ -1149,6 +1155,7 @@
     // храните“ е в кътче „🍓 Храните“, което стои ПОД „🥄 Днес на масата“
     // (order4.js:31-36 + keepOrder) — значи по-долу, не горе.
     const подсказка = el('p', 'jr-privacy', 'Докосни ден и напиши какво планираш. Опитаните храни от „Календар на храните“ се появяват тук за избор.');
+    подсказка.style.marginTop = '12px';   // 20.12 (G2.25): беше залепена за клетките
     function pick(key, cell) {
       picker.hidden = false;
       picker.innerHTML = '';
@@ -1263,7 +1270,7 @@
     // за да не хвали чатът цветовете от миналата седмица в понеделник сутрин.
     if (data.week !== mon) { data.week = mon; data.cols = []; save('bl_rainbow', data); }
     const box = el('div', 'rb-box');
-    const row = el('div', 'jr-quick');
+    const row = el('div', 'jr-quick rb-row');   // 20.12 (G2.22): шестте цвята на един ред (css/pl-hranene.css)
     // рисуваме SVG-то ВЕДНЪЖ; тапът обновява само своята дъга → тя се чертае,
     // а не всички да мигат наново (pathLength=1 нормализира дължината за всеки радиус)
     let svg = `<svg viewBox="0 0 200 105" class="rb-svg">`;
@@ -1405,21 +1412,44 @@
     // (rooms2) в същата сесия се претрива при добавяне тук (stale-array).
     let items = load('bl_temps', []);
     const row = el('div', 'jr-addrow');
-    const inp = el('input', 'jr-word'); inp.type = 'number'; inp.step = '0.1'; inp.placeholder = '37.2…';
+    // 20.12 (обиколка G2.5): десетичната е запетая — „37,2“, както подсказва и часовникът. Полето е текстово с
+    //   цифрова клавиатура: type=number на английски телефон не приема запетая. ПЪТ НАЗАД: type = 'number', step 0.1.
+    const inp = el('input', 'jr-word'); inp.type = 'text'; inp.inputMode = 'decimal'; inp.maxLength = 5; inp.placeholder = '37,2…';
     inp.setAttribute('aria-label', 'Температура в градуси');
+    const гр = v => String(v).replace('.', ',') + '°';   // 20.12 (G2.5): 38,4°
     const add = el('button', 'jr-chip', '+ Запиши'); add.type = 'button';
     row.appendChild(inp); row.appendChild(add);
     const box = el('div', 'tp-box');
+    // 20.12 (обиколка G2.3): сбърканото мерене (34,8 вместо 38,4) оставаше в графиката и в „Болничният епизод“ —
+    //   10 s след запис стои „↺ Върни“, както в часовника (chasovnik.js покажиВърни). ПЪТ НАЗАД: махни върниТ и покажиВърниТ.
+    const върниТ = el('div', 'jr-quick tp-undo'); върниТ.hidden = true; върниТ.setAttribute('aria-live', 'polite');
+    let таймерТ = null;
+    function покажиВърниТ(з) {
+      const час = new Date(з.ts).toLocaleTimeString('bg-BG', { hour: '2-digit', minute: '2-digit' });
+      върниТ.innerHTML = '';
+      const б = el('button', 'jr-chip', '↺ Върни (махни ' + гр(з.v) + ' от ' + час + ')'); б.type = 'button';
+      б.addEventListener('click', () => {
+        clearTimeout(таймерТ); върниТ.hidden = true;
+        items = load('bl_temps', []);
+        const i = items.findIndex(x => x && x.ts === з.ts && x.v === з.v);
+        if (i > -1) { items.splice(i, 1); save('bl_temps', items); }
+        draw(); fx().buzz(8);
+        try { if (typeof window.BL_EPISODE_REDRAW === 'function') window.BL_EPISODE_REDRAW(); } catch (e) {}
+      });
+      върниТ.appendChild(б); върниТ.hidden = false;
+      clearTimeout(таймерТ); таймерТ = setTimeout(() => { върниТ.hidden = true; }, 10000);
+    }
     add.addEventListener('click', () => {
-      const v = parseFloat(inp.value);
-      if (isNaN(v) || v < 34 || v > 43) { hint(row, 'Въведи в градуси (напр. 37.2).'); return; }
+      const v = parseFloat(String(inp.value || '').replace(',', '.'));
+      if (isNaN(v) || v < 34 || v > 43) { hint(row, 'Въведи в градуси (напр. 37,2).'); return; }
       clearHint(row);
       items = load('bl_temps', []);
-      items.push({ v, ts: Date.now() });
+      const нов = { v, ts: Date.now() };
+      items.push(нов);
       // 🔴 25.08: температурата се мери, за да се покаже на лекаря. Тихо паднал
       //    запис + изчистено поле = дупка точно в дните на болестта.
       if (!save('bl_temps', items.slice(-80))) return;
-      inp.value = ''; fx().buzz(10); draw();
+      inp.value = ''; fx().buzz(10); draw(); покажиВърниТ(нов);
     });
     function draw() {
       const last = items.filter(x => Date.now() - x.ts < 7 * 86400000).slice(-20);
@@ -1429,12 +1459,12 @@
       let svg = `<svg viewBox="0 0 320 106" class="pw-svg">`;
       svg += `<line x1="14" y1="${Y(38)}" x2="306" y2="${Y(38)}" class="tp-38"/><text x="308" y="${Y(38) + 3}" class="tp-lbl">38°</text>`;
       svg += `<polyline points="${last.map((p, i) => X(i) + ',' + Y(p.v)).join(' ')}" class="tp-line"/>`;
-      last.forEach((p, i) => { svg += `<circle cx="${X(i)}" cy="${Y(p.v)}" r="3" class="${p.v >= 38 ? 'tp-hot' : 'pw-dot'}"><title>${p.v}° · ${new Date(p.ts).toLocaleString('bg-BG')}</title></circle>`; });
+      last.forEach((p, i) => { svg += `<circle cx="${X(i)}" cy="${Y(p.v)}" r="3" class="${p.v >= 38 ? 'tp-hot' : 'pw-dot'}"><title>${гр(p.v)} · ${new Date(p.ts).toLocaleString('bg-BG')}</title></circle>`; });
       svg += `</svg>`;
       const lastV = last[last.length - 1];
-      box.innerHTML = svg + `<p class="cs-note">Последно: <strong>${lastV.v}°</strong> (${new Date(lastV.ts).toLocaleTimeString('bg-BG', { hour: '2-digit', minute: '2-digit' })}). ${lastV.v >= 38 ? 'Виж „Температурен ориентир“ точно над тази карта — и при съмнение, лекар. 💚' : 'Спокойни градуси. 💚'}</p>`;
+      box.innerHTML = svg + `<p class="cs-note">Последно: <strong>${гр(lastV.v)}</strong> (${new Date(lastV.ts).toLocaleTimeString('bg-BG', { hour: '2-digit', minute: '2-digit' })}). ${lastV.v >= 38 ? 'Виж „Температурен ориентир“ точно над тази карта — и при съмнение, лекар. 💚' : 'Спокойни градуси. 💚'}</p>`;
     }
-    c.appendChild(row); c.appendChild(box); draw();
+    c.appendChild(row); c.appendChild(върниТ); c.appendChild(box); draw();
     // 11.08: „Температурен ориентир“ (rooms2) пише в СЪЩИЯ bl_temps и казва
     // „✔ Записано — посоката е в дневника“, а дневникът точно под него оставаше
     // с „Записвай при мерене…“ до презареждане — изглеждаше все едно не се е
@@ -1454,6 +1484,43 @@
     addRow.appendChild(inp); addRow.appendChild(add);
     const quick = el('div', 'jr-quick');
     const list = el('div', 'nt-list');
+    // 20.12 (обиколка G2.4): „↻ …“ записваше доза с едно докосване, без въпрос и без „↺ Върни“ — двойно докосване
+    //   в 3 през нощта = две дози. Като часовника (chasovnik.js ДВОЙНО_MS): второ докосване до 60 s пита
+    //   „Още една доза ли е?“; след всеки запис 10 s „↺ Върни“. ПЪТ НАЗАД: махни пакМ/покажиВърниМ/запишиЛек.
+    const пакМ = el('div', 'jr-quick md-pak'); пакМ.hidden = true; пакМ.setAttribute('aria-live', 'polite');
+    let таймерМ = null;
+    const ччМ = t => new Date(t).toLocaleTimeString('bg-BG', { hour: '2-digit', minute: '2-digit' });
+    function покажиВърниМ(з) {
+      пакМ.innerHTML = '';
+      const б = el('button', 'jr-chip', '↺ Върни (махни „' + esc(з.n) + '“ от ' + ччМ(з.ts) + ')'); б.type = 'button';
+      б.addEventListener('click', () => {
+        clearTimeout(таймерМ); пакМ.hidden = true;
+        items = load('bl_meds', []); const i = items.findIndex(x => x && x.ts === з.ts && x.n === з.n);
+        if (i > -1) { items.splice(i, 1); save('bl_meds', items); }
+        draw(); fx().buzz(8);
+      });
+      пакМ.appendChild(б); пакМ.hidden = false;
+      clearTimeout(таймерМ); таймерМ = setTimeout(() => { пакМ.hidden = true; }, 10000);
+    }
+    function запишиЛек(n) {
+      items = load('bl_meds', []); const з = сДете({ n, ts: Date.now() });
+      items.push(з); items = items.slice(-60);
+      if (!save('bl_meds', items)) return false;
+      draw(); fx().buzz(10); покажиВърниМ(з); return true;
+    }
+    function пакСега(n) {
+      const пред = load('bl_meds', []).filter(x => x && x.n === n && заДете(x)).reduce((м, x) => Math.max(м, +x.ts || 0), 0);
+      const мин = Date.now() - пред;
+      if (!пред || мин < 0 || мин >= 60000) { запишиЛек(n); return; }
+      clearTimeout(таймерМ); пакМ.innerHTML = '';
+      пакМ.appendChild(el('p', 'jr-hint', '„' + esc(n) + '“ е записано преди ' + Math.max(1, Math.round(мин / 1000)) + ' сек. Още една доза ли е?'));
+      const да = el('button', 'jr-chip', 'Да, още една доза'); да.type = 'button';
+      const не = el('button', 'jr-chip', 'Не, същото е'); не.type = 'button';
+      да.addEventListener('click', () => { пакМ.hidden = true; запишиЛек(n); });
+      не.addEventListener('click', () => { пакМ.hidden = true; });
+      пакМ.appendChild(да); пакМ.appendChild(не); пакМ.hidden = false;
+      try { не.focus({ preventScroll: true }); } catch (e) {}
+    }
     // 🍼🍼 25.11 (вълна 3, решение на собственика): при второ дете дневникът е по дете — същото „активно дете“ като
     //    „⏳ Преди колко време?“ (bl_chas_dete). Старите записи (без поле dete) са на първото; новите за второто носят dete:2.
     //    ПЪТ НАЗАД: без второ дете всичко е както преди; полето dete другите четци го пренебрегват.
@@ -1467,12 +1534,13 @@
       if (!v) { nudge(addRow, 'Напиши какво е дадено (както го е казал лекарят). 💚', inp); return; }
       clearHint(addRow);
       items = load('bl_meds', []);   // пресен прочит ПРЕДИ записа
-      items.push(сДете({ n: v, ts: Date.now() })); items = items.slice(-60);
+      const нов = сДете({ n: v, ts: Date.now() });
+      items.push(нов); items = items.slice(-60);
       // 🔴 25.08: дневникът на даденото пази мама от двойна доза при уморена
       //    глава. „✔ Записано“ без запис е точно грешката, която той предотвратява.
       if (!save('bl_meds', items)) return;
       inp.value = ''; draw(); fx().buzz(10);
-      tick(add, '✔ Записано');
+      tick(add, '✔ Записано'); покажиВърниМ(нов);   // 20.12 (G2.4)
     };
     add.addEventListener('click', добавиЛек);
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); добавиЛек(); } });
@@ -1482,8 +1550,8 @@
       if (две()) [1, 2].forEach(д => { const б = el('button', 'jr-chip' + (д === дт() ? ' on' : ''), esc(Ч().имеДете(д))); б.type = 'button'; б.setAttribute('aria-pressed', String(д === дт())); б.addEventListener('click', () => { save('bl_chas_dete', д); draw(); }); децаРед.appendChild(б); });
       quick.innerHTML = '';
       [...new Set(items.filter(заДете).slice(-10).map(x => x.n))].slice(0, 3).forEach(n => {
-        const b = el('button', 'jr-chip', '↻ ' + esc(n)); b.type = 'button';
-        b.addEventListener('click', () => { items = load('bl_meds', []); items.push(сДете({ n, ts: Date.now() })); items = items.slice(-60); save('bl_meds', items); draw(); fx().buzz(10); });
+        const b = el('button', 'jr-chip', '↻ Пак сега: ' + esc(n)); b.type = 'button';   // 20.12 (G2.4): казва какво прави
+        b.addEventListener('click', () => пакСега(n));
         quick.appendChild(b);
       });
       // 💊 25.11 (одит G-02): дозите, отбелязани в „⏳ Преди колко време?“ (bl_chas), вече стоят и тук —
@@ -1494,7 +1562,7 @@
       list.innerHTML = всички.length ? '' : '<p class="jr-privacy">Тук не даваме дози. Записваш какво е дадено по лекарско предписание, за да не се объркаш с уморена глава. 💚</p>';
       всички.slice(-8).reverse().forEach(it => {
         const row = el('div', 'nt-row');
-        row.innerHTML = `<div class="nt-txt">💊 ${esc(it.n)}${it.отЧасовника ? ' <span class="jr-sub">· от „Преди колко време?“</span>' : ''}</div><div class="nt-meta"><span>${new Date(it.ts).toLocaleString('bg-BG')}</span><button class="nt-del" type="button" aria-label="Махни записа „${esc(it.n)}“">🗑</button></div>`;
+        row.innerHTML = `<div class="nt-txt">💊 ${esc(it.n)}${it.отЧасовника ? ' <span class="jr-sub">· от „Преди колко време?“</span>' : ''}</div><div class="nt-meta"><span>${new Date(it.ts).toLocaleString('bg-BG', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) /* 20.12 (G2.20): „20.12, 16:39“ като в „Болничният епизод“ */}</span><button class="nt-del" type="button" aria-label="Махни записа „${esc(it.n)}“">🗑</button></div>`;
         row.querySelector('.nt-del').addEventListener('click', () => {
           if (it.отЧасовника) { if (window.BL_CHAS && BL_CHAS.махниДоза) BL_CHAS.махниДоза(it.id, it.ts, it.дете); draw(); return; }
           items = load('bl_meds', []); const i = items.findIndex(x => x && x.ts === it.ts && x.n === it.n); if (i > -1) items.splice(i, 1); save('bl_meds', items); draw();
@@ -1502,7 +1570,7 @@
         list.appendChild(цели(row));
       });
     }
-    c.appendChild(децаРед); c.appendChild(addRow); c.appendChild(quick); c.appendChild(list); draw();
+    c.appendChild(децаРед); c.appendChild(addRow); c.appendChild(quick); c.appendChild(пакМ); c.appendChild(list); draw();
     return c;
   }
 
@@ -1519,7 +1587,7 @@
   window.BL_ZA_PREGLEDA_SLIVA = true;
   function visitNoteCard(root) {
     const слята = window.BL_ZA_PREGLEDA_VKL !== false;
-    const c = card('Бележка за прегледа 🩺 <span class="jr-sub">' + (слята ? 'за прегледа — въпросите ти · за възрастта · числата · печат/сподели' : 'всичко събрано — влизаш подготвена') + '</span>');
+    const c = card('Бележка за прегледа 🩺 <span class="jr-sub">' + (слята ? 'въпросите ти и числата на едно място — за печат или изпращане' /* 20.12 (G2.19) */ : 'всичко събрано — влизаш подготвена') + '</span>');
     let числа = null, вбокс = null;
     if (слята) {
       // (i) живите числа — същата кутия като „Готова за прегледа 📋“ + даденото за 7 дни
@@ -1601,7 +1669,7 @@
       const { baby, a, temps, meds, notes, growth, разлика, qs, vax, alrg } = събери();
       BL_EXPR.printOverlay('Бележка за прегледа',
         `<p class="pr-big">${esc(baby.name) || 'Бебето'}${a ? ' · ' + a.text : ''}${growth ? ' · ' + growth.w + ' кг (' + growth.d + ')' : ''}${разлика !== null ? ' · ' + разликаТекст(разлика) : ''}</p>
-         ${temps.length ? `<h3>🌡️ Температури (72 ч)</h3><ul class="pr-list">${temps.map(t => `<li>${t.v}° — ${new Date(t.ts).toLocaleString('bg-BG')}</li>`).join('')}</ul>` : ''}
+         ${temps.length ? `<h3>🌡️ Температури (72 ч)</h3><ul class="pr-list">${temps.map(t => `<li>${String(t.v).replace('.', ',')}° — ${new Date(t.ts).toLocaleString('bg-BG')}</li>`).join('')}</ul>` : ''}
          ${meds.length ? `<h3>💊 Дадено (7 дни)</h3><ul class="pr-list">${meds.map(m => `<li>${esc(m.n)} — ${new Date(m.ts).toLocaleString('bg-BG')}</li>`).join('')}</ul>` : ''}
          ${vax.length ? `<h3>💉 Ваксина (14 дни)</h3><ul class="pr-list">${vax.map(t => `<li>${new Date(t).toLocaleDateString('bg-BG')}</li>`).join('')}</ul>` : ''}
          ${alrg.length ? `<h3>⚠️ Реакции към храни</h3><ul class="pr-list">${alrg.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
@@ -1623,7 +1691,7 @@
       const р = ['🩺 Бележка за прегледа',
         (baby.name || 'Бебето') + (a ? ' · ' + a.text : '') + (growth ? ' · ' + growth.w + ' кг (' + growth.d + ')' : '') + (разлика !== null ? ' · ' + разликаТекст(разлика) : '')];
       const блок = (з, редове) => { if (редове.length) { р.push('', з); редове.forEach(x => р.push('• ' + x)); } };
-      блок('🌡️ Температури (72 ч)', temps.map(t => t.v + '° — ' + new Date(t.ts).toLocaleString('bg-BG')));
+      блок('🌡️ Температури (72 ч)', temps.map(t => String(t.v).replace('.', ',') + '° — ' + new Date(t.ts).toLocaleString('bg-BG')));
       блок('💊 Дадено (7 дни)', meds.map(m => String(m.n) + ' — ' + new Date(m.ts).toLocaleString('bg-BG')));
       блок('💉 Ваксина (14 дни)', vax.map(t => new Date(t).toLocaleDateString('bg-BG')));
       блок('⚠️ Реакции към храни', alrg.map(x => String(x)));
@@ -1676,10 +1744,15 @@
     const dt = el('input', 'jr-word ph-date'); dt.type = 'date';
     // ♿ 11.08 (клавиатура-четец): при type=date подсказката не се показва — полето
     //    стоеше без име, а „+" не казваше какво добавя.
-    dt.setAttribute('aria-label', 'Дата на изтичане');
+    dt.setAttribute('aria-label', 'Срок на годност (по желание)');
+    // 20.12 (обиколка G2.9): на английски телефон полето показваше голо „mm/dd/yyyy“ — без надпис какво е.
+    //   Надписът е на свой ред между името и датата (flex 100%); lang=bg помага, където браузърът го чете.
+    dt.lang = 'bg'; dt.id = 'phExp' + Math.random().toString(36).slice(2, 7);
+    const срокЛ = el('label', 'jr-sub ph-date-l', 'Срок на годност (по желание):'); срокЛ.htmlFor = dt.id;
+    срокЛ.style.cssText = 'flex:1 1 100%;margin:2px 0 -4px;';
     const add = wide(el('button', 'jr-chip', '+')); add.type = 'button';
     add.setAttribute('aria-label', 'Добави го в аптечката');
-    addRow.appendChild(inp); addRow.appendChild(dt); addRow.appendChild(add);
+    addRow.appendChild(inp); addRow.appendChild(срокЛ); addRow.appendChild(dt); addRow.appendChild(add);
     const list = el('div', 'nt-list');
     // 🔴 11.08 (обиколка като майка): „Аптечка бърз старт“ пише направо в
     // bl_pharmacy. Тази карта държеше СТАРО копие отпреди това и при първото
@@ -1944,7 +2017,7 @@
     const r1 = el('div', 'cv-row');
     const ml = el('input', 'jr-word'); ml.type = 'number'; ml.placeholder = 'мл';
     ml.setAttribute('aria-label', 'Милилитри');
-    const oz = el('input', 'jr-word'); oz.type = 'number'; oz.placeholder = 'oz';
+    const oz = el('input', 'jr-word'); oz.type = 'number'; oz.placeholder = 'унции';   // 20.12: G5.21 подсказката на кирилица, като подзаглавието
     // ♿ 11.08 (клавиатура-четец): подсказката „oz" е чуждица — четецът я срича
     //    буква по буква и не се разбира, че са унции.
     oz.setAttribute('aria-label', 'Унции');

@@ -10,6 +10,22 @@
   const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { if (window.BL_ZAPIS_PADNA) BL_ZAPIS_PADNA(); return false; } return true; };
   const localDate = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const today = () => localDate(new Date());
+  // 21.12 (преглед v1010): смененото заглавие на карта мени и ключа ѝ (стая|първите 30 знака) —
+  //   закачането, сгъването, употребата и „видяно“ се пренасят веднъж към новия ключ. ПЪТ НАЗАД: махни блока.
+  (function пренесиКлючове() {
+    try {
+      if (localStorage.getItem('bl_blkey_mig_2112')) return;
+      const пол = (load('bl_baby', {}) || {}).sex;
+      const двете = (пол === 'girl' ? 'Вие двете' : пол === 'boy' ? 'Вие двамата' : 'Ти и бебето') + ' 💞';
+      const П = [['Гардеробът СЕГА 👗', 'Гардеробът сега 👗'], ['BLW или пюрета? ⚖️', 'Парченца сам (BLW) или пюрета? ⚖️'],
+        ['Приказка за лека нощ 📖✨', 'Приказка за лека нощ 📖'], ['Вие двете 💞', двете]].map(([a, b]) => [a.slice(0, 30), b.slice(0, 30)]).filter(([a, b]) => a !== b);
+      const нов = к => { const i = к.indexOf('|'); if (i < 0) return к; const з = к.slice(i + 1); const п = П.find(([a]) => з === a || з.indexOf(a + '|') === 0); return п ? к.slice(0, i + 1) + п[1] + з.slice(п[0].length) : к; };
+      const пренеси = о => { let пип = false; Object.keys(о).forEach(к => { const н = нов(к); if (н !== к) { if (о[н] == null) о[н] = о[к]; delete о[к]; пип = true; } }); return пип; };
+      ['bl_pins', 'bl_folds', 'bl_carduse'].forEach(к => { const о = load(к, {}); if (пренеси(о)) save(к, о); });
+      const в = load('bl_seen_cards', {}); let пв = false; Object.keys(в).forEach(с => { if (в[с] && typeof в[с] === 'object' && пренеси(в[с])) пв = true; }); if (пв) save('bl_seen_cards', в);
+      localStorage.setItem('bl_blkey_mig_2112', '1');
+    } catch (e) { /* тихо — само пренасяне */ }
+  })();
   const el = (t, c, h) => { const n = document.createElement(t); if (c) n.className = c; if (h !== undefined) n.innerHTML = h; return n; };
   const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
@@ -76,7 +92,7 @@
     root.innerHTML = '';
     root.appendChild(nav);
     const find = el('input', 'sec-find');
-    find.type = 'search'; find.placeholder = '🔍 в стаята…';
+    find.type = 'search'; find.placeholder = '🔍 Търси в стаята…';   // 20.12 (G3.23): с глагол — да е ясно, че е търсачка
     find.addEventListener('input', () => {
       const q = find.value.toLowerCase().trim();
       root.querySelectorAll('.jr-card').forEach(c => {
@@ -396,7 +412,9 @@
 
     // 12.14.7: НИКОГА какво не е направила. Подканата е покана, не сметка.
     if (load('bl_prompt_done', '') !== today() && window.BL_DAILY && bits.length < 2) {
-      bits.push('подканата пита: „' + BL_DAILY.todaysPrompt().slice(0, 42) + '…“');
+      // 20.12: „…“ само когато въпросът наистина е отрязан
+      const п = BL_DAILY.todaysPrompt() || '';
+      bits.push('подканата пита: „' + (п.length > 42 ? п.slice(0, 42) + '…' : п) + '“');
     }
 
     // 12.14.6: на 1-во число — месечният разказ (порасна от неделния)
@@ -422,10 +440,11 @@
       : ч < 18 ? 'лек ден 🌤️'
       : ч < 22 ? 'тиха вечер 🌆'
       : 'време е за меко 🌙';
-    const текст = bits.length ? bits.slice(0, ч < 5 ? 1 : 3).join(' · ') : 'нищо не чака. Само се гушкайте 💜';
+    // 20.12 (обиколка G0.8): всяко нещо на свой ред, с главна буква — иначе се четеше като едно изречение с иконки по средата
+    const текст = (bits.length ? bits.slice(0, ч < 5 ? 1 : 3) : ['нищо не чака. Само се гушкайте 💜']).map(b => b.charAt(0).toUpperCase() + b.slice(1)).join('<br>');
 
     const brief = el('div', 'brief-card');
-    brief.innerHTML = `<span class="brief-moon">🌙</span><div class="brief-txt"><strong>Луна:</strong> ${esc(тон)} ${текст}</div><button class="brief-x" type="button" aria-label="Скрий за днес">✕</button>`;
+    brief.innerHTML = `<span class="brief-moon">🌙</span><div class="brief-txt"><strong>Луна:</strong> ${esc(тон)}<br>${текст}</div><button class="brief-x" type="button" aria-label="Скрий за днес">✕</button>`;
     brief.querySelector('.brief-x').addEventListener('click', () => {
       save('bl_brief_hide', today());
       const х = load('bl_brief_xd', []); х.push(today()); save('bl_brief_xd', х.slice(-14));
@@ -660,9 +679,10 @@
     }
 
     // 🧱 памет-мениджърът: текстовете (localStorage) + медията (IndexedDB, стотици MB)
+    // 20.12: G5.15 единиците на кирилица (КБ/МБ), десетичната е запетая
     const u = window.BL_STORE ? BL_STORE.usage() : { textsKB: 0, mediaKB: 0 };
     c.appendChild(el('p', 'jr-privacy',
-      `Записки: ${u.textsKB} KB от около 5000 KB · снимки и звуци: ${u.mediaKB > 1024 ? (u.mediaKB / 1024).toFixed(1) + ' MB' : u.mediaKB + ' KB'} от стотици MB място. Снимките се трият от самите галерии. Ключалката 🔒 е в „Дневник на мама“, резервното копие 💾 е по-горе.`));
+      `Записки: ${u.textsKB} КБ от около 5000 КБ · снимки и звуци: ${u.mediaKB > 1024 ? (u.mediaKB / 1024).toFixed(1).replace('.', ',') + ' МБ' : u.mediaKB + ' КБ'} от стотици МБ място. Снимките се трият от самите галерии. Ключалката 🔒 е в „Дневник на мама“, резервното копие 💾 е по-горе.`));
     return c;
   }
 

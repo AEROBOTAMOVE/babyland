@@ -79,7 +79,17 @@
     //    за раждане“ вече я няма в стая Бременност — но плочката тук си стоеше
     //    и я хвърляше в стаята с „превърти надолу“ към нещо, което го няма.
     const наПауза = !!(window.BL_EXPECT && BL_EXPECT.paused && BL_EXPECT.paused());
-    ПЕЧАТАЕМИ.forEach(п => {
+    // 20.12: G5.17 — родено бебе (и няма по-нова бременност) → „План за раждане“ отива последен, не първи.
+    //   ПЪТ НАЗАД: върни `ПЕЧАТАЕМИ.forEach`.
+    const роден = (() => { try {
+      const б = JSON.parse(localStorage.getItem('bl_baby') || 'null') || {};
+      const t = б.birth ? new Date(б.birth).getTime() : NaN;
+      if (!(t <= Date.now())) return false;
+      const л = window.BL_EXPECT && BL_EXPECT.lmp ? BL_EXPECT.lmp() : '';
+      return !(л && new Date(л).getTime() > t);
+    } catch (e) { return false; } })();
+    const ред = роден ? ПЕЧАТАЕМИ.filter(п => п.room !== 'Бременност').concat(ПЕЧАТАЕМИ.filter(п => п.room === 'Бременност')) : ПЕЧАТАЕМИ;
+    ред.forEach(п => {
       if (наПауза && п.room === 'Бременност') return;
       const b = el('button', 'pb-item', `<span class="pb-e">${п.e}</span><span class="pb-l">${п.label}</span><span class="pb-r">${п.room}</span>`);
       b.type = 'button';

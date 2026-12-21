@@ -370,7 +370,7 @@
       if (!alive) return;
       alive = false; clearInterval(spawner); clearInterval(ticker);
       ov.querySelectorAll('.bub').forEach(b => b.remove());
-      const done = el('div', 'bub-done', `<p>🎈 ${score} пукнати балончета!</p><p class="bub-sub">По-леко ли е? 😊</p><button class="jr-btn" type="button">Готово 💜</button>`);
+      const done = el('div', 'bub-done', `<p>${score ? '🎈 ' + score + (score === 1 ? ' пукнато балонче!' : ' пукнати балончета!') : '🎈 Само гледахме балончетата — и това е почивка.'}</p><p class="bub-sub">По-леко ли е? 😊</p><button class="jr-btn" type="button">Готово 💜</button>`);
       ov.appendChild(done);
       done.querySelector('button').onclick = () => { ov.hidden = true; done.remove(); };
     }

@@ -1511,7 +1511,7 @@
 .pr-myth { break-inside: avoid; margin-bottom: 11px; }
 .pr-m { font-weight: 700; margin: 0 0 2px; font-size: 12px; }
 .pr-t { margin: 0; font-size: 11px; line-height: 1.45; }
-.pr-foot { margin-top: 16px; font-size: 10px; opacity: .6; text-align: center; }
+.pr-foot { margin-top: 16px; font-size: 10px; opacity: .9; text-align: center; } /* 20.12 (G3.27): .6 → .9 */
 
 [data-theme="dark"] .td-myth { background: rgba(141,120,216,.16); }
 [data-theme="dark"] .bm-row { background: rgba(255,255,255,.05); }

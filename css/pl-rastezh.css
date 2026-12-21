@@ -430,3 +430,10 @@ html[data-theme="dark"] #roRoom .pl-rz .pl-rz-rul {
   box-shadow: inset 0 0 0 1px rgba(240, 210, 137, .4), 0 3px 6px rgba(0, 0, 0, .3);
 }
 /* край 20.10 */
+/* 20.12 (обиколка G1.17): видим надпис над полето с число (възраст в месеци, седмица на ехото) — подсказката изчезва,
+   щом полето е попълнено, и оставаше голо „9“ / „27“. Обвивката е <label class="pl-fld"> (rooms2.js, extras.js, rooms17.js). */
+.pl-fld { display: flex; flex-direction: column; flex: 1 1 0; min-width: 0; gap: 2px; }
+.pl-fld.pl-fld-w { flex: 0 0 86px; }
+.pl-fld-t { padding-left: 8px; font-size: 12.5px; font-weight: 800; line-height: 1.2; color: var(--pl-ink-soft, #6a6682); }
+.jr-addrow:has(> .pl-fld) { align-items: flex-end; }
+html[data-theme="dark"] .pl-fld-t { color: #d0d3ea; }

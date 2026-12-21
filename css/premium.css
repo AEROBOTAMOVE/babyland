@@ -298,6 +298,11 @@ html.pl-on .d24-svg.dsky-dusk text.pl-chas-chast, html.pl-on .d24-svg.dsky-night
    стоеше върху „Така е на кутията“ на 360. Бутонът не се мести. ПЪТ НАЗАД: махни реда. */
 html:has(.ch-row .ch-set:not([hidden])) #blPlus .plus-btn:not(.open) { opacity: 0 !important; transform: scale(.6) !important; pointer-events: none !important; }
 #plHome .pl-preg-w .pl-preg-t { margin: 6px 4px 2px; font-size: 15px; line-height: 1.45; color: inherit; }
+/* 20.12 (обиколка G1.7): „Седмица 27 · цветно зеле · още 87 дни“ стоеше два пъти — в картата горе (#plHome .pl-preg-w)
+   и в „Днес“ (rooms2.js renderToday, .td-wpreg). Щом горната я има, долната се скрива. ПЪТ НАЗАД: махни реда. */
+/* 21.12 (преглед v1010): криеше ЦЯЛАТА секция — и спешния ред „чантата готова ли е?“ (big-now), и скока на „Начало“. Сега: само повтореното. */
+html body:has(#plHome .pl-preg-w) #todaySection > .td-wpreg > :not(.big-now) { display: none !important; }
+html body:has(#plHome .pl-preg-w) #todaySection:has(> .td-wpreg):not(:has(.big-now)) { display: none !important; }
 /* ── 25.11 · ВЪЛНА 2 (одит) — повторенията. Всичко е скриване (DOM-ът и действията остават); ПЪТ НАЗАД: махни реда. ── */
 /* A-22 „Как си днес?“ на началото: остава „Как да говорим днес?“; акордеонът „А ти как си днес? — пет личица“ се скрива */
 html.pl-on main > #дневник { display: none !important; }
@@ -877,6 +882,12 @@ html[data-theme="dark"] .pl-ts-a { opacity: .35; }
   display: flex; flex-direction: column; justify-content: center; gap: 7px;
 }
 .pl-rhero-t b { font-family: var(--pl-serif); font-weight: 700; font-size: 24px; line-height: 1.08; color: var(--pl-navy); letter-spacing: -.3px; hyphens: none; }
+/* 20.12 ЕКРАНИ Д1: медальонът на феята (pl-figuri.css .pl-rhero-t::after, right:-18px, 64px) покриваше края на заглавието —
+   „Моят дневник ♡“ губеше сърцето (25 px под него). 40px отстъп вдясно → 9/9 стаи без застъпване (мерено). ПЪТ НАЗАД: махни реда. */
+html body #roomOverlay #roRoom .pl-rhero-t > b { padding-right: 40px; box-sizing: border-box; }
+/* 20.12 ЕКРАНИ Д2: „Малина е до теб“ — колоната беше 144 px, името иска 155 → чупеше се на 2 реда. ПЪТ НАЗАД: махни двата реда. */
+html body #plHome .pl-mira { gap: 8px; }
+html body #plHome .pl-mira em { padding: 10px 11px; }
 .pl-rhero-t b i { font-style: normal; font-weight: 400; color: var(--pl-pink); }
 .pl-rhero-t span { font-size: 13.5px; font-weight: 700; line-height: 1.3; color: var(--pl-ink); }
 html[data-theme="dark"] .pl-rhero { border-color: rgba(255, 255, 255, .1); }
@@ -1768,3 +1779,18 @@ html[data-theme="dark"] body #roomOverlay #roRoom .sec-head .sec-n { color: #ffd
 html[data-theme="dark"] body .ask-live { font-size: 11.5px; }
 html body .br-circle { margin-top: 36px; margin-bottom: 36px; background: radial-gradient(circle, rgba(245, 156, 187, .38), rgba(217, 185, 143, .22)); }
 /* край 21.10 · трети проход */
+
+/* 20.12 · обиколка G0 (начало) — ПЪТ НАЗАД: махни блока до „край 20.12 · G0“. */
+/* G0.9: „🎉 Днес … празнува“ в „Днес“ повтаряше „Важно днес“ (premium-home.js отбелязва повторението с .pl-dg-dubl) */
+html.pl-gl20 body #todaySection .td-inner > .pl-dg-dubl.pl-dg-dubl { display: none !important; }
+/* G0.17: „Преди колко време?“ — кръгчето .ch-emo става плюш, а вътре стоеше второ плюшено .pl-em (изместено) → двойна иконка */
+html body #todaySection .ch-emo.pl-pl > .pl-em { display: none !important; }
+/* G0.24: съседът на отворен ред „Още за Бейби Ленд“ — свои заоблени ръбове (класовете ги слага premium-home.js краищата()) */
+html.pl-gl20 main > section.pl-svit.pl-svit-pon:not(.pl-svit-on):not(#todaySection) { border-top-width: 1px; border-top-left-radius: 26px; border-top-right-radius: 26px; }
+html.pl-gl20 main > section.pl-svit.pl-svit-pon:not(.pl-svit-on):not(#todaySection) > .pl-svit-b { background: none; }
+html.pl-gl20 main > section.pl-svit.pl-svit-son:not(.pl-svit-on):not(#todaySection) { border-bottom-width: 1px; border-bottom-left-radius: 26px; border-bottom-right-radius: 26px; margin-bottom: 0; box-shadow: 0 18px 26px -18px rgba(110, 76, 52, .45); }
+/* край 20.12 · G0 */
+
+/* 20.12 (обиколка G2.21): четвъртият таб (картата на стаята) беше само иконка — сега с надпис „Карта“ като другите */
+html body #roomOverlay .ro-panel #roTabs .st-map { align-content: center; row-gap: 1px; }
+html body #roomOverlay .ro-panel #roTabs .st-map .st-mn { display: block; font-size: 9.5px !important; line-height: 1; letter-spacing: 0 !important; }

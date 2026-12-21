@@ -292,7 +292,7 @@
     c.appendChild(el('p', 'jr-privacy',
       'Когато бебето изведнъж спи зле, яде зле или е неспокойно — най-полезният въпрос е: <strong>какво се промени в последните дни?</strong> Отбележи, за да видиш връзка.'));
     const inp = реже(el('input', 'jr-word'));
-    inp.placeholder = 'напр. „смених прахчето“, „поникна зъб“, „пътувахме“…';
+    inp.placeholder = 'напр. „поникна зъб“';
     inp.maxLength = 80;
     inp.setAttribute('aria-label', 'Какво се смени');
     // 👆 ИЗМЕРЕНО: полето беше 141×43 — под прага и тясно за палец
@@ -308,7 +308,7 @@
       const st = load('bl_lab_timeline', []).filter(x => x && x.t);
       list.innerHTML = '';
       if (!st.length) {
-        list.appendChild(el('p', 'jr-privacy', 'Още нищо записано. Това не значи, че нищо не се е сменило — значи само, че още не сме го отбелязали.'));
+        list.appendChild(el('p', 'jr-privacy', 'Още нищо не е записано. Това не значи, че нищо не се е сменило — значи само, че още не сме го отбелязали.'));
         return;
       }
       st.slice().reverse().slice(0, 20).forEach(x => {
