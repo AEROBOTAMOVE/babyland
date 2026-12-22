@@ -260,6 +260,9 @@ window.BL_ARTICLES_DATA = [
   //   Без двойка (a-mb-2, a-zh-1, a-zd-2, a-rz-1, a-ch-1) статията остава отваряема по id, само не е на рафта.
   //   ПЪТ НАЗАД: изпразни ПРЕНАСОЧИ и върни `const наРафта = () => true`.
   const ПРЕНАСОЧИ = { 'a-pr-1': 'lib-9b4d8abd', 'a-pr-2': 'lib-bda10798', 'a-mb-1': 'lib-3842dd3e', 'a-zd-1': 'lib-e8ca5340', 'a-dn-1': 'lib-3ad31147' };
+  // 22.12 (план 32 · гл.4 Съкращаване 3): 16 статии за портали, форуми и марки са слети в една; старото id води към нея
+  //   (връзките от kb.js не се чупят). ПЪТ НАЗАД: махни цикъла и върни index.json от архива index_predi_sliv.
+  ['b896a545', 'c281f53d', '0ef8bcc5', '4eeef873', '4763b775', 'ec95ecde', 'c36337a3', '2e3cf5dc', '9dbd2af4', '97cf2fdb', 'e055a029', '8b24078a', 'f5cd99f0', '0ec6c3ba', '8211f730', 'cb7a4cde'].forEach(х => { ПРЕНАСОЧИ['lib-' + х] = 'lib-n32-proveri-onlain'; });
   const СТАРИ = /^a-(pr|mb|zh|zd|dn|rz|ch)-\d$/;
   const наРафта = a => !СТАРИ.test(a.id);
   // 22.12 (план 32 · гл.4 Подредба 1): „Започни оттук“ — 5 ключови статии на стая, подбрани на ръка
@@ -276,7 +279,53 @@ window.BL_ARTICLES_DATA = [
     'Лабораторията': ['lib-a467c35f', 'lib-267c772b']
   };
   const ЗАБАВНИ = /Бабини деветини|Трикове/;
-  function forRoom(room) { return data.filter(a => a.room === room && наРафта(a)); }
+  // 🧵 22.12 (план 32 · гл.4 Ново 5 + Анимация 2): ПЪТЕКИ — няколко статии подред за един голям момент. Подбрани на
+  //   ръка по заглавията в lib/index.json (липсващо id се прескача). Напредъкът е bl_art_read (прочетена = 92% скрол,
+  //   reader.js) — нов ключ няма. Картата стои най-горе на рафта в стаята си; в края на статия от пътеката има
+  //   „Следваща в пътеката →“. ПЪТ НАЗАД: махни ПЪТЕКИ, пътекаЕл и следващаВПътеката.
+  const ПЪТЕКИ = [
+    { id: 'p-vkashti', стая: 'Моето бебе', име: 'Първата седмица вкъщи', ids: ['lib-9a5fa961', 'lib-250c63e1', 'lib-c6b71640', 'lib-70d8bffe', 'lib-820b79e1', 'lib-d0279b9f', 'lib-e8ca5340'] },
+    { id: 'p-yasla', стая: 'Развитие и игри', име: 'Тръгваме на ясла', ids: ['lib-04dd3b75', 'lib-ya-parva-sedmica', 'lib-ya-sbogovane', 'lib-11aa5008', 'lib-8f96673d', 'lib-ya-bolejki'] },
+    { id: 'p-zahr', стая: 'Захранване', име: 'Захранване: първите 30 дни', ids: ['lib-4e6abf4b', 'lib-e353bef0', 'lib-1c9e5514', 'lib-nov-red-na-denya', 'lib-453f1b83', 'lib-e6104297'] },
+    { id: 'p-temp', стая: 'Здраве и SOS', име: 'Температура нощем', ids: ['lib-4b7e13c6', 'lib-e51889ce', 'lib-49ce63c4', 'lib-7208e8f9'] },
+    { id: 'p-rabota', стая: 'Дневник на мама', име: 'Връщане на работа', ids: ['lib-00c2d3ea', 'lib-nov-prava', 'lib-98e24cdb', 'lib-04dd3b75', 'lib-24b3807a'] },
+    { id: 'p-razhdane', стая: 'Бременност', име: 'Последният месец преди раждането', ids: ['lib-1640ce7f', 'lib-47bab003', 'lib-1c2e59e9', 'lib-61195350', 'lib-8767e764', 'lib-d9c39d98'] }
+  ];
+  const _видяноВПътека = {};   // колко бяха прочетени при последното рисуване — за да светне само новото копче
+  function прочетениСега() { try { const v = JSON.parse(localStorage.getItem('bl_art_read')); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } }
+  function пътекаЕл(room) {
+    const п = ПЪТЕКИ.find(x => x.стая === room); if (!п) return null;
+    const статии = п.ids.map(id => data.find(x => x.id === id)).filter(Boolean);
+    if (статии.length < 3) return null;
+    const чет = прочетениСега(); const готови = статии.filter(a => чет[a.id]).length;
+    const преди = _видяноВПътека[п.id]; _видяноВПътека[п.id] = готови;
+    const нова = преди != null && готови > преди;
+    const esc = s => String(s).replace(/[&<>"']/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[x]));
+    const следв = статии.find(a => !чет[a.id]);
+    const к = document.createElement('section'); к.className = 'art-path' + (готови === статии.length ? ' art-path-done' : '') + (нова && готови === статии.length ? ' art-path-spark' : '');
+    к.innerHTML = `<div class="art-path-hd"><span class="art-path-k">Пътека</span><b class="art-path-t">${esc(п.име)}</b><span class="art-path-n">${готови} от ${статии.length} ✓</span></div>` +
+      '<div class="art-path-thread" role="list">' + статии.map((a, i) => `<button class="art-path-b${чет[a.id] ? ' on' : ''}${нова && чет[a.id] && i === статии.map(x => !!чет[x.id]).lastIndexOf(true) ? ' art-path-new' : ''}" type="button" role="listitem" data-id="${esc(a.id)}" aria-label="${i + 1}. ${esc(a.title)}${чет[a.id] ? ' — прочетена' : ''}"><span>${i + 1}</span></button>`).join('') + '</div>' +
+      (следв ? `<button class="art-path-go" type="button" data-id="${esc(следв.id)}">${готови ? 'Продължи' : 'Започни'}: ${esc(следв.title.length > 54 ? следв.title.slice(0, 52).replace(/\s+\S*$/, '') + '…' : следв.title)} →</button>` : '<p class="art-path-fin">Пътеката е извървяна.</p>');
+    к.querySelectorAll('[data-id]').forEach(б => б.addEventListener('click', () => window.BL_ARTICLES.open(б.dataset.id)));
+    return к;
+  }
+  function следващаВПътеката(id) {
+    const п = ПЪТЕКИ.find(x => x.ids.includes(id)); if (!п) return '';
+    const статии = п.ids.filter(x => data.find(a => a.id === x));
+    const и = статии.indexOf(id); const сл = статии[и + 1] && data.find(a => a.id === статии[и + 1]);
+    if (!сл) return `<p class="art-path-end">Последната статия от пътеката „${п.име}“.</p>`;
+    return `<button class="art-path-next" type="button" data-rel="${сл.id}"><small>Пътека „${п.име}“ · ${и + 2} от ${статии.length}</small>Следваща: ${сл.title} →</button>`;
+  }
+  // 🗂️ 22.12 (план 32 · гл.4 Подредба 2): ВТОРИ РАФТ. „Ясла“ показваше 9 статии, а заглавия с „ясла“ има 36 в 12 рафта.
+  //   Статията може да стои и на втори рафт — и в друга стая. Списъкът е подбран на ръка по заглавията (без
+  //   „Токсоплазмоза… котешката тоалетна“ и подобни фалшиви съвпадения). ПЪТ НАЗАД: ВТОРИ = {} .
+  const ВТОРИ = {};
+  [[['067309d4', '01409ce8', 'bbbc7476', '6bcc675d', '35045d9e', '0fcbcdcf', 'd5f9efab', '663511ee', '69d5d4bb', 'bb71cbac', 'aed60fb5', 'ec90671c', 'ba770778', 'b79e5d7e', 'c482dd10', '04dd3b75', 'nov-yasla-hrana', 'nov-bez-yasla', 'gyr-yasla', 'sez-zimni-virusi', 'sez-esen-yasla', '0ca66199', '3630be76', 'e4f1cddb', '3ab7302b', '8217cb1c', 'nov-neprieti', '00c2d3ea'], 'Развитие и игри', '🎒 Ясла и раздяла'],
+   [['eac89432', '80fe6b41', 'c90a3cc2'], 'Развитие и игри', '🚽 Гърне'],
+   [['1b7f0cdd', 'd8150fd6'], 'Моето бебе', '👯 Близнаци'],
+   [['9c461b83', 'e364aac4', '19a29f30', 'mod-0001', '46c431e3', 'mod-0021', 'ab345c7b'], 'Развитие и игри', '📱 Екрани']].forEach(([ids, r, c]) => ids.forEach(x => { ВТОРИ['lib-' + x] = [r, c]; }));
+  const втори = a => ВТОРИ[a.id] || null;
+  function forRoom(room) { return data.filter(a => (a.room === room || (ВТОРИ[a.id] && ВТОРИ[a.id][0] === room)) && наРафта(a)); }
 
   // 📑 02.09 — СЪДЪРЖАНИЕ НА ДЪЛГИТЕ СТАТИИ.
   //
@@ -408,6 +457,85 @@ window.BL_ARTICLES_DATA = [
     покажи(false);
   }
 
+  // 🩺 22.12 (план 32 · гл.4 Ново 10): „ДОБАВИ В БЕЛЕЖКАТА ЗА ПРЕГЛЕДА“. Под първия раздел за лекар (подзаглавие с
+  //   лекар/педиатър/спешно/не чака/112, следвано от списък) — бутон, който пише до 3 точки от раздела в същия ключ
+  //   като картата „Бележка за прегледа“ (bl_doc_questions, масив от низове, таван 30 — checkups.js:172), с името на
+  //   статията. „Отмени“ стои 10 s и маха точно добавеното. Нов ключ няма. ПЪТ НАЗАД: махни функцията и извикването.
+  function монтирайБележка(a) {
+    const тяло = $('artBody'); if (!тяло || !a) return;
+    const заг = [...тяло.querySelectorAll('h5')].find(h => /лекар|педиатър|спешн|не чака|112/i.test(h.textContent) && h.nextElementSibling && /^(UL|OL)$/.test(h.nextElementSibling.tagName) && !h.nextElementSibling.classList.contains('art-chk'));
+    if (!заг) return;
+    const точки = [...заг.nextElementSibling.children].map(л => л.textContent.replace(/\s+/g, ' ').replace(/[;.,:\s]+$/, '').trim()).filter(Boolean).slice(0, 3);
+    if (!точки.length) return;
+    const име = a.title.length > 60 ? a.title.slice(0, 58).replace(/\s+\S*$/, '') + '…' : a.title;
+    const записи = точки.map(т => (т.length > 120 ? т.slice(0, 118).replace(/\s+\S*$/, '') + '…' : т) + ' — да кажа на лекаря (от „' + име + '“)');
+    const кутия = document.createElement('div'); кутия.className = 'art-docnote';
+    кутия.innerHTML = '<button class="art-docb" type="button">🩺 Добави в бележката за прегледа</button><span class="art-docok" aria-live="polite" hidden></span><button class="art-docundo" type="button" hidden>Отмени</button>';
+    заг.nextElementSibling.after(кутия);
+    const б = кутия.querySelector('.art-docb'), ок = кутия.querySelector('.art-docok'), отмени = кутия.querySelector('.art-docundo');
+    const чети = () => { try { const v = JSON.parse(localStorage.getItem('bl_doc_questions')); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+    const пиши = в => { try { localStorage.setItem('bl_doc_questions', JSON.stringify(в)); return true; } catch (e) { return false; } };
+    const вече = () => записи.every(з => чети().includes(з));
+    let таймер = 0;
+    const покажи = () => { const има = вече(); б.hidden = има; ок.hidden = !има; if (има) ок.textContent = '✓ В бележката за прегледа · ' + записи.length + (записи.length === 1 ? ' точка' : ' точки'); };
+    б.addEventListener('click', () => {
+      const в = чети(); записи.forEach(з => { if (!в.includes(з)) в.push(з); });
+      if (!пиши(в.slice(-30))) { ок.hidden = false; ок.textContent = 'Не можах да го запиша — паметта на телефона е пълна.'; return; }
+      покажи(); отмени.hidden = false; clearTimeout(таймер);
+      таймер = setTimeout(() => { отмени.hidden = true; }, 10000);
+    });
+    отмени.addEventListener('click', () => { clearTimeout(таймер); пиши(чети().filter(з => !записи.includes(з))); отмени.hidden = true; покажи(); б.focus(); });
+    покажи();
+  }
+
+  // 🪜 22.12 (план 32 · гл.4 Ново 7): „СТЪПКА ПО СТЪПКА“. При задавяне мама не чете абзаци. В спешна статия
+  //   (112 в главата = правилото на спешноHtml или подзаглавие с 🚨) пред номерираните стъпки стои бутон; той отваря
+  //   една стъпка на целия екран, едър шрифт, „Следваща“ отдолу, 112 винаги горе вдясно, „Назад“ затваря.
+  //   Само за статии със ≥3 стъпки. ПЪТ НАЗАД: махни функцията и извикването ѝ.
+  function монтирайСтъпки() {
+    const тяло = $('artBody'); if (!тяло) return;
+    const спешна = !!document.querySelector('#artOverlay .art-h112');
+    const списъци = [...тяло.querySelectorAll('ol.art-steps')].filter(ол => ол.children.length >= 3);
+    if (!спешна || !списъци.length) return;
+    списъци.forEach(ол => {
+      const б = document.createElement('button'); б.type = 'button'; б.className = 'art-stepgo';
+      б.innerHTML = '<span aria-hidden="true">▶</span> Стъпка по стъпка · ' + ол.children.length + ' стъпки';
+      ол.parentNode.insertBefore(б, ол);
+      б.addEventListener('click', () => отвориСтъпки([...ол.children].map(л => л.innerHTML), б));
+    });
+  }
+  function отвориСтъпки(стъпки, откъде) {
+    const стар = document.getElementById('artStepMode'); if (стар) стар.remove();
+    const м = document.createElement('div'); м.id = 'artStepMode'; м.className = 'art-stepmode';
+    м.setAttribute('role', 'dialog'); м.setAttribute('aria-modal', 'true'); м.setAttribute('aria-label', 'Стъпка по стъпка');
+    м.innerHTML = '<div class="art-sm-top"><button class="art-sm-back" type="button">← Назад</button><span class="art-sm-n" aria-live="polite"></span>' +
+      '<a class="art-sm-112" href="tel:112" aria-label="Обади се на 112">112</a></div>' +
+      '<div class="art-sm-card"><span class="art-sm-num" aria-hidden="true"></span><p class="art-sm-t"></p></div>' +
+      '<div class="art-sm-nav"><button class="art-sm-prev" type="button">‹ Предишна</button><button class="art-sm-next" type="button">Следваща ›</button></div>';
+    document.body.appendChild(м);
+    let и = 0;
+    const покажи = () => {
+      м.querySelector('.art-sm-n').textContent = 'Стъпка ' + (и + 1) + ' от ' + стъпки.length;
+      м.querySelector('.art-sm-num').textContent = и + 1;
+      м.querySelector('.art-sm-t').innerHTML = стъпки[и];
+      м.querySelector('.art-sm-prev').disabled = и === 0;
+      м.querySelector('.art-sm-next').textContent = и === стъпки.length - 1 ? 'Готово ✓' : 'Следваща ›';
+      const к = м.querySelector('.art-sm-card'); к.classList.remove('art-sm-in'); void к.offsetWidth; к.classList.add('art-sm-in');
+    };
+    const затвори = () => { м.remove(); document.removeEventListener('keydown', клав, true); if (откъде && откъде.focus) откъде.focus(); };
+    const клав = e => {
+      if (e.key === 'Escape') { e.stopPropagation(); затвори(); }
+      else if (e.key === 'ArrowRight' && и < стъпки.length - 1) { и++; покажи(); }
+      else if (e.key === 'ArrowLeft' && и > 0) { и--; покажи(); }
+    };
+    document.addEventListener('keydown', клав, true);
+    м.querySelector('.art-sm-back').addEventListener('click', затвори);
+    м.querySelector('.art-sm-prev').addEventListener('click', () => { if (и > 0) { и--; покажи(); } });
+    м.querySelector('.art-sm-next').addEventListener('click', () => { if (и < стъпки.length - 1) { и++; покажи(); } else затвори(); });
+    покажи();
+    м.querySelector('.art-sm-next').focus();
+  }
+
   // 💬 22.12 (план 32 · гл.4 Ново 2): „НАКРАТКО“ — отговорът в 2 реда най-горе. В 3 през нощта мама няма сили
   //   за 900 думи. Текстът е полето o в lib/index.json (до 160 знака, САМО от тялото на статията, всяко число
   //   сверено с тялото — dev: scratch nakratko). lib.js не го пренася в данните → четем го от индекса (BL_LIB.поId).
@@ -521,13 +649,15 @@ window.BL_ARTICLES_DATA = [
     const words = (a.body || '').split(/\s+/).length;
     const mins = Math.max(1, Math.round(words / 180));
     $('artBody').innerHTML = `<span class="art-emoji">${a.emoji}</span><h3 class="art-title">${a.title}</h3>` +
-      `<div class="art-tagrow">${a.tags.map(t => `<span class="art-tag">#${t}</span>`).join('')}<span class="art-read">⏱️ ${mins} мин четене</span></div>` +
+      `<div class="art-tagrow">${a.tags.map(t => `<span class="art-tag">#${t}</span>`).join('')}<span class="art-read">⏱️ ${mins} мин четене</span>${възрастНа(a) ? '<span class="art-age">' + етикетВъзраст(възрастНа(a)) + '</span>' : ''}</div>` +
       накратко(a) +
       съдържание(a.body || '', words) +
-      fmt(a.body) + спешноHtml + токсHtml + relHtml +
+      fmt(a.body) + спешноHtml + токсHtml + следващаВПътеката(a.id) + relHtml +
       `<button class="art-ask" type="button" data-room="${a.room}">💬 Питай помощничката за това</button>`;
     $('artBody').querySelectorAll('[data-rel]').forEach(b => b.addEventListener('click', () => openArticle(b.dataset.rel)));
     монтирайЧеклист(a.id);
+    монтирайСтъпки();
+    монтирайБележка(a);
     // ⚡ 15.11 (одит): преди знанието (kb.js е async) библиотеката мълчи → „Виж също“ липсваше до
     //   следващото отваряне. Щом знанието дойде и същата статия е още отворена — добавя се на мястото си.
     //   ПЪТ НАЗАД: махни този блок.
@@ -611,6 +741,48 @@ window.BL_ARTICLES_DATA = [
 
   const favs = () => { try { return JSON.parse(localStorage.getItem('bl_art_favs')) || {}; } catch (e) { return {}; } };
 
+  // 📚 22.12 (план 32 · гл.4 Ново 4): „МОИТЕ СТАТИИ“ — започнати, любими от ВСИЧКИ стаи, прочетени наскоро.
+  //   Любимите бяха видими само като копче в своя рафт (и само при >25 статии) — запазената в Здраве статия
+  //   не се намираше от Моето бебе. Сгъваемо каре под търсенето на всеки рафт; няма ли нищо — нищо не се показва.
+  //   Данните са съществуващите ключове (bl_art_pos, bl_art_favs, bl_art_read) — нов ключ няма.
+  //   BL_ARTICLES.моите() дава същите три списъка за голямото търсене. ПЪТ НАЗАД: махни „мои“ в renderList.
+  // 22.12 (план 32 · гл.4 Ново 1): възрастта на статията (поле a) и месецът на бебето — една обща функция BL_AGE
+  function възрастНа(a) { const и = (a && a.lib && window.BL_LIB && BL_LIB.поId) ? BL_LIB.поId(a.id) : null; return и && Array.isArray(и.a) ? и.a : null; }
+  function месецНаБебето() {
+    try { const b = JSON.parse(localStorage.getItem('bl_baby') || '{}'); if (!b || !b.birth || !window.BL_AGE) return null; const в = BL_AGE(b.birth); return в && в.ym != null ? в.ym : null; } catch (e) { return null; }
+  }
+  function етикетВъзраст(в) {
+    const м = н => н < 24 ? н + (н === 1 ? ' месец' : ' месеца') : (н % 12 ? String(Math.round(н / 6) / 2).replace('.', ',') : н / 12) + ' г.';
+    if (в[0] === 0 && в[1] <= 1) return 'новородено';
+    return в[0] === в[1] ? м(в[0]) : (в[1] < 24 ? в[0] + '–' + м(в[1]) : м(в[0]) + ' – ' + м(в[1]));
+  }
+
+  function моите() {
+    const чети = к => { try { const v = JSON.parse(localStorage.getItem(к)); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } };
+    const има = id => data.find(x => x.id === id && наРафта(x));
+    const поз = чети('bl_art_pos'), чет = чети('bl_art_read'), фв = favs();
+    const продължи = Object.keys(поз).filter(има).sort((x, y) => (поз[y].t || 0) - (поз[x].t || 0)).slice(0, 10)
+      .map(id => ({ a: има(id), p: поз[id].p }));
+    const любими = Object.keys(фв).filter(има).map(има);
+    const прочетени = Object.keys(чет).filter(id => има(id) && !поз[id]).sort((x, y) => (чет[y] || 0) - (чет[x] || 0)).slice(0, 10).map(има);
+    return { продължи, любими, прочетени };
+  }
+  function моитеСтатииЕл() {
+    const м = моите();
+    const общо = м.продължи.length + м.любими.length + м.прочетени.length;
+    if (!общо) return null;
+    const esc = s => String(s).replace(/[&<>"']/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[x]));
+    const ред = (заг, списък, доп) => списък.length ? `<p class="art-mine-h">${заг}</p><div class="art-mine-row">` +
+      списък.map(х => { const a = х.a || х; return `<button class="art-mine-b" type="button" data-id="${esc(a.id)}"><span class="art-mine-t">${esc(a.title)}</span>${доп ? доп(х) : ''}</button>`; }).join('') + '</div>' : '';
+    const д = document.createElement('details'); д.className = 'art-mine';
+    д.innerHTML = `<summary><span>Моите статии</span><span class="art-mine-n">${общо}</span></summary>` +
+      ред('↓ Продължи', м.продължи, х => `<span class="art-mine-p">${х.p}%</span>`) +
+      ред('⭐ Любими', м.любими) +
+      ред('✓ Прочетени наскоро', м.прочетени);
+    д.querySelectorAll('[data-id]').forEach(б => б.addEventListener('click', () => window.BL_ARTICLES.open(б.dataset.id)));
+    return д;
+  }
+
   function renderList(room, container) {
     const arts = forRoom(room);
     container.innerHTML = '';
@@ -623,6 +795,10 @@ window.BL_ARTICLES_DATA = [
     const search = mk('input', 'art-search');
     search.type = 'text'; search.placeholder = '🔍 Търси в статиите…';
     container.appendChild(search);
+    const мои = моитеСтатииЕл(); if (мои) container.appendChild(мои);
+    // 22.12 (план 32 · гл.6 Поправка 8): на пауза след загуба — без пътеката „Към раждането“.
+    const наПауза = room === 'Бременност' && !!(window.BL_EXPECT && BL_EXPECT.paused && BL_EXPECT.paused());
+    const пътека = наПауза ? null : пътекаЕл(room); if (пътека) container.appendChild(пътека);
 
     // 🗂️ рафтовете: чипове-филтри, когато статиите са много
     let curCat = '';
@@ -633,11 +809,18 @@ window.BL_ARTICLES_DATA = [
     //    Същото в Бременност, Дневник на мама и Здраве и SOS. Чип, чието име е
     //    името на стаята, не казва нищо — статиите му се четат от „Всички“,
     //    както другите без категория. ПЪТ НАЗАД: махни `.filter(c => ...)`.
-    const cats = [...new Set(arts.map(a => a.cat).filter(Boolean))]
+    const cats = [...new Set(arts.map(a => a.room === room ? a.cat : null).concat(arts.map(a => втори(a) && втори(a)[0] === room ? втори(a)[1] : null)).filter(Boolean))]
       .filter(c => c.replace(/^[^\p{L}]+/u, '').trim() !== room)
       // 22.12 (план 32 · гл.4 Подредба 4): първото копче беше „Бабини деветини“ → основното първо,
       //   митовете и триковете най-накрая. Иначе редът на рафтовете остава. ПЪТ НАЗАД: махни .sort(...).
       .sort((x, y) => (ЗАБАВНИ.test(x) ? 1 : 0) - (ЗАБАВНИ.test(y) ? 1 : 0));
+    // 🎂 22.12 (план 32 · гл.4 Ново 1): „ЗА ТВОЯТА ВЪЗРАСТ“ — второто копче на рафта показва статиите, чиято
+    //   възраст (поле a в lib/index.json, извадено САМО от заглавието — 127 статии) включва месеца на бебето.
+    //   Месецът е общата функция BL_AGE(birth).ym (rooms2.js) на активното дете в bl_baby. Статии за целите
+    //   0–3 г. (разлика над 12 месеца) не влизат — те са за всяка възраст. ПЪТ НАЗАД: махни заВъзр и двата реда.
+    const ym = месецНаБебето();
+    const заВъзр = ym == null ? [] : arts.filter(a => { const в = възрастНа(a); return в && в[1] - в[0] <= 12 && в[0] <= ym && ym <= в[1]; });
+    const етВъзр = ym == null ? '' : ym < 1 ? 'За новороденото' : ym < 24 ? 'За ' + ym + (ym === 1 ? ' месец' : ' месеца') : 'За ' + Math.floor(ym / 12) + ' г.';
     let catRow = null;
     if (arts.length > 25 && cats.length > 1) {
       catRow = mk('div', 'art-cats');
@@ -653,6 +836,7 @@ window.BL_ARTICLES_DATA = [
         return b;
       };
       catRow.appendChild(mkChip('Всички', ''));
+      if (заВъзр.length >= 2) catRow.appendChild(mkChip(етВъзр, '🎂'));
       if (Object.keys(favs()).some(id => arts.find(a => a.id === id))) catRow.appendChild(mkChip('⭐ Любими', '⭐'));
       cats.forEach(cat => catRow.appendChild(mkChip(cat, cat)));
       container.appendChild(catRow);
@@ -696,7 +880,8 @@ window.BL_ARTICLES_DATA = [
         }
       }
       if (curCat === '⭐') shown = shown.filter(a => fv[a.id]);
-      else if (curCat) shown = shown.filter(a => a.cat === curCat);
+      else if (curCat === '🎂') shown = shown.filter(a => заВъзр.includes(a));
+      else if (curCat) shown = shown.filter(a => (a.room === room && a.cat === curCat) || (втори(a) && втори(a)[0] === room && втори(a)[1] === curCat));
       // любимите изплуват най-отгоре
       shown = shown.slice().sort((a, b) => (fv[b.id] ? 1 : 0) - (fv[a.id] ? 1 : 0));
       // ✨ 22.12 (план 32 · гл.4 Подредба 1): горната част на рафта беше пълнеж — „Бабини деветини, част 1…5“
@@ -705,7 +890,13 @@ window.BL_ARTICLES_DATA = [
       //   ПЪТ НАЗАД: махни този блок и „начало“ в сложиКарта.
       let начало = 0;
       if (!nq && !curCat) {
-        const избрани = (ЗАПОЧНИ[room] || []).map(id => shown.find(a => a.id === id)).filter(a => a && !fv[a.id]);
+        // 🤍 22.12 (план 32 · гл.6 Поправка 8): на пауза табът сипваше всички статии за бременност („чантата за
+        //   родилното“ седмица след загуба). Сега първи са статиите за загубата и тялото след нея (и от Дневника и
+        //   Жената в мен), а останалото е зад „Всички статии в стаята ›“. ПЪТ НАЗАД: наПауза = false.
+        const ЗАГУБА = ['lib-43ca324f', 'lib-nov-kysna', 'lib-79727817', 'lib-73beb03f', 'lib-ce74525d', 'lib-1ea0c91d'];
+        const избрани = наПауза
+          ? ЗАГУБА.map(id => data.find(a => a.id === id)).filter(a => a && наРафта(a))
+          : (ЗАПОЧНИ[room] || []).map(id => shown.find(a => a.id === id)).filter(a => a && !fv[a.id]);
         const ид = new Set(избрани.map(a => a.id));
         const ост = shown.filter(a => !ид.has(a.id));
         const забавни = ост.filter(a => ЗАБАВНИ.test(a.cat || ''));
@@ -742,16 +933,17 @@ window.BL_ARTICLES_DATA = [
       let до = 0;
       const още = () => {
         const стар = grid.querySelector(':scope > .art-more-n'); if (стар) стар.remove();
-        shown.slice(до, до + ПАРТИДА).forEach((a, i) => {
+        const колко = наПауза && до === 0 && начало ? начало : ПАРТИДА;   // на пауза: само „За теб сега“, останалото — с клик
+        shown.slice(до, до + колко).forEach((a, i) => {
           const н = до + i;
-          if (начало && н === 0) grid.appendChild(mk('p', 'art-sect', '✨ Започни оттук'));
+          if (начало && н === 0) grid.appendChild(mk('p', 'art-sect', наПауза ? '🤍 За теб сега' : '✨ Започни оттук'));
           if (начало && н === начало) grid.appendChild(mk('p', 'art-sect', '📚 Всички статии в стаята'));
           сложиКарта(a);
         });
-        до += ПАРТИДА;
+        до += колко;
         const остават = shown.length - до;
         if (остават > 0) {
-          const б = mk('button', 'art-more art-more-n', 'Покажи още ' + Math.min(ПАРТИДА, остават) + ' <span>(' + остават + ' остават)</span>');
+          const б = mk('button', 'art-more art-more-n', колко !== ПАРТИДА ? 'Всички статии в стаята ›' : 'Покажи още ' + Math.min(ПАРТИДА, остават) + ' <span>(' + остават + ' остават)</span>');
           б.type = 'button';
           б.addEventListener('click', () => { още(); if (window.BL_FX) BL_FX.buzz(6); });
           grid.appendChild(б);
@@ -814,5 +1006,5 @@ window.BL_ARTICLES_DATA = [
     document.addEventListener('keydown', artTrap);
   });
 
-  window.BL_ARTICLES = { forRoom, renderList, open: openArticle, наРафта };
+  window.BL_ARTICLES = { forRoom, renderList, open: openArticle, наРафта, моите };
 })();

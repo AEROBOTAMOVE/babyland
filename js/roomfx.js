@@ -18,6 +18,8 @@
   'use strict';
   var reduce = false;
   try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  // 32 · 7.Ново5: и „Спокоен екран“ (tier.js data-motion) — проверява се при всяко влизане
+  function тихо() { return reduce || document.documentElement.getAttribute('data-motion') === 'reduce'; }
 
   // характерът на всяка стая: печат + вид на портала (една механика, три одежди)
   var ХАРАКТЕР = {
@@ -38,7 +40,7 @@
   //   ПЪТ НАЗАД: махни „влизания“, проверката за „Здраве и SOS“ и „rmx-face“/„rmx-kratko“ (anim.css блок 32 · 7.Н1).
   var влизания = {};
   function портал(room) {
-    if (reduce) return;
+    if (тихо()) return;
     if (room === 'Здраве и SOS') return;
     var ov = document.getElementById('roomOverlay');
     var panel = ov && ov.querySelector('.ro-panel');
@@ -69,7 +71,7 @@
   };
 
   function нишка(room) {
-    if (reduce) return;
+    if (тихо()) return;
     var panel = document.querySelector('.ro-panel');
     var box = document.getElementById('roRoom');
     if (!panel || !box) return;
@@ -142,7 +144,7 @@
   var РАДОСТ = '.jr-btn,.jr-mood,.jr-win,.fb-btn,.jr-chip,.ck-st';
   var искриСлойЕл = null, последнаИскра = 0;
   function искра(x, y) {
-    if (reduce) return;
+    if (тихо()) return;
     var сега = Date.now();
     if (сега - последнаИскра < 600) return;   // 1 искра на 600ms, не дъжд
     последнаИскра = сега;
@@ -173,7 +175,7 @@
 
   // 🌌 П5-Д B1: аврората — мека мъгла в цвета на стаята зад #roRoom
   function аврора() {
-    if (reduce) return;
+    if (тихо()) return;
     var box = document.getElementById('roRoom');
     if (!box || box.querySelector(':scope > .rmx-aurora')) { // веднъж на живота на box-а — рестартирай fade
       var ex = box && box.querySelector(':scope > .rmx-aurora');

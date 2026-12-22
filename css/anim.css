@@ -800,3 +800,44 @@ html.pl-on .rmx-thread { display: none; }
 .rmx-veil.rmx-kratko { background: var(--rmx-b, #fde8f1); animation: rmxKratko 220ms ease-out forwards; }
 @keyframes rmxKratko { from { opacity: .7; } to { opacity: 0; } }
 /* край 32 · 7.Н1 */
+
+/* ═══ 32 · 7.П9 (22.12): ЕДНОКРАТНИТЕ ПРОБЛЯСЪЦИ — през ::before слой с opacity, не с background/box-shadow ═══
+   Заглавието на раздела (plSecFlash), редът в реката (rvFlash) и заглавието в статията (artHhit) прерисуваха
+   фона на всеки кадър точно при скок/превъртане. Видът е същият цвят. Оставени (псевдоелементите им са заети
+   или са поле за писане): tocFlash (.jr-card има ::before/::after на 29 места), plDvHi, blNuzhno (input).
+   ПЪТ НАЗАД: махни блока. */
+html body #roomOverlay #roRoom > .sec-head.bl-sec-flash, html body .rv-flash, html body .art-h-hit { animation: none !important; position: relative; isolation: isolate; }
+html body #roomOverlay #roRoom > .sec-head.bl-sec-flash::before, html body .rv-flash::before, html body .art-h-hit::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
+  background: rgba(253, 230, 239, .95); opacity: 0; animation: v32Prob 1.2s ease-out both;
+}
+html body #roomOverlay #roRoom > .sec-head.bl-sec-flash::before { inset: -6px; border-radius: 14px; }
+html body .rv-flash::before { background: rgba(246, 211, 101, .28); animation-duration: 1.3s; animation-name: v32Prob60; }
+html body .art-h-hit::before { background: var(--pink-soft, #fde3ee); animation-name: v32Prob30; }
+html[data-theme="dark"] body #roomOverlay #roRoom > .sec-head.bl-sec-flash::before { background: rgba(255, 194, 216, .18); }
+html[data-theme="dark"] body .art-h-hit::before { background: #47406a; }
+@keyframes v32Prob   { 0%, 35% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes v32Prob60 { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes v32Prob30 { 0%, 100% { opacity: 0; } 30% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  html body #roomOverlay #roRoom > .sec-head.bl-sec-flash::before, html body .rv-flash::before, html body .art-h-hit::before { animation: none; opacity: 0; }
+}
+/* край 32 · 7.П9 */
+
+/* ═══ 32 · 7.Подредба1 (22.12): ВХОДЪТ В СТАЯТА — една хореография до 600 ms ═══
+   Измерено на 650 ms след отваряне (проба v32c/vhod_steps): още вървяха медальонът (до 1050 ms), сърцето в заглавието
+   (до 2400 ms), табелката и плюсовете на „Моето бебе“ (до 1050 ms). Сега всичко влиза до ~600 ms, в същия ред.
+   Само в стаята — Началото не се пипа. ПЪТ НАЗАД: махни блока. */
+html body #roomOverlay .ro-panel.ro-panel .pl-rhero-t::after { animation-duration: .42s; animation-delay: .14s; }
+html body #roomOverlay .pl-rhero .pl-rhero-t::before { animation-duration: .5s; animation-delay: .1s; animation-iteration-count: 1; }
+html body #roomOverlay .pl-bb-shelf  { animation-duration: .5s; animation-delay: .04s; }
+html body #roomOverlay .pl-bb-plaque { animation-duration: .44s; animation-delay: .14s; }
+html body #roomOverlay .pl-bb-a      { animation-duration: .44s; }
+html body #roomOverlay .pl-bb-a.t-feed   { animation-delay: .08s; }
+html body #roomOverlay .pl-bb-a.t-sleep  { animation-delay: .12s; }
+html body #roomOverlay .pl-bb-a.t-diaper { animation-delay: .16s; }
+html body #roomOverlay .pl-bb-a.t-feed   .pl-bb-plus { animation-duration: .36s; animation-delay: .2s; }
+html body #roomOverlay .pl-bb-a.t-sleep  .pl-bb-plus { animation-duration: .36s; animation-delay: .23s; }
+html body #roomOverlay .pl-bb-a.t-diaper .pl-bb-plus { animation-duration: .36s; animation-delay: .26s; }
+html body #roomOverlay .pl-bb-cta { animation-duration: .36s; animation-delay: .2s; }
+/* край 32 · 7.Подредба1 */

@@ -260,7 +260,9 @@
       let lastMonth = '';
       R.forEach((x, i) => {
         const d = new Date(x.ts);
-        const mKey = d.toLocaleDateString('bg-BG', { month: 'long', year: 'numeric' });
+        // 32 · 2.П3: „декември 2026 г.“ + capitalize в mega.css даваше „Декември 2026 Г.“ → месецът с главна от тук, без „г.“
+        const мсц = d.toLocaleDateString('bg-BG', { month: 'long' });
+        const mKey = мсц.charAt(0).toUpperCase() + мсц.slice(1) + ' ' + d.getFullYear();
         if (mKey !== lastMonth) {
           // 12.9.4: месецът може да се разкаже — ✨ до заглавието
           html += `<div class="rv-month" data-mk="${mKey}">${mKey}
@@ -281,7 +283,9 @@
     ov.innerHTML = html;
     ov.hidden = false;
     document.body.style.overflow = 'hidden';
-    const close = () => { ov.hidden = true; document.body.style.overflow = ''; };
+    // 32 · 2.П1: телефонното „Назад“ и Esc затварят само реката — стаята под нея остава (BL_НАЗАД, store.js).
+    const close = () => { ov.hidden = true; document.body.style.overflow = ''; if (window.BL_НАЗАД) BL_НАЗАД.затворен('река'); };
+    if (window.BL_НАЗАД) BL_НАЗАД.отвори('река', close);
     ov.querySelector('.rv-close').onclick = close;
     ov.onclick = e => { if (e.target === ov) close(); };
 
@@ -417,7 +421,7 @@
     ov.querySelectorAll('.rv-share').forEach(b => b.addEventListener('click', async e => {
       e.stopPropagation();
       const x = R[+b.dataset.i]; if (!x) return;
-      const текст = x.e + ' ' + x.txt + '\n' + new Date(x.ts).toLocaleDateString('bg-BG') + '\n\n(от Помощника на мама 🎈)';
+      const текст = x.e + ' ' + x.txt + '\n' + new Date(x.ts).toLocaleDateString('bg-BG');   // 32 · 2.П6: без старото име
       if (navigator.share) { try { await navigator.share({ text: текст }); return; } catch (err) { if (err.name === 'AbortError') return; } }
       try { await navigator.clipboard.writeText(текст); b.textContent = '✔'; setTimeout(() => b.textContent = '📤', 1500); } catch (err) {}
     }));

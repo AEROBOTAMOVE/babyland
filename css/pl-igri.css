@@ -816,3 +816,20 @@ html[data-theme="dark"] .pl-ig-bar::before { background: linear-gradient(180deg,
 .pl-ig-why[hidden] { display: none; }
 html[data-theme="dark"] .pl-ig-why { color: #d9dbef; }
 /* край 32 · Б4 */
+
+/* ═══ 32 · 3.Н13 + 3.Н14 (22.12): редът „Тази седмица“ и „➕ Утре пробвай“ ═══
+   ПЪТ НАЗАД: махни блока (и редСедмица/рисувайУтре в js/pl-igri.js). */
+.pl-ig-wk { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  margin: 10px 0 0; padding: 10px 14px; border-radius: 18px; }
+.pl-ig-wk p { margin: 0; font-size: 14.5px; line-height: 1.4; color: var(--pl-ink, #3b3f5c); }
+.pl-ig-wk b { font-weight: 800; color: var(--pl-navy, #1d2a5c); }
+.pl-ig-wkb { min-height: 44px; padding: 0 14px; border: none; border-radius: 999px; cursor: pointer;
+  background: #fde6ef; color: #9c2f5e; font: inherit; font-size: 14.5px; font-weight: 800; }
+.pl-ig-utre { margin: 12px 0 0; padding: 10px 12px; border-radius: 14px; border: 2px dashed rgba(229, 109, 153, .45);
+  background: rgba(253, 230, 239, .55); font-size: 15px; line-height: 1.45; font-weight: 700; color: #6b2d4a; }
+.pl-ig-utre[hidden] { display: none; }
+html[data-theme="dark"] .pl-ig-wk p { color: #e3e5f5; }
+html[data-theme="dark"] .pl-ig-wk b { color: #fff; }
+html[data-theme="dark"] .pl-ig-wkb { background: #5a2f48; color: #ffd6e6; }
+html[data-theme="dark"] .pl-ig-utre { background: rgba(90, 47, 72, .5); color: #ffe3ee; border-color: rgba(255, 194, 216, .4); }
+/* край 32 · 3.Н13 + 3.Н14 */

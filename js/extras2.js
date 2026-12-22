@@ -308,7 +308,10 @@
       ov.innerHTML = `<div class="pho-viewbox"><img src="${esc(photos[m])}"><p>${esc(baby.name) || 'Бебето'} · ${m === 0 ? 'при раждането' : (window.BL_BROI ? BL_BROI(m, 'месец', 'месеца') : m + ' ' + (m === 1 ? 'месец' : 'месеца'))}</p>
         <div class="jr-quick"><button class="jr-chip" id="phoDel" type="button">🗑 Изтрий</button><button class="jr-chip" id="phoClose" type="button">Затвори</button></div></div>`;
       ov.hidden = false;
-      ov.querySelector('#phoClose').onclick = () => { ov.hidden = true; };
+      // 32 · 2.П2: „Назад“ затваря само снимката (BL_НАЗАД, store.js)
+      const затвориФ = () => { ov.hidden = true; if (window.BL_НАЗАД) BL_НАЗАД.затворен('месечна снимка'); };
+      if (window.BL_НАЗАД) BL_НАЗАД.отвори('месечна снимка', затвориФ);
+      ov.querySelector('#phoClose').onclick = затвориФ;
       // 🗑 11.08: „Изтрий" стоеше плътно до „Затвори" и триеше ЕДНА месечна
       //    снимка на бебето мигновено и завинаги. Второ докосване, за да е
       //    решение, не спъване. (Дублира се в js/expr.js — същият занаят.)
@@ -321,10 +324,19 @@
           return;
         }
         photos = load('bl_photos', {});   // пресен прочит ПРЕДИ записа
-        delete photos[m]; save('bl_photos', photos); ov.hidden = true; draw();
-        знак(бележка, '🗑 Махнах снимката от ' + (m === 0 ? 'раждането' : m + ' м.'), 4000);
+        // 32 · 2.П10: месечната снимка вече има 10 s „↺ Върни“, като в photoListCard (expr.js)
+        const стара = photos[m];
+        delete photos[m];
+        if (!save('bl_photos', photos)) { photos = load('bl_photos', {}); затвориФ(); знак(бележка, '😕 Паметта е пълна — снимката НЕ е изтрита.', 5000); return; }
+        затвориФ(); draw();
+        clearTimeout(бележка._t); бележка.innerHTML = '';
+        бележка.appendChild(document.createTextNode('🗑 Махнах снимката от ' + (m === 0 ? 'раждането' : m + ' м.') + ' '));
+        const върни = el('button', 'jr-chip', '↺ Върни'); върни.type = 'button'; върни.style.minHeight = '44px';
+        върни.onclick = () => { photos = load('bl_photos', {}); if (photos[m]) return; photos[m] = стара; if (save('bl_photos', photos)) { draw(); знак(бележка, '✔ Върнах снимката', 3000); } };
+        бележка.appendChild(върни); бележка.hidden = false;
+        clearTimeout(бележка._v32); бележка._v32 = setTimeout(() => { if (върни.isConnected) { бележка.innerHTML = ''; бележка.hidden = true; } }, 10000);
       };
-      ov.onclick = e => { if (e.target === ov) ov.hidden = true; };
+      ov.onclick = e => { if (e.target === ov) затвориФ(); };
     }
     c.appendChild(бележка);
     c.appendChild(grid);

@@ -111,8 +111,9 @@
         const п = f.querySelector('figcaption');
         const м = п && п.textContent.match(/^(\d+) мес\./);
         if (м && +м[1] > 12) f.remove();
-        const дн = п && п.textContent.match(/^(\d{1,2})\.(\d{1,2})$/);
-        if (дн) f.remove();                       // дневните снимки нямат година — вън от специалния
+        // 32 · 2.П8: снимките на деня вече носят пълна дата (data-d) → влизат, ако са до първия рожден ден
+        if (f.dataset.d) { const дд = new Date(f.dataset.d + 'T12:00:00'); if (isNaN(дд) || дд >= първиРД) f.remove(); }
+        else { const дн = п && п.textContent.match(/^(\d{1,2})\.(\d{1,2})$/); if (дн) f.remove(); }
       });
       // редове с дата дд.мм.гггг — първите пъти и редовете на мама
       кутия.querySelectorAll('.pr-list li, .yb-line').forEach(р => {
@@ -121,6 +122,9 @@
       });
       const заглавие = кутия.querySelector('.yb-cover .yb-sub');
       if (заглавие) заглавие.textContent = 'Книгата на ПЪРВАТА година 🎂';
+      // 32 · 2.П7: годините на първата година — като плаката (photos.js): родено юни 2025 → „2025–2026“
+      const гд = кутия.querySelector('.yb-cover .yb-year');
+      if (гд) { const р = new Date(бебе().birth + 'T12:00:00'); const г2 = new Date(+първиРД - 864e5).getFullYear(); if (!isNaN(р)) гд.textContent = р.getFullYear() === г2 ? String(г2) : р.getFullYear() + '–' + г2; }
     }
     return кутия.innerHTML;
   };

@@ -77,6 +77,7 @@
         }
         последенЧас = запис.t;
         amt.value = '';
+        къдеПокажи(запис.t);
         refresh();
         if (window.BL_FX) BL_FX.buzz(6);
         undo.hidden = false;
@@ -96,11 +97,67 @@
           return;
         }
         последенЧас = null;
-        refresh();
+        refresh(); рисувайСклад(); къдеР.hidden = true;
       }
       undo.hidden = true; clearTimeout(undoTimer);
     });
     c.appendChild(undo);
+    // 🧊 32 · 5.Н8: изцедената кърма с „годна до“. Сроковете са същите като в „Фризерът“ (rooms9.js:216):
+    //    стайна 4 ч · хладилник 4 дни · фризер 6 мес. По желание след записа: къде отива → етикет „до чт 14:00“.
+    //    Горе: „В хладилника: 3 · най-старото — до утре 09:00“ + „Използвах най-старото“. Пише полето „къде“
+    //    (h|f|s) и „ползвано“ в СЪЩИЯ запис на bl_pump. ПЪТ НАЗАД: махни блока до „// /5.Н8“ и реда къдеПокажи().
+    const СРОК = { s: 4 * 3600e3, h: 4 * 864e5, f: 182 * 864e5 };
+    const МЯСТО = { s: 'на стайна', h: 'в хладилника', f: 'във фризера' };
+    const дн = ['нд', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
+    const доКога = т => { const д = new Date(т), с = new Date(); с.setHours(0, 0, 0, 0); const р = Math.round((new Date(д).setHours(0, 0, 0, 0) - с) / 864e5);
+      return (р === 0 ? 'днес ' : р === 1 ? 'утре ' : р < 7 ? дн[д.getDay()] + ' ' : д.toLocaleDateString('bg-BG', { day: 'numeric', month: 'numeric', year: р > 300 ? 'numeric' : undefined }) + ' ') + hhmm(т); };
+    const къдеР = el('div', 'jr-quick v32d-kade'); къдеР.hidden = true;
+    const склад = el('div', 'v32d-sklad');
+    let къдеТ = 0;
+    function къдеПокажи(т) {
+      къдеР.innerHTML = '';
+      къдеР.appendChild(el('span', 'jr-elabel', 'Къде отива?'));
+      [['h', '🧊 Хладилник'], ['f', '❄️ Фризер'], ['s', '🍼 Ще го дам скоро']].forEach(([к, л]) => {
+        const б = el('button', 'jr-chip', л); б.type = 'button'; б.style.minHeight = '44px';
+        б.addEventListener('click', () => {
+          const log = load('bl_pump', []); const з = log.find(x => x && x.t === т); if (!з) return;
+          з.къде = к; if (!save('bl_pump', log)) return;
+          къдеР.innerHTML = ''; къдеР.appendChild(el('span', 'v32d-kade-t', '🏷️ ' + МЯСТО[к] + ' · годна до ' + доКога(т + СРОК[к])));
+          clearTimeout(къдеТ); къдеТ = setTimeout(() => { къдеР.hidden = true; }, 10000);
+          рисувайСклад(); if (window.BL_FX) BL_FX.buzz(6);
+        });
+        къдеР.appendChild(б);
+      });
+      къдеР.hidden = false;
+      clearTimeout(къдеТ); къдеТ = setTimeout(() => { къдеР.hidden = true; }, 20000);
+    }
+    function рисувайСклад() {
+      склад.innerHTML = '';
+      const сега = Date.now();
+      const log = load('bl_pump', []).filter(x => x && x.къде && СРОК[x.къде] && !x.ползвано && isFinite(x.t));
+      ['h', 'f', 's'].forEach(к => {
+        const тук = log.filter(x => x.къде === к).sort((a, b) => a.t - b.t);
+        if (!тук.length) return;
+        const годни = тук.filter(x => x.t + СРОК[к] > сега), изт = тук.filter(x => x.t + СРОК[к] <= сега);
+        const р = el('div', 'v32d-sklad-r');
+        let т = '';
+        if (годни.length) т += (к === 's' ? '🍼 Чака да се даде: ' : (к === 'h' ? '🧊 В хладилника: ' : '❄️ Във фризера: ') ) + '<strong>' + годни.length + '</strong>' + ' · най-старото — до ' + доКога(годни[0].t + СРОК[к]);
+        if (изт.length) т += (т ? '<br>' : '') + '<span class="v32d-izt">⚠️ Изтекло ' + МЯСТО[к] + ': ' + изт.length + ' — изхвърли го</span>';
+        р.appendChild(el('p', 'v32d-sklad-t', т));
+        const б = el('button', 'jr-chip', изт.length ? '🗑 Изхвърлих изтеклото' : '✔ Използвах най-старото'); б.type = 'button'; б.style.minHeight = '44px';
+        б.addEventListener('click', () => {
+          const всички = load('bl_pump', []); const цел = изт.length ? изт.map(x => x.t) : [годни[0].t];
+          всички.forEach(x => { if (x && x.къде === к && цел.includes(x.t)) x.ползвано = Date.now(); });
+          if (save('bl_pump', всички)) { рисувайСклад(); if (window.BL_FX) BL_FX.buzz(6); }
+        });
+        р.appendChild(б); склад.appendChild(р);
+      });
+      склад.hidden = !склад.children.length;
+    }
+    c.insertBefore(склад, out.nextSibling);
+    c.appendChild(къдеР);
+    рисувайСклад();
+    // /5.Н8
     c.appendChild(hist);
     c.appendChild(el('p', 'jr-privacy', 'Изцеденото количество не показва колко мляко имаш — бебето изцежда гърдата по-добре от помпата. 💜'));
 
@@ -135,7 +192,8 @@
       hist.innerHTML = logОК.length ? 'Последни: ' + прегл : '';
     }
     refresh();
-    const tick = setInterval(() => { if (!out.isConnected) { clearInterval(tick); return; } refresh(); }, 60000);
+    const tick = setInterval(() => { if (!out.isConnected) { clearInterval(tick); return; } refresh(); рисувайСклад(); }, 60000);
+    if (window.BL_NACHIN) BL_NACHIN.сгъни(c, ['kurma', 'smeseno'], 'Дневник за помпене');   // 32 · 5.Н5
     root.appendChild(c);
   }
 

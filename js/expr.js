@@ -184,7 +184,10 @@
       ov.innerHTML = `<div class="pho-viewbox"><img src="${esc(it.img)}"><p>${esc(it.note)} · ${dstr(it.ts)}</p>
         <div class="jr-quick"><button class="jr-chip" id="exShare" type="button">📤 Сподели</button><button class="jr-chip" id="exDel" type="button">🗑 Изтрий</button><button class="jr-chip" id="exClose" type="button">Затвори</button></div></div>`;
       ov.hidden = false;
-      ov.querySelector('#exClose').onclick = () => { ov.hidden = true; };
+      // 32 · 2.П2: „Назад“ затваря само снимката (BL_НАЗАД, store.js)
+      const затвориВ = () => { ov.hidden = true; if (window.BL_НАЗАД) BL_НАЗАД.затворен('снимка'); };
+      if (window.BL_НАЗАД) BL_НАЗАД.отвори('снимка', затвориВ);
+      ov.querySelector('#exClose').onclick = затвориВ;
       ov.querySelector('#exShare').onclick = () => споделиСнимка(it);
       // 🗑 11.08: триеше МИГНОВЕНО и завинаги, а копчето стои плътно до „Затвори".
       //    Снимка на обрив или първа драскулка не се връща. Две докосвания и
@@ -205,17 +208,17 @@
         //    „Махнах я“ и вдигаше „↺ Върни снимката“ — снимката се появяваше
         //    пак при следващото рисуване и мама не разбираше кое е истина.
         if (!save(key, items)) {
-          върнато = null; ov.hidden = true; draw();
+          върнато = null; затвориВ(); draw();
           знак(бележка, '😕 Паметта е пълна — снимката НЕ е изтрита. Още е тук.', 6000);
           return;
         }
-        ov.hidden = true; draw();
+        затвориВ(); draw();
         отмяна.hidden = false;
         clearTimeout(отмяна._t);
         отмяна._t = setTimeout(() => { отмяна.hidden = true; върнато = null; }, 10000);
         знак(бележка, '🗑 Махнах я — можеш да я върнеш.', 10000);
       };
-      ov.onclick = e => { if (e.target === ov) ov.hidden = true; };
+      ov.onclick = e => { if (e.target === ov) затвориВ(); };
     }
     c.appendChild(addB); c.appendChild(file); c.appendChild(нотаРед); c.appendChild(бележка); c.appendChild(отмяна); c.appendChild(grid);
     c.appendChild(el('p', 'jr-privacy', '🔒 Снимките се смаляват и стоят само на телефона ти.'));
@@ -283,19 +286,22 @@
       x.fillStyle = grad; x.fillRect(0, cv.height - лента, W, лента);
       x.fillStyle = '#fff'; x.textBaseline = 'middle';
       const дата = dstr(it.ts), възр = възрастНа(it.ts);
-      x.font = '700 ' + Math.round(лента * 0.3) + 'px sans-serif';
+      // 32 · 2.П6: без старото име „Помощникът на мама“ → възраст едро, дата, малко „Бейби Ленд“; шрифтът на
+      //    приложението (Nunito) и JPEG .9 вместо PNG. ПЪТ НАЗАД: върни 'sans-serif', подписа и 'image/png'.
+      const ШР = 'Nunito, "Segoe UI", sans-serif';
+      x.font = '800 ' + Math.round(лента * 0.3) + 'px ' + ШР;
       x.fillText(възр || дата, W * 0.04, cv.height - лента * 0.58);
-      x.font = '400 ' + Math.round(лента * 0.22) + 'px sans-serif';
-      x.fillText((възр ? дата + ' · ' : '') + '🎈 Помощникът на мама', W * 0.04, cv.height - лента * 0.24);
-      if (it.note) { x.textAlign = 'right'; x.font = '400 ' + Math.round(лента * 0.24) + 'px sans-serif'; x.fillText(it.note.slice(0, 24), W * 0.96, cv.height - лента * 0.5); x.textAlign = 'left'; }
+      x.font = '600 ' + Math.round(лента * 0.2) + 'px ' + ШР;
+      x.fillText((възр ? дата + ' · ' : '') + 'Бейби Ленд', W * 0.04, cv.height - лента * 0.24);
+      if (it.note) { x.textAlign = 'right'; x.font = '600 ' + Math.round(лента * 0.24) + 'px ' + ШР; x.fillText(it.note.slice(0, 24), W * 0.96, cv.height - лента * 0.5); x.textAlign = 'left'; }
       cv.toBlob(async blob => {
-        const f = new File([blob], 'baby-land-спомен.png', { type: 'image/png' });
+        const f = new File([blob], 'baby-land-спомен.jpg', { type: 'image/jpeg' });
         if (navigator.canShare && navigator.canShare({ files: [f] })) {
           try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === 'AbortError') return; }
         }
-        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'baby-land-спомен.png'; a.click();
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'baby-land-спомен.jpg'; a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-      }, 'image/png');
+      }, 'image/jpeg', 0.9);
     };
     img.src = it.img;
   }
@@ -683,6 +689,7 @@
       `<div class="pr-sheetwrap"><div class="pr-bar no-print">
          <button class="jr-chip" id="prPrint" type="button">🖨️ Принтирай / PDF</button>
          <button class="jr-chip" id="prClose" type="button">✕ Затвори</button>
+         <p class="v32d-pr-tip">За чист лист: в прозореца за печат махни отметката „Горен и долен колонтитул“ (Headers and footers).</p>
        </div>
        <div class="pr-sheet ${opts.cls || ''}">
          <div class="pr-head"><span class="pr-logo">🎈 Бейби Ленд</span><h2>${заглавие}</h2></div>
@@ -692,8 +699,11 @@
     ov.hidden = false;
     document.body.classList.add('printing-open');
     ov.querySelector('#prPrint').onclick = () => window.print();
-    ov.querySelector('#prClose').onclick = () => { ov.hidden = true; document.body.classList.remove('printing-open'); };
-    ov.onclick = e => { if (e.target === ov) { ov.hidden = true; document.body.classList.remove('printing-open'); } };
+    // 32 · 2.П2: „Назад“ затваря само листа за печат — стаята под него остава (BL_НАЗАД, store.js).
+    const затвориЛист = () => { ov.hidden = true; document.body.classList.remove('printing-open'); if (window.BL_НАЗАД) BL_НАЗАД.затворен('печат'); };
+    if (window.BL_НАЗАД) BL_НАЗАД.отвори('печат', затвориЛист);
+    ov.querySelector('#prClose').onclick = затвориЛист;
+    ov.onclick = e => { if (e.target === ov) затвориЛист(); };
   }
 
   window.BL_EXPR = { photoListCard, voiceCard, voiceHubCard, printOverlay, shrinkImage, card, esc };

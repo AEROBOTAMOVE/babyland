@@ -41,8 +41,11 @@
   }
 
   // ── движение ──
+  // 32 · 7.Ново5 (22.12): „Спокоен екран“ в настройките (night.js) — малко майки знаят за системната настройка.
+  //   bl_spokoen = '1' действа като prefers-reduced-motion. ПЪТ НАЗАД: махни „|| спокоен()“ и BL_TIER.спокоен.
+  function спокоен() { try { return localStorage.getItem('bl_spokoen') === '1'; } catch (e) { return false; } }
   function движение() {
-    return иска('(prefers-reduced-motion: reduce)') ? 'reduce' : 'full';
+    return иска('(prefers-reduced-motion: reduce)') || спокоен() ? 'reduce' : 'full';
   }
 
   // ── сила ──
@@ -138,6 +141,14 @@
   // Всеки цикъл/таймер, който рисува украса, пита ТУК, вместо да гадае.
   window.BL_TIER = {
     motion: function () { return _движение; },
+    // 32 · 7.Ново5: превключвателят „Спокоен екран“ — пише, прилага и казва на модулите (bl:tier)
+    спокоен: function (вкл) {
+      if (вкл === undefined) return спокоен();
+      try { if (вкл) localStorage.setItem('bl_spokoen', '1'); else localStorage.removeItem('bl_spokoen'); } catch (e) {}
+      _движение = движение(); приложи();
+      try { document.dispatchEvent(new CustomEvent('bl:tier', { detail: { motion: _движение, quality: _сила } })); } catch (e) {}
+      return спокоен();
+    },
     quality: function () { return _сила; },
     reduced: function () { return _движение === 'reduce'; },
     // „може ли да рисувам украса сега" — едно място за целия проект

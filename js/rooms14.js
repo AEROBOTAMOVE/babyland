@@ -125,6 +125,37 @@
             ? `Средно <strong>${час(посл.ср)}</strong> на нощ — с <strong>${делта} мин</strong> повече от първия месец тук. Става по-добре. 💜`
             : `Средно <strong>${час(посл.ср)}</strong> на нощ — с ${Math.abs(делта)} мин по-малко от първия месец. Сънят не е права линия; зъбки, скокове и болести го бутат назад, после се връща.`));
     }
+    // 🌙 32 · 5.Нг5: нощта отделно (bl_sleep_noshti, sleephist.js) — седмица по седмица. „Спи по-зле“ почти винаги
+    //    значи „нощта“, а общият сбор го крие: дрямките го допълват. ПЪТ НАЗАД: махни блока try.
+    try {
+      const н = сънЧисти(load('bl_sleep_noshti', {}));
+      const нд = Object.keys(н).sort();
+      if (нд.length >= 7) {
+        const пон = d => { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+        const поС = {};
+        нд.forEach(d => { const к = пон(d); (поС[к] = поС[к] || []).push(н[d]); });
+        const седм = Object.keys(поС).sort().slice(-6).map(к => ({ к, ср: Math.round(поС[к].reduce((a, b) => a + b, 0) / поС[к].length), n: поС[к].length }));
+        const мх = Math.max(...седм.map(x => x.ср), 1);
+        const бл = el('div', 'v32d-nosht');
+        бл.appendChild(el('p', 'v32d-nosht-t', '🌙 Само нощта (19:00–07:00), седмица по седмица'));
+        седм.forEach(x => {
+          const р = el('div', 'v32d-nosht-r');
+          const д = new Date(x.к + 'T12:00:00');
+          р.innerHTML = '<span class="v32d-nosht-l">от ' + д.getDate() + ' ' + (МЕСЕЦИ[д.getMonth()] || '') + '</span><span class="v32d-nosht-b"><span style="width:' + Math.round(x.ср / мх * 100) + '%"></span></span><span class="v32d-nosht-n">' + час(x.ср) + '</span>';
+          р.title = x.n + ' ' + (x.n === 1 ? 'нощ' : 'нощи');
+          бл.appendChild(р);
+        });
+        if (седм.length >= 2) {
+          const а = седм[седм.length - 2], б = седм[седм.length - 1], д = б.ср - а.ср;
+          бл.appendChild(el('p', 'v32d-nosht-v', Math.abs(д) < 20
+            ? 'Нощта тази седмица е горе-долу като миналата.'
+            : д < 0
+              ? 'Нощта тази седмица е с <strong>' + Math.abs(д) + ' мин</strong> по-къса от миналата. Общият сбор горе може да не го показва — дрямките го допълват.'
+              : 'Нощта тази седмица е с <strong>' + д + ' мин</strong> по-дълга от миналата.'));
+        }
+        c.appendChild(бл);
+      }
+    } catch (e) {}
     c.appendChild(el('p', 'jr-privacy', 'Средно на нощ, по месеци. Само измереното — липсващите нощи не са нула, просто ги няма.'));
     return c;
   }

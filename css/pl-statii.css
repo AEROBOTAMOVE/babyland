@@ -834,3 +834,93 @@ html[data-theme="dark"] #artBody .art-chkclr { background: #42344f; box-shadow: 
 html[data-theme="dark"] #artBody .art-chkb { background: #2e2539; box-shadow: inset 0 0 0 1.5px #4d3d5c; }
 html[data-theme="dark"] #artBody .art-chkbox { background: #3e3149; box-shadow: inset 0 0 0 2px #a8708c; }
 /* край чеклист */
+/* 22.12 · „Моите статии“ (план 32 · гл.4 Ново 4): сгъваемо плюшено каре под търсенето. ПЪТ НАЗАД: махни блока. */
+#roArticles .art-mine { margin: 10px 0 6px; border-radius: 20px; background: rgba(255, 250, 246, .95); box-shadow: inset 0 0 0 1.5px #f1dccf, 0 4px 14px rgba(120, 60, 80, .10); overflow: hidden; }
+#roArticles .art-mine > summary { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 16px; list-style: none; cursor: pointer; font-weight: 800; font-size: 16px; color: #5a2a45; }
+#roArticles .art-mine > summary::-webkit-details-marker { display: none; }
+#roArticles .art-mine > summary::after { content: '▾'; margin-left: auto; font-size: 14px; color: #b0708e; transition: transform .2s; }
+#roArticles .art-mine[open] > summary::after { transform: rotate(180deg); }
+#roArticles .art-mine-n { min-width: 26px; height: 26px; padding: 0 8px; border-radius: 999px; background: #fde3ec; color: #a23a68; font-size: 13.5px; display: inline-grid; place-items: center; }
+#roArticles .art-mine-h { margin: 6px 16px 6px; font-weight: 800; font-size: 13.5px; letter-spacing: .02em; color: #8a4a66; }
+#roArticles .art-mine-row { display: flex; flex-direction: column; gap: 6px; padding: 0 12px 10px; }
+#roArticles .art-mine-b { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; padding: 8px 12px; border: 0; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 1.5px #f1e2d8; color: #3b2440; font: inherit; font-size: 14.5px; font-weight: 600; line-height: 1.3; text-align: left; cursor: pointer; }
+#roArticles .art-mine-b:active { transform: scale(.98); }
+#roArticles .art-mine-e { flex: 0 0 auto; font-size: 18px; }
+#roArticles .art-mine-t { flex: 1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+#roArticles .art-mine-p { flex: 0 0 auto; padding: 3px 9px; border-radius: 999px; background: #fde3ec; color: #a23a68; font-size: 12.5px; font-weight: 800; }
+@media (prefers-reduced-motion: reduce) { #roArticles .art-mine > summary::after { transition: none; } }
+html[data-theme="dark"] #roArticles .art-mine { background: rgba(45, 37, 62, .95); box-shadow: inset 0 0 0 1.5px #574468; }
+html[data-theme="dark"] #roArticles .art-mine > summary { color: #f6e4ee; }
+html[data-theme="dark"] #roArticles .art-mine-h { color: #f0b5cf; }
+html[data-theme="dark"] #roArticles .art-mine-b { background: #3a2f4a; box-shadow: inset 0 0 0 1.5px #574468; color: #f3e8f0; }
+html[data-theme="dark"] #roArticles .art-mine-n, html[data-theme="dark"] #roArticles .art-mine-p { background: #5a2c55; color: #ffe1ec; }
+/* 22.12 · „Стъпка по стъпка“ (план 32 · гл.4 Ново 7): една стъпка на целия екран, 112 винаги горе вдясно. ПЪТ НАЗАД: махни блока. */
+#artBody .art-stepgo { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 50px; margin: 10px 0 6px; border: 0; border-radius: 999px; background: #b8324f linear-gradient(180deg, #d24a68, #b02f4c); color: #fff; font: inherit; font-size: 16px; font-weight: 800; box-shadow: inset 0 -3px 0 rgba(90, 10, 30, .3); cursor: pointer; }
+#artBody .art-stepgo:active { transform: translateY(2px); }
+.art-stepmode { position: fixed; inset: 0; z-index: 2147483000; display: flex; flex-direction: column; padding: max(14px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom)); background: #fff8f3; color: #2c1a2e; }
+.art-sm-top { display: flex; align-items: center; gap: 10px; }
+.art-sm-back { min-height: 48px; padding: 0 16px; border: 0; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1.5px #ecd5c8; color: #5a2a45; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
+.art-sm-n { flex: 1; text-align: center; font-weight: 800; font-size: 15px; color: #8a4a66; }
+.art-sm-112 { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: #c62f45 linear-gradient(180deg, #df4a5f, #b8283d); color: #fff; font-weight: 900; font-size: 18px; text-decoration: none; box-shadow: inset 0 -3px 0 rgba(90, 10, 20, .35); }
+.art-sm-card { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 18px; padding: 10px 6px; }
+.art-sm-card.art-sm-in { animation: artSmIn .22s ease-out; }
+.art-sm-num { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: #fde3ec; box-shadow: inset 0 0 0 3px #f0a9c2; color: #a23a68; font-size: 34px; font-weight: 900; }
+.art-sm-t { margin: 0; font-size: clamp(24px, 6.4vw, 32px); line-height: 1.35; font-weight: 700; }
+.art-sm-nav { display: flex; gap: 10px; }
+.art-sm-nav button { flex: 1; min-height: 60px; border: 0; border-radius: 20px; font: inherit; font-size: 18px; font-weight: 800; cursor: pointer; }
+.art-sm-prev { flex: 0 0 38% !important; background: #fff; box-shadow: inset 0 0 0 1.5px #ecd5c8; color: #5a2a45; }
+.art-sm-prev:disabled { opacity: .4; }
+.art-sm-next { background: #e9789f linear-gradient(180deg, #f08fb1, #dc5f8b); color: #fff; box-shadow: inset 0 -3px 0 rgba(120, 30, 70, .25); }
+/* само transform: общите паузи (plavno.js bl-tiho, izvan_ekrana.js) спират анимацията на място — с opacity 0 стъпката оставаше невидима (видяно, v32step) */
+@keyframes artSmIn { from { transform: translateX(14px); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .art-sm-card.art-sm-in { animation: none; } }
+html[data-theme="dark"] .art-stepmode { background: #241c30; color: #f6eaf2; }
+html[data-theme="dark"] .art-sm-back, html[data-theme="dark"] .art-sm-prev { background: #3a2f4a; box-shadow: inset 0 0 0 1.5px #574468; color: #f6e4ee; }
+html[data-theme="dark"] .art-sm-n { color: #f0b5cf; }
+html[data-theme="dark"] .art-sm-num { background: #5a2c55; box-shadow: inset 0 0 0 3px #a8708c; color: #ffe1ec; }
+/* 22.12 · „Добави в бележката за прегледа“ (план 32 · гл.4 Ново 10). ПЪТ НАЗАД: махни блока. */
+#artBody .art-docnote { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 18px; }
+#artBody .art-docb { min-height: 46px; padding: 0 16px; border: 0; border-radius: 999px; background: #e8f5ef; box-shadow: inset 0 0 0 1.5px #a9d8c2; color: #1f5a43; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
+#artBody .art-docb:active { transform: translateY(2px); }
+#artBody .art-docok { padding: 10px 14px; border-radius: 999px; background: #e8f5ef; color: #1f5a43; font-size: 14.5px; font-weight: 800; }
+#artBody .art-docundo { min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1.5px #ecd5c8; color: #7a3d2a; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
+html[data-theme="dark"] #artBody .art-docb, html[data-theme="dark"] #artBody .art-docok { background: #223d35; box-shadow: inset 0 0 0 1.5px #3f7a66; color: #c9f1de; }
+html[data-theme="dark"] #artBody .art-docundo { background: #3a2f4a; box-shadow: inset 0 0 0 1.5px #574468; color: #ffd9c8; }
+/* 22.12 · възрастта на статията в етикетите на четеца (план 32 · гл.4 Ново 1). ПЪТ НАЗАД: махни двата реда. */
+#artBody .art-age { display: inline-flex; align-items: center; padding: 4px 12px; border-radius: 999px; background: #eaf3fb; box-shadow: inset 0 0 0 1.5px #bcd6ee; color: #2d5277; font-size: 13.5px; font-weight: 800; }
+html[data-theme="dark"] #artBody .art-age { background: #263a52; box-shadow: inset 0 0 0 1.5px #3f6288; color: #d4e8fb; }
+/* 22.12 · ПЪТЕКИ (план 32 · гл.4 Ново 5 + Анимация 2): плюшен конец с копчета; прочетеното се пълни (scale+opacity 300 ms),
+   последното пуска една тиха искра. Само transform/opacity. ПЪТ НАЗАД: махни блока. */
+#roArticles .art-path { margin: 10px 0 8px; padding: 14px 14px 12px; border-radius: 22px; background: #fff7f1; box-shadow: inset 0 0 0 1.5px #f1d9cb, 0 4px 14px rgba(120, 60, 80, .10); position: relative; overflow: hidden; }
+#roArticles .art-path-hd { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
+#roArticles .art-path-k { width: 100%; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #b0708e; }
+#roArticles .art-path-t { flex: 1; font-size: 17px; color: #4a2340; }
+#roArticles .art-path-n { font-size: 13.5px; font-weight: 800; color: #a23a68; }
+#roArticles .art-path-thread { position: relative; display: flex; justify-content: space-between; align-items: center; margin: 14px 4px 12px; }
+#roArticles .art-path-thread::before { content: ''; position: absolute; left: 14px; right: 14px; top: 50%; border-top: 2.5px dashed #e7b9c9; }
+#roArticles .art-path-b { position: relative; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 2px #e7b9c9; color: #a26b85; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
+#roArticles .art-path-b::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: #e9789f linear-gradient(180deg, #f08fb1, #dc5f8b); opacity: 0; transform: scale(.4); transition: opacity .3s ease-out, transform .3s ease-out; }
+#roArticles .art-path-b > span { position: relative; z-index: 1; }
+#roArticles .art-path-b.on { color: #fff; }
+#roArticles .art-path-b.on::after { opacity: 1; transform: scale(1); }
+#roArticles .art-path-b.art-path-new::after { animation: artPathFill .3s ease-out; }
+#roArticles .art-path-spark::after { content: '✦'; position: absolute; right: 18px; top: 10px; color: #e2a83a; font-size: 18px; opacity: 0; animation: artPathSpark 1.4s ease-out 1; }
+#roArticles .art-path-go { width: 100%; min-height: 46px; padding: 8px 14px; border: 0; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 1.5px #ecd5c8; color: #5a2a45; font: inherit; font-size: 14.5px; font-weight: 700; text-align: left; cursor: pointer; }
+#roArticles .art-path-fin { margin: 0; font-weight: 700; color: #2f7a4c; }
+@keyframes artPathFill { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: scale(1); } }
+@keyframes artPathSpark { 0% { opacity: 0; transform: scale(.6) rotate(0); } 30% { opacity: 1; transform: scale(1.2) rotate(20deg); } 100% { opacity: 0; transform: scale(1) rotate(40deg); } }
+@media (prefers-reduced-motion: reduce) {
+  #roArticles .art-path-b::after { transition: none; }
+  #roArticles .art-path-b.art-path-new::after, #roArticles .art-path-spark::after { animation: none; }
+}
+#artBody .art-path-next { display: block; width: 100%; margin: 18px 0 6px; padding: 12px 16px; border: 0; border-radius: 18px; background: #fde9ef; box-shadow: inset 0 0 0 1.5px #f3c1d3; color: #5a2a45; font: inherit; font-size: 15.5px; font-weight: 800; text-align: left; cursor: pointer; }
+#artBody .art-path-next small { display: block; margin-bottom: 3px; font-size: 12.5px; font-weight: 700; color: #a26b85; }
+#artBody .art-path-end { margin: 16px 0 4px; font-weight: 700; color: #2f7a4c; }
+html[data-theme="dark"] #roArticles .art-path { background: rgba(45, 37, 62, .95); box-shadow: inset 0 0 0 1.5px #574468; }
+html[data-theme="dark"] #roArticles .art-path-t { color: #f6e4ee; }
+html[data-theme="dark"] #roArticles .art-path-n, html[data-theme="dark"] #roArticles .art-path-k { color: #f0b5cf; }
+html[data-theme="dark"] #roArticles .art-path-b { background: #3a2f4a; box-shadow: inset 0 0 0 2px #a8708c; color: #f0c6d8; }
+html[data-theme="dark"] #roArticles .art-path-go { background: #3a2f4a; box-shadow: inset 0 0 0 1.5px #574468; color: #f3e8f0; }
+html[data-theme="dark"] #artBody .art-path-next { background: #3b2a48; box-shadow: inset 0 0 0 1.5px #5f4070; color: #f6e9f2; }
+html[data-theme="dark"] #artBody .art-path-next small { color: #f0b5cf; }
+html[data-theme="dark"] #roArticles .art-path-fin, html[data-theme="dark"] #artBody .art-path-end { color: #9fe3b6; }

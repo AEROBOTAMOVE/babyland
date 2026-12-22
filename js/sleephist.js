@@ -37,6 +37,19 @@
   }
 
   // прибира вчерашното, ако още стои непокътнато
+  const KН = 'bl_sleep_noshti';   // 32 · 5.Нг5: { 'YYYY-MM-DD': нощни минути }
+  function нощни(s) {
+    if (!s || !s.d || !Array.isArray(s.segs)) return 0;
+    const о = new Date(s.d + 'T00:00:00').getTime(); if (!isFinite(о)) return 0;
+    const прозорци = [[о, о + 7 * 3600000], [о + 19 * 3600000, о + 24 * 3600000]];
+    let ms = 0;
+    s.segs.forEach(x => {
+      if (!x || typeof x.s !== 'number' || typeof x.e !== 'number' || !(x.e > x.s) || x.e - x.s >= 86400000) return;
+      прозорци.forEach(([а, б]) => { const п = Math.min(б, x.e) - Math.max(а, x.s); if (п > 0) ms += п; });
+    });
+    return Math.round(ms / 60000);
+  }
+
   function прибери() {
     let s = load('bl_sleep', null);
     if (!s || !s.d || s.d === today()) return;      // няма или е днешно — не пипаме
@@ -78,6 +91,9 @@
         }
       }
     }
+    // 🌙 32 · 5.Нг5: до общия сбор се пази и НОЩНИЯТ (00–07 и 19–24 ч на същия ден) в bl_sleep_noshti
+    //    { 'YYYY-MM-DD': минути }. bl_sleep_hist не се пипа (четат го 5 файла). ПЪТ НАЗАД: махни реда try.
+    try { const нм = нощни(s); const нх = load(KН, {}); if (нх[s.d] == null && минути(s) > 0) { нх[s.d] = нм; const кл = Object.keys(нх).sort(); while (кл.length > 120) delete нх[кл.shift()]; save(KН, нх); } } catch (e) {}
     const h = load(K, {});
     const m = минути(s);
     if (h[s.d] == null && m > 0) {                   // „вече прибрано“ и „празен ден“ не се пишат
@@ -133,7 +149,7 @@
   const брой = () => Object.keys(чети()).length;
 
   прибери();
-  window.BL_SLEEPHIST = { чети, днес, средно, брой, минути, прибери };
+  window.BL_SLEEPHIST = { чети, днес, средно, брой, минути, прибери, нощни, четиНощи: () => load(KН, {}) };
 
   // ── Г1+Г2 (план 23): и другите дневни броячи не бива да се губят ──
   // „Вода днес“ и „Изпито мл“ се нулираха в полунощ БЕЗ следа. Прибираме

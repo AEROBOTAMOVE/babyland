@@ -68,7 +68,17 @@
 /* Приказка */
 .st-out { margin-top: 12px; }
 .st-story { background: linear-gradient(135deg, #fbf7ff, #fdf3f9); border-radius: 16px; padding: 16px; }
-.st-story.pop { animation: jrIn 0.5s var(--bl-ease-spring); }
+/* 32 · 3.А1 (22.12): приказката се разкрива изречение по изречение — 350 ms всяко, 250 ms разлика, само opacity и
+   translateY 6px; при намалено движение — веднага. ПЪТ НАЗАД: „.st-story.pop { animation: jrIn 0.5s var(--bl-ease-spring); }“ */
+.st-story.pop p { animation: stRed .35s ease-out both; }
+.st-story.pop p:nth-child(2) { animation-delay: .25s; }
+.st-story.pop p:nth-child(3) { animation-delay: .5s; }
+.st-story.pop p:nth-child(4) { animation-delay: .75s; }
+.st-story.pop p:nth-child(5) { animation-delay: 1s; }
+.st-story.pop p:nth-child(n+6) { animation-delay: 1.25s; }
+@keyframes stRed { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .st-story.pop p { animation: none; } }
+html[data-motion="reduce"] .st-story.pop p { animation: none; }
 .st-story p { font-size: 14px; font-weight: 600; color: var(--ink); line-height: 1.65; margin-bottom: 8px; }
 .st-read { margin-top: 4px; }
 
@@ -201,3 +211,21 @@ html.big-font { zoom: 1.14; }
 .pin-exit p { color: #e8e3ff; font-size: .9rem; line-height: 1.55; margin: 0 0 10px; }
 .pin-exit .jr-btn { width: 100%; margin-bottom: 8px; }
 .pin-exit .jr-chip { width: 100%; }
+
+/* ═══ 32 · 3.Н6 (22.12): рафтът „📚 Нашите приказки“ — пълен текст, дата, ♡, „Прочети пак“. ПЪТ НАЗАД: махни блока. */
+.st-shelf { margin-top: 12px; border-radius: 16px; background: rgba(251, 247, 255, .9); padding: 4px 12px; }
+.st-shelf[hidden] { display: none; }
+.st-shelf > summary { min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 800; color: var(--ink); list-style: none; }
+.st-shelf > summary::-webkit-details-marker { display: none; }
+.st-n { min-width: 24px; padding: 1px 8px; border-radius: 999px; background: #efe4fb; font-size: 13px; text-align: center; }
+.st-list { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 8px; }
+.st-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 8px; border-radius: 12px; background: #fff; }
+html body .st-list .st-fav { width: 44px; min-width: 44px; height: 44px; padding: 0; border: none; background: transparent; font-size: 20px; cursor: pointer; flex: none; }
+.st-li { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.st-li b { font-size: 14px; font-weight: 700; line-height: 1.35; color: var(--ink); }
+.st-li small { font-size: 12px; color: var(--ink-soft); }
+.st-again { flex: none; margin-left: 52px; }   /* под текста: текстът получава цялата ширина */
+[data-theme="dark"] .st-shelf { background: #241f38; }
+[data-theme="dark"] .st-list li { background: #2e2847; }
+[data-theme="dark"] .st-n { background: #3d3360; }
+/* край 32 · 3.Н6 */

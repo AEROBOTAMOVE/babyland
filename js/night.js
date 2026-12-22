@@ -94,6 +94,16 @@
           приложи();
         });
         grid.appendChild(b);
+        // 32 · 7.Ново5 (22.12): „Спокоен екран“ — украсата спира, входовете стават кратки (tier.js data-motion='reduce')
+        if (window.BL_TIER && BL_TIER.спокоен) {
+          const сп = document.createElement('button');
+          сп.className = 'set-tgl' + (BL_TIER.спокоен() ? ' on' : '');
+          сп.type = 'button';
+          сп.innerHTML = '🫧 Спокоен екран<span class="set-dot"></span>';
+          сп.setAttribute('aria-pressed', BL_TIER.спокоен() ? 'true' : 'false');
+          сп.addEventListener('click', () => { const н = BL_TIER.спокоен(!BL_TIER.спокоен()); сп.classList.toggle('on', н); сп.setAttribute('aria-pressed', н ? 'true' : 'false'); });
+          grid.appendChild(сп);
+        }
       }
       return c;
     };

@@ -126,6 +126,9 @@
       if (!x.exp) return;
       const d = new Date(x.exp);
       if (d >= now && d <= until) out.push({ d, e: '🧰', t: 'Изтича: ' + x.n });
+      // 32 · 5.Нг7: изтеклото се открива точно в нощта, когато трябва → изтеклото през последните 60 дни стои
+      //    най-горе (с днешна дата) като „Изтекло — смени го“. ПЪТ НАЗАД: махни реда.
+      else if (!isNaN(d) && d < now && now - d <= 60 * 86400000) out.push({ d: new Date(now), e: '⚠️', t: 'Изтекло — смени го: ' + x.n, изт: true });
     });
     // собствени дати (прегледи, гости, басейн…)
     load('bl_events', []).forEach(x => {
@@ -570,7 +573,7 @@
     // клиентски тест 21.07: на месечнината се показваха ТРИ рождени неща (банер +
     // „Сподели"-чип + този). Пропускаме ДНЕШНАТА рождена дата — банерът я покрива.
     const днес0 = new Date(); днес0.setHours(0, 0, 0, 0);
-    const next = collectDates(3).filter(x => !(x.e === '🎂' && x.d.setHours(0, 0, 0, 0) === днес0.getTime()))[0];
+    const next = collectDates(3).filter(x => !x.изт).filter(x => !(x.e === '🎂' && x.d.setHours(0, 0, 0, 0) === днес0.getTime()))[0];
     if (next) {
       const chips = inner.querySelector('.td-chips');
       if (chips && !chips.querySelector('.td-ev')) {

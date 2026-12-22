@@ -4,7 +4,8 @@
 (function () {
   'use strict';
   const COLORS = ['#f291bd', '#8fc0e8', '#f5d47e', '#9fd8c6', '#cbbcec', '#f7b98d'];
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // 32 · 7.Ново5: питаме всеки път — „Спокоен екран“ може да се включи, без да се презарежда
+  const тихоФ = () => document.documentElement.getAttribute('data-motion') === 'reduce' || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let layer = null;
   function ensureLayer() {
@@ -25,7 +26,7 @@
     } catch (e) { return false; }
   }
   function confetti(origin, count) {
-    if (reduce || тъженДен()) return;
+    if (тихоФ() || тъженДен()) return;
     const L = ensureLayer();
     let cx = innerWidth / 2, cy = innerHeight / 2;
     if (origin && origin.getBoundingClientRect) {
@@ -103,13 +104,13 @@
   function cheer(text) {
     if (тъженДен()) return;   // 🔗 не празнуваме шумно в тежък ден
     const сега = Date.now();
-    if (!reduce && сега < заетДо) { const ч = заетДо - сега; заетДо += 2400; setTimeout(() => показ(text), ч); return; }
-    if (!reduce) заетДо = сега + 2400;
+    if (!тихоФ() && сега < заетДо) { const ч = заетДо - сега; заетДо += 2400; setTimeout(() => показ(text), ч); return; }
+    if (!тихоФ()) заетДо = сега + 2400;
     показ(text);
   }
   function показ(text) {
     chime();
-    if (reduce) { return; }
+    if (тихоФ()) { return; }
     const L = ensureLayer();
     const b = document.createElement('div');
     b.className = 'fx-cheer';
@@ -126,7 +127,7 @@
     (scope || document).querySelectorAll('[data-cnt]').forEach(s => {
       const n = parseFloat(s.dataset.cnt);
       if (isNaN(n)) return;
-      if (reduce) { s.textContent = s.dataset.cnt; return; }
+      if (тихоФ()) { s.textContent = s.dataset.cnt; return; }
       // 22.07 (армия): картите пускат countUp сами, а helper го пуска втори път
       //   върху цялата стая. Два rAF цикъла пишеха в един и същи span — числото
       //   мигаше и се връщаше назад. Един брояч на число.

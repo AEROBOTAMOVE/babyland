@@ -4401,7 +4401,7 @@ function findEntry(text, room, exclude) {
           return;
         }
         if (item.id) { ask(label, item.id); return; }      // „да, точно това“
-        ask(label, typeof item === 'string' ? item : null);
+        ask(item.ask || label, typeof item === 'string' ? item : null);   // 22.12 план 32: {label, ask} — питай текста, не етикета
       });
       box.appendChild(b);
     });
@@ -4544,7 +4544,11 @@ function findEntry(text, room, exclude) {
       БЕЗ_ТЕАТЪР = !!motherLevel(text, currentRoom) || !!pregLevel(text, currentRoom) || !!isRedFlag(text);
     } catch (e) { БЕЗ_ТЕАТЪР = false; }
     typing(!БЕЗ_ТЕАТЪР);
-    const delay = БЕЗ_ТЕАТЪР ? 0 : 550 + Math.random() * 500;
+    // 22.12 (план 32 · анимация 1): „пише…“ по-кратко: 200–350 мс за всички (и живите отговори);
+    //   останалите — 200–350 мс тук + втората пауза по-долу = общо ~350–650 мс (беше до 2 s).
+    //   ПЪТ НАЗАД: върни `550 + Math.random() * 500`.
+    //   (Живите отговори НЕ се питат предварително: „нахраних го“ записва при извикване — двойно извикване = двоен запис.)
+    const delay = БЕЗ_ТЕАТЪР ? 0 : 200 + Math.random() * 150;
     setTimeout(() => {
       typing(false);
       // ⬆️ 08.09: блокът беше ВЪТРЕ в майчиния клон и мълчеше за
@@ -5426,7 +5430,7 @@ function findEntry(text, room, exclude) {
       // кратък. Общо: кратък ≈ 0.8-1.6s, дълъг ≈ 1.2-2.0s. Не блокира между
       // двете typing-а — един синхронен тик е, няма мигане.
       const дълъг = String(entry.core).length > 240;
-      const пауза = (дълъг ? 650 : 250) + Math.random() * 300;
+      const пауза = (дълъг ? 250 : 120) + Math.random() * 150;   // 22.12 план 32 · анимация 1 (беше 650/250 + 300)
       typing(true);
       setTimeout(() => {
         typing(false);
@@ -5448,7 +5452,7 @@ function findEntry(text, room, exclude) {
             } else списък.push(парче);
             return списък;
           }, []);
-        if (изр.length > 3 && String(entry.core).length > 280) {
+        if (изр.length > 2 && String(entry.core).length > 220) {   // 22.12 план 32 · съкращаване 1 (беше > 3 и > 280). ПЪТ НАЗАД: върни числата
           // 🚨 29.07: дългият отговор се реже на „хапка + разкажи ми повече“ —
           //    и всяко изречение след второто оставаше ЗАД едно докосване.
           //    За обикновена тема е добре. За „страх ме е от него“ обаче зад
@@ -5602,6 +5606,26 @@ function findEntry(text, room, exclude) {
     up.addEventListener('click', () => done(1));
     dn.addEventListener('click', () => done(-1));
     row.appendChild(up); row.appendChild(dn);
+    // 22.12 (план 32 · ново 13/14): ⭐ Запази (bl_chat_saved, само на телефона; „запазените“ в чата ги показва)
+    //   и 📤 Прати (системното споделяне, иначе копиране). ПЪТ НАЗАД: махни блока.
+    if (entry && entry.id && entry.core) {
+      const зап = el('button', 'fb-btn fb-save', lsGet('bl_chat_saved', []).some(x => x.id === entry.id) ? '⭐' : '☆'); зап.type = 'button';
+      зап.setAttribute('aria-label', 'Запази този отговор');
+      зап.addEventListener('click', () => {
+        const сп = lsGet('bl_chat_saved', []); const и = сп.findIndex(x => x.id === entry.id);
+        if (и > -1) { сп.splice(и, 1); зап.textContent = '☆'; зап.setAttribute('aria-label', 'Запази този отговор'); }
+        else { сп.unshift({ id: entry.id, t: entry.title || '', room: entry.room || currentRoom, ts: Date.now() }); зап.textContent = '⭐'; зап.setAttribute('aria-label', 'Запазено — докосни, за да махнеш'); }
+        lsSet('bl_chat_saved', сп.slice(0, 60)); if (window.BL_FX && BL_FX.buzz) try { BL_FX.buzz(10); } catch (e) {}
+      });
+      const пр = el('button', 'fb-btn fb-share', '📤'); пр.type = 'button';
+      пр.setAttribute('aria-label', 'Прати този отговор');
+      пр.addEventListener('click', async () => {
+        const txt = (entry.title ? entry.title + '\n\n' : '') + String(entry.core).replace(/<[^>]+>/g, '') + '\n\n— от Бейби Ленд · ' + location.origin;
+        if (navigator.share) { try { await navigator.share({ text: txt }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+        try { await navigator.clipboard.writeText(txt); пр.textContent = '✔'; setTimeout(() => { пр.textContent = '📤'; }, 1800); } catch (e) {}
+      });
+      row.appendChild(зап); row.appendChild(пр);
+    }
     chat.appendChild(row);
     кДъното();
   }
@@ -6288,14 +6312,22 @@ function findEntry(text, room, exclude) {
         // Е1.5: при отваряне — 2 чипа, не 5. Мама има поле за писане;
         // не ѝ трябва меню на входа. (Първите 3 въпроса при ПЪРВО влизане
         // остават — те са полезен старт, показват се веднъж.)
-        setChips(roomChips(room, 1).concat([{ label: '💬 Как си, ' + p.name + '?' }]));
+        // 22.12 (план 32 · съкращаване 4): „Как си, …?“ само първите 3 влизания в стаята или нощем — после е шум.
+        //   ПЪТ НАЗАД: върни `.concat([{ label: '💬 Как си, ' + p.name + '?' }])` безусловно.
+        const влиз = lsGet('bl_room_vliz', {}); влиз[room] = (влиз[room] || 0) + 1; lsSet('bl_room_vliz', влиз);
+        const ч = new Date().getHours();
+        setChips(roomChips(room, 1).concat(влиз[room] <= 3 || ч >= 22 || ч < 6 ? [{ label: '💬 Как си, ' + p.name + '?' }] : []));
       }
       // 🧠 личен факт от данните на мама — помощничката ЗНАЕ
       const facts = personaFacts(room);
       // 🌙 26.08: и този път беше без нощен тон — а той е ТРЕТОТО съобщение в
       //    3 сутринта. Плюс торба: без нея при два факта мама четеше същия
       //    в половината влизания.
-      if (facts.length) setTimeout(() => addMsg('bot', кратко(безПовтор(facts, 'факт'))), 900);
+      // 22.12 (план 32 · надграждане 6): важният факт (нов месец, нова седмица, преглед утре) печели пред случайния.
+      //   ПЪТ НАЗАД: махни реда с „важен“ и върни условието само на facts.length.
+      let важен = null; if (!пауза) { try { важен = window.BL_VAZHEN_FAKT ? BL_VAZHEN_FAKT(room) : null; } catch (e) { важен = null; } }
+      if (важен) setTimeout(() => addMsg('bot', важен), 900);
+      else if (facts.length) setTimeout(() => addMsg('bot', кратко(безПовтор(facts, 'факт'))), 900);
       // 🚪 вратата към съдържанието на стаята. При пауза (загуба) — нищо:
       //    на жена, спряла тихо броенето, не се предлагат теми за бебето.
       if (!пауза) предложиТеми(room, facts.length > 0);

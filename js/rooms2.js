@@ -71,6 +71,24 @@
   const fx = () => window.BL_FX || { confetti() {}, cheer() {}, buzz() {} };
 
   // ── Споделен профил на бебето ──
+  // 🍼 32 · 5.Н5 „Как храниш?“: bl_baby.hranene = 'kurma' | 'shishe' | 'smeseno' (празно = не е казано → нищо не се
+  //    сгъва). Картите, които не са за този начин, се раждат СГЪНАТИ (не скрити: ▾ ги отваря). Отвори ли мама сама
+  //    такава карта, тя остава отворена (bl_baby.nachOtv), докато не смени начина. Ползват го rooms3.js
+  //    (Кърмене-таймер), pump.js (помпене), rooms4.js (Изпито днес). ПЪТ НАЗАД: махни блока до „// /5.Н5“.
+  window.BL_NACHIN = {
+    сгъни(c, заКого, име) {
+      try {
+        const б = load('bl_baby', {}) || {}; const н = б.hranene;
+        if (!н || заКого.includes(н) || (б.nachOtv && б.nachOtv[име])) return;
+        c.classList.add('folded'); c.dataset.v32dNach = име;
+        c.addEventListener('click', е => {
+          if (!е.target.closest('.fold-btn, .jr-title') || !c.dataset.v32dNach) return;
+          setTimeout(() => { if (c.classList.contains('folded')) return; const сега = load('bl_baby', {}) || {}; сега.nachOtv = Object.assign({}, сега.nachOtv, { [име]: 1 }); save('bl_baby', сега); delete c.dataset.v32dNach; }, 0);
+        });
+      } catch (e) {}
+    }
+  };
+  // /5.Н5
   function getBaby() {
       // 🔴 04.08: подразбирането беше 'girl' → момчетата се мереха по
       //    ЖЕНСКИТЕ криви на СЗО, а бутонът 👧 светеше като избран, така
@@ -262,6 +280,42 @@
     c1.appendChild(dateI);
     const ageOut = el('p', 'bb-age', '');
     c1.appendChild(ageOut);
+
+    // 🍼 32 · 5.Н5 „Как храниш?“ — едно питане, по-къса стая (виж BL_NACHIN горе)
+    c1.appendChild(el('label', 'bb-lbl', 'Как храниш? <span class="jr-sub">по избор — картите, които не са за вас, стоят сгънати</span>'));
+    const нчРед = el('div', 'bb-sex'); нчРед.setAttribute('role', 'group'); нчРед.setAttribute('aria-label', 'Как храниш бебето'); нчРед.style.flexWrap = 'wrap';
+    const нчБел = el('p', 'jr-privacy v32d-nach', '');
+    const нчТекст = н => н === 'kurma' ? '„Изпито днес“ (милилитрите от шише) стои сгънато — ▾ го отваря, ако потрябва.'
+      : н === 'shishe' ? '„Кърмене-таймер“ и „Дневник за помпене“ стоят сгънати — ▾ ги отваря, ако потрябват.'
+      : н === 'smeseno' ? 'Всички карти за храненето са отворени.' : '';
+    [['kurma', '🤱 Кърма'], ['shishe', '🍼 Шише'], ['smeseno', '🔀 Смесено']].forEach(([v, lbl]) => {
+      const н0 = (load('bl_baby', {}) || {}).hranene;
+      const b = el('button', 'bb-sexbtn' + (н0 === v ? ' on' : ''), lbl); b.type = 'button';
+      b.style.flex = '1 1 28%'; b.style.minHeight = '44px'; b.setAttribute('aria-pressed', н0 === v ? 'true' : 'false');
+      b.addEventListener('click', () => {
+        const cur = load('bl_baby', {}) || {};
+        const ново = cur.hranene === v ? '' : v;
+        if (ново) cur.hranene = ново; else delete cur.hranene;
+        delete cur.nachOtv;
+        if (!save('bl_baby', cur)) return;
+        нчРед.querySelectorAll('.bb-sexbtn').forEach(x => { const да = ново && x === b; x.classList.toggle('on', !!да); x.setAttribute('aria-pressed', да ? 'true' : 'false'); });
+        нчБел.textContent = нчТекст(ново);
+        // на живо в отворената стая: сгъва неподходящите, разгъва сгънатите от предишния избор
+        const ЗА = { 'Кърмене-таймер': ['kurma', 'smeseno'], 'Дневник за помпене': ['kurma', 'smeseno'], 'Изпито днес': ['shishe', 'smeseno'] };
+        const стая = c1.closest('#roRoom') || document;
+        стая.querySelectorAll('section.jr-card').forEach(к => {
+          const зт = к.querySelector('.jr-title'); const т = зт ? [...зт.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim() : ''; const име = Object.keys(ЗА).find(и => т.indexOf(и) === 0); if (!име) return;
+          const чужда = ново && !ЗА[име].includes(ново);
+          if (чужда && !к.classList.contains('folded')) { const fb = к.querySelector('.fold-btn'); if (fb) fb.click(); else к.classList.add('folded'); к.dataset.v32dNach = име; }
+          else if (!чужда && к.dataset.v32dNach && к.classList.contains('folded')) { delete к.dataset.v32dNach; const fb = к.querySelector('.fold-btn'); if (fb) fb.click(); else к.classList.remove('folded'); }
+        });
+        if (window.BL_FX) BL_FX.buzz(8);
+      });
+      нчРед.appendChild(b);
+    });
+    нчБел.textContent = нчТекст((load('bl_baby', {}) || {}).hranene);
+    c1.appendChild(нчРед); c1.appendChild(нчБел);
+    // /5.Н5
 
     // ── М1: роди ли се преди термина? ──
     // Пита се тихо и по избор. Ако мама не пипне нищо — нищо не се променя.
@@ -1474,6 +1528,78 @@
     c2.appendChild(filterRow);
     const ageNote = el('p', 'fd-agenote', ''); c2.appendChild(ageNote);
     c2.appendChild(grid);
+    // ⚠️ 32 · 5.Н11: „⚠️ реакция“ вече не е само етикет. Отваря мини-форма: какво видя, след колко минути,
+    //    снимка, бележка. Горе — червеното правило за 112. Записът: bl_reakcii = [{ храна, t, знаци, мин, бел }]
+    //    (нов ключ, без снимки); снимката отива в bl_rash (медиен, „Фото на обрив“). Алергия-паспортът чете
+    //    знаците и часа. „↺ Отмени“ 10 s маха записа и снимката. ПЪТ НАЗАД: махни блока до „// /5.Н11“ и реда
+    //    реакФорма() в cycleTried.
+    const рф = el('div', 'v32d-reak'); рф.hidden = true; рф.setAttribute('role', 'group');
+    const ЗНАЦИ = ['обрив / петна', 'копривна треска', 'подуване около устата', 'повръщане', 'кашлица / хрипове', 'диария'];
+    const ТЕЖКИ = ['подуване около устата', 'кашлица / хрипове'];
+    const СЛЕД = ['до 10 мин', '10–30 мин', '30–60 мин', '1–2 ч', 'по-късно'];
+    function реакФорма(храна) {
+      рф.dataset.храна = храна; рф.innerHTML = '';
+      const сп = el('p', 'v32d-reak-112', '🚨 Трудно диша, хрипти, подуват се устните или езикът, отпуснато е → <a href="tel:112" class="v32d-reak-tel">звънни на 112</a> веднага.');
+      рф.appendChild(сп);
+      рф.appendChild(el('p', 'v32d-reak-h', '⚠️ Реакция към <strong>' + esc(храна) + '</strong> — запиши я, докато я виждаш.'));
+      const избр = new Set(); let мин = '', снимка = null;
+      const ред = (надпис, списък, един) => {
+        const р = el('div', 'jr-quick'); р.appendChild(el('span', 'jr-elabel', надпис));
+        списък.forEach(т => {
+          const б = el('button', 'jr-chip', esc(т)); б.type = 'button'; б.style.minHeight = '44px'; б.setAttribute('aria-pressed', 'false');
+          б.addEventListener('click', () => {
+            if (един) { р.querySelectorAll('.jr-chip').forEach(x => { x.classList.remove('on'); x.setAttribute('aria-pressed', 'false'); }); мин = мин === т ? '' : т; if (мин) { б.classList.add('on'); б.setAttribute('aria-pressed', 'true'); } }
+            else { if (избр.has(т)) избр.delete(т); else избр.add(т); б.classList.toggle('on', избр.has(т)); б.setAttribute('aria-pressed', String(избр.has(т))); сп.classList.toggle('v32d-reak-112-on', ТЕЖКИ.some(x => избр.has(x))); }
+          });
+          р.appendChild(б);
+        });
+        рф.appendChild(р);
+      };
+      ред('Какво видя?', ЗНАЦИ, false);
+      ред('След колко време?', СЛЕД, true);
+      const бел = el('input', 'jr-word'); бел.type = 'text'; бел.maxLength = 120; бел.placeholder = 'бележка (по желание): колко хапна, къде е обривът…';
+      рф.appendChild(бел);
+      const фЛ = el('label', 'jr-chip v32d-reak-foto', '📷 Снимка на реакцията'); фЛ.style.minHeight = '44px';
+      const ф = el('input'); ф.type = 'file'; ф.accept = 'image/*'; ф.setAttribute('capture', 'environment'); ф.hidden = true;
+      фЛ.appendChild(ф); рф.appendChild(фЛ);
+      const каз = el('p', 'jr-hint'); каз.setAttribute('aria-live', 'polite'); рф.appendChild(каз);
+      ф.addEventListener('change', () => {
+        const f = ф.files && ф.files[0]; if (!f || !window.BL_EXPR) return;
+        каз.textContent = '📸 Приемам снимката…';
+        BL_EXPR.shrinkImage(f, 720, url => { снимка = url; каз.textContent = '✔ Снимката е тук — ще се запише с реакцията.'; фЛ.firstChild.textContent = '📷 Смени снимката'; }, т => { каз.textContent = т || 'Снимката не се отвори — пробвай друга.'; });
+      });
+      const бут = el('div', 'jr-quick');
+      const зап = el('button', 'jr-btn', 'Запиши реакцията'); зап.type = 'button';
+      const не = el('button', 'jr-chip', 'Пропусни'); не.type = 'button'; не.style.minHeight = '44px';
+      не.addEventListener('click', () => { рф.hidden = true; });
+      зап.addEventListener('click', () => {
+        const t = Date.now();
+        const р = { храна, t, знаци: [...избр], мин, бел: бел.value.trim() };
+        const всички = load('bl_reakcii', []); всички.push(р);
+        if (!save('bl_reakcii', всички.slice(-100))) { каз.textContent = 'Паметта е пълна — реакцията не се записа.'; return; }
+        let сн = false;
+        if (снимка) { const об = load('bl_rash', []); об.push({ img: снимка, note: 'Реакция към ' + храна + (мин ? ' · ' + мин + ' след храната' : ''), ts: t }); сн = save('bl_rash', об); }
+        try { document.dispatchEvent(new CustomEvent('bl:tried-changed')); } catch (e) {}
+        if (window.BL_FX) BL_FX.buzz(10);
+        const опис = [р.знаци.join(', '), мин ? 'след ' + мин : ''].filter(Boolean).join(' · ');
+        рф.innerHTML = '';
+        const ок = el('p', 'v32d-reak-ok', '✔ Записах: <strong>' + esc(храна) + '</strong>' + (опис ? ' — ' + esc(опис) : '') + ' · ' + String(new Date(t).getHours()).padStart(2, '0') + ':' + String(new Date(t).getMinutes()).padStart(2, '0') + (сн ? ' · със снимка' : '') + '. Влиза в Алергия-паспорта.');
+        const от = el('button', 'jr-chip', '↺ Отмени'); от.type = 'button'; от.style.minHeight = '44px';
+        от.addEventListener('click', () => {
+          const сега = load('bl_reakcii', []).filter(x => !(x && x.t === t && x.храна === храна)); save('bl_reakcii', сега);
+          if (сн) save('bl_rash', load('bl_rash', []).filter(x => !(x && x.ts === t)));
+          try { document.dispatchEvent(new CustomEvent('bl:tried-changed')); } catch (e) {}
+          реакФорма(храна);
+        });
+        ок.appendChild(от); рф.appendChild(ок);
+        setTimeout(() => { if (от.isConnected) от.remove(); }, 10000);
+      });
+      бут.appendChild(зап); бут.appendChild(не); рф.appendChild(бут);
+      рф.hidden = false;
+      try { рф.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+    }
+    c2.appendChild(рф);
+    // /5.Н11
     function draw() {
       tried = load('bl_tried', {});   // пресен прочит при всяко рисуване
       // ageCap е devMonths = КОРИГИРАНАТА възраст (недоносени). Беше сметната и
@@ -1552,6 +1678,7 @@
       const idx = cur ? (REACT.indexOf(cur) + 1) % (REACT.length + 1) : 0;
       if (idx >= REACT.length) delete tried[name]; else tried[name] = REACT[idx];
       save('bl_tried', tried); draw();
+      try { if (tried[name] === '⚠️ реакция') реакФорма(name); else if (рф.dataset.храна === name) рф.hidden = true; } catch (e) {}
       drawTried();   // дневникът долу се опреснява НА ЖИВО (проход 2 №3)
       const td = load('bl_tried_d', {}); // датата тръгва към Реката
       if (tried[name]) { if (!td[name]) { td[name] = Date.now(); save('bl_tried_d', td); } }

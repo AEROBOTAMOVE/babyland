@@ -123,3 +123,56 @@ html body .v32d-shh-list { display: flex; flex-direction: column; gap: 6px; marg
 html body .v32d-shh-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 html body .v32d-shh-row.on .jr-chip { border-color: #9b8ad6; }
 html[data-theme="dark"] body .v32d-shh, html.bl-night body .v32d-shh { background: rgba(0, 0, 0, .18); border-color: #5b5680; }
+
+/* 5.Н8 · изцедената кърма с „годна до“ */
+html body .v32d-kade[hidden], html body .v32d-sklad[hidden] { display: none; }
+html body .v32d-kade { margin-top: 8px; align-items: center; }
+html body .v32d-kade-t { font-weight: 800; font-size: 14px; }
+html body .v32d-sklad { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 10px; }
+html body .v32d-sklad-r { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; padding: 8px 12px; border-radius: 16px; background: rgba(214, 233, 247, .55); }
+html body .v32d-sklad-t { margin: 0; flex: 1 1 180px; font-size: 14px; font-weight: 600; }
+html body .v32d-izt { font-weight: 800; color: #9a3412; }
+html[data-theme="dark"] body .v32d-sklad-r, html.bl-night body .v32d-sklad-r { background: rgba(80, 110, 140, .25); }
+html[data-theme="dark"] body .v32d-izt, html.bl-night body .v32d-izt { color: #ffc49a; }
+
+/* 5.Н11 · „⚠️ Реакция“ с час, знаци и снимка */
+html body .v32d-reak[hidden] { display: none; }
+html body .v32d-reak { margin: 12px 0 6px; padding: 12px 14px; border-radius: 18px; background: #fff6ee; border: 2px solid #f0b48a; display: flex; flex-direction: column; gap: 8px; }
+html body .v32d-reak-112 { margin: 0; padding: 8px 12px; border-radius: 14px; background: #fdecec; color: #8f1d1d; font-weight: 700; font-size: 14px; line-height: 1.45; }
+html body .v32d-reak-112-on { background: #c62828; color: #fff; }
+html body .v32d-reak-tel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 22px; background: #c62828; color: #fff; font-weight: 800; text-decoration: none; }
+html body .v32d-reak-112-on .v32d-reak-tel { background: #fff; color: #c62828; }
+html body .v32d-reak-h { margin: 0; font-size: 14px; line-height: 1.45; }
+html body .v32d-reak-foto { align-self: flex-start; cursor: pointer; display: inline-flex; align-items: center; }
+html body .v32d-reak-ok { margin: 0; font-size: 14px; line-height: 1.5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+html[data-theme="dark"] body .v32d-reak, html.bl-night body .v32d-reak { background: rgba(80, 50, 30, .3); border-color: #9a6a48; }
+html[data-theme="dark"] body .v32d-reak-112, html.bl-night body .v32d-reak-112 { background: rgba(160, 40, 40, .3); color: #ffd6d6; }
+html[data-theme="dark"] body .v32d-reak-112-on, html.bl-night body .v32d-reak-112-on { background: #b71c1c; color: #fff; }
+html body .v32d-reak .jr-quick { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+html body .v32d-reak .jr-quick .jr-elabel { flex: 1 1 100%; margin: 2px 0 0; font-weight: 700; font-size: 13px; }
+html body .v32d-reak .jr-quick .jr-chip { margin: 0; padding: 6px 12px; font-size: 14px; }
+html body .v32d-reak .jr-word { margin: 0; }
+
+/* 5.Нг5 · нощта седмица по седмица в „Сънят по месеци“ */
+html body .v32d-nosht { margin: 12px 0 6px; padding: 10px 12px; border-radius: 16px; background: rgba(120, 110, 200, .10); }
+html body .v32d-nosht-t { margin: 0 0 6px; font-weight: 800; font-size: 14px; }
+html body .v32d-nosht-r { display: grid; grid-template-columns: 74px 1fr auto; align-items: center; gap: 8px; min-height: 26px; font-size: 13px; }
+html body .v32d-nosht-b { height: 10px; border-radius: 6px; background: rgba(120, 110, 200, .15); overflow: hidden; }
+html body .v32d-nosht-b > span { display: block; height: 100%; border-radius: 6px; background: #8f84d6; }
+html body .v32d-nosht-n { font-weight: 700; white-space: nowrap; }
+html body .v32d-nosht-v { margin: 8px 0 0; font-size: 14px; line-height: 1.45; }
+html[data-theme="dark"] body .v32d-nosht, html.bl-night body .v32d-nosht { background: rgba(150, 140, 230, .14); }
+html[data-theme="dark"] body .v32d-nosht-b > span, html.bl-night body .v32d-nosht-b > span { background: #b3a9f0; }
+
+/* ═══ Глава 2 · Спомени ═══ */
+/* 2.П3 · месецът в реката идва с главна буква от JS („Декември 2026“) — capitalize от mega.css правеше „2026 Г.“ */
+html body .rv-month { text-transform: none; }
+/* 2.П14 · печат: А4, полета 12 мм; всяка страница на книгата — нов лист */
+html body .v32d-pr-tip { flex: 1 1 100%; margin: 6px 0 0; font-size: 12.5px; line-height: 1.4; opacity: .85; }
+@page { size: A4; margin: 12mm; }
+@media print {
+  html body .yb-page { break-before: page; page-break-before: always; break-inside: avoid; }
+  html body .yb-page:first-child, html body .yb-cover + .yb-page { break-before: auto; page-break-before: auto; }
+  html body .v32d-pr-tip { display: none; }
+}
+html body .pr-bar:has(.v32d-pr-tip) { flex-wrap: wrap; }

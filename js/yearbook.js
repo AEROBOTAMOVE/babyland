@@ -56,6 +56,14 @@
   const getBaby = () => load('bl_baby', { name: '', birth: '' });
   const dstr = ts => new Date(ts).toLocaleDateString('bg-BG');
 
+  // 32 · 2.П7: корицата пише годините на бебето (родено 2026, отпечатано 2027 → „2026–2027“), не само днешната.
+  //    Без рождена дата (книгата на чакането) — днешната година, както досега.
+  function годиниНаБебето() {
+    const б = getBaby(); const г = new Date().getFullYear();
+    const р = б && б.birth ? new Date(б.birth + 'T12:00:00') : null;
+    if (!р || isNaN(р) || р.getFullYear() >= г) return String(г);
+    return р.getFullYear() + '–' + г;
+  }
   function buildYearbook() {
     const baby = getBaby();
     const nm = esc(baby.name) || 'Нашето бебе';
@@ -63,7 +71,29 @@
 
     // снимки: фото-лентата + последните снимки на деня
     const monthPhotos = Object.entries(load('bl_photos', {})).sort((x, y) => +x[0] - +y[0]);
-    const dayPhotos = Object.entries(load('bl_dayphoto', {})).sort().slice(-6);
+    // 32 · 2.П9: беше .slice(-6) — от 300 снимки на деня влизаха последните шест. Сега: по една на месец —
+    //    любимата ❤️ от Албумите (bl_alb_meta през BL_ALBUMI), иначе първата в месеца; до 12 месеца, най-новите.
+    //    ПЪТ НАЗАД: върни реда с .slice(-6).
+    const любимиДни = new Set();
+    try { if (window.BL_ALBUMI) BL_ALBUMI.всички().forEach(x => { if (x && x.f && x.вид === 'на деня') любимиДни.add(String(x.ид).split('#')[0].slice('bl_dayphoto:'.length)); }); } catch (e) {}
+    const dayPhotos = (() => {
+      const поМ = {};
+      Object.entries(load('bl_dayphoto', {}) || {}).filter(([д, img]) => /^\d{4}-\d{2}-\d{2}$/.test(д) && img).sort().forEach(([д, img]) => {
+        const м = д.slice(0, 7);
+        if (!поМ[м] || (любимиДни.has(д) && !любимиДни.has(поМ[м][0]))) поМ[м] = [д, img];
+      });
+      return Object.keys(поМ).sort().slice(-12).map(м => поМ[м]);
+    })();
+    const МЕСЕЦ_ИМЕ = ['януари', 'февруари', 'март', 'април', 'май', 'юни', 'юли', 'август', 'септември', 'октомври', 'ноември', 'декември'];
+    const възрНа = д => {
+      if (!baby.birth) return '';
+      const р = new Date(baby.birth + 'T12:00:00'), к = new Date(д + 'T12:00:00'); if (isNaN(р) || isNaN(к) || к < р) return '';
+      let м = (к.getFullYear() - р.getFullYear()) * 12 + к.getMonth() - р.getMonth(); if (к.getDate() < р.getDate()) м--;
+      if (м < 1) return 'първият месец';
+      if (м < 12) return м + (м === 1 ? ' месец' : ' месеца');
+      const г = Math.floor(м / 12), ом = м % 12; return г + (г === 1 ? ' година' : ' години') + (ом ? ' и ' + ом + ' м.' : '');
+    };
+    const подписДен = д => { const к = new Date(д + 'T12:00:00'); const в = възрНа(д); return к.getDate() + ' ' + МЕСЕЦ_ИМЕ[к.getMonth()] + (в ? ' · ' + в : ''); };
     // 🤍 18.08 (одит на логиката): снимките на коремчето влизаха в книгата
     //   БЕЗУСЛОВНО — включително при включена „пауза на очакването" след
     //   загуба. Жена, която е спряла всичко, за да не вижда бременността си,
@@ -126,7 +156,7 @@
     const coverImg = (monthPhotos[0] && monthPhotos[0][1]) || (dayPhotos[0] && dayPhotos[0][1]) || null;
     html += `<div class="yb-cover">${coverImg ? `<img class="yb-coverimg" src="${esc(coverImg)}" alt="">` : '<div class="yb-balloon">🎈</div>'}<h1>${nm}</h1>
       <p class="yb-sub">${a ? 'Книгата на първите ' + esc(a.text) : 'Нашата книга на чакането'}</p>
-      <p class="yb-year">${new Date().getFullYear()}</p></div>`;
+      <p class="yb-year">${годиниНаБебето()}</p></div>`;
 
     // снимки
     if (monthPhotos.length || dayPhotos.length || bump.length) {
@@ -137,7 +167,8 @@
       //    ще намери дупката тъкмо тук, в книгата за печат.
       bump.forEach(([w, img]) => { html += `<figure><img src="${esc(img)}"><figcaption>коремчето, ${esc(String(w))} с.</figcaption></figure>`; });
       monthPhotos.forEach(([m, img]) => { html += `<figure><img src="${esc(img)}"><figcaption>${m === '0' ? 'раждането 🐣' : esc(String(m)) + ' мес.'}</figcaption></figure>`; });
-      dayPhotos.forEach(([d, img]) => { html += `<figure><img src="${esc(img)}"><figcaption>${esc(d.slice(8))}.${esc(d.slice(5, 7))}</figcaption></figure>`; });
+      // 32 · 2.П8: пълна дата в data-d (годишникът на първата година реже по нея) и подпис „4 декември · 8 месеца“
+      dayPhotos.forEach(([d, img]) => { html += `<figure data-d="${esc(d)}"><img src="${esc(img)}"><figcaption>${esc(подписДен(d))}</figcaption></figure>`; });
       html += `</div></div>`;
     }
 

@@ -1238,3 +1238,13 @@ html.alb-otvoreni body { overflow: hidden; }
   .alb-body, .alb-tile, .alb-lb-img { animation: none; }
   .alb-day-it, .alb-day-it:nth-child(even) { transform: none; }
 }
+
+/* ═══ 32 · 3.Н10 + 3.Н11 (22.12): възрастта над „От каквото имам вкъщи“ и надписите на двете полици ═══
+   ПЪТ НАЗАД: махни блока. */
+.hs-age { display: inline-block; margin: 8px 0 2px; padding: 4px 12px; border-radius: 999px; background: #fff3d6; color: #6b4a12; font-size: 13.5px; font-weight: 800; }
+.bg-shelf { margin: 14px 0 2px; font-size: 13px; font-weight: 800; letter-spacing: .02em; color: #7a5b8f; }
+.bg-shelf:first-of-type { margin-top: 6px; }
+.bg-game .lr-box { margin-top: 8px; }
+[data-theme="dark"] .hs-age { background: #4a3a1c; color: #ffe2a8; }
+[data-theme="dark"] .bg-shelf { color: #d6c4ee; }
+/* край 32 · 3.Н10 + 3.Н11 */

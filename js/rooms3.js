@@ -1023,6 +1023,7 @@
     c.appendChild(disp); c.appendChild(row); c.appendChild(каз); c.appendChild(върниБ); c.appendChild(hist);   // 25.11 (G-07): ↺ извън .jr-quick
     c.appendChild(el('p', 'jr-privacy', 'Спри със същия бутон. Под 20 секунди не се записва.'));
     update(); drawHist();
+    if (window.BL_NACHIN) BL_NACHIN.сгъни(c, ['kurma', 'smeseno'], 'Кърмене-таймер');   // 32 · 5.Н5
     return c;
   }
 
@@ -1329,12 +1330,15 @@
     // 05.08 (одит г06, №211): `auto` се четеше ВЕДНЪЖ, извън draw() — реакция,
     // отбелязана в календара, не влизаше в паспорта до повторно влизане в стаята.
     const авто = () => { const tried = load('bl_tried', {}); return Object.keys(tried).filter(k => String(tried[k] || '').includes('⚠️')); };
+    // ⚠️ 32 · 5.Н11: последната записана реакция (bl_reakcii от Календара на храните) — какво, след колко, кога.
+    const реакДет = a => { const р = load('bl_reakcii', []).filter(x => x && x.храна === a).pop(); if (!р) return '';
+      return ' — ' + [(р.знаци || []).join(', '), р.мин ? 'след ' + р.мин : '', new Date(р.t).toLocaleDateString('bg-BG', { day: 'numeric', month: 'numeric', year: 'numeric' })].filter(Boolean).join(' · '); };
     const list = el('div', 'jr-quick');
     function draw() {
       manual = load('bl_allergy_manual', []);   // пресен прочит при всяко рисуване
       const auto = авто();
       list.innerHTML = '';
-      auto.forEach(a => list.appendChild(el('span', 'fd-pill ap-pill', '⚠️ ' + esc(a))));
+      auto.forEach(a => list.appendChild(el('span', 'fd-pill ap-pill', '⚠️ ' + esc(a) + esc(реакДет(a)))));
       // 05.08 (одит г06, №211): ръчно добавеният алерген нямаше как да се махне —
       // нула изтривания в целия проект. Написан в паника, той оставаше завинаги
       // и на картичката за баба и детегледачката. Всяко ръчно хапче вече има ✕.
@@ -1378,7 +1382,7 @@
     pr.addEventListener('click', () => {
       const baby = getBaby();
       const sos = load('bl_sos', {});
-      const all = авто().concat(manual);
+      const all = авто().map(a => a + реакДет(a)).concat(manual);
       // 05.08 (одит г06, №118): тук се четеше `sos.doc` — ключ, който НИКОЙ не
       // записва (sos.js:15 пази pedName/pedPhone/…). Условието беше винаги false
       // и телефонът на педиатъра не се печаташе никога.

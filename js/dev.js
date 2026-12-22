@@ -123,8 +123,9 @@
         save('bl_play_favs', f); drawFavs(); draw(act);   // г07/251: и списъкът „Твоите любими" се обновява
       });
       out.querySelector('[data-a="done"]').addEventListener('click', (e) => {
-        const d = load('bl_play_done', {});
-        d[act.t] = (d[act.t] || 0) + 1; save('bl_play_done', d);
+        // 32 · 3.Н13: с дата — през общия дневник в pl-igri.js (иначе старото броене)
+        if (window.BL_PLAY_LOG) BL_PLAY_LOG.запиши(act.t);
+        else { const d = load('bl_play_done', {}); d[act.t] = (d[act.t] || 0) + 1; save('bl_play_done', d); }
         fx().confetti(e.target, 12); fx().cheer('Браво на вас! 🎉'); draw(act);
       });
       out.querySelector('[data-a="next"]').addEventListener('click', () => spin.click());
@@ -197,7 +198,8 @@
     pick.appendChild(el('p', 'dv-flabel', '👀 Виж по месеци — назад за спомен, напред за очакване:'));
     const row = el('div', 'jr-quick dv-mrow');
     D.milestones.forEach(ms => {
-      const b = el('button', 'jr-chip' + (ms.m === cur.m ? ' on' : ''), ms.m + ' м.'); b.type = 'button';
+      // 32 · 3.П5: от 3 г. нататък чипът казва години („3 г.“), не „36 м.“
+      const b = el('button', 'jr-chip' + (ms.m === cur.m ? ' on' : ''), ms.m >= 36 && ms.m % 12 === 0 ? (ms.m / 12) + ' г.' : ms.m + ' м.'); b.type = 'button';
       b.addEventListener('click', () => {
         row.querySelectorAll('.jr-chip').forEach(x => x.classList.remove('on'));
         b.classList.add('on');
@@ -221,7 +223,7 @@
       const isPast = a && ms.m < cur.m;
       // 20.12 (обиколка G3.2): горе пише „9 месеца“, а тук „Сега — около 8-ия месец“ — две възрасти на един екран.
       //   Сега казваме и истинската възраст, и кой е последният етап в таблицата.
-      box.innerHTML = `<p class="dv-mstitle">${isNow ? '📍 На ' + Math.floor(a.devMonths) + (Math.floor(a.devMonths) === 1 ? ' месец' : ' месеца') + ' — последният етап е около' : isPast ? '💭 Спомен — около' : '🔮 Очаква ви — около'} ${ms.m}-ия месец:</p>`;
+      box.innerHTML = `<p class="dv-mstitle">${isNow ? '📍 На ' + Math.floor(a.devMonths) + (Math.floor(a.devMonths) === 1 ? ' месец' : ' месеца') + ' — последният етап е около' : isPast ? '💭 Спомен — около' : '🔮 Очаква ви — около'} ${ms.m >= 36 && ms.m % 12 === 0 ? (ms.m / 12) + ' години' : ms.m + '-ия месец'}:</p>`;   // 32 · 3.П5
       rows.forEach(([k, lbl]) => {
         const id = ms.m + '_' + k;
         const r = el('button', 'dv-msrow' + (done[id] ? ' done' : ''));
@@ -308,7 +310,32 @@
   function storyPlus(root) {
     const sc = [...root.querySelectorAll(':scope > .jr-card')].find(c => /Приказка за лека нощ/.test(c.textContent));
     if (!sc || sc.querySelector('.st-keep')) return;
-    const keep = el('button', 'jr-chip st-keep', '💾 Запази приказката в спомените'); keep.type = 'button';
+    // 32 · 3.Н6 (22.12): детето иска СЪЩАТА приказка 30 вечери подред, а „Мигове за спомен“ я режеше на 400 знака.
+    //   Сега пълният текст отива на рафта „📚 Нашите приказки“ (bl_tales: [{d, p:[абзаци], fav}], до 60) с дата,
+    //   ♡ „любима“ и „Прочети пак“; любимата е първа. В Мигове за спомен остава ред-препратка.
+    //   ПЪТ НАЗАД: върни надписа „💾 Запази приказката в спомените“, махни рафт()/bl_tales и върни „кратко“ в notes.
+    const keep = el('button', 'jr-chip st-keep', '💾 Запази я на рафта'); keep.type = 'button';
+    const рафтК = el('details', 'st-shelf');
+    function рафт() {
+      const вс = load('bl_tales', []);
+      рафтК.hidden = !вс.length;
+      if (!вс.length) { рафтК.innerHTML = ''; return; }
+      const ред = вс.map((x, i) => ({ x, i })).sort((a, b) => (b.x.fav ? 1 : 0) - (a.x.fav ? 1 : 0) || b.x.d - a.x.d);
+      const дата = d => new Date(d).toLocaleDateString('bg-BG', { day: 'numeric', month: 'long' });
+      рафтК.innerHTML = '<summary>📚 Нашите приказки <span class="st-n">' + вс.length + '</span></summary><ul class="st-list">' +
+        ред.map(({ x, i }) => '<li><button type="button" class="st-fav" data-i="' + i + '" aria-pressed="' + (x.fav ? 'true' : 'false') + '" aria-label="' + (x.fav ? 'Махни от любимите' : 'Любима') + '">' + (x.fav ? '💜' : '🤍') + '</button>' +
+          '<span class="st-li"><b>' + esc((x.p[1] || x.p[0] || '').slice(0, 70)) + ((x.p[1] || x.p[0] || '').length > 70 ? '…' : '') + '</b><small>' + дата(x.d) + '</small></span>' +
+          '<button type="button" class="jr-chip st-again" data-i="' + i + '">Прочети пак</button></li>').join('') + '</ul>';
+    }
+    рафтК.addEventListener('click', e => {
+      const б = e.target.closest('button[data-i]');
+      if (!б) return;
+      const вс = load('bl_tales', []), x = вс[+б.dataset.i];
+      if (!x) return;
+      if (б.classList.contains('st-fav')) { x.fav = !x.fav; if (save('bl_tales', вс)) { рафт(); рафтК.open = true; fx().buzz(6); } return; }
+      const out = sc.querySelector('.st-out');
+      if (out) { out.innerHTML = '<div class="st-story pop">' + x.p.map(p => '<p>' + esc(p) + '</p>').join('') + '</div>'; out.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    });
     keep.addEventListener('click', () => {
       const txt = sc.querySelector('.st-story');
       if (!txt) { fx().cheer('Първо направи приказка 📖'); return; }
@@ -318,16 +345,22 @@
       //   абзаците, разделяме ги и режем на цяла дума.
       const абзаци = [...txt.querySelectorAll('p')].map(p => p.textContent.trim()).filter(Boolean);
       const s = абзаци.length ? абзаци.join(' ') : txt.textContent.trim();
-      const кратко = s.length > 400 ? s.slice(0, 400).replace(/\s\S*$/, '') + '…' : s;
-      notes.push({ t: '📖 ' + кратко, d: Date.now() });
+      const вс = load('bl_tales', []);
+      if (вс.some(x => x.p.join(' ') === s)) { fx().cheer('Тази вече е на рафта 📚'); return; }
+      вс.push({ d: Date.now(), p: абзаци.length ? абзаци : [s], fav: false });
+      if (!save('bl_tales', вс.slice(-60))) return;
+      const начало = s.length > 60 ? s.slice(0, 60).replace(/\s\S*$/, '') + '…' : s;
+      notes.push({ t: '📖 Приказка „' + начало + '“ — цялата е на рафта „Нашите приказки“', d: Date.now() });
       // 🔴 25.08 (dev/lazhliv_uspeh.js): при пълна памет приказката НЕ влизаше в
       //    „Мигове за спомен", а приложението пускаше конфети и го обявяваше.
       //    `save` вече вика BL_ZAPIS_PADNA (dev.js:11) — тук остава да не лъжем.
       if (!save('bl_notes_dev', notes)) return;
       try { document.dispatchEvent(new CustomEvent('bl:notes', { detail: { key: 'bl_notes_dev' } })); } catch (e) {}   // 15.09 dete2g-08
-      fx().confetti(keep, 14); fx().cheer('Приказката е в „Мигове за спомен“ 💜');
+      fx().confetti(keep, 14); fx().cheer('Приказката е на рафта „Нашите приказки“ 💜');
+      рафт(); рафтК.open = true;
     });
     sc.appendChild(keep);
+    рафт(); sc.appendChild(рафтК);
   }
 
   // ═══════════ 🎵 приспивните: любима песничка ═══════════
