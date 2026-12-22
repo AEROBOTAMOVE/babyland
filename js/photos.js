@@ -77,7 +77,13 @@
     { вид: 'физиономии', e: '😋', k: 'bl_food_faces', форма: 'arr-img' }
   ];
 
+  // 32 · 2.П5 + 2.П4: един източник за броя — същият като Албумите (BL_ALBUMI.всички(), по-долу в този файл).
+  //    Досега тук се броеше без „Ти в кадъра“ и без ехото, а коремчето излизаше и при пауза → „34“ тук,
+  //    „41“ в Албумите. ПЪТ НАЗАД: махни блока if — остава старото събиране отдолу.
   function събери() {
+    if (window.BL_ALBUMI && BL_ALBUMI.всички) {
+      try { return BL_ALBUMI.всички().map(x => ({ вид: x.вид, e: x.e, img: x.img, key: String(x.ид).split(':')[0], sub: String(x.ид).split('#')[0].split(':').slice(1).join(':') })); } catch (e) {}
+    }
     const всички = [];
     ИЗТОЧНИЦИ.forEach(и => {
       const raw = load(и.k, и.форма === 'obj' ? {} : []);
@@ -102,7 +108,7 @@
 
   function размерВПамет() {
     let bytes = 0;
-    ИЗТОЧНИЦИ.forEach(и => { bytes += (localStorage.getItem(и.k) || '').length; });
+    ИЗТОЧНИЦИ.concat([{ k: 'bl_echo' }, { k: 'bl_wm_inframe' }]).forEach(и => { bytes += (localStorage.getItem(и.k) || '').length; });   // 32 · 2.П4: и ехото, и „Ти в кадъра“
     // медията вече може да е в IndexedDB — питаме store-а за истинския размер
     if (window.BL_STORE && BL_STORE.usage) {
       const u = BL_STORE.usage();

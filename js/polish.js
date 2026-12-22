@@ -426,7 +426,11 @@
       // 🟡 12.08 (единиците): при един-единствен запечатан миг за месеца редът
       //    излизаше „месецът ви: 1 мига, от тях 1 големи“.
       const бр = (n, ед, мн) => window.BL_BROI ? BL_BROI(n, ед, мн) : n + ' ' + (n === 1 ? ед : мн);
-      if (мигове.length) bits.push('месецът ви: ' + бр(мигове.length, 'миг', 'мига') + (големи ? ', от тях ' + бр(големи, 'голям', 'големи') : '') + ' — реката ги пази 🌊');
+      // 32 · 2.С3: месецът с поне 3 истински мига (месечнините вече не се броят — river.js) идва като карта
+      //    „Месецът на …“ с „Прати на баба“; бутонът я отваря в реката (BL_RIVER.отвориМесец). ПЪТ НАЗАД: махни реда.
+      const ymП = мин.getFullYear() + '-' + String(мин.getMonth() + 1).padStart(2, '0');
+      if (мигове.length >= 3 && BL_RIVER.отвориМесец) bits.push('месецът на ' + esc((load('bl_baby', {}) || {}).name || 'бебето') + ' е събран: ' + бр(мигове.length, 'миг', 'мига') + ' <button type="button" class="jr-chip v32d-mes-chip" data-v32d-mesec="' + ymП + '">🖼️ Виж и прати на баба</button>');
+      else if (мигове.length) bits.push('месецът ви: ' + бр(мигове.length, 'миг', 'мига') + (големи ? ', от тях ' + бр(големи, 'голям', 'големи') : '') + ' — реката ги пази 🌊');
     } else if (new Date().getDay() === 0) {
       const dip = load('bl_diapers', {});
       let wk = 0;
@@ -532,16 +536,43 @@
     //    аватара, което се пише само от rooms2.js:1719).
     const СЛУЖЕБНИ = /^(bl_theme|bl_sounds|bl_onboard|bl_onboarded|bl_font|bl_pin|bl_pin_h|bl_pin_set|bl_pins|bl_seen_cards|bl_carduse|bl_folds|bl_folddefaults|bl_agent_miss|bl_lib_open|bl_lib_opens|bl_tz|bl_vax_schema|bl_baby_stage|bl_backup_last|bl_backup_partial_last|bl_tour_done|bl_room_asked|bl_room_visited|bl_day1|bl_hero_toured|bl_art_merged|bl_heavy_day|bl_fskeep_fix|bl_rainbow|bl_wm_visits|bl_wm_ritual)$/;
     const мои = Object.keys(localStorage).filter(k => {
-      if (k.indexOf('bl_') !== 0 || СЛУЖЕБНИ.test(k)) return false;
+      if (k.indexOf('bl_') !== 0 || СЛУЖЕБНИ.test(k) || k === 'bl_backup_ids' || k === 'bl_kadar_nap') return false;   // 32: служебните на 2.С4/С5
       const v = localStorage.getItem(k);
       return !!v && v !== '{}' && v !== '[]' && v !== '""' && v !== 'null' && v !== 'false';
     }).length;
     const hasData = мои > 6;
+    // 32 · 2.С4: колко снимки не са в копието. Снимката на албумите при последното копие стои в bl_backup_ids
+    //    (пише я rooms2.js при свалянето; ако копието е от профила — тук, при първото „Днес“ след него).
+    //    Без втори ред: същият чип, с броя. ПЪТ НАЗАД: махни блока до „/2.С4“ и „новиСн >= 3 ||“ в условието.
+    let новиСн = 0;
+    try {
+      if (window.BL_ALBUMI && BL_ALBUMI.всички) {
+        const иди = BL_ALBUMI.всички().map(x => String(x.ид).split('#')[1] || String(x.ид));
+        let сн = load('bl_backup_ids', null);
+        if (last && (!сн || сн.d !== last)) { сн = { d: last, ids: иди }; save('bl_backup_ids', сн); }
+        const има = new Set((сн && last && сн.ids) || []);
+        новиСн = иди.filter(и => !има.has(и)).length;
+      }
+    } catch (e) {}
+    if (hasData && новиСн >= 3) {
+      html += `<button class="td-chip" data-room="Инструменти">💾 ${новиСн} ${новиСн === 1 ? 'нова снимка не е' : 'нови снимки не са'} в копието · направи го</button>`;
+    } else   // /2.С4
     if (hasData && (!last || (Date.now() - new Date(last)) > 30 * 86400000)) {
       // 🔴 05.08 (одит г14, №304): чипът пращаше към карта „Архив на спомените“,
       //    каквато няма. Истинската се казва „Резервно копие 💾“.
       html += `<button class="td-chip" data-room="Инструменти">💾 Резервно копие — време е</button>`;
     }
+    // 32 · 2.С5: на 20-о (и след него), ако този месец мама я няма на снимка в „Влез в кадъра“ — един ред,
+    //    само в деня, в който се появи за пръв път (bl_kadar_nap {m, d}). ПЪТ НАЗАД: махни блока.
+    try {
+      const сега = new Date(), м = сега.getFullYear() + '-' + String(сега.getMonth() + 1).padStart(2, '0');
+      const дн = м + '-' + String(сега.getDate()).padStart(2, '0');
+      const нап = load('bl_kadar_nap', null);
+      if (hasData && сега.getDate() >= 20 && baby && baby.birth && !(load('bl_wm_inframe', {}) || {})[м] && (!нап || нап.m !== м || нап.d === дн)) {
+        if (!нап || нап.m !== м) save('bl_kadar_nap', { m: м, d: дн });
+        html += `<button class="td-chip" data-room="Жената в мен">📷 Този месец още те няма на снимка</button>`;
+      }
+    } catch (e) {}
     return html;
   };
 

@@ -568,3 +568,35 @@ html[data-theme="dark"] body #roomOverlay .ro-panel.ro-rose #roRoom .pg20-hero .
 html body #roomOverlay .ro-panel.ro-rose #roRoom .ask-line { font-size: 13px !important; }
 html[data-theme="dark"] body #roomOverlay .ro-panel.ro-rose #roRoom .jr-card .wm-lt small { color: #c9cbe3 !important; }
 /* край 20.10 */
+
+/* ── 22.12 (план 32 · гл.6 Анимация 1, 3 · Надграждане 3, 4) ──────────────────────────────
+   ▶ диша в ритъма 4-7-8 (надува 4 с · задържа 7 с · спада 8 с = 19 с) — само transform.
+   Чашата: нивото (::after) се пълни отдолу с scaleY; „Малко въздух“ — листото се поклаща веднъж.
+   Третата отметка (жълто) и редът „Още 4 минути за теб?“ след дишането.
+   При prefers-reduced-motion — без движение. ПЪТ НАЗАД: махни блока. */
+@keyframes zmDish { 0% { transform: scale(1); } 21% { transform: scale(1.1); } 58% { transform: scale(1.1); } 100% { transform: scale(1); } }
+html body .pl-zm .pl-zm-gel.pl-gel.pl-gel { animation: zmDish 19s cubic-bezier(.45, 0, .55, 1) infinite; }
+#roRoom .pl-zm-play:active .pl-zm-gel { animation-play-state: paused; }
+.pl-zm-ric.t-butter { --zm-t: #fbefcc; }
+.pl-zm-ric { position: relative; overflow: hidden; }
+[data-zm-plan="voda"] .pl-zm-ric::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 46%;
+  background: linear-gradient(180deg, rgba(140, 190, 240, .35), rgba(110, 165, 230, .5));
+  transform: scaleY(0); transform-origin: 50% 100%; transition: transform .35s cubic-bezier(.3, 1.2, .5, 1);
+  mix-blend-mode: multiply; pointer-events: none;
+}
+[data-zm-plan="voda"][aria-checked="true"] .pl-zm-ric::after { transform: scaleY(1); }
+@keyframes zmList { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-9deg); } 65% { transform: rotate(6deg); } }
+[data-zm-plan="vazduh"][aria-checked="true"] .pl-zm-ric { animation: zmList .7s ease-in-out 1; }
+.pl-zm-oshte {
+  display: inline-flex; align-items: center; gap: 4px; margin: 10px auto 0; padding: 8px 14px; min-height: 40px;
+  border: 0; border-radius: 999px; background: rgba(255, 255, 255, .85); color: #9e2f5f;
+  font: inherit; font-weight: 800; font-size: 14px; cursor: pointer; box-shadow: 0 2px 6px rgba(200, 69, 122, .18);
+}
+.pl-zm-oshte .pl-zm-chev { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; }
+html[data-theme="dark"] .pl-zm-oshte { background: rgba(40, 30, 50, .9); color: #ffc2d6; }
+html[data-theme="dark"] .pl-zm-ric.t-butter { --zm-t: #fbefcc; }
+@media (prefers-reduced-motion: reduce) {
+  html body .pl-zm .pl-zm-gel.pl-gel.pl-gel, [data-zm-plan="vazduh"][aria-checked="true"] .pl-zm-ric { animation: none; }
+  [data-zm-plan="voda"] .pl-zm-ric::after { transition: none; }
+}

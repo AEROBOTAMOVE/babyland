@@ -132,6 +132,9 @@
     '🦺': ['b', 3, 3, 'p'], '🛍️': ['f', 3, 0, 'p'], '🍪': ['p', 3, 3, 'b'], '🥤': ['p', 0, 2, 'p'], '🍴': ['f', 1, 2, 'm'],
     // 21.10 · одит, група „мама“: 🎭 в медала на „Коя си ти днес“ (Жената в мен) — голо → танцуващата жена 💃
     '🎭': ['i', 0, 0, 'p'],
+    // 32 · 2.П12: трите медальона без плюшена рисунка → съседната по смисъл: 🥗 „Малък гурме“ → лъжичката 🥄,
+    //    🔭 „Изследователка“ → микроскопа 🔬, 🏹 „Десет цели“ → мишената 🎯. ПЪТ НАЗАД: махни реда.
+    '🥗': ['f', 2, 2, 'b'], '🔭': ['c', 2, 3, 'l'], '🏹': ['q', 3, 3, 'm'],
   };
   const ЛИСТ = { a: 'ico-a', b: 'ico-b', c: 'ico-c', d: 'ico-d', e: 'ico-e', f: 'ico-f', g: 'ico-g', h: 'ico-h', i: 'ico-i', j: 'ico-j', k: 'ico-k', l: 'ico-l', m2: 'ico-m', n: 'ico-n', o: 'ico-o', p: 'ico-p', q: 'ico-q', x: 'fig-a', t: 'statii-t', m: 'lica' };
   const ДВЕРЕДНИ = { x: 1, m: 1 };                       // листове 4×2 (другите са 4×4)
@@ -186,7 +189,10 @@
   //   сравнява текста на бутони и заглавия на карти.
   //   Дребните служебни бутони (карфица, сгъване, микрофон, телефон, плаващото балонче) НЕ се пипат —
   //   при тях емоджито е самата иконка и има своя рисунка/размер.
-  const ОБВИЙ = '#roRoom .jr-sub, #roRoom .sec-head, #roRoom .zd-row, #roRoom .jr-note, #roRoom .bb-feed, #roRoom .rh-t, #roomOverlay .ro-lead, ' +
+  // 32 · 2.П13: Албумите (#albOv) и Историята ни (#riverOverlay) живеят в свои прозорци на <body> → влизат в
+  //    обвиването и в едрите рисунки (заглавия, редове, чипове). ПЪТ НАЗАД: махни „#albOv …, #riverOverlay …“ от двата списъка.
+  const ОБВИЙ = '#albOv :is(div,span,p,li,b,small,em,strong,h2,h3,h4,button,label,figcaption), #riverOverlay :is(div,span,p,b,small,em,strong,h3,button):not(.rv-close), ' +
+    '#roRoom .jr-sub, #roRoom .sec-head, #roRoom .zd-row, #roRoom .jr-note, #roRoom .bb-feed, #roRoom .rh-t, #roomOverlay .ro-lead, ' +
     '#roRoom button:not(.pin-btn):not(.fold-btn):not(.ask-mic):not(.sos-call):not(.ro-fab):not(.jr-winbtn), #roRoom .fa-e, #roRoom .lb-q, #roRoom .tl-nn, ' +
     // 29.09 МЕРЕНО (igri_predi): в стаята за игри останаха 85 голи емоджита — почти всички
     //   в кътчето за етапите (.dv-*). Вместо клас по клас, цялата стая влиза в обвиването:
@@ -292,7 +298,7 @@
 
   // ── 3 · едрата самотна емоджи-рисунка (цял елемент = едно емоджи, ≥20px) ──
   //  и секциите на началната страница (те се преобличат, не се крият — 23.09)
-  const ЕДРИ = '#roRoom span, #roRoom i, #roRoom em, #roRoom strong, #plHome span, .prof-overlay span, .prof-overlay i, ' +
+  const ЕДРИ = '#roRoom span, #roRoom i, #roRoom em, #roRoom strong, #plHome span, .prof-overlay span, .prof-overlay i, #albOv span, #riverOverlay span, ' +
     '#searchOverlay span, #plDv span, .rm-veil span, .rm-veil i, main > section span, main > section i, ' +
     // 21.10 · финалният одит (fa21 начало): небето на часа над облака (home.js:63–70) — ☀️ ☁️ 🕊️ 🌙 стояха голи
     'header.hero .sky-layer .sk-sun, header.hero .sky-layer .sk-cloud, header.hero .sky-layer .sk-bird, header.hero .sky-layer .sk-moon';

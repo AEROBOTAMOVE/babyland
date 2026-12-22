@@ -61,7 +61,16 @@
   const trim = (s, n) => { s = String(s || ''); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
 
   // ── Събирачът: всеки източник пуска лодки [{ts, e, txt, img?}] ──
+  // 32 · 2.П15: на „Днес“ collect() се вика до 6 пъти подред (hero, mountMemory, изплувайСпомен) и всеки път
+  //    чете всички ключове и медията. Резултатът се пази 1 секунда; реката и добавянето на миг четат наново.
+  //    ПЪТ НАЗАД: махни обвивката collect() и преименувай collectСвеж обратно на collect.
+  let кешR = null, кешДо = 0;
   function collect() {
+    if (кешR && Date.now() < кешДо) return кешR.slice();
+    кешR = collectСвеж(); кешДо = Date.now() + 1000;
+    return кешR.slice();
+  }
+  function collectСвеж() {
     const R = [];
     const baby = getBaby();
     const nm = baby.name || 'Бебето';
@@ -206,8 +215,11 @@
       for (let m = 1; m <= 36; m++) {
         const dd = BL_DATE.addMonths(b, m);
         if (dd > new Date()) break;
-        const lbl = m % 12 === 0 ? (m / 12) + (m / 12 === 1 ? ' годинка' : ' годинки') + '! 🎂🎉' : m + '-месечнина 🎂';
-        R.push({ ts: dd.getTime(), e: '🎂', txt: nm + ': ' + lbl, big: m % 12 === 0 });
+        // 32 · 2.Съкр4: месечнината вече е значка в заглавието на месеца („Декември 2026 · 9 месеца“) и не пълни
+        //    реката — броячът брои само истински мигове. Рождените дни остават. ПЪТ НАЗАД: махни реда с continue.
+        if (m % 12 !== 0) continue;
+        const lbl = (m / 12) + (m / 12 === 1 ? ' годинка' : ' годинки') + '! 🎂🎉';
+        R.push({ ts: dd.getTime(), e: '🎂', txt: nm + ': ' + lbl, big: true });
       }
     }
 
@@ -222,7 +234,7 @@
   function openRiver() {
     let ov = document.getElementById('riverOverlay');
     if (!ov) { ov = el('div', 'rv-overlay'); ov.id = 'riverOverlay'; document.body.appendChild(ov); }
-    const R = collect();
+    const R = collectСвеж(); кешR = R.slice(); кешДо = Date.now() + 1000;
     const baby = getBaby();
     let html = `<div class="rv-panel"><div class="rv-head"><h3>🌊 Историята ни</h3>
       <span class="rv-count">${window.BL_BROI ? BL_BROI(R.length, 'миг', 'мига') : R.length + ' ' + (R.length === 1 ? 'миг' : 'мига')}</span><button class="rv-close" type="button" aria-label="Затвори реката">✕</button></div>
@@ -253,23 +265,36 @@
         `<img src="${esc(x.img)}" alt="" loading="lazy" data-ts="${esc(String(x.ts))}">`).join('')}</div>`;
     }
     html += `<div class="rv-scroll">`;
+    let последенМесец = '';
     if (!R.length) {
       html += `<p class="rv-empty">Реката е още изворче. 🌱 Всяка снимка, дума, зъбче и мерене се влива тук — само̀.
         Върни се след първите мигове и ще видиш как тече историята ви.</p>`;
     } else {
-      let lastMonth = '';
-      R.forEach((x, i) => {
+      // 32 · 2.П15: първо се рисуват последните 3 месеца (поне 40 мига); останалите — на порции при скрол
+      //    (IntersectionObserver), или наведнъж при търсене/рафт/разказ/лента. ПЪТ НАЗАД: върни R.forEach.
+      const праг = Date.now() - 92 * 86400000;
+      let първи = R.findIndex(x => x.ts < праг); if (първи < 0) първи = R.length;
+      първи = Math.min(R.length, Math.max(40, първи));
+      html += редовеHtml(0, първи);
+      if (първи < R.length) html += `<div class="v32d-rv-more" data-from="${първи}" aria-hidden="true"></div>`;
+      html += `<p class="rv-source">Реката се пълни сама — от дневника, снимките, зъбките, храните, уменията… 🌊</p>`;
+    }
+    function редовеHtml(от, до) {
+      let h = '';
+      R.slice(от, до).forEach((x, j) => {
+        const i = от + j;
         const d = new Date(x.ts);
         // 32 · 2.П3: „декември 2026 г.“ + capitalize в mega.css даваше „Декември 2026 Г.“ → месецът с главна от тук, без „г.“
         const мсц = d.toLocaleDateString('bg-BG', { month: 'long' });
         const mKey = мсц.charAt(0).toUpperCase() + мсц.slice(1) + ' ' + d.getFullYear();
-        if (mKey !== lastMonth) {
+        const ym = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+        if (mKey !== последенМесец) {
           // 12.9.4: месецът може да се разкаже — ✨ до заглавието
-          html += `<div class="rv-month" data-mk="${mKey}">${mKey}
-            <button class="rv-story-b" type="button" data-mk="${mKey}" aria-label="Разкажи месеца">✨</button></div>`;
-          lastMonth = mKey;
+          h += `<div class="rv-month" data-mk="${mKey}" data-ym="${ym}">${mKey}${месечнинаЗначка(ym)}
+            <button class="rv-story-b" type="button" data-mk="${mKey}" data-ym="${ym}" aria-label="Месецът на ${esc(baby.name || 'бебето')}">✨</button></div>`;
+          последенМесец = mKey;
         }
-        html += `<div class="rv-row${x.big ? ' rv-big' : ''}" data-i="${i}" data-mk="${mKey}"
+        h += `<div class="rv-row${x.big ? ' rv-big' : ''}" data-i="${i}" data-mk="${mKey}"
             data-q="${esc(x.txt.toLowerCase())}"${x.big ? ' data-big="1"' : ''}${x.img ? ' data-img="1"' : ''} data-ts="${x.ts}">
           <span class="rv-e">${esc(x.e)}</span>
           <div class="rv-body"><span class="rv-txt">${esc(x.txt)}</span>
@@ -277,10 +302,27 @@
           <span class="rv-d">${d.toLocaleDateString('bg-BG')}
           ${x.big ? `<button class="rv-share" type="button" data-i="${i}" aria-label="Сподели мига">📤</button>` : ''}</span></div></div>`;
       });
-      html += `<p class="rv-source">Реката се пълни сама — от дневника, снимките, зъбките, храните, уменията… 🌊</p>`;
+      return h;
     }
     html += `</div></div>`;
     ov.innerHTML = html;
+    // 32 · 2.П15: дорисуването
+    let наблюдател = null;
+    function дорисувай(колко) {
+      const м = ov.querySelector('.v32d-rv-more'); if (!м) return false;
+      const от = +м.dataset.from, до = Math.min(R.length, от + (колко || 80));
+      м.insertAdjacentHTML('beforebegin', редовеHtml(от, до));
+      if (до >= R.length) { м.remove(); if (наблюдател) наблюдател.disconnect(); } else м.dataset.from = до;
+      try { вържи(); } catch (e) {}
+      return true;
+    }
+    function дорисувайВсичко() { while (ov.querySelector('.v32d-rv-more')) дорисувай(400); }
+    ov._v32всичко = дорисувайВсичко;   // 32 · 2.С3: отвориМесец стига и до стар месец
+    if (ov.querySelector('.v32d-rv-more') && 'IntersectionObserver' in window) {
+      наблюдател = new IntersectionObserver(з => { if (з.some(x => x.isIntersecting)) дорисувай(80); }, { root: ov.querySelector('.rv-scroll'), rootMargin: '600px 0px' });
+      наблюдател.observe(ov.querySelector('.v32d-rv-more'));
+    } else if (ov.querySelector('.v32d-rv-more')) дорисувайВсичко();
+    let вържи = () => {};
     ov.hidden = false;
     document.body.style.overflow = 'hidden';
     // 32 · 2.П1: телефонното „Назад“ и Esc затварят само реката — стаята под нея остава (BL_НАЗАД, store.js).
@@ -345,6 +387,7 @@
     // ── 12.9.1 + 12.9.2: търсенето и рафтовете действат ЗАЕДНО ──
     let филтър = 'all', дума = '';
     function приложи() {
+      if (филтър !== 'all' || дума) дорисувайВсичко();   // 32 · 2.П15: търсенето вижда цялата река
       const редове = ov.querySelectorAll('.rv-row');
       const видимиПоМесец = {};
       редове.forEach(r => {
@@ -392,15 +435,25 @@
     // 12.9.5: докосната снимка от лентата → скролва до своя миг
     const лента = ov.querySelector('#rvStrip');
     if (лента) лента.querySelectorAll('img').forEach(им => им.addEventListener('click', () => {
+      дорисувайВсичко();   // 32 · 2.П15
       const ред = ov.querySelector('.rv-row[data-ts="' + им.dataset.ts + '"]');
       if (ред) { ред.scrollIntoView({ behavior: 'smooth', block: 'center' }); ред.classList.add('rv-flash'); setTimeout(() => ред.classList.remove('rv-flash'), 1400); }
     }));
 
     // ── 12.9.4: месецът става РАЗКАЗ — от неговите собствени мигове ──
-    ov.querySelectorAll('.rv-story-b').forEach(b => b.addEventListener('click', () => {
+    const наРазказ = b => () => {
+      дорисувайВсичко();   // 32 · 2.П15: месецът се разказва цял
       const мк = b.dataset.mk;
       const стар = ov.querySelector('.rv-story[data-mk="' + мк + '"]');
       if (стар) { стар.remove(); return; }                     // второ докосване го сгъва
+      // 32 · 2.Н25: ✨ отваря картата „Месецът на …“ (тегло, храни, зъбче, първи пъти, снимка, писмо).
+      //    ПЪТ НАЗАД: махни този if — остава старият разказ „Общо N мига“ отдолу.
+      if (b.dataset.ym) {
+        const div = месецКарта(b.dataset.ym, мк);
+        div.dataset.mk = мк;
+        b.closest('.rv-month').insertAdjacentElement('afterend', div);
+        return;
+      }
       const мигове = R.filter((x, i) => {
         const р = ov.querySelector('.rv-row[data-i="' + i + '"]');
         return р && р.dataset.mk === мк;
@@ -415,16 +468,22 @@
       div.dataset.mk = мк;
       div.innerHTML = '✨ ' + изр.map(esc).join(' ');
       b.closest('.rv-month').insertAdjacentElement('afterend', div);
-    }));
+    };
 
     // ── 12.9.6: сподели миг — само големите, с 📤 до датата ──
-    ov.querySelectorAll('.rv-share').forEach(b => b.addEventListener('click', async e => {
+    const наСподели = b => async e => {
       e.stopPropagation();
       const x = R[+b.dataset.i]; if (!x) return;
       const текст = x.e + ' ' + x.txt + '\n' + new Date(x.ts).toLocaleDateString('bg-BG');   // 32 · 2.П6: без старото име
       if (navigator.share) { try { await navigator.share({ text: текст }); return; } catch (err) { if (err.name === 'AbortError') return; } }
       try { await navigator.clipboard.writeText(текст); b.textContent = '✔'; setTimeout(() => b.textContent = '📤', 1500); } catch (err) {}
-    }));
+    };
+    // 32 · 2.П15: бутоните на дорисуваните редове се връзват при всяка порция (всеки бутон — веднъж)
+    вържи = () => {
+      ov.querySelectorAll('.rv-story-b:not([data-v32b])').forEach(b => { b.dataset.v32b = '1'; b.addEventListener('click', наРазказ(b)); });
+      ov.querySelectorAll('.rv-share:not([data-v32b])').forEach(b => { b.dataset.v32b = '1'; b.addEventListener('click', наСподели(b)); });
+    };
+    вържи();
   }
 
   // ── 12.9.3: „Днес преди…“ като ИЗВЕСТИЕ, не само чип в „Днес“ ──
@@ -500,5 +559,82 @@
     mountMemory(container);
   };
 
-  window.BL_RIVER = { collect, open: openRiver, memoryFor };
+  // ── 32 · 2.Н25 + 2.С3: „Месецът на …“ — една карта за ✨ в реката и за реда на 1-во число ──
+  function месечнинаЗначка(ym) {
+    const b = getBaby(); if (!b.birth) return '';
+    const [y, m] = ym.split('-').map(Number), рд = new Date(b.birth);
+    const н = (y * 12 + m - 1) - (рд.getFullYear() * 12 + рд.getMonth());
+    if (н < 1) return '';
+    const т = н % 12 === 0 ? (н / 12) + (н === 12 ? ' годинка' : ' годинки') : н + (н === 1 ? ' месец' : ' месеца');
+    return '<span class="v32d-rv-mes"> · ' + т + '</span>';
+  }
+  function месецДанни(ym) {
+    const [y, m] = ym.split('-').map(Number);
+    const от = new Date(y, m - 1, 1).getTime(), до = new Date(y, m, 1).getTime();
+    const в = ts => +ts >= от && +ts < до;
+    const вД = d => !!d && String(d).slice(0, 7) === ym;
+    const тегла = (load('bl_growth', []) || []).filter(x => x && вД(x.d) && x.w != null && x.w !== '').sort((a, b) => (a.d < b.d ? -1 : 1));
+    const храни = Object.entries(load('bl_tried_d', {}) || {}).filter(([, ts]) => ts && в(ts)).map(([f]) => f);
+    const зъби = Object.values(load('bl_teeth_d', {}) || {}).filter(ts => ts && в(ts)).length;
+    const първи = Object.entries(load('bl_firsts', {}) || {}).filter(([, d]) => вД(d)).map(([f]) => f);
+    const писмо = ((load('bl_month_letters', {}) || {})[ym] || {}).t || '';
+    let снимка = null;
+    try {
+      const тук = ((window.BL_ALBUMI && BL_ALBUMI.всички()) || []).filter(x => x.д && в(+x.д));
+      снимка = тук.find(x => x.f) || тук.find(x => x.вид === 'месечни') || тук[0] || null;
+    } catch (e) {}
+    const мигове = collect().filter(x => в(x.ts)).length;
+    return { тегла, храни, зъби, първи, писмо, снимка, мигове };
+  }
+  function месецКарта(ym, мк) {
+    const д = месецДанни(ym), nm = getBaby().name || 'бебето';
+    const кг = w => String(w).replace('.', ',') + ' кг';
+    const ред = [];
+    if (д.тегла.length) ред.push('⚖️ Тегло: ' + (д.тегла.length > 1 && д.тегла[0].w !== д.тегла[д.тегла.length - 1].w ? кг(д.тегла[0].w) + ' → ' + кг(д.тегла[д.тегла.length - 1].w) : кг(д.тегла[д.тегла.length - 1].w)));
+    if (д.храни.length) ред.push('🥄 Нови храни: ' + д.храни.slice(0, 6).join(', ') + (д.храни.length > 6 ? ' и още ' + (д.храни.length - 6) : ''));
+    if (д.зъби) ред.push('🦷 ' + (д.зъби === 1 ? 'Ново зъбче' : д.зъби + ' нови зъбчета'));
+    д.първи.slice(0, 4).forEach(f => ред.push('🌟 Първи път: ' + f));
+    if (д.писмо) ред.push('💌 „' + trim(д.писмо, 90) + '“');
+    ред.push('✨ ' + д.мигове + ' ' + (д.мигове === 1 ? 'миг' : 'мига') + ' в реката');
+    const div = el('div', 'rv-story v32d-mes');
+    div.innerHTML = '<strong class="v32d-mes-h">Месецът на ' + esc(nm) + ' · ' + esc(мк) + '</strong>' +
+      (д.снимка ? '<img class="v32d-mes-img" src="' + esc(д.снимка.img) + '" alt="">' : '') +
+      '<ul class="v32d-mes-l">' + ред.map(р => '<li>' + esc(р) + '</li>').join('') + '</ul>' +
+      '<div class="v32d-mes-b"><button type="button" class="jr-chip v32d-mes-k">🖼️ Прати на баба</button>' +
+      (window.BL_YEARBOOK ? '<button type="button" class="jr-chip v32d-mes-kn">📖 Книгата</button>' : '') + '</div>' +
+      '<p class="v32d-mes-st" role="status"></p>';
+    const ст = div.querySelector('.v32d-mes-st');
+    div.querySelector('.v32d-mes-k').addEventListener('click', async ev => {
+      const б = ev.currentTarget; б.disabled = true; ст.textContent = 'Правя картата… ⏳';
+      const текст = 'Месецът на ' + nm + ' · ' + мк + '\n' + ред.join('\n');
+      try {
+        if (д.снимка && window.BL_FIZ) {
+          const blob = await BL_FIZ.картичка(д.снимка.img, { заглавие: 'Месецът на ' + nm, подзаглавие: мк + месечнинаЗначка(ym).replace(/<[^>]+>/g, ''), име: ред.slice(0, 2).join(' · ') });
+          const к = await BL_FIZ.запази(blob, 'Месецът на ' + nm + ' ' + мк);
+          ст.textContent = к === 'abort' ? '' : '✔ Картата е готова.';
+        } else if (navigator.share) { await navigator.share({ text: текст }); ст.textContent = ''; }
+        else { await navigator.clipboard.writeText(текст); ст.textContent = '✔ Копирах го — постави го в съобщение до баба.'; }
+      } catch (e) { ст.textContent = (e && e.name === 'AbortError') ? '' : 'Не се получи. Опитай пак.'; }
+      б.disabled = false;
+    });
+    const кн = div.querySelector('.v32d-mes-kn');
+    if (кн) кн.addEventListener('click', () => { try { BL_YEARBOOK.build(); } catch (e) {} });
+    return div;
+  }
+  function отвориМесец(ym) {
+    openRiver();
+    const ov = document.getElementById('riverOverlay'); if (!ov) return false;
+    let б = ov.querySelector('.rv-story-b[data-ym="' + ym + '"]');
+    if (!б && ov._v32всичко) { ov._v32всичко(); б = ov.querySelector('.rv-story-b[data-ym="' + ym + '"]'); }
+    if (!б) return false;
+    б.click();
+    const к = ov.querySelector('.v32d-mes'); if (к) к.scrollIntoView({ block: 'start' });
+    return true;
+  }
+  document.addEventListener('click', e => {
+    const б = e.target.closest && e.target.closest('[data-v32d-mesec]');
+    if (б) { e.preventDefault(); отвориМесец(б.dataset.v32dMesec); }
+  });
+
+  window.BL_RIVER = { collect, open: openRiver, memoryFor, месецДанни, отвориМесец };
 })();

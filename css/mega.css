@@ -1248,3 +1248,17 @@ html.alb-otvoreni body { overflow: hidden; }
 [data-theme="dark"] .hs-age { background: #4a3a1c; color: #ffe2a8; }
 [data-theme="dark"] .bg-shelf { color: #d6c4ee; }
 /* край 32 · 3.Н10 + 3.Н11 */
+
+/* ═══ 32 · 3.Н15 (22.12): седмицата на екранното време — 7 плюшени стълбчета (scaleY), средно от дните със запис.
+   ПЪТ НАЗАД: махни блока и „седм“ в js/rooms10.js. */
+.sc-week { margin: 6px 0 10px; }
+.sc-bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: end; height: 92px; }
+.sc-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; }
+.sc-col i { display: block; width: 100%; max-width: 30px; height: 70px; border-radius: 10px 10px 6px 6px; transform-origin: 50% 100%;
+  background: linear-gradient(180deg, #c9b8f0, #a993e0); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .06), inset 0 2px 0 rgba(255, 255, 255, .5); }
+.sc-col.sc-dnes i { background: linear-gradient(180deg, #f7b6cf, #e57ba3); }
+.sc-col b { font-size: 12px; font-weight: 800; color: var(--ink-soft, #6b6170); }
+.sc-avg { margin: 6px 0 0; font-size: 13.5px; color: var(--ink, #3b2f4a); }
+[data-theme="dark"] .sc-col b { color: #cfc6e6; }
+[data-theme="dark"] .sc-avg { color: #e8e2f6; }
+/* край 32 · 3.Н15 */

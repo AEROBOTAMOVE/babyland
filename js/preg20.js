@@ -883,6 +883,7 @@
         while (х && !х.classList.contains('sec-head')) { if (х.classList.contains('jr-card')) посл = х; х = х.nextElementSibling; }
         const кал = прегледът.nextElementSibling && /Календарчето/.test(прегледът.nextElementSibling.textContent) ? прегледът.nextElementSibling : null;
         if (посл !== прегледът && посл !== кал) { посл.after(прегледът); if (кал) прегледът.after(кал); }
+        root.querySelectorAll('.sec-head').forEach(h => { let н = 0, у = h.nextElementSibling; while (у && !у.classList.contains('sec-head')) { if (у.classList.contains('jr-card')) н++; у = у.nextElementSibling; } const б = h.querySelector('.sec-n'); if (б) б.textContent = н; });
       }
       const спомен = споменКарта(w);
       if (спомен) {

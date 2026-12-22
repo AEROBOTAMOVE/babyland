@@ -625,7 +625,22 @@
     const четиДнес = () => +(load('bl_screen', {})[today()] || 0);
     const пиши = v => { const s = load('bl_screen', {}); s[today()] = v; save('bl_screen', s); };
     let преди = null;                       // за „↩ върни“ след нулиране
-    const обнови = () => { out.textContent = четиДнес() + ' мин.'; коментар(); };
+    // 32 · 3.Н15 (22.12): един ден не казва нищо, седмицата казва нещо, без да съди — 7 плюшени стълбчета
+    //   (последните 7 дни от същия bl_screen) и „средно N мин./ден“ само от дните със запис. ПЪТ НАЗАД: махни „седм“.
+    const седм = el('div', 'sc-week'); седм.setAttribute('role', 'img');
+    const ДН = ['Н', 'П', 'В', 'С', 'Ч', 'П', 'С'];
+    function седмица() {
+      const s = load('bl_screen', {});
+      const дни = [];
+      for (let i = 6; i >= 0; i--) { const д = new Date(Date.now() - i * 864e5); const к = localDate(д); дни.push({ д, има: к in s, v: +(s[к] || 0) }); }
+      const сЗапис = дни.filter(x => x.има);
+      const връх = Math.max(60, ...дни.map(x => x.v));
+      const ср = сЗапис.length ? Math.round(сЗапис.reduce((a, x) => a + x.v, 0) / сЗапис.length) : 0;
+      седм.innerHTML = '<div class="sc-bars">' + дни.map((x, i) => '<span class="sc-col' + (i === 6 ? ' sc-dnes' : '') + '"><i style="transform:scaleY(' + (x.v / връх).toFixed(3) + ')"></i><b>' + ДН[x.д.getDay()] + '</b></span>').join('') + '</div>' +
+        (сЗапис.length > 1 ? '<p class="sc-avg">средно <strong>' + ср + ' мин./ден</strong> · от ' + сЗапис.length + ' дни със запис</p>' : '');
+      седм.setAttribute('aria-label', 'Последните 7 дни: ' + дни.map(x => x.v + ' мин.').join(', ') + (сЗапис.length > 1 ? '. Средно ' + ср + ' минути на ден.' : ''));
+    }
+    const обнови = () => { out.textContent = четиДнес() + ' мин.'; коментар(); седмица(); };
     [10, 20, 30].forEach(м => {
       const b = пръст(el('button', 'jr-chip', '+' + м)); b.type = 'button';
       // ♿ 11.08 (клавиатура-четец): „+10" се чете като голо число — без мерната
@@ -674,7 +689,7 @@
         : (v <= 60 ? 'В рамките на обичайното.' : 'Днес е било доста. Утре пробвай с една игра вместо това.');
     }
     обнови();
-    c.appendChild(out); c.appendChild(row); c.appendChild(бел);
+    c.appendChild(out); c.appendChild(седм); c.appendChild(row); c.appendChild(бел);
     c.appendChild(el('p', 'jr-privacy',
       'Този брояч <strong>не те съди</strong>. Просто виждаш колко е.'));
     return c;

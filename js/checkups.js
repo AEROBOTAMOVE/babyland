@@ -376,9 +376,19 @@
     const c = card('Цикълът се връща 🌙 <span class="jr-sub">тиха лична хроника — само за теб</span>');
     const out = el('p', 'bb-feed', '');
     const списък = el('p', 'bb-feed'); списък.style.opacity = '.85'; списък.style.fontSize = '.92em';
+    // 🌙 22.12 (план 32 · гл.6 Надграждане 13): картата беше „тиха лична хроника“, а най-честото погрешно убеждение
+    //   след раждане е „докато кърмя и няма цикъл, не мога да забременея“. Докато няма отбелязан цикъл и бебето е под
+    //   12 месеца — един ред и чип към статията. Цифри и съвети за метод няма; те са в статията. ПЪТ НАЗАД: махни „кърмене“.
+    const кърмене = el('div', 'cu-kurmene'); кърмене.hidden = true;
+    кърмене.innerHTML = '<p class="jr-hint">Овулацията идва преди първото кървене — кърменето не пази сигурно.</p>';
+    const чипК = el('button', 'jr-chip jr-chip-soft', '📖 Кърменето не е предпазване ›'); чипК.type = 'button';
+    чипК.addEventListener('click', () => { if (window.BL_ARTICLES && BL_ARTICLES.open) BL_ARTICLES.open('lib-16251200'); });
+    кърмене.appendChild(чипК);
+    const подГодина = () => { try { const б = load('bl_baby', {}); const в = б && б.birth && window.BL_AGE ? BL_AGE(б.birth) : null; return !!(в && в.ym != null && в.ym < 12); } catch (e) { return false; } };
 
     function рисувай() {
       const log = load('bl_period', []);
+      кърмене.hidden = !(!log.length && подГодина());
       if (!log.length) {
         out.innerHTML = 'Още няма отбелязано. Върне ли се цикълът — отбележи тук и ще ти помня ритъма.';
         списък.innerHTML = '';
@@ -406,7 +416,7 @@
       }
     }
 
-    c.appendChild(out); c.appendChild(списък);
+    c.appendChild(out); c.appendChild(списък); c.appendChild(кърмене);
     const row = el('div', 'jr-quick');
     // 🔴 11.08 (обиколка по картите): и двата бутона умееха да МЪЛЧАТ. „Върна се
     //    днес“ в рамките на 3 дни от предишното отбелязване не правеше нищо и не

@@ -668,3 +668,26 @@ html body #roomOverlay .ro-panel.ro-cork #roRoom .jr-wins > p.jr-privacy:first-c
 html body #roomOverlay .ro-panel.ro-cork #roRoom p.we-t:has(> .pl-em.pl-pl:first-child) + p.we-q { padding-left: 40px; }
 html body #roomOverlay .ro-panel.ro-cork #roRoom .we-box ~ p.jr-privacy { margin-top: 12px !important; }
 html body #roomOverlay .ro-panel.ro-cork #roRoom button.jr-btn { display: flex; align-items: center; justify-content: center; gap: 8px; }
+
+/* ── 22.12 (план 32 · гл.6 Анимация 2 · Надграждане 9, 10) ───────────────────────────────
+   Днешното мънисто се ПЪЛНИ: розовият гел (::before) расте отдолу нагоре (scaleY, 400 мс); останалите стоят.
+   Седмото (последното) отметнато мънисто се надува веднъж. Само transform; при reduced-motion — без движение.
+   Под тях: „Жребият на Ема за днес“, подсказаното рамо и редът „може да е случайност“. ПЪТ НАЗАД: махни блока. */
+.pl-lb-beads i.now.on { background: radial-gradient(circle at 35% 30%, #fff 0, #fbf1e6 55%, #efdcc8 100%); overflow: hidden; }
+.pl-lb-beads i.now.on::before {
+  content: ''; position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #ffe6f0 0, #f39bbb 34%, #d95a8e 74%, #b93a6e 100%);
+  box-shadow: inset 0 -2px 0 rgba(120, 20, 60, .2);
+  transform-origin: 50% 100%; animation: lbPalni .4s cubic-bezier(.3, 1.1, .5, 1) 1;
+}
+@keyframes lbPalni { from { transform: scaleY(.25); } to { transform: none; } }
+.pl-lb-beads i.on:last-child { animation: lbSedmo .6s ease-out .35s 1; }
+@keyframes lbSedmo { 0%, 100% { transform: none; } 45% { transform: scale(1.18); } }
+.lb-tonight { margin: 8px 0 4px; padding: 9px 12px; border-radius: 14px; background: #fff6e8; color: #5a3d1c; font-size: 14.5px; line-height: 1.4; }
+.lb-tonight small { color: #7a6a58; font-size: 12.5px; }
+.jr-chip.lb-arm-zh:not(.on) { box-shadow: 0 0 0 2px #e9b872 inset; }
+.lb-krehka { display: inline-block; padding: 4px 10px; border-radius: 10px; background: #fff1d6; color: #6b4a12; font-weight: 700; }
+html[data-theme="dark"] .lb-tonight { background: #3a2f22; color: #f3e2c8; }
+html[data-theme="dark"] .lb-tonight small { color: #d8c4a6; }
+html[data-theme="dark"] .lb-krehka { background: #4a3a1c; color: #ffe2a8; }
+@media (prefers-reduced-motion: reduce) { .pl-lb-beads i.now.on::before, .pl-lb-beads i.on:last-child { animation: none; } }

@@ -4412,7 +4412,20 @@ function findEntry(text, room, exclude) {
     //   поздрава → без чипове, без личните факти, без пренесения въпрос). Без знание — без тематичен чип.
     //   Мерено: dev/proba/kb_async_proba.js. ПЪТ НАЗАД: махни реда с `if`.
     if (!window.KB || !Array.isArray(KB.entries)) return [];
-    return KB.entries.filter(e => e.room === room).slice(0, n || 3).map(e => e.id);
+    // 22.12 (план 32 · надграждане 9/10): в бебешките стаи — само теми, които пасват на възрастта
+    //   (9-месечно не получава „Очите виждат на 25-30 см“). Без възраст — както беше. ПЪТ НАЗАД: махни филтъра с _м.
+    let _м = null;
+    if (room !== 'Бременност' && room !== 'Жената в мен') { try { _м = месециНаБебето(); } catch (e) { _м = null; } }
+    const _ок = e => typeof _м !== 'number' || !isFinite(_м) || ((e.от == null || e.от < 0 || e.от <= _м) && (e.до == null || _м <= e.до));
+    const всички = KB.entries.filter(e => e.room === room);
+    const пасват = всички.filter(_ок);
+    // първо картите, вързани с възраст, която пасва (те са за НЕЙНИЯ етап), после общите
+    //   най-тесният прозорец е най-точно за нея („7-12 м.“ пред „0-12 м.“); стабилно подреждане
+    const _ш = e => (e.до == null ? 60 : e.до) - (e.от == null || e.от < 0 ? 0 : e.от);
+    const сПраг = typeof _м === 'number' && isFinite(_м) ? пасват.filter(e => (e.от != null && e.от >= 0) || e.до != null)
+      .map((e, i) => [e, i]).sort((a, b) => (_ш(a[0]) - _ш(b[0])) || (a[1] - b[1])).map(x => x[0]) : [];
+    const подредени = сПраг.concat(пасват.filter(e => сПраг.indexOf(e) < 0));
+    return (подредени.length >= (n || 3) ? подредени : всички).slice(0, n || 3).map(e => e.id);
   }
   // 7.4.12: трите въпроса, с които всяка стая се представя при първо влизане
   const ПЪРВИ_ВЪПРОСИ = {
@@ -5408,7 +5421,7 @@ function findEntry(text, room, exclude) {
       // 22.12 (план 32 · надграждане 1): „За Алекс · 9 м.“ — ВИНАГИ при карта, вързана с възраст (от/до), в бебешките стаи;
       //   при недоносено и възрастта по развитие. Беше жребий 25 %. ПЪТ НАЗАД: върни `&& Math.random() < 0.25` и стария текст.
       const сВъзраст = entry.от != null || entry.до != null;
-      if (!caring && !ЗА_НЕЯ && !заНоворОдено && baby.name && age && сВъзраст && !(entry.от != null && entry.от < 0)) {
+      if (!caring && !ЗА_НЕЯ && !заНоворОдено && baby.name && age && сВъзраст && !(entry.от != null && entry.от < 0) && !/на \d+ ?(седмиц|месец|г|годин)/.test(normalize(text))) {   // въпрос със своя възраст → без етикета на профила
         const м = age.ym > 0 ? age.ym + ' м.' : age.text;
         const разв = age.preterm && age.devMonths != null && Math.floor(age.devMonths) !== age.ym ? ' · по развитие ' + Math.floor(age.devMonths) + ' м.' : '';
         opener = `За ${esc(baby.name)} · ${м}${разв} — `;
@@ -5535,7 +5548,14 @@ function findEntry(text, room, exclude) {
         } else if (entry.follow) {
           chipsList.push({ label: '💬 Още за това', act: 'more', more: entry.follow });
         }
-        (entry.chips && entry.chips.length ? entry.chips.slice(0, 1) : roomChips(currentRoom, 1)).forEach(c => chipsList.push(c));
+        // 22.12 (план 32 · надграждане 10): свързаната карта — само такава, която пасва на възрастта на бебето
+        //   (за 9-месечно не „Колко мляко пие новороденото“). ПЪТ НАЗАД: върни `entry.chips.slice(0, 1) : roomChips(currentRoom, 1)`.
+        const _м = (currentRoom === 'Бременност' || currentRoom === 'Жената в мен') ? null : (function () { try { return месециНаБебето(); } catch (e) { return null; } })();
+        const _пасва = id => { if (typeof id !== 'string') return true; if (typeof _м !== 'number' || !isFinite(_м)) return true;
+          const к = KB.entries.find(e => e.id === id); if (!к) return false; return (к.от == null || к.от < 0 || к.от <= _м) && (к.до == null || _м <= к.до); };
+        let _св = (entry.chips || []).filter(_пасва).slice(0, 1);
+        if (!_св.length) _св = roomChips(currentRoom, 8).filter(id => id !== entry.id && _пасва(id)).slice(0, 1);
+        _св.forEach(c => chipsList.push(c));
         // 📚 04.08: записът вече може да ПОСОЧИ статията си (`lib: 'lib-...'`).
         //    Автоматичното търсене остава за всичко останало, но при тежка тема
         //    не бива да гадае — проверено наживо, че на въпроса за аутизма то

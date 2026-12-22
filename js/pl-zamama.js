@@ -68,6 +68,18 @@
     const д = w && w[днес()];
     return Array.isArray(д) && д.indexOf(НАВЪН) >= 0;
   }
+  const ХРАНА = '🍲 Хапнах седнала';
+  function имаПобеда(етикет) { const w = чети('bl_wins', {}); const д = w && w[днес()]; return Array.isArray(д) && д.indexOf(етикет) >= 0; }
+  function превключиПобеда(етикет) {
+    const t = днес();
+    const w = чети('bl_wins', {}) || {};
+    const днесни = new Set(Array.isArray(w[t]) ? w[t] : []);
+    const беше = днесни.has(етикет);
+    if (беше) днесни.delete(етикет); else днесни.add(етикет);
+    w[t] = [...днесни];
+    if (!запиши('bl_wins', w)) return null;
+    return !беше;
+  }
   function превключиНавън() {
     const t = днес();
     const w = чети('bl_wins', {}) || {};                               // пресен прочит ПРЕДИ записа (rooms.js:486)
@@ -91,6 +103,9 @@
   const ПЛАН = [
     ['voda', 'Чаша вода', ['ico-e', 3, 3], 'sky'],
     ['vazduh', 'Малко въздух', ['ico-e', 3, 2], 'mint'],
+    // 22.12 (план 32 · гл.6 Надграждане 4): кърмещата майка пропуска храна по-често от сън → трета отметка.
+    //   Пише в СЪЩИЯ bl_wins (етикетът е ключът на победата). ПЪТ НАЗАД: махни реда и блоковете „hrana“.
+    ['hrana', 'Хапнах седнала', ['ico-f', 1, 0], 'butter'],
   ];
   const ПЛЕЙ = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 5.2c0-1 1.1-1.6 1.9-1.1l9.1 6.3c.8.5.8 1.7 0 2.2l-9.1 6.3c-.8.5-1.9-.1-1.9-1.1z"/></svg>';
   const СЪРЦЕ = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3s-7.4-4.5-9.1-8.8C1.6 8.2 3.6 4.6 7.1 4.6c2.1 0 3.6 1.2 4.9 3 1.3-1.8 2.8-3 4.9-3 3.5 0 5.5 3.6 4.2 6.9-1.7 4.3-9.1 8.8-9.1 8.8z"/></svg>';
@@ -272,6 +287,7 @@
       }
       if (зм === 'moment') { къмКарта(с, '5-те минути', 'Ритуалите'); return; }
       if (зм === 'plan') { къмПобедите(); return; }
+      if (зм === 'oshte') { б.remove(); къмКарта(с, '5-те минути', 'Ритуалите'); return; }
       const н = б.getAttribute('data-zm-need');
       if (н) {
         const ред = НУЖДИ.find(x => x[0] === н);
@@ -294,6 +310,12 @@
         if (да == null) return;
         обнови(с);
         if (да) fx().cheer('Малко въздух — записано и в „Днес успях да…“ 🌳'); else fx().buzz(6);
+      }
+      if (п === 'hrana') {
+        const да = превключиПобеда(ХРАНА);
+        if (да == null) return;
+        обнови(с);
+        if (да) fx().cheer('Хапна седнала — записано 🍲'); else fx().buzz(6);
       }
     });
     return с;
@@ -324,6 +346,15 @@
   }
   function обнови(с) {
     следРаждане(с);
+    const х = с.querySelector('[data-zm-plan="hrana"]');
+    if (х) {
+      const да = имаПобеда(ХРАНА);
+      атр(х, 'aria-checked', да ? 'true' : 'false');
+      const м = х.querySelector('small');
+      текст(м, да ? 'хапнах седнала ✔' : 'топло, на стол — не права над мивката');
+      клас(м, 'is-empty', !да);
+      атр(х, 'aria-label', 'Хапнах седнала — ' + (да ? 'отметнато в „Днес успях да…“' : 'отметни, щом хапнеш седнала'));
+    }
     текст(с.querySelector('.pl-zm-date'), датаДнес());
     const n = вода();
     const в = с.querySelector('[data-zm-plan="voda"]');
@@ -400,14 +431,31 @@
   function белиПлюсове(стая) {
     стая.querySelectorAll('button.jr-chip:not(.pl-zm-plus)').forEach(б => { if (б.textContent.trim() === '+') б.classList.add('pl-zm-plus'); });
   }
+  function следДъха() {
+    const с = document.querySelector('#roRoom [data-pl="zamama"]');
+    const диск = с && с.querySelector('.pl-zm-disc');
+    if (!диск || диск.querySelector('.pl-zm-oshte')) return;
+    const б = document.createElement('button');
+    б.type = 'button'; б.className = 'pl-zm-oshte'; б.setAttribute('data-zm', 'oshte');
+    б.innerHTML = 'Още 4 минути за теб? ' + СТРЕЛКА;
+    диск.appendChild(б);
+  }
   function дъхОтТук() {
     const ов = document.getElementById('breathOverlay');
     if (!ов) return;
     ов.classList.add('pl-zm-dah');
     if (!ов.hasAttribute('data-pl-zm')) {
       ов.setAttribute('data-pl-zm', '1');
-      new MutationObserver(() => { if (ов.hidden) ов.classList.remove('pl-zm-dah'); }).observe(ов, { attributes: true, attributeFilter: ['hidden'] });
+      new MutationObserver(() => {
+        if (!ов.hidden) return;
+        ов.classList.remove('pl-zm-dah');
+        // 22.12 (план 32 · гл.6 Надграждане 3): заглавието обещава 5 минути, дишането е ~76 с. След поне 30 с
+        //   дишане излиза един ред „Още 4 минути за теб? ›“ → „5-те минути“. ПЪТ НАЗАД: махни „следДъха“.
+        if (ов._plZmОт && Date.now() - ов._plZmОт > 30000) следДъха();
+        ов._plZmОт = 0;
+      }).observe(ов, { attributes: true, attributeFilter: ['hidden'] });
     }
+    ов._plZmОт = Date.now();
   }
 
   /* 20.10 · още два DOM щриха за вида (zm20; текстът не се пипа — textContent остава буква в буква същият):

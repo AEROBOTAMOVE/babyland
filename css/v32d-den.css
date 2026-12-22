@@ -176,3 +176,24 @@ html body .v32d-pr-tip { flex: 1 1 100%; margin: 6px 0 0; font-size: 12.5px; lin
   html body .v32d-pr-tip { display: none; }
 }
 html body .pr-bar:has(.v32d-pr-tip) { flex-wrap: wrap; }
+/* 2.П11 / 2.П16 · капсулите: дата за отваряне, Махни, Поправи */
+html body .v32d-cap-koga[hidden] { display: none; }
+html body .v32d-cap-koga { align-items: center; margin: 6px 0; }
+html body .v32d-cap-d { max-width: 170px; margin: 0; }
+html body .v32d-caprow { display: flex; align-items: center; gap: 6px; }
+html body .v32d-caprow > .jr-caprow { flex: 1 1 auto; min-width: 0; }
+html body .v32d-cap-del, html body .v32d-cap-fix { flex: 0 0 auto; min-height: 44px; min-width: 44px; margin: 0; }
+/* 2.П13 · плюшът в Албумите: заглавието е overflow:hidden, а иконката идва с margin-left:-6.65px → рязаше се */
+html body #albOv .alb-h > .pl-em:first-child { margin-left: 0 !important; }
+html body #albOv .alb-h { padding-top: 6px; padding-bottom: 6px; }
+html body #albOv .alb-h > .pl-em:first-child { vertical-align: middle; }
+/* 2.Н25 / 2.С3 · „Месецът на …“ в реката + значката на месечнината */
+html body .rv-month .v32d-rv-mes { font-weight: 600; opacity: .75; font-size: .82em; }
+html body .rv-story.v32d-mes { display: grid; gap: 8px; padding: 12px 14px; }
+html body .v32d-mes-h { font-size: 15px; }
+html body .v32d-mes-img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 12px; }
+html body .v32d-mes-l { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 13px; line-height: 1.4; }
+html body .v32d-mes-b { display: flex; flex-wrap: wrap; gap: 8px; }
+html body .v32d-mes-b .jr-chip, html body .v32d-mes-chip { min-height: 44px; }
+html body .v32d-mes-st:empty { display: none; }
+html body .v32d-mes-st { margin: 0; font-size: 12.5px; }

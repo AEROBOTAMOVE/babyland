@@ -214,6 +214,20 @@
   //    когато НЕ е тръгнало: щях да поправя една лъжа, като създам друга в
   //    чужд файл. Затова навън се връща `null`, както винаги, а причината се
   //    оставя настрани — за тукашните извикващи, които могат да я кажат.
+  // 🎲 22.12 (план 32 · гл.6 Надграждане 9): ЖРЕБИЯТ НА ВЕЧЕРТА. Мама избираше рамото СЛЕД вечерта — и можеше
+  //   (без да иска) да слага „бял шум“ точно в добрите вечери. Сега при старта Ема нарежда вечерите (половин-
+  //   половин, разбъркани), а картата казва „Довечера: …“. Мама пак може да отбележи другото — жребият е съвет.
+  //   Старите опити без plan работят както преди. ПЪТ НАЗАД: махни plan: от startExp и „довечера“ в картата.
+  function жребий(n) {
+    const м = []; for (let i = 0; i < n; i++) м.push(i < Math.ceil(n / 2) ? 'a' : 'b');
+    for (let i = м.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const т = м[i]; м[i] = м[j]; м[j] = т; }
+    return м;
+  }
+  function вечерНомер(e) {
+    const [г, м, д] = String(e.started || '').split('-').map(Number); if (!г) return -1;
+    const [г2, м2, д2] = String(today()).split('-').map(Number);
+    return Math.round((Date.UTC(г2, м2 - 1, д2) - Date.UTC(г, м - 1, д)) / 864e5);
+  }
   let последнаГрешка = null;
   function startExp(tpl, customQ) {
     последнаГрешка = null;
@@ -221,7 +235,8 @@
     if (st.list.filter(x => !x.closed).length >= 2) { последнаГрешка = 'два_опита'; return null; }
     const e = {
       id: tpl.id + '-' + Date.now(), e: tpl.e, q: customQ || tpl.q,
-      a: tpl.a, b: tpl.b, d: tpl.d, warn: tpl.warn || '', log: {}, started: today(), closed: false
+      a: tpl.a, b: tpl.b, d: tpl.d, warn: tpl.warn || '', log: {}, started: today(), closed: false,
+      plan: жребий(tpl.d || 7)
     };
     st.list.push(e);
     delete st.bin;                                   // ⏪ новият опит затваря чекмеджето
@@ -268,18 +283,24 @@
     const diff = aRate - bRate;
     const line = '<br><span class="lb-num">' + ea + ': по-добре в <strong>' + aOk + ' от ' + A.length + '</strong> · ' +
                  eb + ': в <strong>' + bOk + ' от ' + B.length + '</strong></span>';
+    // ⚖️ 22.12 (план 32 · гл.6 Надграждане 10): при 3 срещу 4 вечери ЕДНА вечер обръща присъдата. Ако една вечер
+    //   (едно „добре“ по-малко при печелившото или едно повече при другото) сваля разликата под прага — казваме го.
+    //   ПЪТ НАЗАД: махни „крехка“ и реда в verdictCard.
+    const отРазлика = (а, б) => Math.abs(а / A.length - б / B.length) < 0.2;
+    const крехка = Math.abs(diff) >= 0.2 && (diff > 0 ? (отРазлика(aOk - 1, bOk) || отРазлика(aOk, bOk + 1)) : (отРазлика(aOk + 1, bOk) || отРазлика(aOk, bOk - 1)));
+    const крехкоТ = крехка ? '<br><br><span class="lb-krehka">Разликата е една вечер — може да е случайност.</span>' : '';
     if (Math.abs(diff) < 0.2) {
       return { tone: 'same', nA: A.length, nB: B.length, t: 'Няма разлика.', d: 'При ' + еиме + ' двете излизат горе-долу еднакво.' + line +
         '<br><br>Което също е отговор: значи можеш да не се мъчиш.' };
     }
     if (diff > 0) {
-      return { tone: 'yes', nA: A.length, nB: B.length, t: 'При ' + еиме + ' „' + ea + '“ май работи.', d: line +
+      return { tone: 'yes', krehka: крехка, nA: A.length, nB: B.length, t: 'При ' + еиме + ' „' + ea + '“ май работи.', d: line + крехкоТ +
         '<br><br>Това не е наука — това са твоите ' + keys.length + ' вечери. Но са ТВОИТЕ.' };
     }
     // 05.08 (одит г04, №320): отрицателният изход беше плоско твърдение
     // („не помага“), а положителният — ограден с „май“. Един праг, една
     // извадка → един и същи хедж в двете посоки.
-    return { tone: 'no', nA: A.length, nB: B.length, t: 'При ' + еиме + ' „' + ea + '“ май не помага.', d: line +
+    return { tone: 'no', krehka: крехка, nA: A.length, nB: B.length, t: 'При ' + еиме + ' „' + ea + '“ май не помага.', d: line + крехкоТ +
       '<br><br>Спокойно — на всеки работи различно. Затова го проверихме.' };
   }
 
@@ -349,6 +370,9 @@
         (кл.length - бА) + '</strong> „' + esc(e.b) + '“ — трябват поне по 3 от всяко, затова ги редувай.'));
     }
     // 1. кое от двете беше днес
+    const вн = Array.isArray(e.plan) ? вечерНомер(e) : -1;
+    const жр = вн >= 0 && вн < e.plan.length ? e.plan[вн] : null;
+    if (жр) c.appendChild(el('p', 'lb-tonight', '🎲 Жребият на Ема за днес: <strong>' + esc(жр === 'a' ? e.a : e.b) + '</strong><br><small>Така добрите вечери не се събират само от едната страна.</small>'));
     c.appendChild(el('p', 'lb-step', '1. Днес какво беше?'));
     const arms = el('div', 'jr-chips');
     let chosen = null;
@@ -360,6 +384,7 @@
         step2.hidden = false; fx().buzz(6);
       });
       arms.appendChild(b);
+      if (жр === k) b.classList.add('lb-arm-zh');
     });
     c.appendChild(arms);
     // 2. как мина
@@ -537,12 +562,13 @@
     // удължаване стига. (Отметките не спират: опитът остава активен и
     // присъдата се преизчислява — удължаването само СКРИВА отговора.)
     if (!e.extended) {
-      const more = el('button', 'jr-chip jr-chip-soft', '➕ Още няколко вечери'); more.type = 'button';
+      const more = el('button', 'jr-chip jr-chip-soft', v.krehka ? '➕ Още 7 вечери' : '➕ Още няколко вечери'); more.type = 'button';
       more.addEventListener('click', () => {
         const st = getSt();
         const me = (st.list || []).find(x => x && x.id === e.id);
         if (!me) { rerender(); return; }
-        me.extended = true; me.d += 3;
+        me.extended = true; me.d += v.krehka ? 7 : 3;   // 22.12: крехката присъда — цяла нова седмица, сумира се с първата
+        if (v.krehka && Array.isArray(me.plan)) me.plan = me.plan.concat(жребий(7));
         save(K, st); rerender();
       });
       acts.appendChild(more);

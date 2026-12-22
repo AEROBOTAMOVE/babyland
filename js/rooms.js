@@ -681,10 +681,29 @@
     let toWhom = 'baby';
     [['baby', '👶 До бебето'], ['self', '💜 До себе си след 1 г.']].forEach(([v, lbl]) => {
       const b = el('button', 'jr-chip' + (v === 'baby' ? ' on' : ''), lbl); b.type = 'button';
-      b.addEventListener('click', () => { capType.querySelectorAll('.jr-chip').forEach(x => x.classList.remove('on')); b.classList.add('on'); toWhom = v; });
+      b.addEventListener('click', () => { capType.querySelectorAll('.jr-chip').forEach(x => x.classList.remove('on')); b.classList.add('on'); toWhom = v; кога.hidden = v !== 'baby'; });
       capType.appendChild(b);
     });
     c7.appendChild(capType);
+    // 💌 32 · 2.П11: писмото до бебето вече е ЗАПЕЧАТАНО до дата, която мама избира (по подразбиране — 18-ият
+    //    рожден ден). Досега unlock = днес → в същата секунда пишеше „· виж“. ПЪТ НАЗАД: махни блока до „// /2.П11“
+    //    и върни `: t` в реда за unlock.
+    const рожд = (() => { try { const б = load('bl_baby', {}) || {}; const д = б.birth ? new Date(б.birth + 'T12:00:00') : null; return д && !isNaN(д) ? д : null; } catch (e) { return null; } })();
+    const слГод = n => { const б = рожд || new Date(); const д = new Date(б); д.setFullYear(б.getFullYear() + n); if (!рожд) д.setTime(Date.now() + n * 365.25 * 86400000); return localDate(д); };
+    const кога = el('div', 'jr-quick v32d-cap-koga'); кога.setAttribute('role', 'group'); кога.setAttribute('aria-label', 'Кога да се отвори писмото');
+    кога.appendChild(el('span', 'jr-elabel', 'Отваря се:'));
+    let отключи = слГод(18);
+    const кДата = el('input', 'jr-word v32d-cap-d'); кДата.type = 'date'; кДата.min = localDate(new Date(Date.now() + 86400000)); кДата.value = отключи; кДата.setAttribute('aria-label', 'Друга дата за отваряне');
+    [[18, рожд ? 'на 18-ия рожден ден' : 'след 18 години'], [1, рожд ? 'на първия рожден ден' : 'след 1 година']].forEach(([n, л], i) => {
+      const д = слГод(n); if (д <= t) return;
+      const б = el('button', 'jr-chip' + (i === 0 ? ' on' : ''), л); б.type = 'button'; б.style.minHeight = '44px';
+      б.addEventListener('click', () => { кога.querySelectorAll('.jr-chip').forEach(x => x.classList.remove('on')); б.classList.add('on'); отключи = д; кДата.value = д; });
+      кога.appendChild(б);
+    });
+    кДата.addEventListener('change', () => { if (кДата.value && кДата.value > t) { отключи = кДата.value; кога.querySelectorAll('.jr-chip').forEach(x => x.classList.remove('on')); } });
+    кога.appendChild(кДата);
+    c7.appendChild(кога);
+    // /2.П11
     const capText = el('textarea', 'jr-paper'); capText.rows = 4; capText.placeholder = 'Скъпо мое… (напиши каквото сърцето ти диктува)';
     // 🔴 25.08: най-дългият текст в тази стая нямаше НИКАКВА чернова. Мама пише
     //    писмо до бебето си, някой я вика, тя затваря стаята — и текстът го няма.
@@ -707,9 +726,9 @@
         return;
       }
       capHint.textContent = '';
-      const unlock = toWhom === 'self' ? localDate(new Date(Date.now() + 365 * 86400000)) : t;
+      const unlock = toWhom === 'self' ? localDate(new Date(Date.now() + 365 * 86400000)) : (отключи > t ? отключи : слГод(18));
       capsules = load('bl_capsules', []);   // пресен прочит ПРЕДИ записа
-      capsules.push({ to: toWhom, text: txt, sealed: t, unlock });
+      capsules.push({ to: toWhom, text: txt, sealed: t, unlock, at: Date.now() });
       // 🔴🔴 25.08: полето се изчистваше и се празнуваше „Капсулата е запечатана“
       //    ДОРИ когато записът е паднал — писмото изчезваше и от паметта, и от
       //    екрана. Празникът идва СЛЕД записа, не вместо него.
@@ -723,13 +742,39 @@
     function drawCaps() {
       capsules = load('bl_capsules', []);   // пресен прочит при всяко рисуване
       if (!capsules.length) { capList.innerHTML = '<p class="jr-privacy">Още няма капсули. Напиши първата — сълзи гарантирани след време. 🥹</p>'; return; }
+      // 32 · 2.П16: всяка капсула има „🗑 Махни“ (заключената — с потвърждение, без да показва текста) и 10 s
+      //    „↺ Върни“; „✏️ Поправи“ само в първите 10 минути след запечатване. ПЪТ НАЗАД: върни стария map.
       capList.innerHTML = capsules.slice().reverse().map((c, ri) => {
         const idx = capsules.length - 1 - ri;
         const locked = c.unlock > t;
         const who = c.to === 'baby' ? '👶 До бебето' : '💜 До себе си';
-        if (locked) return `<div class="jr-caprow locked"><span>🔒 ${who}</span><span class="jr-capdate">отваря се на ${new Date(c.unlock).toLocaleDateString('bg-BG')}</span></div>`;
-        return `<button class="jr-caprow" data-cap="${idx}"><span>💌 ${who}</span><span class="jr-capdate">${new Date(c.sealed).toLocaleDateString('bg-BG')} · виж</span></button>`;
+        const поправи = typeof c.at === 'number' && Date.now() - c.at < 600000 ? `<button class="jr-chip v32d-cap-fix" type="button" data-fix="${idx}">✏️ Поправи</button>` : '';
+        const махни = `<button class="jr-chip v32d-cap-del" type="button" data-del="${idx}"${locked ? ' data-lock="1"' : ''} aria-label="Махни капсулата ${who}">🗑</button>`;
+        if (locked) return `<div class="v32d-caprow"><div class="jr-caprow locked"><span>🔒 ${who}</span><span class="jr-capdate">отваря се на ${new Date(c.unlock).toLocaleDateString('bg-BG')}</span></div>${поправи}${махни}</div>`;
+        return `<div class="v32d-caprow"><button class="jr-caprow" data-cap="${idx}"><span>💌 ${who}</span><span class="jr-capdate">${new Date(c.sealed).toLocaleDateString('bg-BG')} · виж</span></button>${поправи}${махни}</div>`;
       }).join('');
+      capList.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => {
+        if (b.dataset.lock && !b.dataset.sure) { b.dataset.sure = '1'; b.textContent = '🗑 Наистина? Натисни пак'; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = '🗑'; } }, 4000); return; }
+        const всички = load('bl_capsules', []); const i = +b.dataset.del; const махната = всички[i]; if (!махната) return;
+        всички.splice(i, 1); if (!save('bl_capsules', всички)) return;
+        drawCaps();
+        capHint.textContent = 'Махнах капсулата. ';
+        const в = el('button', 'jr-chip', '↺ Върни'); в.type = 'button'; в.style.minHeight = '44px';
+        в.addEventListener('click', () => { const сега = load('bl_capsules', []); сега.splice(Math.min(i, сега.length), 0, махната); if (save('bl_capsules', сега)) { capHint.textContent = '✔ Върнах я.'; drawCaps(); } });
+        capHint.appendChild(в);
+        clearTimeout(capHint._v32); capHint._v32 = setTimeout(() => { if (в.isConnected) capHint.textContent = ''; }, 10000);
+      }));
+      capList.querySelectorAll('[data-fix]').forEach(b => b.addEventListener('click', () => {
+        const всички = load('bl_capsules', []); const i = +b.dataset.fix; const к = всички[i]; if (!к) return;
+        всички.splice(i, 1); if (!save('bl_capsules', всички)) return;
+        capText.value = к.text; save('bl_draft_capsule', к.text);
+        toWhom = к.to === 'self' ? 'self' : 'baby';
+        capType.querySelectorAll('.jr-chip').forEach((x, j) => x.classList.toggle('on', (j === 0) === (toWhom === 'baby')));
+        кога.hidden = toWhom !== 'baby'; if (toWhom === 'baby' && к.unlock > t) { отключи = к.unlock; кДата.value = к.unlock; кога.querySelectorAll('.jr-chip').forEach(x => x.classList.remove('on')); }
+        capHint.textContent = '✏️ Поправи и запечатай пак 💌';
+        drawCaps();
+        try { capText.focus({ preventScroll: false }); } catch (e) {}
+      }));
       capList.querySelectorAll('[data-cap]').forEach(b => b.addEventListener('click', () => {
         const c = capsules[+b.dataset.cap];
         // капсула-писмото е емоционален момент — топъл оверлей, не студен alert
