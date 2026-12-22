@@ -233,6 +233,10 @@
     const baby = getBaby();
     const a = window.BL_AGE ? BL_AGE(baby.birth) : null;
     const maxM = a ? Math.min(24, Math.max(1, a.ym + 1)) : 12;
+    // 32 · 2.Н20: след 24 м. лентата продължава веднъж годишно — 3, 4 … 7 години (ключът в bl_photos е месецът: 36, 48 …).
+    //    ПЪТ НАЗАД: върни „for (let m = 0; m <= maxM; m++)“ и махни „етикетМ“.
+    const месециЛента = () => { const сп = []; for (let m = 0; m <= maxM; m++) сп.push(m); if (a) for (let г = 3; г <= 7 && г * 12 <= a.ym + 1; г++) сп.push(г * 12); return сп; };
+    const етикетМ = m => m === 0 ? 'раждане' : m >= 36 && m % 12 === 0 ? (m / 12) + ' години' : m + ' м.';
     // 🔴 11.08 капанът на снимката (виж registryCard горе)
     let photos = load('bl_photos', {});
     const grid = el('div', 'pho-grid');
@@ -263,7 +267,7 @@
           знак(бележка, '😕 Паметта се напълни — изтрий стара снимка.', 6000);
           delete photos[target];
         } else {
-          знак(бележка, '✔ Прибрах я при ' + (target === 0 ? 'раждането' : target + ' м.'));
+          знак(бележка, '✔ Прибрах я при ' + (target === 0 ? 'раждането' : етикетМ(target)));
           // 🔁 11.08 (клас Б8): ключът `bl_photo_day` се чете от „днешната
           //    разходка" (js/daily.js, js/profile.js). rooms3.js пре-рисува
           //    след запис, тази карта — не: мама слага снимка, а началният
@@ -286,14 +290,14 @@
     function draw() {
       photos = load('bl_photos', {});   // пресен прочит при всяко рисуване
       grid.innerHTML = '';
-      for (let m = 0; m <= maxM; m++) {
+      for (const m of месециЛента()) {
         const cell = el('button', 'pho-cell'); cell.type = 'button';
         if (photos[m]) {
           cell.innerHTML = `<img src="${/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(String(photos[m])) ? photos[m] : 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='}" alt="${m} м."><span class="pho-m">${m === 0 ? '🐣' : m + 'м'}</span>`;
           cell.addEventListener('click', () => view(m));
         } else {
           cell.classList.add('empty');
-          cell.innerHTML = `<span class="pho-plus">+</span><span class="pho-m">${m === 0 ? 'раждане' : m + ' м.'}</span>`;
+          cell.innerHTML = `<span class="pho-plus">+</span><span class="pho-m">${етикетМ(m)}</span>`;
           cell.addEventListener('click', () => { target = m; file.click(); });
         }
         grid.appendChild(cell);
@@ -305,7 +309,7 @@
         ov = el('div', 'br-overlay'); ov.id = 'phoView';
         document.body.appendChild(ov);
       }
-      ov.innerHTML = `<div class="pho-viewbox"><img src="${esc(photos[m])}"><p>${esc(baby.name) || 'Бебето'} · ${m === 0 ? 'при раждането' : (window.BL_BROI ? BL_BROI(m, 'месец', 'месеца') : m + ' ' + (m === 1 ? 'месец' : 'месеца'))}</p>
+      ov.innerHTML = `<div class="pho-viewbox"><img src="${esc(photos[m])}"><p>${esc(baby.name) || 'Бебето'} · ${m === 0 ? 'при раждането' : (m >= 36 && m % 12 === 0 ? (m / 12) + ' години' : window.BL_BROI ? BL_BROI(m, 'месец', 'месеца') : m + ' ' + (m === 1 ? 'месец' : 'месеца'))}</p>
         <div class="jr-quick"><button class="jr-chip" id="phoDel" type="button">🗑 Изтрий</button><button class="jr-chip" id="phoClose" type="button">Затвори</button></div></div>`;
       ov.hidden = false;
       // 32 · 2.П2: „Назад“ затваря само снимката (BL_НАЗАД, store.js)

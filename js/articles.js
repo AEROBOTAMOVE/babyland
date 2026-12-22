@@ -263,6 +263,10 @@ window.BL_ARTICLES_DATA = [
   // 22.12 (план 32 · гл.4 Съкращаване 3): 16 статии за портали, форуми и марки са слети в една; старото id води към нея
   //   (връзките от kb.js не се чупят). ПЪТ НАЗАД: махни цикъла и върни index.json от архива index_predi_sliv.
   ['b896a545', 'c281f53d', '0ef8bcc5', '4eeef873', '4763b775', 'ec95ecde', 'c36337a3', '2e3cf5dc', '9dbd2af4', '97cf2fdb', 'e055a029', '8b24078a', 'f5cd99f0', '0ec6c3ba', '8211f730', 'cb7a4cde'].forEach(х => { ПРЕНАСОЧИ['lib-' + х] = 'lib-n32-proveri-onlain'; });
+  // 22.12 (план 32 · гл.4 Съкращаване 4–7): сливанията — тръшкане 5→2, екрани, 10 двойки, месец по месец. Старите id водят
+  //   към оцелялата статия (kb.js и записаните любими не се чупят). ПЪТ НАЗАД: махни реда; телата са в scratch v32_predi/slivane2.
+  Object.assign(ПРЕНАСОЧИ, {'lib-6d23a29d':'lib-a1d555a7', 'lib-83d9159e':'lib-a1d555a7', 'lib-mod-0002':'lib-a1d555a7', 'lib-9c461b83':'lib-bc5752a0', 'lib-mod-0001':'lib-bc5752a0', 'lib-igr-ekrani-kolko':'lib-bc5752a0', 'lib-19a29f30':'lib-bc5752a0', 'lib-ek-spirane':'lib-9d184146', 'lib-c2e6e1d8':'lib-0527249f', 'lib-2618e509':'lib-0527249f', 'lib-bcaa91af':'lib-549d24f2', 'lib-40c6f961':'lib-95d743fb', 'lib-3ac43514':'lib-nov-zapek', 'lib-9240a474':'lib-d9f4a3e0', 'lib-28bfb74d':'lib-00c2d3ea', 'lib-17d668b3':'lib-00c2d3ea', 'lib-mod-0012':'lib-00c2d3ea', 'lib-49f40663':'lib-0b5755f3', 'lib-4d2b5aca':'lib-737ddf66', 'lib-ff807855':'lib-9a19ed4b', 'lib-83cdb215':'lib-45b7f5ea', 'lib-c38aede3':'lib-45b7f5ea'});
+  window.BL_LIB_PRENASOCHI = ПРЕНАСОЧИ;   // за BL_LIB.поId в lib.js (helper.js избира статия по kb lib: списъци)
   const СТАРИ = /^a-(pr|mb|zh|zd|dn|rz|ch)-\d$/;
   const наРафта = a => !СТАРИ.test(a.id);
   // 22.12 (план 32 · гл.4 Подредба 1): „Започни оттук“ — 5 ключови статии на стая, подбрани на ръка
@@ -271,7 +275,7 @@ window.BL_ARTICLES_DATA = [
     'Здраве и SOS': ['lib-8c5bea4f', 'lib-7ca6f14a', 'lib-7208e8f9', 'lib-1dc8f65b', 'lib-42860c5b'],
     'Моето бебе': ['lib-e8ca5340', 'lib-c6b71640', 'lib-0e812906', 'lib-d0279b9f', 'lib-70d8bffe'],
     'Захранване': ['lib-4e6abf4b', 'lib-e353bef0', 'lib-e6104297', 'lib-59e4e3b6', 'lib-370a8ee9'],
-    'Развитие и игри': ['lib-35902530', 'lib-549d24f2', 'lib-595247d4', 'lib-83d9159e', 'lib-49b4b191'],
+    'Развитие и игри': ['lib-35902530', 'lib-549d24f2', 'lib-595247d4', 'lib-a1d555a7', 'lib-49b4b191'],
     'Дневник на мама': ['lib-4de59f2b', 'lib-3ad31147', 'lib-2e9b0c8d', 'lib-f6425e7a', 'lib-1ca5c23f'],
     'Бременност': ['lib-4f1ba3a8', 'lib-e24d283e', 'lib-056b3625', 'lib-a0c4baa9', 'lib-1640ce7f'],
     'Инструменти': ['lib-432237c2', 'lib-fd05835e', 'lib-d30eec25', 'lib-a63cf17a', 'lib-416c6e12'],
@@ -322,6 +326,14 @@ window.BL_ARTICLES_DATA = [
   //   ПЪТ НАЗАД: върни '' от месецНав.
   const МЕСЕЦИ = ['4acc2a71', '45b7f5ea', '612a46b8', '8e778398', '8781ae59', 'c3081b20', '04b3a46a', 'f0ebcecc', '2ac5a688', 'd8b5f042',
     'e341ada6', 'fcaefeda', 'dae2a6e9', '2b467c9d', 'fe36bde7', '53d8da3e', '0b5755f3', '737ddf66', '9a19ed4b'].map(x => 'lib-' + x);
+  // ⏱️ 22.12 (план 32 · гл.4 Ново 8): „30 СЕКУНДИ“ — кратката карта води към цялата статия (поле x в lib/index.json).
+  //   ПЪТ НАЗАД: върни '' от подробно30.
+  function подробно30(a) {
+    const и = (a && a.lib && window.BL_LIB && BL_LIB.поId) ? BL_LIB.поId(a.id) : null;
+    const цел = и && и.x && data.find(x => x.id === и.x);
+    if (!цел) return '';
+    return '<button class="art-30s-more" type="button" data-rel="' + цел.id + '"><small>Когато имаш повече от минута</small>Подробно: ' + String(цел.title).replace(/[&<>"]/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x])) + ' →</button>';
+  }
   function месецНав(id) {
     const и = МЕСЕЦИ.indexOf(id); if (и < 0) return '';
     const пр = и > 0 && data.find(a => a.id === МЕСЕЦИ[и - 1]);
@@ -341,7 +353,7 @@ window.BL_ARTICLES_DATA = [
   [[['067309d4', '01409ce8', 'bbbc7476', '6bcc675d', '35045d9e', '0fcbcdcf', 'd5f9efab', '663511ee', '69d5d4bb', 'bb71cbac', 'aed60fb5', 'ec90671c', 'ba770778', 'b79e5d7e', 'c482dd10', '04dd3b75', 'nov-yasla-hrana', 'nov-bez-yasla', 'gyr-yasla', 'sez-zimni-virusi', 'sez-esen-yasla', '0ca66199', '3630be76', 'e4f1cddb', '3ab7302b', '8217cb1c', 'nov-neprieti', '00c2d3ea'], 'Развитие и игри', '🎒 Ясла и раздяла'],
    [['eac89432', '80fe6b41', 'c90a3cc2'], 'Развитие и игри', '🚽 Гърне'],
    [['1b7f0cdd', 'd8150fd6'], 'Моето бебе', '👯 Близнаци'],
-   [['9c461b83', 'e364aac4', '19a29f30', 'mod-0001', '46c431e3', 'mod-0021', 'ab345c7b'], 'Развитие и игри', '📱 Екрани']].forEach(([ids, r, c]) => ids.forEach(x => { ВТОРИ['lib-' + x] = [r, c]; }));
+   [['e364aac4', '46c431e3', 'mod-0021', 'ab345c7b'], 'Развитие и игри', '📱 Екрани']].forEach(([ids, r, c]) => ids.forEach(x => { ВТОРИ['lib-' + x] = [r, c]; }));
   const втори = a => ВТОРИ[a.id] || null;
   function forRoom(room) { return data.filter(a => (a.room === room || (ВТОРИ[a.id] && ВТОРИ[a.id][0] === room)) && наРафта(a)); }
 
@@ -677,7 +689,7 @@ window.BL_ARTICLES_DATA = [
       `<div class="art-tagrow">${a.tags.map(t => `<span class="art-tag">#${t}</span>`).join('')}<span class="art-read">⏱️ ${mins} мин четене</span>${възрастНа(a) ? '<span class="art-age">' + етикетВъзраст(възрастНа(a)) + '</span>' : ''}</div>` +
       накратко(a) +
       съдържание(a.body || '', words) +
-      fmt(a.body) + спешноHtml + токсHtml + следващаВПътеката(a.id) + месецНав(a.id) + relHtml +
+      fmt(a.body) + спешноHtml + токсHtml + подробно30(a) + следващаВПътеката(a.id) + месецНав(a.id) + relHtml +
       `<button class="art-ask" type="button" data-room="${a.room}">💬 Питай помощничката за това</button>`;
     $('artBody').querySelectorAll('[data-rel]').forEach(b => b.addEventListener('click', () => openArticle(b.dataset.rel)));
     монтирайЧеклист(a.id);
@@ -838,7 +850,9 @@ window.BL_ARTICLES_DATA = [
       .filter(c => c.replace(/^[^\p{L}]+/u, '').trim() !== room)
       // 22.12 (план 32 · гл.4 Подредба 4): първото копче беше „Бабини деветини“ → основното първо,
       //   митовете и триковете най-накрая. Иначе редът на рафтовете остава. ПЪТ НАЗАД: махни .sort(...).
-      .sort((x, y) => (ЗАБАВНИ.test(x) ? 1 : 0) - (ЗАБАВНИ.test(y) ? 1 : 0));
+      .sort((x, y) => (ЗАБАВНИ.test(x) ? 1 : 0) - (ЗАБАВНИ.test(y) ? 1 : 0))
+      // 22.12 (план 32 · гл.4 Ново 8): спешното преди всичко — „⏱️ 30 секунди“ е първото копче. ПЪТ НАЗАД: махни реда.
+      .sort((x, y) => (/30 секунди/.test(y) ? 1 : 0) - (/30 секунди/.test(x) ? 1 : 0));
     // 🎂 22.12 (план 32 · гл.4 Ново 1): „ЗА ТВОЯТА ВЪЗРАСТ“ — второто копче на рафта показва статиите, чиято
     //   възраст (поле a в lib/index.json, извадено САМО от заглавието — 127 статии) включва месеца на бебето.
     //   Месецът е общата функция BL_AGE(birth).ym (rooms2.js) на активното дете в bl_baby. Статии за целите

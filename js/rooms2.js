@@ -317,6 +317,30 @@
     c1.appendChild(нчРед); c1.appendChild(нчБел);
     // /5.Н5
 
+    // ── 32 · 2.Н26: имен ден — ден и месец; празно → от списъка с имена (BL_IMEN_DEN в extras.js); 3 дни по-рано в „Днес“ идва напомняне с картичка.
+    //    ПЪТ НАЗАД: махни блока до „/2.Н26“; ключът е bl_baby.namedayD („ДД-ММ“).
+    c1.appendChild(el('label', 'bb-lbl', 'Имен ден <span class="jr-sub">по избор — ще ти напомня 3 дни по-рано</span>'));
+    const имРед = el('div', 'v32d-imen');
+    const имД = document.createElement('input'); имД.type = 'number'; имД.min = 1; имД.max = 31; имД.inputMode = 'numeric'; имД.placeholder = 'ден'; имД.setAttribute('aria-label', 'Имен ден — ден');
+    const имМ = document.createElement('select'); имМ.setAttribute('aria-label', 'Имен ден — месец');
+    ['месец', 'януари', 'февруари', 'март', 'април', 'май', 'юни', 'юли', 'август', 'септември', 'октомври', 'ноември', 'декември'].forEach((н, i) => { const о = document.createElement('option'); о.value = i ? String(i) : ''; о.textContent = н; имМ.appendChild(о); });
+    const имБел = el('p', 'jr-sub v32d-imen-b');
+    const имПокажи = () => {
+      const б = load('bl_baby', {}) || {}; const м = /^(\d{1,2})-(\d{1,2})$/.exec(б.namedayD || '');
+      const отСп = !м && window.BL_IMEN_DEN ? BL_IMEN_DEN.ден(б) : null; const д = м ? { dd: +м[1], mm: +м[2] } : отСп;
+      имД.value = д ? д.dd : ''; имМ.value = д ? String(д.mm) : '';
+      имБел.textContent = м ? '' : отСп ? 'От списъка с имена — смени го, ако празнувате друг ден.' : (б.name ? 'Името го няма в списъка ми — впиши деня, ако празнувате.' : '');
+    };
+    const имПази = () => {
+      const д = +имД.value, м = +имМ.value; const б = load('bl_baby', {}) || {};
+      if (!д && !м) { delete б.namedayD; } else if (д >= 1 && д <= new Date(2024, м, 0).getDate() && м >= 1) { б.namedayD = д + '-' + м; } else return;
+      if (save('bl_baby', б)) { имБел.textContent = б.namedayD ? '✔ Запазено' : ''; }
+    };
+    имД.addEventListener('change', имПази); имМ.addEventListener('change', имПази);
+    имРед.appendChild(имД); имРед.appendChild(имМ); c1.appendChild(имРед); c1.appendChild(имБел);
+    имПокажи();
+    // /2.Н26
+
     // ── М1: роди ли се преди термина? ──
     // Пита се тихо и по избор. Ако мама не пипне нищо — нищо не се променя.
     // Но ако бебето е дошло по-рано, всичко за развитието се мери оттук.

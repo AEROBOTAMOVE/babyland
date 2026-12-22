@@ -420,6 +420,19 @@ function главна() {
     const гр = require(path.join(КОРЕН, 'dev', 'proba', 'lv_karta.js')).провери(КОРЕН);
     if (гр.length) { console.log('🔴 LVF НЕ СЪВПАДА СЪС СТАТИИТЕ — пусни node dev/proba/lv_karta.js\n   ' + гр.join('\n   ')); process.exit(1); }
   } catch (e) { if (e && e.code !== 'MODULE_NOT_FOUND') throw e; }
+  // 22.12 (план 32 · раздел 8, т. 16): търсачката не бива да е сляпа — шест думи, които всяка майка пише,
+  //   трябва да намират статии по заглавие или текст. 0 → спира качването. ПЪТ НАЗАД: махни блока.
+  try {
+    const инд = JSON.parse(fs.readFileSync(path.join(КОРЕН, 'lib', 'index.json'), 'utf8'));
+    const текст = {};
+    fs.readdirSync(path.join(КОРЕН, 'lib')).filter(f => /^[a-z0-9-]+\.json$/.test(f) && f !== 'index.json').forEach(f => {
+      try { const о = JSON.parse(fs.readFileSync(path.join(КОРЕН, 'lib', f), 'utf8')); if (о && !Array.isArray(о)) Object.assign(текст, о); } catch (e) {}
+    });
+    const всички = (инд.items || []).map(а => ((а.t || '') + ' ' + (текст[а.id] || '')).toLowerCase());
+    const празни = ['температур', 'колик', 'сън', 'ваксин', 'сопол', 'обрив'].filter(д => !всички.some(т => т.indexOf(д) > -1));
+    if (!всички.length || празни.length) { console.log('🔴 ТЪРСАЧКАТА Е СЛЯПА за: ' + (празни.join(', ') || 'всички (0 статии)')); process.exit(1); }
+    console.log('   търсачката: 6/6 думи намират статии (' + всички.length + ' статии)');
+  } catch (e) { console.log('🔴 проверката на търсачката гръмна: ' + e.message); process.exit(1); }
   console.log('✅ пакетът е пълен');
 
   if (!ЗА_ДЖАМП || САМО_ПРОВЕРКА) return;

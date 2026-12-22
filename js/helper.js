@@ -4297,6 +4297,16 @@ function findEntry(text, room, exclude) {
     }
     chat.appendChild(row);
     кДъното();
+    // 22.12 (план 32 · раздел 8, достъпност): скрит говорител — четецът прочита отговора на помощничката
+    //   (чатът е role=region без aria-live). Само бот, само текст. ПЪТ НАЗАД: махни блока.
+    if (who === 'bot') {
+      try {
+        let г = document.getElementById('roLive');
+        if (!г) { г = document.createElement('div'); г.id = 'roLive'; г.className = 'v32-sr'; г.setAttribute('aria-live', 'polite'); г.setAttribute('aria-atomic', 'true'); document.body.appendChild(г); }
+        const т = row.textContent.replace(/\s+/g, ' ').trim();
+        if (т) { г.textContent = ''; setTimeout(() => { г.textContent = т.slice(0, 600); }, 60); }
+      } catch (e) {}
+    }
     return row;
   }
 

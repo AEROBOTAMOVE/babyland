@@ -51,4 +51,63 @@
 
   window.BL_ROOM_SECTIONS = window.BL_ROOM_SECTIONS || {};
   window.BL_ROOM_SECTIONS[ROOM] = { sections: SECTIONS, match: match, keepOrder: true, toc: true };
+
+  // ═══ 🔮 22.12 (план 32 · гл.6 Съкращаване 1): „ЗВЕЗДИТЕ И ЧИСЛАТА“ — ОТ 9–11 КАРТИ НА 4 ═══
+  //   Осем карти на една тема (6 сгънати) стояха пред нещата за самата нея. Нищо не се трие: картите се строят
+  //   както досега (със своите ключове bl_cards, bl_angel, bl_moonwish, bl_me) и се ВЛАГАТ в 3 събирателни карти:
+  //   „Звездите днес“ (хапчета Хороскоп · Седмицата · Луната · Вие двете), „Картата на деня“ (+ „Езикът на
+  //   картите“ отдолу), „Твоето число“ (+ „11:11“ отдолу). „Коя си ти“ остава сама. Тук, защото order8.js се
+  //   зарежда СЛЕД rooms11.js (там са „Тази седмица“ и „Езикът на картите“) и ПРЕДИ polish.js (той подрежда).
+  //   Вложената карта губи класа jr-card (за да не я сгъва/търси polish отделно), но пази заглавието и _wmRefresh.
+  //   ПЪТ НАЗАД: махни този блок — картите се връщат каквито бяха.
+  const ЗВ_ХАПЧЕ = 'bl_wm_zv_tab';
+  function звездиСливане(root) {
+    const карти = [...root.querySelectorAll(':scope > .jr-card')];
+    const намери = re => карти.find(c => re.test(((c.querySelector('.jr-title') || {}).textContent || '')));
+    const влож = (c, кутия) => { c.classList.remove('jr-card', 'folded'); c.classList.add('wm-zv-in'); кутия.appendChild(c); };
+    const нова = (заглавие, под) => {
+      const к = document.createElement('section'); к.className = 'jr-card wm-zv';
+      const h = document.createElement('h4'); h.className = 'jr-title'; h.textContent = заглавие + ' ';
+      const sp = document.createElement('span'); sp.className = 'jr-sub'; sp.textContent = под; h.appendChild(sp);
+      к.appendChild(h); return к;
+    };
+    // 1) Звездите днес — хапчета
+    const ПАН = [['Хороскоп', /^\W*Хороскопът ти днес/], ['Седмицата', /Тази седмица — за всички/], ['Луната', /Луната днес/], ['Вие двете', /Вие дв|Ти и бебето/]]
+      .map(([име, re]) => [име, намери(re)]).filter(([, c]) => c);
+    if (ПАН.length >= 2) {
+      const к = нова('Звездите днес 🔮', 'едно докосване — друг поглед');
+      const ред = document.createElement('div'); ред.className = 'wm-zv-pills'; ред.setAttribute('role', 'tablist');
+      let избрано = 0; try { избрано = Math.min(ПАН.length - 1, Math.max(0, +JSON.parse(localStorage.getItem(ЗВ_ХАПЧЕ) || '0') || 0)); } catch (e) {}
+      const кутии = [];
+      ПАН.forEach(([име, c], i) => {
+        const б = document.createElement('button'); б.type = 'button'; б.className = 'jr-chip wm-zv-pill'; б.textContent = име;
+        б.setAttribute('role', 'tab');
+        const кут = document.createElement('div'); кут.className = 'wm-zv-pan'; кут.setAttribute('role', 'tabpanel'); влож(c, кут); кутии.push([б, кут]);
+        б.addEventListener('click', () => {
+          кутии.forEach(([бб, кк], j) => { const да = j === i; бб.classList.toggle('on', да); бб.setAttribute('aria-selected', да ? 'true' : 'false'); кк.hidden = !да; });
+          try { localStorage.setItem(ЗВ_ХАПЧЕ, JSON.stringify(i)); } catch (e) {}
+          if (window.BL_FX && BL_FX.buzz) BL_FX.buzz(6);
+        });
+        ред.appendChild(б);
+      });
+      к.appendChild(ред); кутии.forEach(([, кут]) => к.appendChild(кут));
+      кутии.forEach(([б, кут], j) => { б.classList.toggle('on', j === избрано); б.setAttribute('aria-selected', j === избрано ? 'true' : 'false'); кут.hidden = j !== избрано; });
+      root.insertBefore(к, root.firstChild); // мястото се решава от polish по заглавието; редът в кътчето е keepOrder
+    }
+    // 2) и 3) главна карта + допълнение отдолу (сгъваемо „▾“)
+    const двойка = (главнаRe, втораRe, етикет) => {
+      const г = намери(главнаRe), в = намери(втораRe);
+      if (!г || !в || г === в) return;
+      const д = document.createElement('details'); д.className = 'wm-zv-more';
+      const sm = document.createElement('summary'); sm.textContent = етикет; д.appendChild(sm);
+      влож(в, д); г.appendChild(д);
+    };
+    двойка(/Картата на деня/, /Езикът на картите/, '🃏 Езикът на картите — мотивите, които се повтарят');
+    двойка(/Твоето число/, /Ангелските числа/, '✨ 11:11 — ангелските числа');
+    // 1б) „Звездите днес“ — на мястото на хороскопа (след „Коя си ти“)
+    const кояСи = намери(/Коя си ти/); const зв = root.querySelector(':scope > .wm-zv');
+    if (кояСи && зв) кояСи.after(зв);
+  }
+  const базаЖ = window.ROOM_FEATURES && window.ROOM_FEATURES[ROOM];
+  if (базаЖ) window.ROOM_FEATURES[ROOM] = root => { базаЖ(root); try { звездиСливане(root); } catch (e) {} };
 })();

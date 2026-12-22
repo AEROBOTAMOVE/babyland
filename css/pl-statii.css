@@ -950,3 +950,9 @@ html[data-theme="dark"] #artBody .art-norma .art-th > span:last-child { backgrou
 #artBody details.art-src ul { margin: 8px 0 2px; }
 html[data-theme="dark"] #artBody details.art-src { background: #2a2540; }
 html[data-theme="dark"] #artBody details.art-src > summary { color: #d9ccff; }
+
+/* 22.12 (план 32 · гл.4 Ново 8): „30 секунди“ → цялата статия */
+#artBody .art-30s-more { display: flex; flex-direction: column; gap: 2px; width: 100%; margin: 16px 0 6px; min-height: 56px; padding: 12px 14px; border: 0; border-radius: 16px; background: #fde4e4; color: #8a1f2b; font: inherit; font-weight: 800; text-align: left; cursor: pointer; }
+#artBody .art-30s-more small { font-weight: 700; font-size: 12px; color: #a4505a; }
+html[data-theme="dark"] #artBody .art-30s-more { background: #5a2830; color: #ffe0e0; }
+html[data-theme="dark"] #artBody .art-30s-more small { color: #f4b9bf; }

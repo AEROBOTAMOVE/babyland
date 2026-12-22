@@ -894,7 +894,10 @@
     }
     return y;
   }
+  // 32 · 2.Н17: „Без надпис“ — снимката за рамка/студио без малкото лого (opts.безЛого). ПЪТ НАЗАД: махни реда с безЛогоСега.
+  let безЛогоСега = false;
   function лого(x, xx, y, px, подр) {
+    if (безЛогоСега) return;
     x.save(); x.globalAlpha = 0.72; x.font = ПЛЪТЕН(px); x.fillStyle = Ц.сиво; x.textAlign = подр; x.textBaseline = 'middle';
     x.fillText(ЛОГО, xx, y); x.restore();
   }
@@ -921,6 +924,7 @@
   };
   async function картичка(снимка, opts) {
     opts = opts || {};
+    безЛогоСега = !!opts.безЛого;
     const [, [с]] = await Promise.all([шрифтове(), снимките([снимка], 1)]);
     if (!с) throw new Error(НЯМА);
     const ф = opts.формат === 'kv' || opts.формат === 'storis' ? opts.формат : '10x15';
@@ -948,6 +952,7 @@
   const РЕДОВЕ = { 1: [1], 2: [2], 3: [1, 2], 4: [2, 2], 5: [2, 3], 6: [3, 3], 7: [2, 3, 2], 8: [3, 2, 3], 9: [3, 3, 3] };
   async function колаж(снимки, opts) {
     opts = opts || {};
+    безЛогоСега = !!opts.безЛого;
     const [, сн] = await Promise.all([шрифтове(), снимките(снимки, 9)]);
     if (!сн.length) throw new Error(НЯМА);
     const W = 2160, { c, x } = платно(W, W);
@@ -973,6 +978,7 @@
   // opts {име, година?, заглавие?, подзаглавие?}; снимка.надпис → „1 месец“, „2 месеца“…
   async function плакат(снимки, opts) {
     opts = opts || {};
+    безЛогоСега = !!opts.безЛого;
     const [, сн] = await Promise.all([шрифтове(), снимките(снимки, 12)]);
     if (!сн.length) throw new Error(НЯМА);
     const W = 2400, H = 3200, { c, x } = платно(W, H);

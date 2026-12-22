@@ -226,3 +226,35 @@ html body .v32d-pp-b .v32d-pp-i[hidden] { display: none; }
 html body .v32d-pp-st, html body .v32d-pp-bel { font-size: 11.5px; text-align: center; }
 html body .v32d-pp-ed { justify-content: center; }
 html body .v32d-pp-ed input { flex: 1 1 100%; min-width: 0; }
+/* 2.Н7 · прегледът на готовата карта (полароид) · 2.Н17 превключвателят за лого */
+html body .v32d-prev { position: fixed; inset: 0; z-index: 330; display: grid; place-items: center; padding: 16px; background: rgba(30, 24, 50, .72); }
+html body .v32d-prev[hidden] { display: none; }
+html body .v32d-prev-in { display: grid; gap: 12px; justify-items: center; max-width: min(92vw, 460px); }
+html body .v32d-prev-img { max-width: 100%; max-height: 68vh; border-radius: 6px; background: #fff; padding: 10px 10px 28px; box-shadow: 0 18px 50px rgba(0, 0, 0, .45); }
+html body .v32d-prev-on .v32d-prev-img { animation: v32dPolaroid .4s ease-out both; }
+@keyframes v32dPolaroid { from { opacity: .4; transform: scale(.94) rotate(-1.5deg); }   /* от .4 като roIn (24.10): спре ли кадърът, картата пак се вижда */ to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { html body .v32d-prev-on .v32d-prev-img { animation: none; } }
+html body .v32d-prev-b { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+html body .v32d-prev-b button { min-height: 44px; min-width: 44px; }
+html body .v32d-prev-b button[hidden] { display: none; }
+html body .v32d-bezlogo.on { outline: 2px solid currentColor; outline-offset: 1px; }
+/* 2.Н21 · Снимката на деня — месецът като календар */
+html body .v32d-kal { margin-top: 10px; }
+html body .v32d-kal-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+html body .v32d-kal-h .jr-chip { min-width: 44px; min-height: 44px; }
+html body .v32d-kal-h .jr-chip:disabled { opacity: .35; }
+html body .v32d-kal-g { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+html body .v32d-kal-wd { font-size: 10.5px; text-align: center; opacity: .65; }
+html body .v32d-kal-d { aspect-ratio: 1; display: grid; place-items: center; border-radius: 8px; padding: 0; border: 0; background: transparent; }
+html body .v32d-kal-d i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .3; }
+html body .v32d-kal-s { overflow: hidden; cursor: zoom-in; min-height: 40px; }
+html body .v32d-kal-s img { width: 100%; height: 100%; object-fit: cover; }
+html body .v32d-kal-c { margin: 6px 0 0; font-size: 12px; opacity: .75; text-align: center; }
+/* 2.Н26 · имен ден в профила */
+html body .v32d-imen { display: flex; gap: 8px; }
+html body .v32d-imen input { width: 84px; min-height: 44px; }
+html body .v32d-imen select { flex: 1; min-height: 44px; }
+html body .v32d-imen-b:empty { display: none; }
+html body .v32d-flash { animation: v32dFlash .8s ease-in-out 2; }
+@keyframes v32dFlash { 50% { transform: scale(1.06); opacity: .7; } }
+@media (prefers-reduced-motion: reduce) { html body .v32d-flash { animation: none; outline: 2px solid currentColor; } }

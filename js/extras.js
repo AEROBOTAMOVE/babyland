@@ -193,6 +193,17 @@
       //    затова поне САМАТА картичка се сглобява ПРЯСНО при натискане.
       b.addEventListener('click', () => {
         fx().buzz(12);
+        // 32 · 2.Н18: снимка на бебето → картичка през BL_FIZ (месечната за месеца, снимката на първия път, иначе последната любима/снимка);
+        //    няма снимка → старата картичка. ПЪТ НАЗАД: махни този блок до „return;“.
+        {
+          const св = getBaby(), име = св.name || 'Бебето', въз = window.BL_AGE ? BL_AGE(св.birth) : null;
+          const пп = (load('bl_firsts_img', {}) || {}), мес = (load('bl_photos', {}) || {});
+          const ключПП = Object.keys(firsts).find(f => f.replace(/^\S+\s/, '') === o.title);
+          const img = o.emoji === '🎂' && въз && мес[въз.ym] ? мес[въз.ym] : ключПП && пп[ключПП] ? пп[ключПП] : последнаСнимка();
+          const заг = o.emoji === '🎂' && въз && въз.ym > 0 ? име + ' на ' + въз.ym + (въз.ym === 1 ? ' месец!' : ' месеца!') : o.emoji === '💜' ? 'Обичаме те, ' + име + '!' : o.title;
+          const под = o.emoji === '🎂' ? 'Расте с любов' : o.emoji === '💜' ? 'От мама, с цялото ѝ сърце' : (име + (o.date ? ' · ' + o.date : ''));
+          if (img && window.BL_FIZ) { картичкаСъсСнимка(b, img, заг, под, заг.replace(/!$/, ''), Object.assign({}, o, { title: заг })); return; }
+        }
         shareFrom(b, () => {
           const св = getBaby(), име = св.name || 'Бебето';
           const въз = window.BL_AGE ? BL_AGE(св.birth) : null;
@@ -1156,7 +1167,10 @@
     if (baby.birth && a && a.ym > 0 && a.days === 0) {
       // клиентски тест 21.07: банерът в „Днес" вече обявява месечнината — този чип
       // остава само за ДЕЙСТВИЕТО (споделяне), без да повтаря същия текст.
-      html += `<button class="td-chip td-accent" data-x="bday">📤 Сподели месечнината 🎂</button>`;
+      // 32 · 2.Н19: има ли месечна снимка — картата е с нея; няма ли — „📸 Снимай я сега“ води до слота във Фото-лентата
+      const иМаСн = !!(load('bl_photos', {}) || {})[a.ym];
+      html += иМаСн ? `<button class="td-chip td-accent" data-x="bday">📤 Сподели месечнината 🎂</button>`
+        : `<button class="td-chip td-accent" data-x="bday">📸 Снимай я сега · ${a.ym} м. 🎂</button>`;
     }
     // 3.3.3: веднъж, само ако мама е зървала стая 8, но не си е дала датата
     const посетени = load('bl_room_visited', {});
@@ -1173,12 +1187,41 @@
       const now = new Date();
       const key = now.getDate() + ' ' + ['ян', 'фев', 'мар', 'апр', 'май', 'юни', 'юли', 'авг', 'сеп', 'окт', 'ное', 'дек'][now.getMonth()];
       const all = D.names.girl.concat(D.names.boy);
-      const hit = all.find(x => x.n.toLowerCase() === baby.name.toLowerCase() && x.d === key);
+      // 32 · 2.Н26: денят идва от профила (bl_baby.namedayD „6-12“), иначе от списъка; 3 дни по-рано — напомняне с картичка
+      const ден = имендДен(baby, all);
+      const hit = ден ? ден.dd === now.getDate() && ден.mm === now.getMonth() + 1 : all.find(x => x.n.toLowerCase() === baby.name.toLowerCase() && x.d === key);
       if (hit) html += `<button class="td-chip td-accent" data-x="nameday">🎉 Честит имен ден, ${esc(baby.name)}!</button>`;
+      else if (ден) {
+        const сега0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        let сл = new Date(now.getFullYear(), ден.mm - 1, ден.dd); if (сл < сега0) сл = new Date(now.getFullYear() + 1, ден.mm - 1, ден.dd);
+        const сл_дни = Math.round((сл - сега0) / 86400000);
+        if (сл_дни >= 1 && сл_дни <= 3) html += `<button class="td-chip" data-x="nameday">🎉 ${сл_дни === 1 ? 'Утре' : 'След ' + сл_дни + ' дни'} е имен ден на ${esc(baby.name)} · картичка</button>`;
+      }
     }
     // 25.11 (одит A-26): чипът повтаряше акордеона „Добави ме на телефона“ — махнат. Обработката на data-x="install" остава. ПЪТ НАЗАД: върни реда с „📲 Добави ме на екрана си“.
     return html;
   };
+  // 32 · 2.Н26: имен ден — от профила (namedayD „ДД-ММ“) или от списъка D.names („6 дек“)
+  function имендДен(baby, all) {
+    const м = /^(\d{1,2})-(\d{1,2})$/.exec(String(baby.namedayD || ''));
+    if (м) return { dd: +м[1], mm: +м[2] };
+    const МС = ['ян', 'фев', 'мар', 'апр', 'май', 'юни', 'юли', 'авг', 'сеп', 'окт', 'ное', 'дек'];
+    const х = (all || []).find(x => x.n.toLowerCase() === String(baby.name || '').toLowerCase() && /^\d{1,2} \S+$/.test(x.d || ''));
+    if (!х) return null;
+    const [d, мм] = х.d.split(' '); const и = МС.indexOf(мм); return и < 0 ? null : { dd: +d, mm: и + 1 };
+  }
+  window.BL_IMEN_DEN = { ден: b => имендДен(b, D && D.names ? D.names.girl.concat(D.names.boy) : []) };
+  // 32 · 2.Н19/Н26: картичка със снимка (месечната / любимата / последната) — BL_FIZ; няма снимка → старата емоджи-карта
+  async function картичкаСъсСнимка(b, img, заглавие, подзаглавие, файл, резерва) {
+    if (!img || !window.BL_FIZ) { shareFrom(b, резерва); return; }
+    const стар = b.textContent; b.disabled = true; b.textContent = 'Правя картата… ⏳';
+    try { const blob = await BL_FIZ.картичка(img, { заглавие, подзаглавие, име: getBaby().name || '' }); await BL_FIZ.запази(blob, файл); }
+    catch (e) { shareFrom(b, резерва); }
+    b.disabled = false; b.textContent = стар;
+  }
+  function последнаСнимка() {
+    try { const вс = (window.BL_ALBUMI && BL_ALBUMI.всички()) || []; const с = вс.filter(x => x.вид !== 'чакането' && x.вид !== 'ти в кадъра'); const л = с.filter(x => x.f); const сорт = сп => сп.slice().sort((x, y) => (+y.д || 0) - (+x.д || 0)); return (сорт(л)[0] || сорт(с)[0] || {}).img || null; } catch (e) { return null; }
+  }
   window.BL_TODAY_BIND = function (container, baby, a) {
     // подканата се брои за „показана" ЧАК когато е наистина в страницата
     if (container.querySelector('[data-x="mebday"]')) save('bl_bday_ask_shown', true);
@@ -1191,9 +1234,21 @@
         fx().confetti(b);
         // прясно от паметта: името може да е сменено, откакто „Днес" е рисувано
         const св = getBaby();
-        shareFrom(b, { emoji: '🎂', title: (св.name || baby.name || 'Бебето') + ' на ' + a.ym + (a.ym === 1 ? ' месец!' : ' месеца!'), sub: 'Времето лети, любовта расте 💜' });
+        const заг = (св.name || baby.name || 'Бебето') + ' на ' + a.ym + (a.ym === 1 ? ' месец!' : ' месеца!');
+        const снМ = (load('bl_photos', {}) || {})[a.ym];
+        if (снМ) картичкаСъсСнимка(b, снМ, заг, 'Времето лети, любовта расте 💜', заг.replace('!', ''), { emoji: '🎂', title: заг, sub: 'Времето лети, любовта расте 💜' });
+        else if (window.MamaHelper) {
+          // 2.Н19: няма снимка за месеца → Фото-лентата, слотът на този месец светва и се отваря
+          MamaHelper.open('Моето бебе');
+          setTimeout(() => {
+            const к = [...document.querySelectorAll('#roRoom section.jr-card')].find(s => /Фото-лента/.test(s.dataset.blkey || '')); if (!к) return;
+            if (к.classList.contains('folded')) { const фб = к.querySelector('.fold-btn'); if (фб) фб.click(); }
+            const кл = [...к.querySelectorAll('.pho-cell.empty')].find(c => (c.querySelector('.pho-m') || {}).textContent === a.ym + ' м.');
+            if (кл) { кл.scrollIntoView({ block: 'center' }); кл.classList.add('v32d-flash'); setTimeout(() => кл.classList.remove('v32d-flash'), 1600); try { кл.click(); } catch (e) {} }
+          }, 900);
+        }
       }
-      if (x === 'nameday') { fx().confetti(b); shareFrom(b, { emoji: '🎉', title: 'Честит имен ден, ' + (getBaby().name || baby.name) + '!', sub: 'От цялото семейство, с обич' }); }
+      if (x === 'nameday') { fx().confetti(b); const т = 'Честит имен ден, ' + (getBaby().name || baby.name) + '!'; картичкаСъсСнимка(b, последнаСнимка(), т, 'От цялото семейство, с обич', т.replace('!', ''), { emoji: '🎉', title: т, sub: 'От цялото семейство, с обич' }); }
       if (x === 'install' && window.BL_INSTALL) { BL_INSTALL.prompt(); window.BL_INSTALL = null; }
       if (x === 'mebday' && window.MamaHelper) MamaHelper.open('Жената в мен');
       });

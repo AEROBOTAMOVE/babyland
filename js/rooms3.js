@@ -326,9 +326,41 @@
         });
         strip.appendChild(b);
       });
+      рисувайКал();   // 32 · 2.Н21
     }
+    // ── 32 · 2.Н21: месецът като календар — ден със снимка = миниатюра (докосване → Албумите), празен = точка; ← → месеците.
+    //    ПЪТ НАЗАД: махни блока до „/2.Н21“, „рисувайКал();“ горе и „c.appendChild(кал)“.
+    const кал = el('div', 'v32d-kal');
+    const СНИМКА_ЛИ = /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/;
+    let калМ = (() => { const д = new Date(); return new Date(д.getFullYear(), д.getMonth(), 1); })();
+    function рисувайКал() {
+      const y = калМ.getFullYear(), m = калМ.getMonth();
+      const мсц = калМ.toLocaleDateString('bg-BG', { month: 'long' });
+      const днес = new Date(), сегаМ = new Date(днес.getFullYear(), днес.getMonth(), 1);
+      const ключове = Object.keys(photos || {}).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k)).sort();
+      const първиМ = ключове.length ? new Date(+ключове[0].slice(0, 4), +ключове[0].slice(5, 7) - 1, 1) : сегаМ;
+      const дни = new Date(y, m + 1, 0).getDate(), отм = (new Date(y, m, 1).getDay() + 6) % 7;
+      let h = '<div class="v32d-kal-h"><button type="button" class="jr-chip v32d-kal-p" aria-label="Предишният месец"' + (калМ <= първиМ ? ' disabled' : '') + '>←</button>' +
+        '<strong>' + мсц.charAt(0).toUpperCase() + мсц.slice(1) + ' ' + y + '</strong>' +
+        '<button type="button" class="jr-chip v32d-kal-n" aria-label="Следващият месец"' + (калМ >= сегаМ ? ' disabled' : '') + '>→</button></div><div class="v32d-kal-g">';
+      ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'нд'].forEach(д => { h += '<span class="v32d-kal-wd">' + д + '</span>'; });
+      for (let i = 0; i < отм; i++) h += '<span></span>';
+      let бр = 0;
+      for (let д = 1; д <= дни; д++) {
+        const к = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(д).padStart(2, '0'), сн = photos && photos[к];
+        if (сн && СНИМКА_ЛИ.test(String(сн))) { бр++; h += '<button type="button" class="v32d-kal-d v32d-kal-s" data-k="' + к + '" aria-label="Снимката от ' + д + ' ' + мсц + '"><img src="' + сн + '" alt=""></button>'; }
+        else h += '<span class="v32d-kal-d" title="' + д + '"><i></i></span>';
+      }
+      h += '</div><p class="v32d-kal-c">' + (бр ? бр + (бр === 1 ? ' ден със снимка' : ' дни със снимка') : 'Още няма снимки този месец') + '</p>';
+      кал.innerHTML = h;
+      const п = кал.querySelector('.v32d-kal-p'), н = кал.querySelector('.v32d-kal-n');
+      п.addEventListener('click', () => { калМ = new Date(y, m - 1, 1); рисувайКал(); });
+      н.addEventListener('click', () => { калМ = new Date(y, m + 1, 1); рисувайКал(); });
+      кал.querySelectorAll('.v32d-kal-s').forEach(b => b.addEventListener('click', () => { const сн = photos[b.dataset.k]; if (window.BL_ALBUMI && BL_ALBUMI.отвориСнимка) BL_ALBUMI.отвориСнимка(сн); }));
+    }
+    // /2.Н21
     slot.addEventListener('click', () => file.click());
-    c.appendChild(slot); c.appendChild(file); c.appendChild(strip);
+    c.appendChild(slot); c.appendChild(file); c.appendChild(strip); c.appendChild(кал);
     // 05.08 (одит г06, №94): текстът обещаваше „дълго докосване", а слушателят
     // горе е обикновен click → мама чукваше стара снимка, за да я види, и ѝ
     // изскачаше „Да изтрия ли…". Текстът казва каквото кодът наистина прави.

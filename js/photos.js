@@ -393,7 +393,7 @@
       <div class="alb-lb" hidden><div class="alb-lb-top"><span class="alb-lb-n"></span><button type="button" class="alb-ic alb-lb-x" aria-label="Затвори снимката">✕</button></div>
         <div class="alb-lb-st"><button type="button" class="alb-ic alb-lb-p" aria-label="Предишна снимка">‹</button><img class="alb-lb-img" alt="" draggable="false"><button type="button" class="alb-ic alb-lb-s" aria-label="Следваща снимка">›</button></div>
         <div class="alb-lb-info"><p class="alb-lb-d"></p><p class="alb-lb-t"></p><div class="alb-lb-ed" hidden><input type="text" maxlength="80" aria-label="Надпис към снимката" placeholder="напр. първата усмивка"><button type="button" class="jr-chip alb-lb-ok">✓</button></div>
-        <div class="alb-lb-act"><button type="button" class="jr-chip alb-fav" aria-pressed="false">🤍 Любима</button><button type="button" class="jr-chip alb-ed">✏️ Надпис</button><button type="button" class="jr-chip alb-k10" hidden>🖼️ Карта 10×15</button><button type="button" class="jr-chip alb-kst" hidden>📱 За телефона</button></div>
+        <div class="alb-lb-act"><button type="button" class="jr-chip alb-fav" aria-pressed="false">🤍 Любима</button><button type="button" class="jr-chip alb-ed">✏️ Надпис</button><button type="button" class="jr-chip alb-k10" hidden>🖼️ Карта 10×15</button><button type="button" class="jr-chip alb-kst" hidden>📱 За телефона</button><button type="button" class="jr-chip v32d-bezlogo" aria-pressed="false" hidden>🏷️ С надпис</button></div>
         <p class="alb-lb-msg" role="status"></p></div></div>`;
     document.body.appendChild(ов);
     const q = s => ов.querySelector(s);
@@ -429,9 +429,12 @@
         : възр && възр !== 'чакането' ? възр : (с.д ? датаНа(с) : текущ.име.replace(/^[^\p{L}\d]+/u, ''));
       const свой = с.надпис && с.надпис !== с.авто ? с.надпис : (с.думи || '');
       // „Ти в кадъра“ — само месец и година (BL_FIZ приема готов текст за дата)
-      await прави(() => Ф.картичка({ img: с.img, надпис: свой }, { заглавие: заг, подзаглавие: свой, име, дата: с.сМесец ? датаНа(с) : (с.д || false), формат }),
+      await прави(() => Ф.картичка({ img: с.img, надпис: свой }, { безЛого: безЛ.getAttribute('aria-pressed') === 'true', заглавие: заг, подзаглавие: свой, име, дата: с.сМесец ? датаНа(с) : (с.д || false), формат }),
         'baby-land-karta-' + (формат === 'storis' ? 'telefon' : '10x15') + '.jpg', кутияБутон(формат));
     };
+    // 32 · 2.Н17: превключвател за малкото лого — по подразбиране остава; „без“ важи за картите от лайтбокса
+    const безЛ = q('.v32d-bezlogo');
+    безЛ.addEventListener('click', () => { const в = безЛ.getAttribute('aria-pressed') !== 'true'; безЛ.setAttribute('aria-pressed', String(в)); безЛ.textContent = в ? '🏷️ Без надпис' : '🏷️ С надпис'; безЛ.classList.toggle('on', в); });
     const кутияБутон = формат => ов.querySelector(формат === 'storis' ? '.alb-kst' : '.alb-k10');
     q('.alb-k10').addEventListener('click', карта('10x15'));
     q('.alb-kst').addEventListener('click', карта('storis'));
@@ -446,6 +449,27 @@
 
   function съобщи(t) { const p = ов.querySelector('.alb-lb:not([hidden]) .alb-lb-msg') || ов.querySelector('.alb-msg'); if (p) p.textContent = t; }
   // 🔎 преглед 27.10: втори натиск, докато първата се прави, пускаше второ платно и втори файл
+  // 32 · 2.Н7: прегледът — проявява се като полароид (opacity + scale, 400 ms); „Назад“ и Esc го затварят (листът()).
+  //    ПЪТ НАЗАД: махни функцията и реда „const реш = …“ в прави().
+  function преглед(blob, сНадпис) {
+    return new Promise(готово => {
+      let п = document.getElementById('v32dPrev');
+      if (!п) {
+        п = el('div', 'v32d-prev'); п.id = 'v32dPrev'; п.setAttribute('role', 'dialog'); п.setAttribute('aria-label', 'Готовата карта');
+        п.innerHTML = '<div class="v32d-prev-in"><img class="v32d-prev-img" alt="Готовата карта"><div class="v32d-prev-b"><button type="button" class="jr-btn v32d-prev-ok">💾 Запази</button><button type="button" class="jr-chip v32d-prev-ed">✏️ Друг надпис</button><button type="button" class="jr-chip v32d-prev-x" aria-label="Затвори">✕</button></div></div>';
+        (ов || document.body).appendChild(п);
+      }
+      const и = п.querySelector('img'), url = URL.createObjectURL(blob);
+      и.src = url; п.hidden = false; п.classList.remove('v32d-prev-on'); void п.offsetWidth; п.classList.add('v32d-prev-on');
+      п.querySelector('.v32d-prev-ed').hidden = !сНадпис;
+      const край = р => { п.hidden = true; п._v32затвори = null; setTimeout(() => URL.revokeObjectURL(url), 1000); готово(р); };
+      п._v32затвори = край;
+      п.querySelector('.v32d-prev-ok').onclick = () => край('save');
+      п.querySelector('.v32d-prev-ed').onclick = () => край('edit');
+      п.querySelector('.v32d-prev-x').onclick = () => край('close');
+      try { п.querySelector('.v32d-prev-ok').focus({ preventScroll: true }); } catch (e) {}
+    });
+  }
   let правиЗаето = false;
   async function прави(дай, име, бутон) {
     const Ф = физ(); if (!Ф || правиЗаето) return;
@@ -453,6 +477,9 @@
     съобщи('Правя я… ⏳');
     try {
       const blob = await дай();
+      // 32 · 2.Н7: готовата карта се вижда на екрана, преди да се запише — „💾 Запази · ✏️ Друг надпис · ✕“
+      const реш = blob ? await преглед(blob, !!(бутон && бутон.closest('.alb-lb'))) : 'save';
+      if (реш !== 'save') { съобщи(''); if (реш === 'edit') { const ед = ов.querySelector('.alb-ed'); if (ед) ед.click(); } return; }
       const как = blob ? await Ф.запази(blob, име) : false;
       съобщи(как === 'share' ? 'Готово 💜 — избери „Запази снимка“ или къде да отиде.'
         : как === 'download' ? 'Готово 💜 — свалена е.'
@@ -603,6 +630,7 @@
     const Ф = физ();
     кутия.querySelector('.alb-k10').hidden = !(Ф && Ф.картичка);
     кутия.querySelector('.alb-kst').hidden = !(Ф && Ф.картичка);
+    кутия.querySelector('.v32d-bezlogo').hidden = !(Ф && Ф.картичка);   // 32 · 2.Н17
     лбПокажи();
     // ‹ › не местят фокуса: иначе вторият Enter (или двойното докосване с четеца) затваряше снимката
     if (!безФокус) кутия.querySelector('.alb-lb-x').focus({ preventScroll: true });
@@ -636,8 +664,9 @@
   }
 
   // 🔎 преглед 27.10: фотокнигата (#printHolder, z 400) лежи НАД албумите — Esc, „назад“ и Tab са нейни
-  const листът = () => { const л = document.getElementById('printHolder'); return л && !л.hidden ? л : null; };
+  const листът = () => { const л = document.getElementById('printHolder'); if (л && !л.hidden) return л; const п = document.getElementById('v32dPrev'); return п && !п.hidden ? п : null; };
   const затвориЛиста = л => {
+    if (л._v32затвори) { л._v32затвори('close'); return; }   // 32 · 2.Н7: прегледът на картата
     л.hidden = true; document.body.classList.remove('printing-open');
     const кн = ов && ов.querySelector('.alb-act .jr-btn');
     try { if (кн) кн.focus({ preventScroll: true }); } catch (e) {}

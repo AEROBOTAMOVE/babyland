@@ -604,3 +604,11 @@ html[data-theme="dark"] .pl-zm-ric.t-butter { --zm-t: #fbefcc; }
 .pl-zm-opit { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; margin-top: 10px; min-height: 44px; padding: 8px 12px; border: 0; border-radius: 14px; background: rgba(255, 255, 255, .7); color: #6a3d8a; font: inherit; font-weight: 800; font-size: 14px; cursor: pointer; }
 .pl-zm-opit .pl-zm-chev { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; }
 html[data-theme="dark"] .pl-zm-opit { background: rgba(40, 30, 50, .85); color: #e3c8ff; }
+/* 22.12 (план 32 · гл.6 Съкращаване 1): „Звездите днес“ — хапчетата в един ред, вложените карти без рамка */
+#roRoom .wm-zv-pills { display: flex; gap: 6px; margin: 8px 0 10px; overflow-x: auto; scrollbar-width: none; }
+#roRoom .wm-zv-pills::-webkit-scrollbar { display: none; }
+#roRoom .wm-zv-pill { flex: 0 0 auto; min-height: 40px; padding: 6px 13px; font-size: 14px; white-space: nowrap; }
+#roRoom .wm-zv-in { margin: 0; padding: 0; border: 0; box-shadow: none; background: none; }
+#roRoom .wm-zv-in > .jr-title { font-size: 1.05em; margin-top: 4px; }
+#roRoom details.wm-zv-more { margin-top: 12px; }
+#roRoom details.wm-zv-more > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 6px; font-weight: 700; }

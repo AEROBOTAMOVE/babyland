@@ -1,5 +1,5 @@
 // Baby Land — service worker: кешира приложението за офлайн работа
-const CACHE = 'babyland-v1017';   // 21.10 · достъп: v873 → v874 · ПЪТ НАЗАД: sw.js.PREDI_DOSTAP
+const CACHE = 'babyland-v1019';   // 21.10 · достъп: v873 → v874 · ПЪТ НАЗАД: sw.js.PREDI_DOSTAP
 const ASSETS = [
   '.',
   'index.html',
@@ -216,7 +216,10 @@ const ASSETS = [
   'js/dates2.js',
   'js/askfield.js',
   'js/v32a-chistene.js',  // 22.12 план 32 Б2
-  'js/v32b-mila.js',  // 22.12 план 32 · Б5
+  'js/v32b-mila.js',
+  'js/v32b-tyaloto.js',  // 23.12 план 32 · гл.6
+  'js/v32c-vecher.js',   // 23.12 план 32 · гл.3
+  'css/v32c-vecher.css',  // 22.12 план 32 · Б5
   'js/v32a-zhivi.js',  // 22.12 план 32 · живите отговори
   'js/secrets.js',
   'js/printbox.js',

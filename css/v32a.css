@@ -6,8 +6,8 @@
   color: inherit; opacity: .55; font-size: 15px; cursor: pointer; }
 .ask-last-x:hover, .ask-last-x:focus-visible { opacity: 1; background: rgba(0,0,0,.05); }
 /* Б2: „Изчисти разговора“ — тих, горе вдясно в чата */
-.v32-chisti { align-self: flex-end; margin: 4px 8px 0 auto; display: block; min-height: 36px; padding: 6px 12px;
-  border: 0; border-radius: 18px; background: rgba(0,0,0,.05); color: inherit; font: inherit; font-size: 13px;
+.v32-chisti { align-self: flex-end; margin: 4px 8px 0 auto; display: block; min-height: 44px; padding: 8px 14px;   /* 22.12: 44 px — раздел 8 */
+  border: 0; border-radius: 22px; background: rgba(0,0,0,.05); color: inherit; font: inherit; font-size: 13px;
   opacity: .75; cursor: pointer; }
 .v32-chisti:hover, .v32-chisti:focus-visible { opacity: 1; }
 .v32-chisti[hidden] { display: none; }
@@ -21,3 +21,6 @@ body.dark .v32-chisti, body.dark .v32-chisto, [data-theme="dark"] .v32-chisti, [
 @keyframes v32aMorf { from { transform: scale(.96); } to { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .ro-chip.ro-chip-done { animation: none; } }
 [data-theme="dark"] .ro-chip.ro-chip-act { background: linear-gradient(180deg, #4a3b2a, #3d3022); color: #ffe7c7; box-shadow: none; }
+
+/* 22.12 план 32 · раздел 8: скритият говорител на чата (#roLive) — за екранния четец, невидим на екрана */
+.v32-sr { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
