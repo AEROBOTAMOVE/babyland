@@ -363,6 +363,72 @@
     });
     c.appendChild(тап); c.appendChild(брой); c.appendChild(назад); c.appendChild(седмица);
     рисувай();
+    // 🌙 22.12 (план 32 · гл.6 Надграждане 2): НОЩНАТА СМЯНА ЗА ДВАМАТА. Второ копче „Стана той“ (bl_wm_night_on,
+    //   същият вид {ден: брой}) и седмичен ред „ти 14 · той 3“. „Прати му седмицата“ — navigator.share; мама
+    //   решава сама, нищо не излиза без нейния пръст. При bl_partner = „не“ второто копче и редът ги няма.
+    //   ПЪТ НАЗАД: махни този блок; ключът bl_wm_night не е пипнат.
+    if (load('bl_partner', '') !== 'не') {
+      const д7 = () => { const дд = new Date(); дд.setDate(дд.getDate() - 6); return дд.getFullYear() + '-' + String(дд.getMonth() + 1).padStart(2, '0') + '-' + String(дд.getDate()).padStart(2, '0'); };
+      const сбор = к => { const о = load(к, {}); const р = д7(); return Object.keys(о).filter(k => k >= р && k <= д).reduce((a, k) => a + (+о[k] || 0), 0); };
+      const тойРед = el('div', 'jr-chips');
+      const той = el('button', 'jr-chip', '🌙 Стана той'); той.type = 'button'; пръст(той, 0, 44);
+      const тойНазад = el('button', 'jr-chip jr-chip-soft', '↩️ махни едно негово'); тойНазад.type = 'button'; пръст(тойНазад);
+      const двама = el('p', 'wm-nightn wm-dvama', ''); двама.setAttribute('aria-live', 'polite');
+      const прати = el('button', 'jr-chip jr-chip-soft', '📤 Прати му седмицата'); прати.type = 'button'; пръст(прати, 0, 44);
+      const знД = знак();
+      const рисД = () => {
+        const о = load('bl_wm_night_on', {}); тойНазад.hidden = !(о[д] > 0);
+        const аз = сбор('bl_wm_night'), он = сбор('bl_wm_night_on');
+        двама.innerHTML = аз + он ? 'Тази седмица: <strong>ти ' + аз + '</strong> · <strong>той ' + он + '</strong>' : '';
+        прати.hidden = !(аз + он);
+      };
+      той.addEventListener('click', () => { const о = load('bl_wm_night_on', {}); о[д] = (о[д] || 0) + 1; if (save('bl_wm_night_on', о) === false) return; рисД(); fx().buzz(10); });
+      тойНазад.addEventListener('click', () => { const о = load('bl_wm_night_on', {}); if (!о[д]) return; о[д] -= 1; if (!о[д]) delete о[д]; save('bl_wm_night_on', о); рисД(); fx().buzz(8); });
+      тап.addEventListener('click', () => setTimeout(рисД, 0)); назад.addEventListener('click', () => setTimeout(рисД, 0));
+      прати.addEventListener('click', () => {
+        const т = 'Нощната смяна за последните 7 дни: аз ставах ' + сбор('bl_wm_night') + ' пъти, ти — ' + сбор('bl_wm_night_on') + '. Да поговорим как да я делим?';
+        if (navigator.share) { navigator.share({ text: т }).catch(() => {}); return; }
+        try { navigator.clipboard.writeText(т).then(() => знД.кажи('Копирах го — постави го в съобщение.', 5000), () => знД.кажи(т, 12000)); } catch (e) { знД.кажи(т, 12000); }
+      });
+      тойРед.appendChild(той); тойРед.appendChild(тойНазад);
+      c.appendChild(тойРед); c.appendChild(двама); c.appendChild(прати); c.appendChild(знД.възел);
+      рисД();
+    }
+    return c;
+  }
+
+  // ═══════════ 💗 22.12 (план 32 · гл.6 Ново 4): 10 МИНУТИ НА ДВАМАТА ═══════════
+  //   Двойката се разпада по логистиката, не по любовта. 4 въпроса веднъж седмично; отговорите стават лист, който
+  //   мама може да сподели (navigator.share — само с нейния пръст). Пази се в bl_wm_dvama {седмица: [4 отговора]}.
+  //   При bl_partner = „не“ картата я няма. ПЪТ НАЗАД: махни dvamaCard и името ѝ от НОВИ.
+  const ДВАМА_В = ['Кой какво поема тази седмица?', 'Една свободна вечер за всеки — кога?', 'Какво ми липсва от „нас“?', 'Едно „благодаря“ за тази седмица:'];
+  function dvamaCard() {
+    if (load('bl_partner', '') === 'не') return null;
+    const c = card('10 минути на двамата 💗 ' + sub('веднъж седмично · четири въпроса'));
+    const пон = (() => { const д = new Date(); д.setDate(д.getDate() - ((д.getDay() + 6) % 7)); return д.getFullYear() + '-' + String(д.getMonth() + 1).padStart(2, '0') + '-' + String(д.getDate()).padStart(2, '0'); })();
+    const всички = load('bl_wm_dvama', {}); const отг = Array.isArray(всички[пон]) ? всички[пон].slice(0, 4) : ['', '', '', ''];
+    const знД = знак();
+    ДВАМА_В.forEach((в, i) => {
+      c.appendChild(el('p', 'jr-privacy', '<strong>' + (i + 1) + '. ' + esc(в) + '</strong>'));
+      const п = el('textarea', 'jr-note'); п.rows = 2; п.maxLength = 200; п.value = отг[i] || '';
+      п.addEventListener('change', () => { const в2 = load('bl_wm_dvama', {}); const а = Array.isArray(в2[пон]) ? в2[пон] : ['', '', '', '']; а[i] = п.value.trim().slice(0, 200); в2[пон] = а; if (save('bl_wm_dvama', в2) === false) знД.кажи('Не можах да го запазя — паметта е пълна. Написаното е в полето.', 7000); else знД.кажи('Записано. ✓', 3000); });
+      c.appendChild(п);
+    });
+    const ред = el('div', 'jr-chips');
+    const прати = el('button', 'jr-chip', '📤 Сподели листа'); прати.type = 'button'; пръст(прати, 0, 44);
+    прати.addEventListener('click', () => {
+      const а = (load('bl_wm_dvama', {})[пон]) || [];
+      const т = '10 минути на двамата — седмицата от ' + пон.split('-').reverse().join('.') + '\n' + ДВАМА_В.map((в, i) => (i + 1) + '. ' + в + ' ' + (а[i] || '…')).join('\n');
+      if (navigator.share) { navigator.share({ text: т }).catch(() => {}); return; }
+      try { navigator.clipboard.writeText(т).then(() => знД.кажи('Копирах листа — постави го в съобщение.', 5000), () => знД.кажи('Не можах да го копирам.', 5000)); } catch (e) {}
+    });
+    ред.appendChild(прати);
+    [['lib-a7b718e1', '📖 Месеците без близост'], ['lib-2ea10d7a', '📖 Когато разговорът се сви до логистика']].forEach(([id, т]) => {
+      const б = el('button', 'jr-chip jr-chip-soft', т); б.type = 'button'; пръст(б, 0, 44);
+      б.addEventListener('click', () => { if (window.BL_ARTICLES && BL_ARTICLES.open) BL_ARTICLES.open(id); });
+      ред.appendChild(б);
+    });
+    c.appendChild(ред); c.appendChild(знД.възел);
     return c;
   }
 
@@ -729,7 +795,7 @@
   // ═══════════ свързване ═══════════
   const НОВИ = [
     Ч.париCard, Ч.работаCard, Ч.кадърCard, Ч.моеCard, Ч.репликаCard,
-    прегледCard, безопасноCard, нощнаCard, вечерCard, тонCard,
+    прегледCard, безопасноCard, нощнаCard, dvamaCard, вечерCard, тонCard,
     майкаCard, границаCard, нишкаCard, повечеCard, яростCard, чакашCard, родиCard
   ];
   const база = window.ROOM_FEATURES && window.ROOM_FEATURES['Жената в мен'];

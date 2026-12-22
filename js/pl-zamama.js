@@ -275,6 +275,8 @@
         '</div>' +
         '<button type="button" class="pl-zm-go pl-gel" data-zm="moment"><i aria-hidden="true">' + СЪРЦЕ + '</i><span>Избери своя момент</span>' + СТРЕЛКА +
           '<span class="pl-zm-sr"> — към „5-те минути“: реални ритуали, избираш сама</span></button>' +
+        // 22.12 (план 32 · гл.6 Подредба 6): 8-те опита за мама живеят в Лабораторията — оттук води един ред.
+        '<button type="button" class="pl-zm-opit" data-zm="opit">🧪 Опит за мен — 7 вечери, твоят отговор' + СТРЕЛКА + '</button>' +
       '</div>';
 
     с.addEventListener('click', е => {
@@ -288,6 +290,11 @@
       if (зм === 'moment') { къмКарта(с, '5-те минути', 'Ритуалите'); return; }
       if (зм === 'plan') { къмПобедите(); return; }
       if (зм === 'oshte') { б.remove(); къмКарта(с, '5-те минути', 'Ритуалите'); return; }
+      if (зм === 'opit') {
+        if (window.MamaHelper && MamaHelper.open) MamaHelper.open('Лабораторията');
+        setTimeout(() => { const ц = document.getElementById('lbZaMama'); if (ц) ц.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 900);
+        return;
+      }
       const н = б.getAttribute('data-zm-need');
       if (н) {
         const ред = НУЖДИ.find(x => x[0] === н);

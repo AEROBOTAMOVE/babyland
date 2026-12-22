@@ -642,7 +642,7 @@
         const feed = lsGet('bl_feed', null);
         if (feed && daysAgo(feed.t) === 0) { const mm = Math.floor((Date.now() - feed.t) / 60000); f.push(`Последното хранене беше преди ${Math.floor(mm / 60) ? Math.floor(mm / 60) + ' ч ' : ''}${mm % 60} мин — държа сметка вместо теб. 🍼`); }
         const teeth = lsGet('bl_teeth', []).length;
-        if (teeth) f.push(`${teeth} ${teeth === 1 ? 'зъбче' : 'зъбчета'} на борда — храбро мъниче! 🦷`);
+        if (teeth) f.push(`${teeth} ${teeth === 1 ? 'зъбче' : 'зъбчета'} на борда. 🦷`);   // 22.12 план 32 · съкращаване 3 (беше „— храбро мъниче!“)
         // 🔗 инвентар: помощничката ВИЖДА сън-прозореца (беше сляпа за bl_sleep)
         const s = lsGet('bl_sleep', null);
         const am = (baby.birth && window.BL_AGE) ? BL_AGE(baby.birth) : null;
@@ -700,13 +700,13 @@
           const изречение = (!noName && !baby.sex)
             ? `${who} вече опита`
             : `${who} вече е опита${noName ? 'ло' : (baby.sex === 'girl' ? 'ла' : 'л')}`;
-          f.push(`${изречение} <strong>${n} ${n === 1 ? 'храна' : 'храни'}</strong>${fav ? ` — а „${fav}“ явно е хит 😋` : ''}. Смело меню!`);
+          f.push(`${изречение} <strong>${n} ${n === 1 ? 'храна' : 'храни'}</strong>${fav ? ` — а „${fav}“ явно е хит 😋` : ''}.`);   // 22.12 план 32 · съкращаване 3 (беше „Смело меню!“)
         }
         // проход 3 T11: валидирай седмицата — иначе в понеделник хвалим цветовете
         // от МИНАЛАТА седмица (reset-ът в rainbowCard живее само в паметта до тап).
         const rb = lsGet('bl_rainbow', {});
         const тазиСедм = (() => { const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();
-        if (rb.week === тазиСедм && rb.cols && rb.cols.length >= 4) f.push(`Дъгата на седмицата е ${rb.cols.length}/6 — цветна трапеза! 🌈`);
+        if (rb.week === тазиСедм && rb.cols && rb.cols.length >= 4) f.push(`Дъгата на седмицата е ${rb.cols.length}/6. 🌈`);   // 22.12 план 32 · съкращаване 3
       }
       if (room === 'Здраве и SOS') {
         const t = lsGet('bl_temps', []).slice(-1)[0];
@@ -715,7 +715,7 @@
       if (room === 'Дневник на мама') {
         const days = lsGet('bl_walk_days', {});
         const n = Object.keys(days).length;
-        if (n >= 3) f.push(`${n} дни с мигове тук — тихичко и постоянно. Гордея се с теб. ✨`);
+        if (n >= 3) f.push(`${n} дни с мигове тук — тихичко и постоянно. ✨`);   // 22.12 план 32 · съкращаване 3 (беше „Гордея се с теб.“)
         // 🔴 04.08 (одит г01): тук стоеше „Днес още не си си отделила минутка…“ —
         //    изскачаше при ВСЯКО отваряне на стаята, преди мама да е написала
         //    дума, и броеше какво НЕ е направила. Поканата за чекин вече живее
@@ -741,7 +741,7 @@
       }
       if (room === 'Развитие и игри') {
         const ms = Object.values(lsGet('bl_ms_done', {})).filter(Boolean).length;
-        if (ms) f.push(`Дървото ви има <strong>${ms}</strong> ${ms === 1 ? 'разцъфнал цвят' : 'разцъфнали цвята'} — само напред! 🌳`);
+        if (ms) f.push(`Дървото ви има <strong>${ms}</strong> ${ms === 1 ? 'разцъфнал цвят' : 'разцъфнали цвята'}. 🌳`);   // 22.12 план 32 · съкращаване 3
       }
       if (room === 'Инструменти') {
         const g = lsGet('bl_goal', null);
@@ -754,7 +754,7 @@
         const z = me.birth && window.BL_WOMEN_STARS && BL_WOMEN_STARS.zodiacOf ? BL_WOMEN_STARS.zodiacOf(me.birth) : null;
         if (z) f.push(`Ти си <strong>${z.emoji} ${esc(z.name)}</strong> — виждам го от датата ти. Днешната карта и хороскопчето те чакат горе. 🔮`);
         const карти = (lsGet('bl_cards', { seen: [] }).seen || []).length;
-        if (карти) f.push(`Събрала си вече <strong>${карти}</strong> ${карти === 1 ? 'карта' : 'карти'} — тестето ти расте. 🃏`);
+        if (карти) f.push(`Събрала си вече <strong>${карти}</strong> ${карти === 1 ? 'карта' : 'карти'} . 🃏`);   // 22.12 план 32 · съкращаване 3
       }
       if (room === 'Лабораторията') {
         const оп = (lsGet('bl_lab', { list: [] }).list || []).filter(x => !x.closed)[0];
@@ -4351,7 +4351,7 @@ function findEntry(text, room, exclude) {
       const b = el('button', 'ro-chip' + (item.art ? ' ro-chip-lib' : '') + (item.go ? ' ro-chip-go' : '') + (item.fn || item.karta ? ' ro-chip-act' : ''), label);   // 22.12 план 32: действията с плюшен акцент
       b.type = 'button';
       b.addEventListener('click', () => {
-        if (item.art && window.BL_ARTICLES) { BL_ARTICLES.open(item.art); return; } // 📚 отваря статия
+        if (item.art && window.BL_ARTICLES) { BL_ARTICLES.open(item.art); наРаздела(item.въпрос || ''); return; } // 📚 отваря статия (22.12 план 32 · надгр. 12: на раздела)
         if (item.karta && window.BL_DO_KARTA) { BL_DO_KARTA(item.karta[0], item.karta[1]); return; }   // 22.12 план 32 · ново 5: до картата в стаята
         if (item.fa && window.BL_FIRSTAID) { BL_FIRSTAID.open(item.fa); return; }   // 🚑 стъпките при спешност
         // 🆘 номерата (0800 18 676, 116 111, 112). Ако центърът липсва — водим при
@@ -5145,9 +5145,11 @@ function findEntry(text, room, exclude) {
           }));
           const чужда = почти.find(x => x.room !== currentRoom && PERSONAS[x.room]);
           if (чужда) чипове.push({ label: `${PERSONAS[чужда.room].badge} Заведи ме при ${PERSONAS[чужда.room].name}`, go: чужда.room, вземи: text });
-          setChips(чипове);
+          // 22.12 (план 32 · надграждане 8): честното „не знам“ има изход — търсенето във всички статии със същите думи
+          if (window.BL_SEARCH) чипове.unshift({ label: '🔎 Търси във всички статии', fn: () => { търсиВсички(text); return { ok: true, text: 'Отварям търсенето' }; } });
+          setChips(чипове.slice(0, 4));
         } else {
-          setChips(roomChips(currentRoom));
+          setChips((window.BL_SEARCH ? [{ label: '🔎 Търси във всички статии', fn: () => { търсиВсички(text); return { ok: true, text: 'Отварям търсенето' }; } }] : []).concat(roomChips(currentRoom)));
         }
         return;
       }
@@ -5331,9 +5333,13 @@ function findEntry(text, room, exclude) {
         //    точно тази тема и можеше да ѝ я даде НАВЕДНЪГА, без второ
         //    отваряне на стая. Слагаме една страница между двете врати.
         const четиво = window.BL_LIB ? BL_LIB.search(text, entry.room, 1) : [];
-        setTimeout(() => setChips([
+        // 22.12 (план 32 · надграждане 11): предаването носи и действията (запиши, отвори картата) — едно, първо.
+        //   ПЪТ НАЗАД: махни „действие“ от списъка.
+        let действие = [];
+        try { (window.BL_DOP_CHIPOVE || []).forEach(ф => { if (действие.length) return; const р = ф(text, entry.room, entry); if (Array.isArray(р) && р.length) действие = [р[0]]; }); } catch (e) { действие = []; }
+        setTimeout(() => setChips(действие.concat([
           { label: `${тя.badge} Заведи ме при ${тя.name}`, go: entry.room, вземи: text }
-        ].concat(четиво.length ? [{ label: (четиво[0].e || '📄') + ' ' + късо(четиво[0].t), art: четиво[0].id }] : [])
+        ]).concat(четиво.length ? [{ label: (четиво[0].e || '📄') + ' ' + късо(четиво[0].t), art: четиво[0].id, въпрос: text }] : [])
          .concat([{ label: '💬 Друго ще питам', act: 'dismiss' }])), 600);
         lastEntry = null;
         return;
@@ -5450,6 +5456,9 @@ function findEntry(text, room, exclude) {
         // 22.12 (план 32 · стероиди 4/6/12): един ред с НЕЙНИТЕ числа ПРЕДИ общия отговор (js/v32a-zhivi.js).
         //   ПЪТ НАЗАД: махни блока.
         try { (window.BL_PREDI_OTGOVORA || []).forEach(ф => { const р = ф(text, currentRoom, entry); if (р) addMsg('bot', р); }); } catch (e) {}
+        // 22.12 (план 32 · надграждане 5): „Не е.“ / „Да,“ без въпроса пред него не значи нищо — слагаме заглавието отпред.
+        //   Копие на картата, оригиналът в KB не се пипа. ПЪТ НАЗАД: махни реда.
+        if (/^(Не е|Не|Да)[.,!]/.test(String(entry.core || '')) && entry.title) entry = Object.assign({}, entry, { core: '<b>' + entry.title + '</b> — ' + entry.core });
 
         // 7.4.5: много дълъг core → хапка + „разкажи ми повече“ чип
         // 🔴 04.08 (обиколка): „💜“ след последната точка ставаше ЧЕТВЪРТО
@@ -5569,10 +5578,10 @@ function findEntry(text, room, exclude) {
         //    Старият вид (`lib: 'lib-xxx'`) работи непроменен — 457 карти го ползват.
         const изричнаСтатия = избериСтатия(entry, text);
         if (изричнаСтатия) {
-          chipsList.push({ label: '📚 ' + късо(изричнаСтатия.t), art: изричнаСтатия.id });
+          chipsList.push({ label: '📚 ' + късо(изричнаСтатия.t), art: изричнаСтатия.id, въпрос: text });
         } else if (window.BL_LIB) {
           BL_LIB.search(text, currentRoom, 1).forEach(h =>
-            chipsList.push({ label: '📚 ' + късо(h.t), art: h.id }));
+            chipsList.push({ label: '📚 ' + късо(h.t), art: h.id, въпрос: text }));
         }
         // 22.12 (план 32 · подредба 1): действията (Запиши / Отвори картата / Питам педиатъра) идват ПЪРВИ, общо до 4.
         //   ПЪТ НАЗАД: махни блока.
@@ -5595,6 +5604,32 @@ function findEntry(text, room, exclude) {
   }
 
   // ── 👍👎 под отговора: събира какво да влезе в библиотеката ──
+  // 22.12 (план 32 · надграждане 12): статията от отговора — направо на раздела, чието заглавие съвпада с въпроса.
+  //   Мери съвпадение по корени (5 букви) на думи от 4+ букви; нужни са поне 2 общи корена (или 1 при едно-двусловен въпрос).
+  //   Няма такъв раздел → статията си стои отгоре, както преди. ПЪТ НАЗАД: махни извикването в setChips.
+  function наРаздела(q) {
+    const думи = normalize(q).split(' ').filter(w => w.length >= 4 && !STOP.has(w)).map(w => w.slice(0, 5));
+    if (!думи.length) return;
+    setTimeout(() => {
+      try {
+        const body = $('artBody'); if (!body) return;
+        let най = null, т = 0;
+        body.querySelectorAll('h5').forEach(h => { const hн = normalize(h.textContent); const n = думи.filter(к => hн.indexOf(к) > -1).length; if (n > т) { т = n; най = h; } });
+        if (!най || т < Math.min(2, думи.length)) return;
+        body.scrollTop = най.offsetTop - body.offsetTop - 8;
+        най.classList.add('art-h-hit'); setTimeout(() => най.classList.remove('art-h-hit'), 1400);
+      } catch (e) {}
+    }, 450);
+  }
+
+  // 22.12 (план 32 · надграждане 8): голямото търсене със същата дума (BL_SEARCH.open чисти полето — пълним след него)
+  function търсиВсички(q) {
+    try {
+      BL_SEARCH.open();
+      setTimeout(() => { const и = $('searchInput'); if (!и) return; и.value = String(q || '').slice(0, 80); и.dispatchEvent(new Event('input', { bubbles: true })); }, 80);
+    } catch (e) {}
+  }
+
   function fbRow(entry, qtext) {
     const chat = $('roChat');
     const row = el('div', 'fb-row');

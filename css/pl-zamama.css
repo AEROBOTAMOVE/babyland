@@ -600,3 +600,7 @@ html[data-theme="dark"] .pl-zm-ric.t-butter { --zm-t: #fbefcc; }
   html body .pl-zm .pl-zm-gel.pl-gel.pl-gel, [data-zm-plan="vazduh"][aria-checked="true"] .pl-zm-ric { animation: none; }
   [data-zm-plan="voda"] .pl-zm-ric::after { transition: none; }
 }
+/* 22.12 (план 32 · гл.6 Подредба 6): редът „Опит за мен“ под „Избери своя момент“ */
+.pl-zm-opit { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; margin-top: 10px; min-height: 44px; padding: 8px 12px; border: 0; border-radius: 14px; background: rgba(255, 255, 255, .7); color: #6a3d8a; font: inherit; font-weight: 800; font-size: 14px; cursor: pointer; }
+.pl-zm-opit .pl-zm-chev { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; }
+html[data-theme="dark"] .pl-zm-opit { background: rgba(40, 30, 50, .85); color: #e3c8ff; }

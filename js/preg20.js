@@ -777,6 +777,135 @@
     return c;
   }
 
+  // ── 📅 22.12 (план 32 · гл.6 Надграждане 7): ОТПУСКЪТ — НЕЙНАТА ДАТА. „Майчинството накратко“ (Инструменти) пише
+  //   общото „45 дни преди термина“; работодателят иска дата. Терминът е от BL_PREG.термин (същата сметка навсякъде).
+  //   Кодекс на труда, чл. 163, ал. 1. „+ в календара“ пише в bl_events (заменя своето предишно), „Отмени“ 10 с.
+  //   Картата я няма след термина и на пауза. ПЪТ НАЗАД: махни отпускКарта и реда „const отп“.
+  const МЕС_Р = ['януари', 'февруари', 'март', 'април', 'май', 'юни', 'юли', 'август', 'септември', 'октомври', 'ноември', 'декември'];
+  const ддмм = д => д.getDate() + ' ' + МЕС_Р[д.getMonth()];
+  const изо = д => д.getFullYear() + '-' + String(д.getMonth() + 1).padStart(2, '0') + '-' + String(д.getDate()).padStart(2, '0');
+  function отпускКарта() {
+    if (наПауза() || !lmp() || !window.BL_PREG) return null;
+    const т = BL_PREG.термин(lmp()); if (!т) return null;
+    const нач = new Date(т.getFullYear(), т.getMonth(), т.getDate() - 45);
+    const днес0 = new Date(); днес0.setHours(0, 0, 0, 0);
+    if (т < днес0) return null;
+    const c = el('section', 'jr-card pg20-otpusk');
+    const минал = нач <= днес0;
+    c.innerHTML = '<h4 class="jr-title">Отпускът по бременност 📅 <span class="jr-sub">твоята дата, не общото правило</span></h4>' +
+      '<p class="pg20-big">' + (минал ? 'Отпускът ти тръгна на <strong>' : 'Отпускът по бременност и раждане ти започва на <strong>') + ддмм(нач) + ' ' + нач.getFullYear() + '</strong></p>' +
+      '<p class="cs-note">45 дни преди термина (' + ддмм(т) + ') — по Кодекса на труда, чл. 163. Работодателят ще иска точната дата; терминът е по първия ден на последния цикъл и може да се промени след ехографията.</p>';
+    if (!минал) {
+      const ред = el('div', 'jr-chips');
+      const има = () => load('bl_events', []).some(x => x && x.otpusk && x.d === изо(нач));
+      const б = el('button', 'jr-chip', има() ? '✔ В календара' : '+ в календара'); б.type = 'button';
+      б.addEventListener('click', () => {
+        if (има()) return;
+        const преди = load('bl_events', []);
+        const ев = преди.filter(x => !(x && x.otpusk));
+        ев.push({ id: 'otpusk' + Date.now(), t: 'Отпуск по бременност и раждане', d: изо(нач), e: '📅', otpusk: true });
+        if (!save('bl_events', ев)) return;
+        б.textContent = '✔ В календара'; fx().buzz(10);
+        const отм = el('button', 'jr-chip jr-chip-soft', 'Отмени'); отм.type = 'button';
+        отм.addEventListener('click', () => { const сега = load('bl_events', []).filter(x => !(x && x.otpusk)); const старо = преди.find(x => x && x.otpusk); if (старо) сега.push(старо); save('bl_events', сега); б.textContent = '+ в календара'; отм.remove(); });
+        ред.appendChild(отм); setTimeout(() => { if (отм.isConnected) отм.remove(); }, 10000);
+      });
+      ред.appendChild(б); c.appendChild(ред);
+    }
+    return c;
+  }
+
+  // ── 🤍 22.12 (план 32 · гл.6 Ново 5): тихото място на пауза ──
+  const ЗАГУБА_СТАТИИ = [['lib-43ca324f', 'Скръбта след спонтанен аборт или мъртво раждане'], ['lib-nov-kysna', 'Когато загубата е късна: тялото и болницата'], ['lib-79727817', 'Загубата, за която никой не пита']];
+  // стилът на тихото място и кутийката (тъмна тема вътре; без анимация)
+  function стилПауза() { if (document.getElementById('pg20PauzaCss')) return; const с = el('style'); с.id = 'pg20PauzaCss'; с.textContent = ".pg20-tiho-l{display:flex;flex-direction:column;gap:6px;margin-top:6px}.pg20-tiho-r{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:48px;padding:10px 14px;border:0;border-radius:14px;background:#f5f1f7;color:#3d3450;font:inherit;font-weight:700;text-align:left;cursor:pointer}.pg20-k-show{text-align:center;padding:8px 0}.pg20-k-show img{max-width:160px;border-radius:14px;display:block;margin:0 auto 8px}.pg20-k-ime{font-weight:800;font-size:19px;margin:0}.pg20-k-data{margin:2px 0;color:#6d6478}.pg20-k-t{margin:8px 0 0;font-style:italic}.pg20-k-form label{display:block;margin:8px 0;font-weight:700}.pg20-k-form input,.pg20-k-form textarea{display:block;width:100%;margin-top:4px;box-sizing:border-box}.pg20-k-echo{display:flex;gap:8px;overflow-x:auto;padding:4px 0}.pg20-k-eb{flex:none;padding:0;border:3px solid transparent;border-radius:12px;background:none;cursor:pointer}.pg20-k-eb img{width:72px;height:72px;object-fit:cover;border-radius:9px;display:block}.pg20-k-eb.on{border-color:#c8a2d8}html[data-theme=\"dark\"] .pg20-tiho-r{background:#2d2836;color:#eee}html[data-theme=\"dark\"] .pg20-k-data{color:#cfc6d8}"; document.head.appendChild(с); }
+  function тихоМясто() {
+    стилПауза();
+    const c = el('section', 'jr-card pg20-tiho');
+    c.innerHTML = '<h4 class="jr-title">Тихо място 🤍 <span class="jr-sub">тук нищо не брои и нищо не бърза</span></h4>';
+    const сп = el('div', 'pg20-tiho-l');
+    ЗАГУБА_СТАТИИ.forEach(([id, т]) => {
+      const б = el('button', 'pg20-tiho-r', esc(т) + ' <span aria-hidden="true">›</span>'); б.type = 'button';
+      б.addEventListener('click', () => { if (window.BL_ARTICLES && BL_ARTICLES.open) BL_ARTICLES.open(id); });
+      сп.appendChild(б);
+    });
+    c.appendChild(сп);
+    return c;
+  }
+  // ── 🤍 22.12 (план 32 · гл.6 Ново 6): КУТИЙКА ЗА СПОМЕН — име (по желание), дата, една ехо-снимка от вече
+  //   запазените (пазим само препратка {w, d}, не копие) и едно изречение. Само на телефона (bl_spomen_kutiyka).
+  //   „Отмени“ 10 с след запис. В Годишника НЕ влиза сама — това решение е на собственика (ЧАКА СОБСТВЕНИКА).
+  function кутийка() {
+    const c = el('section', 'jr-card pg20-kutiyka');
+    c.innerHTML = '<h4 class="jr-title">Кутийка за спомен 🤍 <span class="jr-sub">тиха, твоя · остава само на този телефон</span></h4>';
+    const тяло = el('div'); c.appendChild(тяло);
+    const ехо = () => (load('bl_echo', []) || []).filter(x => x && x.img);
+    function покажи() {
+      const к = load('bl_spomen_kutiyka', null);
+      тяло.innerHTML = '';
+      if (к && (к.ime || к.t || к.echo || к.data)) {
+        const сн = к.echo ? ехо().find(x => x.w === к.echo.w && x.d === к.echo.d) : null;
+        тяло.appendChild(el('div', 'pg20-k-show',
+          (сн ? '<img src="' + esc(сн.img) + '" alt="ехо" loading="lazy">' : '') +
+          (к.ime ? '<p class="pg20-k-ime">' + esc(к.ime) + '</p>' : '') +
+          (к.data ? '<p class="pg20-k-data">' + esc(к.data.split('-').reverse().join('.')) + '</p>' : '') +
+          (к.t ? '<p class="pg20-k-t">' + esc(к.t) + '</p>' : '')));
+        const пр = el('button', 'jr-chip jr-chip-soft', 'Промени'); пр.type = 'button';
+        пр.addEventListener('click', () => форма(к));
+        const ред = el('div', 'jr-chips'); ред.appendChild(пр); тяло.appendChild(ред);
+        return;
+      }
+      тяло.appendChild(el('p', 'jr-privacy', 'Място за едно име, една дата и едно изречение. Ако искаш. Когато искаш.'));
+      const б = el('button', 'jr-chip', 'Отвори кутийката'); б.type = 'button';
+      б.addEventListener('click', () => форма(null));
+      тяло.appendChild(б);
+    }
+    function форма(старо) {
+      тяло.innerHTML = '';
+      const ф = el('div', 'pg20-k-form');
+      ф.innerHTML = '<label>Име <small>(по желание)</small><input class="jr-input" maxlength="40"></label>' +
+        '<label>Дата <small>(по желание)</small><input class="jr-input" type="date"></label>' +
+        '<label>Едно изречение<textarea class="jr-note" rows="2" maxlength="160"></textarea></label>';
+      const [име, дата] = ф.querySelectorAll('input'); const изр = ф.querySelector('textarea');
+      if (старо) { име.value = старо.ime || ''; дата.value = старо.data || ''; изр.value = старо.t || ''; }
+      let избрано = старо && старо.echo ? старо.echo : null;
+      const сн = ехо();
+      if (сн.length) {
+        ф.appendChild(el('p', 'jr-privacy', 'Една ехо-снимка <small>(по желание)</small>'));
+        const ред = el('div', 'pg20-k-echo');
+        сн.forEach(x => {
+          const б = el('button', 'pg20-k-eb' + (избрано && избрано.w === x.w && избрано.d === x.d ? ' on' : ''), '<img src="' + esc(x.img) + '" alt="ехо ' + esc(String(x.w)) + ' с.">'); б.type = 'button';
+          б.setAttribute('aria-pressed', б.classList.contains('on') ? 'true' : 'false');
+          б.addEventListener('click', () => {
+            const същото = избрано && избрано.w === x.w && избрано.d === x.d;
+            избрано = същото ? null : { w: x.w, d: x.d };
+            ред.querySelectorAll('.pg20-k-eb').forEach(y => { y.classList.toggle('on', y === б && !същото); y.setAttribute('aria-pressed', y === б && !същото ? 'true' : 'false'); });
+          });
+          ред.appendChild(б);
+        });
+        ф.appendChild(ред);
+      }
+      const ред2 = el('div', 'jr-chips');
+      const пази = el('button', 'jr-chip', 'Запази'); пази.type = 'button';
+      const назад = el('button', 'jr-chip jr-chip-soft', 'Назад'); назад.type = 'button';
+      назад.addEventListener('click', покажи);
+      пази.addEventListener('click', () => {
+        const ново = { ime: име.value.trim().slice(0, 40), data: дата.value || '', t: изр.value.trim().slice(0, 160), echo: избрано, ts: Date.now() };
+        const преди = load('bl_spomen_kutiyka', null);
+        if (!save('bl_spomen_kutiyka', ново)) return;
+        покажи();
+        const отм = el('button', 'jr-chip jr-chip-soft', 'Отмени'); отм.type = 'button';
+        отм.addEventListener('click', () => { if (преди) save('bl_spomen_kutiyka', преди); else localStorage.removeItem('bl_spomen_kutiyka'); покажи(); });
+        тяло.appendChild(отм); setTimeout(() => { if (отм.isConnected) отм.remove(); }, 10000);
+      });
+      ред2.appendChild(пази); ред2.appendChild(назад);
+      ф.appendChild(ред2);
+      тяло.appendChild(ф);
+    }
+    покажи();
+    return c;
+  }
+
   function надгради(root) {
     const wСурово = седмица();
     // 🔴🔴 11.08 (ИЗМЕРЕНО): при lmp = 2015-06-01 стаята обявяваше „584-та
@@ -883,6 +1012,7 @@
         while (х && !х.classList.contains('sec-head')) { if (х.classList.contains('jr-card')) посл = х; х = х.nextElementSibling; }
         const кал = прегледът.nextElementSibling && /Календарчето/.test(прегледът.nextElementSibling.textContent) ? прегледът.nextElementSibling : null;
         if (посл !== прегледът && посл !== кал) { посл.after(прегледът); if (кал) прегледът.after(кал); }
+        const отп = отпускКарта(); if (отп) (кал || прегледът).after(отп);
         root.querySelectorAll('.sec-head').forEach(h => { let н = 0, у = h.nextElementSibling; while (у && !у.classList.contains('sec-head')) { if (у.classList.contains('jr-card')) н++; у = у.nextElementSibling; } const б = h.querySelector('.sec-n'); if (б) б.textContent = н; });
       }
       const спомен = споменКарта(w);
@@ -915,6 +1045,11 @@
       if (сиг && котва) root.insertBefore(сиг, котва.nextSibling);
       else if (сиг) root.insertBefore(сиг, root.firstChild);
     }
+
+    // 🤍 22.12 (план 32 · гл.6 Ново 5, 6): НА ПАУЗА стаята беше празна — само полето на Мила. Сега: „Тихо място“ с три
+    //   реда към статиите за загубата и „Кутийка за спомен“. Без броене, конфети и чипове за бременност; връщането на
+    //   броенето остава само в Настройки. ПЪТ НАЗАД: махни този ред и функциите тихоМясто/кутийка.
+    if (наПауза()) { const чат = root.querySelector(':scope > .ask-card'); const к1 = тихоМясто(), к2 = кутийка(); root.insertBefore(к1, чат ? чат.nextSibling : root.firstChild); к1.after(к2); }
 
     // Б9.2: музиката и гласовото писмо се хващат за ръка
     const музика = намери('Музика за коремчето');

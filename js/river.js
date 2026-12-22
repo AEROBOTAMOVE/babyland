@@ -100,11 +100,11 @@
     load('bl_letters', []).forEach(x => x && R.push({ ts: x.ts, e: '💌', txt: (x.who === 'мама' ? '🌸 мама' : '🧢 тати') + ' остави писмо: ' + trim(x.t, 60) }));
     const lb = load('bl_letter_baby', null);
     if (lb) R.push({ ts: lb.ts, e: '💌', txt: 'Мама запечата писмо до ' + nm + ' 💜' });
-    load('bl_voice', []).forEach(x => x && R.push({ ts: x.ts, e: '🎙️', txt: 'Гласова бележка на мама' }));
+    load('bl_voice', []).forEach(x => x && R.push({ ts: x.ts, au: x.a, e: '🎙️', txt: 'Гласова бележка на мама' }));
     // гласовите складове от rooms15 — иначе записите ѝ не се появяват в лентата
-    load('bl_voice_diary', []).forEach(x => x && R.push({ ts: x.ts, e: '🎙️', txt: 'Гласов дневник на мама' + (x.label ? ' · ' + x.label : '') }));
-    load('bl_voice_womb', []).forEach(x => x && R.push({ ts: x.ts, e: '🤰', txt: 'Гласово писмо в корема' + (x.label ? ' · ' + x.label : '') }));
-    load('bl_voice_songs', []).forEach(x => x && R.push({ ts: x.ts, e: '🎵', txt: 'Песничка с гласа на мама' + (x.label ? ' · ' + x.label : '') }));
+    load('bl_voice_diary', []).forEach(x => x && R.push({ ts: x.ts, au: x.a, e: '🎙️', txt: 'Гласов дневник на мама' + (x.label ? ' · ' + x.label : '') }));
+    load('bl_voice_womb', []).forEach(x => x && R.push({ ts: x.ts, au: x.a, e: '🤰', txt: 'Гласово писмо в корема' + (x.label ? ' · ' + x.label : '') }));
+    load('bl_voice_songs', []).forEach(x => x && R.push({ ts: x.ts, au: x.a, e: '🎵', txt: 'Песничка с гласа на мама' + (x.label ? ' · ' + x.label : '') }));
 
     // 💃 стая 8 — жената, не майката. Тези мигове са нейни, не на бебето.
     load('bl_wm_firsts', []).forEach(x => x && R.push({ ts: new Date(x.d + 'T12:00').getTime(), e: '🌟', txt: 'Първо за МЕН: ' + trim(x.t, 60), big: true }));
@@ -154,7 +154,7 @@
       const lbl = { motor: 'едро моторно', fine: 'фино моторно', speech: 'говор', social: 'социално' }[id.split('_')[1]] || 'умение';
       R.push({ ts, e: '🧸', txt: 'Ново умение разцъфна (' + lbl + ', ~' + id.split('_')[0] + ' м.)' });
     });
-    load('bl_baby_sounds', []).forEach(x => x && x.ts && R.push({ ts: x.ts, e: '🎙️', txt: 'Звуков миг: ' + (x.label || 'запис') + ' на ' + nm }));
+    load('bl_baby_sounds', []).forEach(x => x && x.ts && R.push({ ts: x.ts, au: x.a, e: '🎙️', txt: 'Звуков миг: ' + (x.label || 'запис') + ' на ' + nm }));
 
     // храната
     Object.entries(load('bl_tried_d', {})).forEach(([f, ts]) => ts && R.push({ ts, e: '🥄', txt: 'Опитахме ' + trim(f, 30) + ' ' + (load('bl_tried', {})[f] || '') }));
@@ -253,6 +253,7 @@
           <button class="rv-f on" data-f="all" type="button">Всички</button>
           <button class="rv-f" data-f="big" type="button">🌟 Големите</button>
           <button class="rv-f" data-f="img" type="button">📸 Снимки</button>
+          <button class="rv-f" data-f="au" type="button">🎙️ Гласове</button>
         </div>
       </div>`;
     // 12.9.5: лентата със снимки — реката като фотолента, най-новите напред
@@ -295,17 +296,53 @@
           последенМесец = mKey;
         }
         h += `<div class="rv-row${x.big ? ' rv-big' : ''}" data-i="${i}" data-mk="${mKey}"
-            data-q="${esc(x.txt.toLowerCase())}"${x.big ? ' data-big="1"' : ''}${x.img ? ' data-img="1"' : ''} data-ts="${x.ts}">
+            data-q="${esc(x.txt.toLowerCase())}"${x.big ? ' data-big="1"' : ''}${x.img ? ' data-img="1"' : ''}${гласЛи(x) ? ' data-au="1"' : ''}${x.manual ? ' data-man="1"' : ''} data-ts="${x.ts}">
           <span class="rv-e">${esc(x.e)}</span>
           <div class="rv-body"><span class="rv-txt">${esc(x.txt)}</span>
           ${x.img && /^(data:image\/|blob:)/.test(x.img) ? `<img class="rv-img" src="${esc(x.img)}" alt="" loading="lazy">` : ''}
           <span class="rv-d">${d.toLocaleDateString('bg-BG')}
-          ${x.big ? `<button class="rv-share" type="button" data-i="${i}" aria-label="Сподели мига">📤</button>` : ''}</span></div></div>`;
+          ${гласЛи(x) ? `<button class="v32d-rv-play" type="button" data-i="${i}" aria-label="Пусни записа">▶</button>` : ''}${x.manual ? `<button class="v32d-rv-ed" type="button" data-i="${i}" aria-label="Поправи или махни мига">✏️</button>` : ''}${x.big ? `<button class="rv-share" type="button" data-i="${i}" aria-label="Сподели мига">📤</button>` : ''}</span></div></div>`;
       });
       return h;
     }
     html += `</div></div>`;
     ov.innerHTML = html;
+    // 32 · 2.Н23: един глас наведнъж; затварянето на реката го спира
+    let звук = null, звукБ = null;
+    function сприГлас() { if (звук) { try { звук.pause(); } catch (e) {} } if (звукБ) { звукБ.textContent = '▶'; звукБ.setAttribute('aria-label', 'Пусни записа'); } звук = null; звукБ = null; }
+    function пусниГлас(b, x) {
+      if (!x || !x.au) return;
+      if (звукБ === b) { сприГлас(); return; }
+      сприГлас();
+      try { звук = new Audio(x.au); звукБ = b; b.textContent = '⏸'; b.setAttribute('aria-label', 'Спри записа'); звук.onended = сприГлас; const п = звук.play(); if (п && п.catch) п.catch(сприГлас); } catch (e) { сприГлас(); }
+    }
+    ov._v32спри = сприГлас;
+    // 32 · 2.Н22: ръчният миг — поправи текста или „🗑 Махни“ с 10 s връщане
+    function поправиМиг(b, x) {
+      const ред = b.closest('.rv-row'); if (!ред || !x || ред.querySelector('.v32d-rv-edf')) return;
+      const ф = el('div', 'v32d-rv-edf');
+      ф.innerHTML = '<input type="text" maxlength="90" aria-label="Текстът на мига"><button type="button" class="jr-chip v32d-ok">✔ Запази</button><button type="button" class="jr-chip v32d-del">🗑 Махни</button>';
+      const вх = ф.querySelector('input'); вх.value = x.txt;
+      ред.querySelector('.rv-body').appendChild(ф); вх.focus();
+      const запази = () => {
+        const т = вх.value.trim(); if (!т) { вх.focus(); return; }
+        const сп = load('bl_river_manual', []); const з = сп.find(y => y && y.ts === x.ts); if (!з) return;
+        з.t = т.slice(0, 90); save('bl_river_manual', сп);
+        x.txt = з.t; ред.querySelector('.rv-txt').textContent = з.t; ред.dataset.q = з.t.toLowerCase(); ф.remove();
+      };
+      ф.querySelector('.v32d-ok').addEventListener('click', запази);
+      вх.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); запази(); } if (e.key === 'Escape') { e.stopPropagation(); ф.remove(); } });
+      ф.querySelector('.v32d-del').addEventListener('click', () => {
+        const сп = load('bl_river_manual', []); const и = сп.findIndex(y => y && y.ts === x.ts); if (и < 0) return;
+        const махнат = сп.splice(и, 1)[0]; save('bl_river_manual', сп);
+        ф.remove(); ред.hidden = true;
+        const н = el('p', 'v32d-rv-undo'); н.setAttribute('role', 'status');
+        н.innerHTML = 'Махнах мига. <button type="button" class="jr-chip">↺ Върни</button>';
+        ред.insertAdjacentElement('afterend', н);
+        const т = setTimeout(() => н.remove(), 10000);
+        н.querySelector('button').addEventListener('click', () => { clearTimeout(т); const с2 = load('bl_river_manual', []); с2.push(махнат); save('bl_river_manual', с2); ред.hidden = false; н.remove(); });
+      });
+    }
     // 32 · 2.П15: дорисуването
     let наблюдател = null;
     function дорисувай(колко) {
@@ -326,7 +363,7 @@
     ov.hidden = false;
     document.body.style.overflow = 'hidden';
     // 32 · 2.П1: телефонното „Назад“ и Esc затварят само реката — стаята под нея остава (BL_НАЗАД, store.js).
-    const close = () => { ov.hidden = true; document.body.style.overflow = ''; if (window.BL_НАЗАД) BL_НАЗАД.затворен('река'); };
+    const close = () => { if (ov._v32спри) ov._v32спри(); ov.hidden = true; document.body.style.overflow = ''; if (window.BL_НАЗАД) BL_НАЗАД.затворен('река'); };
     if (window.BL_НАЗАД) BL_НАЗАД.отвори('река', close);
     ov.querySelector('.rv-close').onclick = close;
     ov.onclick = e => { if (e.target === ov) close(); };
@@ -391,7 +428,7 @@
       const редове = ov.querySelectorAll('.rv-row');
       const видимиПоМесец = {};
       редове.forEach(r => {
-        const видим = (филтър === 'all' || r.dataset[филтър === 'big' ? 'big' : 'img']) &&
+        const видим = (филтър === 'all' || r.dataset[филтър === 'big' ? 'big' : филтър === 'au' ? 'au' : 'img']) &&   // 32 · 2.Н23: + гласовете
                       (!дума || (r.dataset.q || '').includes(дума));
         r.style.display = видим ? '' : 'none';
         if (видим) видимиПоМесец[r.dataset.mk] = true;
@@ -417,6 +454,7 @@
         }
         празно.textContent = дума
           ? '🔍 Нищо не намерих за „' + дума + '“' + (филтър !== 'all' ? ' в този рафт' : '') + '. Реката я има — просто тази дума я няма в нея. Изтрий търсенето, за да се върне всичко.'
+          : филтър === 'au' ? '🎙️ В реката още няма гласови записи. Гласовата бележка, песничката или звукът на бебето се появяват тук сами.'
           : (филтър === 'img'
             ? '📸 В реката още няма мигове със снимка. Щом добавиш снимка на деня или фото-лентата, те ще се появят тук. Натисни „Всички“, за да видиш останалото.'
             : '🌟 Още няма „големи“ мигове. Първите пъти, зъбките и месечнините влизат тук сами. Натисни „Всички“, за да видиш останалото.');
@@ -433,8 +471,10 @@
     }));
 
     // 12.9.5: докосната снимка от лентата → скролва до своя миг
+    // 32 · 2.Н24: … а ако е в Албумите — отваря се там, на цял екран (лентата и редът)
     const лента = ov.querySelector('#rvStrip');
     if (лента) лента.querySelectorAll('img').forEach(им => им.addEventListener('click', () => {
+      if (window.BL_ALBUMI && BL_ALBUMI.отвориСнимка && BL_ALBUMI.отвориСнимка(им.src)) return;
       дорисувайВсичко();   // 32 · 2.П15
       const ред = ov.querySelector('.rv-row[data-ts="' + им.dataset.ts + '"]');
       if (ред) { ред.scrollIntoView({ behavior: 'smooth', block: 'center' }); ред.classList.add('rv-flash'); setTimeout(() => ред.classList.remove('rv-flash'), 1400); }
@@ -480,6 +520,10 @@
     };
     // 32 · 2.П15: бутоните на дорисуваните редове се връзват при всяка порция (всеки бутон — веднъж)
     вържи = () => {
+      // 32 · 2.Н24 снимката в реда · 2.Н23 ▶ гласът · 2.Н22 ✏️ ръчният миг
+      ov.querySelectorAll('.rv-img:not([data-v32b])').forEach(им => { им.dataset.v32b = '1'; им.style.cursor = 'zoom-in'; им.addEventListener('click', () => { if (window.BL_ALBUMI && BL_ALBUMI.отвориСнимка) BL_ALBUMI.отвориСнимка(им.getAttribute('src')); }); });
+      ov.querySelectorAll('.v32d-rv-play:not([data-v32b])').forEach(b => { b.dataset.v32b = '1'; b.addEventListener('click', e => { e.stopPropagation(); пусниГлас(b, R[+b.dataset.i]); }); });
+      ov.querySelectorAll('.v32d-rv-ed:not([data-v32b])').forEach(b => { b.dataset.v32b = '1'; b.addEventListener('click', e => { e.stopPropagation(); поправиМиг(b, R[+b.dataset.i]); }); });
       ov.querySelectorAll('.rv-story-b:not([data-v32b])').forEach(b => { b.dataset.v32b = '1'; b.addEventListener('click', наРазказ(b)); });
       ov.querySelectorAll('.rv-share:not([data-v32b])').forEach(b => { b.dataset.v32b = '1'; b.addEventListener('click', наСподели(b)); });
     };
@@ -559,6 +603,9 @@
     mountMemory(container);
   };
 
+  // 32 · 2.Н23: истински запис, не празен низ
+  function гласЛи(x) { return !!(x && typeof x.au === 'string' && /^(data:audio|blob:)/.test(x.au)); }
+
   // ── 32 · 2.Н25 + 2.С3: „Месецът на …“ — една карта за ✨ в реката и за реда на 1-во число ──
   function месечнинаЗначка(ym) {
     const b = getBaby(); if (!b.birth) return '';
@@ -628,13 +675,58 @@
     if (!б && ov._v32всичко) { ov._v32всичко(); б = ov.querySelector('.rv-story-b[data-ym="' + ym + '"]'); }
     if (!б) return false;
     б.click();
-    const к = ov.querySelector('.v32d-mes'); if (к) к.scrollIntoView({ block: 'start' });
+    const з = б.closest('.rv-month'); if (з) з.scrollIntoView({ block: 'start' });   // заглавието е лепкаво — картата застава точно под него
     return true;
   }
   document.addEventListener('click', e => {
     const б = e.target.closest && e.target.closest('[data-v32d-mesec]');
     if (б) { e.preventDefault(); отвориМесец(б.dataset.v32dMesec); }
   });
+
+  // ── 32 · 2.С2: отговор от СОБСТВЕНИТЕ записи („кога проходи?“, „колко тежеше на 3 месеца?“, „колко месечни снимки имам?“).
+  //    Връща { html, room } или null. Вика го helper.js (един ред, у ББ ЛЕНД). Само числа от телефона — нищо измислено.
+  const ПЪРВИ = [
+    [/усмив|усмихн/, '😊 Първа усмивка'], [/обърн|обръщ|обърна/, '🙃 Първо обръщане'], [/зъб/, '🦷 Първо зъбче'],
+    [/седн|сяда|седеш/, '🪑 Първо сядане'], [/пълз|пропълз/, '🚼 Първо пълзене'], [/дума|проговор|каза/, '🗣️ Първа дума'],
+    [/прох|стъпк|тръгна|проход/, '👣 Първа стъпка']
+  ];
+  function възрастНа(д) {
+    const b = getBaby(); if (!b.birth || !window.BL_DATE) return '';
+    const рд = new Date(b.birth + 'T12:00'), дд = new Date(д + 'T12:00'); if (дд < рд) return '';
+    let м = 0; while (BL_DATE.addMonths(рд, м + 1) <= дд) м++;
+    const дни = Math.round((дд - BL_DATE.addMonths(рд, м)) / 86400000);
+    const мТ = м === 1 ? '1 месец' : м + ' месеца', дТ = дни === 1 ? '1 ден' : дни + ' дни';
+    return м && дни ? 'на ' + мТ + ' и ' + дТ : м ? 'на ' + мТ : 'на ' + дТ;
+  }
+  const дата = д => new Date(д + 'T12:00').toLocaleDateString('bg-BG', { day: 'numeric', month: 'long', year: 'numeric' }).replace(' г.', '');
+  function отговориОтЗаписите(въпрос) {
+    const q = String(въпрос || '').toLowerCase();
+    const b = getBaby(), nm = esc(b.name || 'бебето');
+    if (/(кога|първ)/.test(q) && !/(трябва|нормално|обикновено|на колко месеца)/.test(q)) {
+      const п = ПЪРВИ.find(([re]) => re.test(q));
+      if (п) {
+        const д = (load('bl_firsts', {}) || {})[п[1]];
+        if (д) return { html: '<strong>' + esc(п[1]) + ':</strong> ' + дата(д) + (възрастНа(д) ? ' — ' + възрастНа(д) + '.' : '.'), room: 'Развитие и игри' };
+        return { html: 'Още нямам дата за „' + esc(п[1]) + '“. Отбележи я в „Първите пъти 🌟“ и после ще ти казвам датата за секунда.', room: 'Развитие и игри' };
+      }
+    }
+    const тж = /колко (е )?теж(еше|ал|ала)?.*?(\d{1,2}) ?(м|мес)/.exec(q);
+    if (тж && b.birth && window.BL_DATE) {
+      const н = +тж[3], цел = BL_DATE.addMonths(new Date(b.birth + 'T12:00'), н).getTime();
+      const м = (load('bl_growth', []) || []).filter(x => x && x.d && x.w != null && x.w !== '')
+        .map(x => ({ x, р: Math.abs(new Date(x.d + 'T12:00').getTime() - цел) })).sort((a, c) => a.р - c.р)[0];
+      if (м && м.р <= 21 * 86400000) return { html: 'На ' + н + ' ' + (н === 1 ? 'месец' : 'месеца') + ' ' + nm + ' тежеше <strong>' + String(м.x.w).replace('.', ',') + ' кг</strong> (мерено на ' + дата(м.x.d) + ').', room: 'Моето бебе' };
+      return { html: 'Нямам мерене около ' + н + '-ия месец. Меренията се пишат в „Моето бебе“ → растежа.', room: 'Моето бебе' };
+    }
+    if (/колко.*месечни снимки|месечни(те)? снимки.*(колко|липсва)/.test(q) && b.birth && window.BL_DATE) {
+      const рд = new Date(b.birth + 'T12:00'); let до = 0; while (до < 24 && BL_DATE.addMonths(рд, до + 1) <= new Date()) до++;
+      const ф = load('bl_photos', {}) || {}; const има = [], няма = [];
+      for (let i = 1; i <= до; i++) (ф[i] ? има : няма).push(i);
+      return { html: 'Имаш <strong>' + има.length + '</strong> от ' + до + ' месечни снимки' + (няма.length ? '; липсват ' + няма.slice(0, 6).join(', ') + (няма.length > 6 ? '…' : '') + (няма.length === 1 ? ' месец.' : ' месеца.') : ' — всичките са там. 💜'), room: 'Моето бебе' };
+    }
+    return null;
+  }
+  window.BL_ZAPISI = { отговори: отговориОтЗаписите };
 
   window.BL_RIVER = { collect, open: openRiver, memoryFor, месецДанни, отвориМесец };
 })();

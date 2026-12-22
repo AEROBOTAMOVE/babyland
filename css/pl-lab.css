@@ -691,3 +691,6 @@ html[data-theme="dark"] .lb-tonight { background: #3a2f22; color: #f3e2c8; }
 html[data-theme="dark"] .lb-tonight small { color: #d8c4a6; }
 html[data-theme="dark"] .lb-krehka { background: #4a3a1c; color: #ffe2a8; }
 @media (prefers-reduced-motion: reduce) { .pl-lb-beads i.now.on::before, .pl-lb-beads i.on:last-child { animation: none; } }
+
+/* 22.12 (план 32 · гл.6 Подредба 6): ред „За мама“ */
+.lb-mama-h { margin-top: 16px; scroll-margin-top: 90px; }

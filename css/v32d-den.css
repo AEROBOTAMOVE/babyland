@@ -197,3 +197,10 @@ html body .v32d-mes-b { display: flex; flex-wrap: wrap; gap: 8px; }
 html body .v32d-mes-b .jr-chip, html body .v32d-mes-chip { min-height: 44px; }
 html body .v32d-mes-st:empty { display: none; }
 html body .v32d-mes-st { margin: 0; font-size: 12.5px; }
+/* 2.Н22–Н24 · реката: ▶ глас, ✏️ ръчен миг, снимката отваря Албумите (над реката) */
+html body #albOv { z-index: 310; }
+html body .v32d-rv-play, html body .v32d-rv-ed { min-width: 44px; min-height: 44px; margin-left: 6px; border: none; border-radius: 22px; background: rgba(200, 120, 170, .14); color: inherit; font-size: 16px; cursor: pointer; }
+html body .v32d-rv-edf { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+html body .v32d-rv-edf input { flex: 1 1 160px; min-height: 44px; border-radius: 12px; border: 1.5px solid rgba(160, 120, 200, .35); padding: 0 10px; font: inherit; background: transparent; color: inherit; }
+html body .v32d-rv-edf .jr-chip, html body .v32d-rv-undo .jr-chip { min-height: 44px; }
+html body .v32d-rv-undo { margin: 4px 14px; font-size: 13px; }

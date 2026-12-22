@@ -652,6 +652,10 @@
     const минали = {};
     (getSt().done || []).forEach(d => { if (d && d.tpl) минали[d.tpl] = d; });
     const box = el('div', 'lb-ready');
+    // 💜 22.12 (план 32 · гл.6 Подредба 6): 8-те опита за МАМА (id mama_*) бяха смесени с бебешките и се губеха
+    //   под „Покажи всички“. Сега стоят в свой ред „За мама“ под бебешките; „Опит за мен ›“ от „Жената в мен“
+    //   води право тук. ПЪТ НАЗАД: махни boxМ и условието за mama_ във filter-а.
+    const boxМ = el('div', 'lb-ready lb-mama');
     // 🟠 11.08 (обиколка): `от` — възрастов праг. Без рождена дата не гадаем и
     //    показваме всичко (както прави и „Опитът на седмицата“).
     const мес = месеци();
@@ -667,7 +671,7 @@
         : esc(t.why);
       b.innerHTML = '<span class="lb-e">' + t.e + '</span><div><strong>' + esc(t.q) + '</strong><small>' + под + '</small></div>';
       b.addEventListener('click', () => { if (!тръгна(startExp(t))) return; fx().buzz(10); rerender(); });
-      box.appendChild(b);
+      (/^mama_/.test(t.id) ? boxМ : box).appendChild(b);
     });
     c.appendChild(box);
     // 25.11 (одит A-30): до 33 опита един под друг (стаята 10 101 px) → първите 6 + „Покажи всички“.
@@ -678,6 +682,10 @@
       const още = el('button', 'jr-chip jr-chip-soft lb-more', 'Покажи всички ' + всичкиОпити.length + ' ›'); още.type = 'button';
       още.addEventListener('click', () => { всичкиОпити.forEach(x => { x.style.display = ''; }); още.remove(); });
       c.appendChild(още);
+    }
+    if (boxМ.children.length) {
+      const гл = el('p', 'lb-step lb-mama-h', '💜 За мама — опити за теб, не за бебето'); гл.id = 'lbZaMama';
+      c.appendChild(гл); c.appendChild(boxМ);
     }
 
     // свой опит — тук е и стоп-правилото за медицинското
