@@ -5459,6 +5459,10 @@ function findEntry(text, room, exclude) {
         // 22.12 (план 32 · надграждане 5): „Не е.“ / „Да,“ без въпроса пред него не значи нищо — слагаме заглавието отпред.
         //   Копие на картата, оригиналът в KB не се пипа. ПЪТ НАЗАД: махни реда.
         if (/^(Не е|Не|Да)[.,!]/.test(String(entry.core || '')) && entry.title) entry = Object.assign({}, entry, { core: '<b>' + entry.title + '</b> — ' + entry.core });
+        // 22.12 (план 32 · надграждане 3): номерираните стъпки „1) … 2) … 3) …“ — всяка на свой ред (само <br>, без <ol>:
+        //   нощното рязане по изречения не бива да разкъсва таг). Само при 3+ стъпки. ПЪТ НАЗАД: махни реда.
+        { const стъпки = s => ((String(s || '').match(/(^|\s)[1-9]\)\s/g) || []).length >= 3 ? String(s).replace(/\s([1-9])\)\s/g, '<br>$1) ') : s);
+          if (стъпки(entry.core) !== entry.core || стъпки(entry.tip) !== entry.tip) entry = Object.assign({}, entry, { core: стъпки(entry.core), tip: стъпки(entry.tip) }); }
 
         // 7.4.5: много дълъг core → хапка + „разкажи ми повече“ чип
         // 🔴 04.08 (обиколка): „💜“ след последната точка ставаше ЧЕТВЪРТО
@@ -5555,7 +5559,8 @@ function findEntry(text, room, exclude) {
         if (спешенFollow) {
           setTimeout(() => addMsg('bot', entry.follow), 900);
         } else if (entry.follow) {
-          chipsList.push({ label: '💬 Още за това', act: 'more', more: entry.follow });
+          // 22.12 (план 32 · надграждане 4): допълнение за лекаря → едно и също име навсякъде. ПЪТ НАЗАД: върни '💬 Още за това'.
+          chipsList.push({ label: (/(към|на|при|до) (лекар|педиатъ|гинеколог|акушер)|звън(и|ни|нете)|обади се|покажи (го |я )?на (лекар|педиатъ)|потърси (лекар|помощ|медицин)|(на|за) преглед|спешн/i.test(entry.follow) && !/насилие|0800|психолог|линия/i.test(entry.follow)) ? '🩺 Кога към лекар' : '💬 Още за това', act: 'more', more: entry.follow });
         }
         // 22.12 (план 32 · надграждане 10): свързаната карта — само такава, която пасва на възрастта на бебето
         //   (за 9-месечно не „Колко мляко пие новороденото“). ПЪТ НАЗАД: върни `entry.chips.slice(0, 1) : roomChips(currentRoom, 1)`.
@@ -6381,7 +6386,7 @@ function findEntry(text, room, exclude) {
       // 22.12 (план 32 · надграждане 6): важният факт (нов месец, нова седмица, преглед утре) печели пред случайния.
       //   ПЪТ НАЗАД: махни реда с „важен“ и върни условието само на facts.length.
       let важен = null; if (!пауза) { try { важен = window.BL_VAZHEN_FAKT ? BL_VAZHEN_FAKT(room) : null; } catch (e) { важен = null; } }
-      if (важен) setTimeout(() => addMsg('bot', важен), 900);
+      if (важен) setTimeout(() => { addMsg('bot', typeof важен === 'object' ? важен.html : важен); if (typeof важен === 'object' && важен.chips) setChips(важен.chips.concat(roomChips(room, 2))); }, 900);
       else if (facts.length) setTimeout(() => addMsg('bot', кратко(безПовтор(facts, 'факт'))), 900);
       // 🚪 вратата към съдържанието на стаята. При пауза (загуба) — нищо:
       //    на жена, спряла тихо броенето, не се предлагат теми за бебето.

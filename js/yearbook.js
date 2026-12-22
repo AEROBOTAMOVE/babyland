@@ -75,7 +75,11 @@
     //    любимата ❤️ от Албумите (bl_alb_meta през BL_ALBUMI), иначе първата в месеца; до 12 месеца, най-новите.
     //    ПЪТ НАЗАД: върни реда с .slice(-6).
     const любимиДни = new Set();
-    try { if (window.BL_ALBUMI) BL_ALBUMI.всички().forEach(x => { if (x && x.f && x.вид === 'на деня') любимиДни.add(String(x.ид).split('#')[0].slice('bl_dayphoto:'.length)); }); } catch (e) {}
+    // 32 · 2.Н13: ❤️ и надписът на мама от Албумите (bl_alb_meta) — по ключа на снимката („bl_photos:3“, „bl_dayphoto:2026-01-20“)
+    const мета = {};
+    try { if (window.BL_ALBUMI) BL_ALBUMI.всички().forEach(x => { if (!x) return; const к = String(x.ид).split('#')[0]; const над = x.надпис && x.надпис !== x.авто ? x.надпис : ''; мета[к] = { f: !!x.f, над }; if (x.f && x.вид === 'на деня') любимиДни.add(к.slice('bl_dayphoto:'.length)); }); } catch (e) {}
+    const сърце = к => (мета[к] && мета[к].f ? ' ❤️' : '');
+    const надМама = к => (мета[к] && мета[к].над ? '<span class="yb-cap-m">„' + esc(мета[к].над) + '“</span>' : '');
     const dayPhotos = (() => {
       const поМ = {};
       Object.entries(load('bl_dayphoto', {}) || {}).filter(([д, img]) => /^\d{4}-\d{2}-\d{2}$/.test(д) && img).sort().forEach(([д, img]) => {
@@ -166,16 +170,19 @@
       //    и също правило — иначе утре някой ще смени източника на снимките и
       //    ще намери дупката тъкмо тук, в книгата за печат.
       bump.forEach(([w, img]) => { html += `<figure><img src="${esc(img)}"><figcaption>коремчето, ${esc(String(w))} с.</figcaption></figure>`; });
-      monthPhotos.forEach(([m, img]) => { html += `<figure><img src="${esc(img)}"><figcaption>${m === '0' ? 'раждането 🐣' : esc(String(m)) + ' мес.'}</figcaption></figure>`; });
+      // 32 · 2.Н13: любимите ❤️ първи, под всяка снимка — надписът на мама от Албумите. ПЪТ НАЗАД: върни двата forEach без „любимиПърви“.
+      const любимиПърви = (сп, кл) => сп.map((x, i) => [x, i]).sort((a, b) => ((мета[кл(b[0])] || {}).f ? 1 : 0) - ((мета[кл(a[0])] || {}).f ? 1 : 0) || a[1] - b[1]).map(x => x[0]);
+      любимиПърви(monthPhotos, ([m]) => 'bl_photos:' + m).forEach(([m, img]) => { const к = 'bl_photos:' + m; html += `<figure${сърце(к) ? ' class="yb-fav"' : ''}><img src="${esc(img)}"><figcaption>${m === '0' ? 'раждането 🐣' : esc(String(m)) + ' мес.'}${сърце(к)}${надМама(к)}</figcaption></figure>`; });
       // 32 · 2.П8: пълна дата в data-d (годишникът на първата година реже по нея) и подпис „4 декември · 8 месеца“
-      dayPhotos.forEach(([d, img]) => { html += `<figure data-d="${esc(d)}"><img src="${esc(img)}"><figcaption>${esc(подписДен(d))}</figcaption></figure>`; });
+      любимиПърви(dayPhotos, ([d]) => 'bl_dayphoto:' + d).forEach(([d, img]) => { const к = 'bl_dayphoto:' + d; html += `<figure data-d="${esc(d)}"${сърце(к) ? ' class="yb-fav"' : ''}><img src="${esc(img)}"><figcaption>${esc(подписДен(d))}${сърце(к)}${надМама(к)}</figcaption></figure>`; });
       html += `</div></div>`;
     }
 
     // първите пъти
     if (firsts.length) {
       html += `<div class="yb-page"><h2>🌟 Първите пъти</h2><ul class="pr-list">` +
-        firsts.map(([f, d]) => `<li><strong>${esc(f)}</strong> — ${new Date(d).toLocaleDateString('bg-BG')}</li>`).join('') + `</ul></div>`;
+        // 32 · 2.Н15: „Първо зъбче — 1 октомври 2026 · на 6 месеца“ (+ снимката от „Първите пъти“, ако има — bl_firsts_img)
+        firsts.map(([f, d]) => { const к = new Date(d + 'T12:00:00'); const в = възрНа(d); const сн = (load('bl_firsts_img', {}) || {})[f]; return `<li>${сн ? `<img class="yb-first-img" src="${esc(сн)}" alt="">` : ''}<strong>${esc(f)}</strong> — ${к.getDate()} ${МЕСЕЦ_ИМЕ[к.getMonth()]} ${к.getFullYear()}${в ? ' · ' + (в === 'първият месец' ? 'в първия месец' : 'на ' + esc(в)) : ''}</li>`; }).join('') + `</ul></div>`;
     }
 
     // лексиконът

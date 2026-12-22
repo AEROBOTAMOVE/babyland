@@ -301,6 +301,8 @@
       if (x.ts != null) { if (видяни.has(x.ts)) return; видяни.add(x.ts); }
       сложи(k + ':' + (x.ts != null ? x.ts : 'i' + i), x.img, 'рисунки', '🎨', отTs(x.ts), x.note || '');
     }));
+    // 32 · 2.Н10: снимките от „Първите пъти“ (bl_firsts_img {име: снимка}) — свой албум „🌟 Първите пъти“
+    { const пп = load('bl_firsts', {}) || {}; Object.entries(load('bl_firsts_img', {}) || {}).forEach(([f, img]) => сложи('bl_firsts_img:' + f, img, 'първите пъти', '🌟', поДата(пп[f]), f)); }
     (load('bl_food_faces', []) || []).forEach((x, i) => x && сложи('bl_food_faces:' + (x.ts != null ? x.ts : 'i' + i), x.img, 'първите вкусове', '😋', отTs(x.ts), x.note || ''));
     // 🤍 Като в годишника: при „пауза на очакването“ бременността не излиза. Снимките стоят непипнати.
     if (!наПауза) {
@@ -340,7 +342,7 @@
     const мм = сн.filter(x => x.вид === 'месечни').sort((a, b) => a.мес - b.мес);
     if (мм.length) { const а = нов('s:mes', '📅 Месец по месец', 'как порасна', мм, 'серия'); а.снимки = мм; а.корица = мм.find(x => x.f) || мм[мм.length - 1]; спец.push(а); }
     [['чакането', '🤰 Чакането', 'коремчето и ехографиите'], ['на деня', '📸 Снимката на деня', ''], ['първите вкусове', '😋 Първите вкусове', 'гримасите при нова храна'],
-      ['рисунки', '🎨 Рисунките', ''], ['ти в кадъра', '💃 Ти в кадъра', 'мама също е в историята']].forEach(([вид, име, под]) => {
+      ['първите пъти', '🌟 Първите пъти', 'усмивка, зъбче, стъпка'], ['рисунки', '🎨 Рисунките', ''], ['ти в кадъра', '💃 Ти в кадъра', 'мама също е в историята']].forEach(([вид, име, под]) => {
       const x = сн.filter(с => с.вид === вид);
       if (!x.length) return;
       const а = нов('s:' + вид, име, под, x, 'спец');
@@ -642,6 +644,7 @@
   };
   function клавиши(e) {
     if (!ов || ов.hidden) return;
+    if (e.key === 'Escape' && e.__blСлойПоет) return;   // 32 · 2.Н24: BL_НАЗАД вече направи стъпката (албумиНазад)
     const л = листът();
     if (л) {
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); затвориЛиста(л); }
@@ -676,15 +679,31 @@
     document.documentElement.classList.add('alb-otvoreni');
     window.addEventListener('keydown', клавиши, true);
     // „назад“ на телефона затваря албумите, не стаята отдолу (helper.js затваря стаята при всеки popstate)
-    try { history.pushState(Object.assign({}, history.state, { blAlb: 1 }), '', location.href); } catch (e) {}
+    // 32 · 2.Н24: над друг слой (реката) Албумите стават слой на BL_НАЗАД — иначе неговият слушател (store.js,
+    //    записан по-рано) взима нашето history.back() и затваря реката отдолу. ВИДЯНО в проба: река → снимка → ✕ → реката изчезваше.
+    надСлой = !!(window.BL_НАЗАД && BL_НАЗАД.отворени().length);
+    if (надСлой) BL_НАЗАД.отвори('албуми', албумиНазад);
+    else try { history.pushState(Object.assign({}, history.state, { blAlb: 1 }), '', location.href); } catch (e) {}
     requestAnimationFrame(() => { try { ов.querySelector('.alb-x').focus({ preventScroll: true }); } catch (e) {} });
+  }
+  // 32 · 2.Н24: стъпката „назад“, когато сме слой на BL_НАЗАД — същата като в popstate отдолу
+  let надСлой = false;
+  function албумиНазад() {
+    if (!ов || ов.hidden) return;
+    const л = листът();
+    if (л) затвориЛиста(л);
+    else if (!ов.querySelector('.alb-lb').hidden) лб(-1);
+    else if (текущ) { текущ = null; рисувай(); }
+    else { затвори(true); return; }
+    setTimeout(() => { if (ов && !ов.hidden && надСлой && !BL_НАЗАД.отворени().includes('албуми')) BL_НАЗАД.отвори('албуми', албумиНазад); }, 0);
   }
   function затвори(отИсторията) {
     if (!ов || ов.hidden) return;
     ов.hidden = true;
     document.documentElement.classList.remove('alb-otvoreni');
     window.removeEventListener('keydown', клавиши, true);
-    if (!отИсторията && history.state && history.state.blAlb) { чакамНазад = true; history.back(); }
+    if (надСлой) { надСлой = false; if (!отИсторията) BL_НАЗАД.затворен('албуми'); }
+    else if (!отИсторията && history.state && history.state.blAlb) { чакамНазад = true; history.back(); }
     try { if (отКъде && отКъде.isConnected) отКъде.focus({ preventScroll: true }); } catch (e) {}
   }
   // Слушателят е преди този на helper.js (photos.js се зарежда по-рано) — затова
@@ -702,7 +721,7 @@
         try { history.pushState(Object.assign({}, history.state, { blAlb: 1 }), '', location.href); } catch (er) {}
       } else затвори(true);
     }
-  }, true);   // 32 · 2.Н24: capture — иначе BL_НАЗАД (store.js, записан по-рано) взима нашето „назад“ и затваря реката отдолу. ПЪТ НАЗАД: махни „, true“
+  });
 
   function албумиКарта() {
     const c = card('Албумите 📚 ' + sub('по месеци, по години — и на хартия'));

@@ -281,8 +281,11 @@
     }
     const aRate = aOk / A.length, bRate = bOk / B.length;
     const diff = aRate - bRate;
+    // 22.12 (Надграждане 11): средното на числата, ако са записани в поне 3 вечери от всяко рамо
+    const средно = (кл, поле) => { const в = кл.map(k => e.log[k][поле]).filter(x => typeof x === 'number'); return в.length >= 3 ? Math.round(в.reduce((a, b) => a + b, 0) / в.length) : null; };
+    const чРед = (поле, ед) => { const а = средно(A, поле), б = средно(B, поле); return а == null || б == null ? '' : '<br><span class="lb-num">' + (поле === 'min' ? 'Минути до заспиване' : 'Събуждания') + ' средно: ' + ea + ' <strong>' + а + ед + '</strong> · ' + eb + ' <strong>' + б + ед + '</strong></span>'; };
     const line = '<br><span class="lb-num">' + ea + ': по-добре в <strong>' + aOk + ' от ' + A.length + '</strong> · ' +
-                 eb + ': в <strong>' + bOk + ' от ' + B.length + '</strong></span>';
+                 eb + ': в <strong>' + bOk + ' от ' + B.length + '</strong></span>' + чРед('min', ' мин') + чРед('wake', '');
     // ⚖️ 22.12 (план 32 · гл.6 Надграждане 10): при 3 срещу 4 вечери ЕДНА вечер обръща присъдата. Ако една вечер
     //   (едно „добре“ по-малко при печелившото или едно повече при другото) сваля разликата под прага — казваме го.
     //   ПЪТ НАЗАД: махни „крехка“ и реда в verdictCard.
@@ -392,6 +395,28 @@
     // 05.08 (одит г04, №365): „Как мина?“ — по-добре от какво? Целият резултат
     // висеше на този един бит без база. Закотвяме го.
     step2.appendChild(el('p', 'lb-step', '2. Как мина спрямо обичайното за последните дни?'));
+    // 🔢 22.12 (план 32 · гл.6 Надграждане 11): „добре“ на третата вечер значи друго, отколкото на първата — числото
+    //   не се мени. При опитите за сън: по желание минути до заспиване и брой събуждания (− / +). Пазят се в
+    //   записа на вечерта (min, wake); присъдата показва средното за двете рамена. ПЪТ НАЗАД: махни „брояч“ и min/wake.
+    let мин = null, буд = null;
+    if (/сън|спи|заспив|лягане|дрямк|нощ/i.test(e.q || '')) {
+      const брояч = (етикет, стъпка, макс, кога) => {
+        const ред = el('div', 'lb-num-row');
+        ред.appendChild(el('span', 'lb-num-l', етикет));
+        const м = el('button', 'jr-chip jr-chip-soft', '−'); м.type = 'button'; м.setAttribute('aria-label', етикет + ' по-малко');
+        const ст = el('b', 'lb-num-v', '—');
+        const п = el('button', 'jr-chip jr-chip-soft', '+'); п.type = 'button'; п.setAttribute('aria-label', етикет + ' повече');
+        let в = null;
+        const покажи = () => { ст.textContent = в == null ? '—' : String(в); кога(в); };
+        м.addEventListener('click', () => { в = в == null ? 0 : Math.max(0, в - стъпка); покажи(); });
+        п.addEventListener('click', () => { в = в == null ? стъпка : Math.min(макс, в + стъпка); покажи(); });
+        ред.appendChild(м); ред.appendChild(ст); ред.appendChild(п);
+        return ред;
+      };
+      step2.appendChild(el('p', 'lb-kind', 'По желание — с число е по-точно:'));
+      step2.appendChild(брояч('минути до заспиване', 5, 180, в => { мин = в; }));
+      step2.appendChild(брояч('събуждания нощес', 1, 20, в => { буд = в; }));
+    }
     const rate = el('div', 'jr-chips');
     [['1', '😴 По-добре'], ['0', '😩 Не толкова']].forEach(([v, label]) => {
       const b = el('button', 'jr-chip lb-rate', label); b.type = 'button';
@@ -409,6 +434,8 @@
         if (!цел) { rerender(); return; }          // опитът вече го няма
         if (!цел.log || typeof цел.log !== 'object') цел.log = {};
         цел.log[today()] = { arm: chosen, ok: +v };
+        if (мин != null) цел.log[today()].min = мин;
+        if (буд != null) цел.log[today()].wake = буд;
         e.log = цел.log;                           // и картата вижда същото
         save(K, пресен); fx().buzz(12); fx().cheer && fx().cheer();
         rerender();

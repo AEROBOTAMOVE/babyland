@@ -924,3 +924,29 @@ html[data-theme="dark"] #roArticles .art-path-go { background: #3a2f4a; box-shad
 html[data-theme="dark"] #artBody .art-path-next { background: #3b2a48; box-shadow: inset 0 0 0 1.5px #5f4070; color: #f6e9f2; }
 html[data-theme="dark"] #artBody .art-path-next small { color: #f0b5cf; }
 html[data-theme="dark"] #roArticles .art-path-fin, html[data-theme="dark"] #artBody .art-path-end { color: #9fe3b6; }
+
+/* 22.12 (план 32 · гл.4 Подредба 5): месец по месец — стрелки преди/после в края на статията */
+#artBody .art-mesec { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 18px 0 8px; }
+#artBody .art-mesec-b { display: flex; flex-direction: column; gap: 2px; min-height: 56px; padding: 10px 12px; border: 0; border-radius: 14px; background: #f3eefb; color: #3d3466; font: inherit; font-weight: 800; font-size: 14px; line-height: 1.25; text-align: left; cursor: pointer; }
+#artBody .art-mesec-n { text-align: right; align-items: flex-end; }
+#artBody .art-mesec-b small { font-weight: 700; font-size: 12px; color: #6d6490; }
+html[data-theme="dark"] #artBody .art-mesec-b { background: #2c2840; color: #e7e1ff; }
+html[data-theme="dark"] #artBody .art-mesec-b small { color: #bdb3e6; }
+
+/* 22.12 (план 32 · гл.4 Ново 9): „Обичайно / Към лекар“ — зелената и червената колона, филц */
+#artBody .art-norma .art-tr > span:first-child { background: rgba(214, 240, 222, .55); }
+#artBody .art-norma .art-tr > span:last-child { background: rgba(253, 222, 222, .55); }
+#artBody .art-norma .art-th > span:first-child { background: #cdebd6; color: #1f5c3a; }
+#artBody .art-norma .art-th > span:last-child { background: #f9cfcf; color: #8a1f2b; }
+#artBody .art-norma .art-tr > span:empty { background: transparent; }
+html[data-theme="dark"] #artBody .art-norma .art-tr > span:first-child { background: rgba(60, 110, 80, .28); }
+html[data-theme="dark"] #artBody .art-norma .art-tr > span:last-child { background: rgba(130, 50, 60, .28); }
+html[data-theme="dark"] #artBody .art-norma .art-th > span:first-child { background: #2f5a42; color: #d4f5df; }
+html[data-theme="dark"] #artBody .art-norma .art-th > span:last-child { background: #6a2a35; color: #ffdede; }
+
+/* 22.12 (план 32 · гл.4 Поправка 5): сгъваемото „Откъде е това“ */
+#artBody details.art-src { margin: 20px 0 8px; padding: 10px 14px; border-radius: 14px; background: #f6f1fb; font-size: .9em; }
+#artBody details.art-src > summary { cursor: pointer; font-weight: 800; color: #5b4a86; min-height: 32px; display: flex; align-items: center; }
+#artBody details.art-src ul { margin: 8px 0 2px; }
+html[data-theme="dark"] #artBody details.art-src { background: #2a2540; }
+html[data-theme="dark"] #artBody details.art-src > summary { color: #d9ccff; }

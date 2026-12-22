@@ -204,3 +204,25 @@ html body .v32d-rv-edf { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6
 html body .v32d-rv-edf input { flex: 1 1 160px; min-height: 44px; border-radius: 12px; border: 1.5px solid rgba(160, 120, 200, .35); padding: 0 10px; font: inherit; background: transparent; color: inherit; }
 html body .v32d-rv-edf .jr-chip, html body .v32d-rv-undo .jr-chip { min-height: 44px; }
 html body .v32d-rv-undo { margin: 4px 14px; font-size: 13px; }
+/* 2.Н13 / 2.Н15 · годишникът: надписът на мама и снимката на първия път */
+html body .yb-photogrid .yb-cap-m { display: block; font-style: italic; font-size: .92em; margin-top: 2px; }
+html body .yb-first-img { width: 44px; height: 44px; object-fit: cover; border-radius: 10px; vertical-align: middle; margin-right: 8px; }
+/* 2.Н10–Н12 · Първите пъти: снимка, ред, глас, карта, свой първи път */
+html body .v32d-pp { flex: none; width: 100%; display: grid; gap: 6px; margin-top: 6px; }   /* плочката е колона: без wrap, иначе става втора колона */
+html body .v32d-pp-img { width: 64px; height: 64px; object-fit: cover; border-radius: 12px; }
+html body .v32d-pp-img[hidden], html body .v32d-pp-bel[hidden], html body .v32d-pp-ed[hidden] { display: none; }
+html body .v32d-pp-bel { margin: 0; font-style: italic; font-size: 13px; }
+html body .v32d-pp-b, html body .v32d-pp-ed, html body .v32d-pp-svoi { display: flex; flex-wrap: wrap; gap: 6px; }
+html body .v32d-pp-b .jr-chip, html body .v32d-pp-ed .jr-chip, html body .v32d-pp-svoi .jr-chip, html body .v32d-pp-und { min-height: 44px; }
+html body .v32d-pp-ed input, html body .v32d-pp-svoi input { flex: 1 1 160px; min-height: 44px; border-radius: 12px; border: 1.5px solid rgba(160, 120, 200, .35); padding: 0 10px; font: inherit; background: transparent; color: inherit; }
+html body .v32d-pp-st { margin: 0; font-size: 12.5px; }
+html body .v32d-pp-st:empty { display: none; }
+html body .v32d-pp-svoi { margin-top: 10px; }
+html body .v32d-pp-svoi .v32d-pp-st { flex: 1 0 100%; }
+html body .v32d-pp { align-items: center; justify-items: center; }
+html body .v32d-pp-b { justify-content: center; gap: 4px; }
+html body .v32d-pp-b .v32d-pp-i { min-width: 44px; width: auto; height: 44px; padding: 0 8px; border-radius: 22px; font-size: 17px; line-height: 1; }
+html body .v32d-pp-b .v32d-pp-i[hidden] { display: none; }
+html body .v32d-pp-st, html body .v32d-pp-bel { font-size: 11.5px; text-align: center; }
+html body .v32d-pp-ed { justify-content: center; }
+html body .v32d-pp-ed input { flex: 1 1 100%; min-width: 0; }

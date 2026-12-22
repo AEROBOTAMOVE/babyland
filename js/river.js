@@ -665,7 +665,7 @@
       б.disabled = false;
     });
     const кн = div.querySelector('.v32d-mes-kn');
-    if (кн) кн.addEventListener('click', () => { try { BL_YEARBOOK.build(); } catch (e) {} });
+    if (кн) кн.addEventListener('click', () => { try { if (window.BL_EXPR) BL_EXPR.printOverlay('', BL_YEARBOOK.build(), { cls: 'yb-book' }); } catch (e) {} });   // build() само връща листа
     return div;
   }
   function отвориМесец(ym) {

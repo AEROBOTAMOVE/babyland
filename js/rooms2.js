@@ -1926,7 +1926,128 @@
     const бележкаД = el('p', 'jr-hint', ''); бележкаД.hidden = true;
     бележкаД.setAttribute('aria-live', 'polite');
     if (рожден) fBox.setAttribute('data-birth', getBaby().birth);
-    firsts.forEach(f => {
+    // ── 32 · 2.Н10 снимка + ред + свой „първи път“ · 2.Н11 първата дума с гласа · 2.Н12 картичка ──
+    //    Ключове: bl_firsts_img {име: снимка} (медия), bl_firsts_note {име: ред ≤80}, bl_firsts_custom [име];
+    //    гласът е в bl_baby_sounds {a, label:'първа дума', първаДума:true, ts}. ПЪТ НАЗАД: махни блока до „/2.Н10“,
+    //    реда „пръвДоп(row, f)“ и върни „firsts.forEach(f => {“.
+    const възрТогава = д => {
+      const b = getBaby().birth; if (!b || !д) return '';
+      const р = new Date(b + 'T12:00:00'), к = new Date(д + 'T12:00:00'); if (isNaN(р) || isNaN(к) || к < р) return '';
+      let м = (к.getFullYear() - р.getFullYear()) * 12 + к.getMonth() - р.getMonth(); if (к.getDate() < р.getDate()) м--;
+      if (м < 1) return 'в първия месец';
+      if (м < 12) return 'на ' + м + (м === 1 ? ' месец' : ' месеца');
+      const г = Math.floor(м / 12); return 'на ' + г + (г === 1 ? ' година' : ' години') + (м % 12 ? ' и ' + (м % 12) + ' м.' : '');
+    };
+    const отмени = (ст, текст, назад) => {
+      ст.innerHTML = esc(текст) + ' <button type="button" class="jr-chip v32d-pp-und">↺ Отмени</button>';
+      const т = setTimeout(() => { ст.textContent = ''; }, 10000);
+      ст.querySelector('button').addEventListener('click', () => { clearTimeout(т); назад(); ст.textContent = ''; });
+    };
+    function пръвДоп(row, f) {
+      const доп = el('div', 'v32d-pp');
+      const мини = el('img', 'v32d-pp-img'); мини.alt = ''; мини.hidden = true;
+      const бел = el('p', 'v32d-pp-bel'); бел.hidden = true;
+      const бут = el('div', 'v32d-pp-b');
+      // плочките са две в ред → само иконки по 44 px; думите са в aria-label и title
+      const иконка = (е, надпис) => { const b = el('button', 'jr-chip v32d-pp-i', е); b.type = 'button'; b.setAttribute('aria-label', надпис); b.title = надпис; return b; };
+      const име0 = f.replace(/^\S+\s/, '');
+      const снБ = иконка('📸', 'Снимка за ' + име0);
+      const редБ = иконка('✍️', 'Ред за ' + име0);
+      const картБ = иконка('🖼️', 'Карта за ' + име0);
+      const думаЛи = /Първа дума/.test(f);
+      const гласБ = думаЛи ? иконка('🎙️', 'Запиши първата дума') : null;
+      const наново = думаЛи ? иконка('🔁', 'Запиши думата наново') : null; if (наново) наново.hidden = true;
+      const ред = el('div', 'v32d-pp-ed'); ред.hidden = true;
+      ред.innerHTML = '<input type="text" maxlength="80" placeholder="напр. „на дивана, при баба“"><button type="button" class="jr-chip">✔</button>';
+      ред.querySelector('input').setAttribute('aria-label', 'Ред за ' + f);
+      const ст = el('p', 'v32d-pp-st'); ст.setAttribute('role', 'status');
+      const file = document.createElement('input'); file.type = 'file'; file.accept = 'image/*'; file.hidden = true;
+      [снБ, редБ, гласБ, наново, картБ].forEach(b => b && бут.appendChild(b));
+      [мини, бел, бут, ред, ст, file].forEach(x => доп.appendChild(x));
+      const гласЗ = () => (load('bl_baby_sounds', []) || []).find(x => x && x.първаДума && x.a);
+      function обнови() {
+        const сн = (load('bl_firsts_img', {}) || {})[f], б = (load('bl_firsts_note', {}) || {})[f] || '', д = (load('bl_firsts', {}) || {})[f];
+        мини.hidden = !сн; if (сн) мини.src = сн;
+        снБ.setAttribute('aria-label', (сн ? 'Смени снимката: ' : 'Снимка за ') + име0); снБ.title = снБ.getAttribute('aria-label');
+        редБ.setAttribute('aria-label', (б ? 'Поправи реда: ' : 'Ред за ') + име0); редБ.title = редБ.getAttribute('aria-label');
+        бел.textContent = б ? '„' + б + '“' : ''; бел.hidden = !б;
+        картБ.hidden = !(д && сн);
+        if (гласБ) { const з = гласЗ(); гласБ.textContent = з ? '▶' : '🎙️'; гласБ.setAttribute('aria-label', з ? 'Пусни гласа на първата дума' : 'Запиши първата дума'); гласБ.title = гласБ.getAttribute('aria-label'); наново.hidden = !з; }
+      }
+      снБ.addEventListener('click', () => file.click());
+      file.addEventListener('change', () => {
+        const ф = file.files && file.files[0]; file.value = ''; if (!ф || !window.BL_EXPR) return;
+        BL_EXPR.shrinkImage(ф, 720, url => {
+          if (!url) { ст.textContent = 'Тази снимка не се отвори. Пробвай друга.'; return; }
+          const всички = load('bl_firsts_img', {}) || {}; const старо = всички[f];
+          всички[f] = url; if (!save('bl_firsts_img', всички)) return;
+          обнови();
+          отмени(ст, '✔ Снимката е тук и в Албумите.', () => { const с2 = load('bl_firsts_img', {}) || {}; if (старо) с2[f] = старо; else delete с2[f]; save('bl_firsts_img', с2); обнови(); });
+        });
+      });
+      редБ.addEventListener('click', () => { ред.hidden = !ред.hidden; if (!ред.hidden) { const в = ред.querySelector('input'); в.value = (load('bl_firsts_note', {}) || {})[f] || ''; в.focus(); } });
+      const пазиРед = () => {
+        const в = ред.querySelector('input'); const т = в.value.trim().slice(0, 80);
+        const всички = load('bl_firsts_note', {}) || {}; const старо = всички[f];
+        if (т) всички[f] = т; else delete всички[f];
+        if (!save('bl_firsts_note', всички)) return;
+        ред.hidden = true; обнови();
+        отмени(ст, т ? '✔ Записах реда.' : 'Махнах реда.', () => { const с2 = load('bl_firsts_note', {}) || {}; if (старо) с2[f] = старо; else delete с2[f]; save('bl_firsts_note', с2); обнови(); });
+      };
+      ред.querySelector('button').addEventListener('click', пазиРед);
+      ред.querySelector('input').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); пазиРед(); } });
+      картБ.addEventListener('click', async () => {
+        const сн = (load('bl_firsts_img', {}) || {})[f], д = (load('bl_firsts', {}) || {})[f]; if (!сн || !window.BL_FIZ) return;
+        картБ.disabled = true; ст.textContent = 'Правя картата… ⏳';
+        try {
+          const nm = getBaby().name || '';
+          const blob = await BL_FIZ.картичка(сн, { заглавие: f.replace(/^\S+\s/, ''), подзаглавие: [nm, възрТогава(д)].filter(Boolean).join(' · '), дата: д });
+          const р = await BL_FIZ.запази(blob, f.replace(/^\S+\s/, '') + (nm ? ' ' + nm : ''));
+          ст.textContent = р === 'abort' ? '' : '✔ Картата е готова.';
+        } catch (e) { ст.textContent = 'Не се получи. Опитай пак.'; }
+        картБ.disabled = false;
+      });
+      // 2.Н11: гласът на първата дума — истински запис до 30 s, в „Гласови бележки“ (bl_baby_sounds) с етикет „първа дума“
+      let зап = null, звук = null;
+      async function запиши() {
+        if (зап) { зап.stop(); return; }
+        if (!navigator.mediaDevices || !window.MediaRecorder) { ст.textContent = 'Този телефон не дава запис оттук.'; return; }
+        let поток; try { поток = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { ст.textContent = 'Нямам достъп до микрофона — разреши го в настройките на браузъра.'; return; }
+        const части = [], от = Date.now(); зап = new MediaRecorder(поток);
+        зап.ondataavailable = e => { if (e.data && e.data.size) части.push(e.data); };
+        const тик = setInterval(() => { const s = Math.round((Date.now() - от) / 1000); const бт = гласЗ() && наново ? наново : гласБ; бт.textContent = '⏹ 0:' + String(s).padStart(2, '0'); бт.setAttribute('aria-label', 'Спри записа'); if (s >= 30 && зап) зап.stop(); }, 250);
+        зап.onstop = () => {
+          clearInterval(тик); поток.getTracks().forEach(t => t.stop()); зап = null;
+          if (Date.now() - от < 1000 || !части.length) { обнови(); ст.textContent = 'Прекалено кратко — пробвай пак.'; return; }
+          const рд = new FileReader();
+          рд.onload = () => {
+            const зв = load('bl_baby_sounds', []) || []; const стар = зв.find(x => x && x.първаДума);
+            const нови = зв.filter(x => !(x && x.първаДума)); нови.push({ a: рд.result, label: 'първа дума', първаДума: true, ts: Date.now() });
+            if (!save('bl_baby_sounds', нови)) { обнови(); return; }
+            обнови();
+            отмени(ст, '✔ Гласът на първата дума е записан.', () => { const з2 = (load('bl_baby_sounds', []) || []).filter(x => !(x && x.първаДума)); if (стар) з2.push(стар); save('bl_baby_sounds', з2); обнови(); });
+          };
+          рд.readAsDataURL(new Blob(части, { type: части[0].type || 'audio/webm' }));
+        };
+        зап.start(250);
+      }
+      if (гласБ) {
+        гласБ.addEventListener('click', () => {
+          const з = гласЗ();
+          if (!з || зап) { запиши(); return; }
+          if (звук) { звук.pause(); звук = null; обнови(); return; }
+          try { звук = new Audio(з.a); гласБ.textContent = '⏸'; гласБ.setAttribute('aria-label', 'Спри гласа'); звук.onended = () => { звук = null; обнови(); }; const п = звук.play(); if (п && п.catch) п.catch(() => { звук = null; обнови(); }); } catch (e) { звук = null; }
+        });
+        наново.addEventListener('click', запиши);
+      }
+      обнови();
+      row.appendChild(доп);
+    }
+    // свой „първи път“ — ред с име по избор (до 40 знака)
+    const свои = el('div', 'v32d-pp-svoi');
+    свои.innerHTML = '<input type="text" maxlength="40" placeholder="Свой първи път: напр. първо плуване" aria-label="Свой първи път"><button type="button" class="jr-chip">+ Добави</button><p class="v32d-pp-st" role="status"></p>';
+    // /2.Н10
+    const строиРед = f => {
       const row = el('div', 'dv-firstrow');
       const lbl = el('span', 'dv-firstlbl', f);
       const di = el('input', 'jr-word'); di.type = 'date'; di.max = today(); di.value = fdata[f] || '';
@@ -1969,9 +2090,27 @@
       });
       lbl.appendChild(нашДен);   // 20.12 (G3.1): датата по нашенски — под името на мига
       row.appendChild(lbl); row.appendChild(di);
+      пръвДоп(row, f);   // 32 · 2.Н10–Н12
       fBox.appendChild(row);
-    });
+    };
+    firsts.concat((load('bl_firsts_custom', []) || []).filter(x => typeof x === 'string' && x && firsts.indexOf(x) < 0)).forEach(строиРед);
     c3.appendChild(fBox);
+    c3.appendChild(свои);
+    {
+      const вх = свои.querySelector('input'), ст = свои.querySelector('.v32d-pp-st');
+      const добави = () => {
+        let т = вх.value.trim().slice(0, 40); if (!т) { вх.focus(); return; }
+        if (!/^\p{Extended_Pictographic}/u.test(т)) т = '🌟 ' + т.charAt(0).toUpperCase() + т.slice(1);
+        const сп = load('bl_firsts_custom', []) || [];
+        if (сп.indexOf(т) >= 0 || firsts.indexOf(т) >= 0) { ст.textContent = 'Този вече е в списъка.'; return; }
+        сп.push(т); if (!save('bl_firsts_custom', сп)) return;
+        вх.value = ''; строиРед(т);
+        const нов = fBox.lastElementChild;
+        отмени(ст, '✔ Добавих „' + т + '“ — сложи датата.', () => { save('bl_firsts_custom', (load('bl_firsts_custom', []) || []).filter(x => x !== т)); const д = load('bl_firsts', {}) || {}; if (д[т]) { delete д[т]; save('bl_firsts', д); } if (нов && нов.parentNode) нов.remove(); });
+      };
+      свои.querySelector('button').addEventListener('click', добави);
+      вх.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); добави(); } });
+    }
     c3.appendChild(бележкаД);
     root.appendChild(c3);
   }

@@ -694,3 +694,8 @@ html[data-theme="dark"] .lb-krehka { background: #4a3a1c; color: #ffe2a8; }
 
 /* 22.12 (план 32 · гл.6 Подредба 6): ред „За мама“ */
 .lb-mama-h { margin-top: 16px; scroll-margin-top: 90px; }
+
+/* 22.12 (план 32 · гл.6 Надграждане 11): броячите за минути и събуждания */
+.lb-num-row { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+.lb-num-l { flex: 1; font-weight: 700; font-size: 14px; }
+.lb-num-v { min-width: 34px; text-align: center; font-size: 17px; font-variant-numeric: tabular-nums; }

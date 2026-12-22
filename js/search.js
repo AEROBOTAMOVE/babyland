@@ -103,7 +103,20 @@
       к.scrollIntoView({ behavior: 'auto', block: 'start' }); return true;
     };
     const опит = () => {
-      if (скочи()) { setTimeout(() => { скочи(); if (намерена) { намерена.classList.add('pb-flash'); setTimeout(() => намерена.classList.remove('pb-flash'), 1700); } }, 450); return; }
+      if (скочи()) {
+        // 23.12 (план 32): картите над целта се дорисуват (content-visibility) и бутат изгледа → целта бягаше нагоре.
+        //   Догонваме я 4 пъти до 1,6 s; щом мама сама пипне/скролне — спираме. ПЪТ НАЗАД: върни единичния setTimeout(…, 450).
+        const ск = document.getElementById('roRoom'); let пипна = false;
+        const спри = () => { пипна = true; };
+        if (ск) { ск.addEventListener('touchstart', спри, { once: true, passive: true }); ск.addEventListener('wheel', спри, { once: true, passive: true }); }
+        [250, 600, 1100, 1600].forEach(ms => setTimeout(() => {
+          if (пипна || !намерена) return;
+          const t = намерена.getBoundingClientRect().top;
+          if (t < 0 || t > 160) намерена.scrollIntoView({ behavior: 'auto', block: 'start' });
+        }, ms));
+        setTimeout(() => { if (намерена) { намерена.classList.add('pb-flash'); setTimeout(() => намерена.classList.remove('pb-flash'), 1700); } }, 450);
+        return;
+      }
       if (++опити < 12) return setTimeout(опит, 200);
       if (window.BL_FX && BL_FX.cheer) BL_FX.cheer('Картата е в тази стая — превърти надолу 👇');
     };

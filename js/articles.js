@@ -316,6 +316,24 @@ window.BL_ARTICLES_DATA = [
     if (!сл) return `<p class="art-path-end">Последната статия от пътеката „${п.име}“.</p>`;
     return `<button class="art-path-next" type="button" data-rel="${сл.id}"><small>Пътека „${п.име}“ · ${и + 2} от ${статии.length}</small>Следваща: ${сл.title} →</button>`;
   }
+  // 📅 22.12 (план 32 · гл.4 Подредба 5): МЕСЕЦ ПО МЕСЕЦ — стрелки. Месечната поредица (от първия месец до петата
+  //   година) нямаше „следващ месец“: мама се връща на рафта и търси. Веригата е подбрана на ръка по полето a
+  //   (възрастта от заглавието) — без широките „Развитие X–Y месеца“ и без двойниците за втория месец.
+  //   ПЪТ НАЗАД: върни '' от месецНав.
+  const МЕСЕЦИ = ['4acc2a71', '45b7f5ea', '612a46b8', '8e778398', '8781ae59', 'c3081b20', '04b3a46a', 'f0ebcecc', '2ac5a688', 'd8b5f042',
+    'e341ada6', 'fcaefeda', 'dae2a6e9', '2b467c9d', 'fe36bde7', '53d8da3e', '0b5755f3', '737ddf66', '9a19ed4b'].map(x => 'lib-' + x);
+  function месецНав(id) {
+    const и = МЕСЕЦИ.indexOf(id); if (и < 0) return '';
+    const пр = и > 0 && data.find(a => a.id === МЕСЕЦИ[и - 1]);
+    const сл = и < МЕСЕЦИ.length - 1 && data.find(a => a.id === МЕСЕЦИ[и + 1]);
+    if (!пр && !сл) return '';
+    const есц = t => String(t).replace(/[&<>"']/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[x]));
+    const кр = t => есц(String(t).split(':')[0]);
+    return '<nav class="art-mesec" aria-label="Месец по месец">' +
+      (пр ? '<button class="art-mesec-b art-mesec-p" type="button" data-rel="' + пр.id + '"><small>‹ преди</small>' + кр(пр.title) + '</button>' : '<span></span>') +
+      (сл ? '<button class="art-mesec-b art-mesec-n" type="button" data-rel="' + сл.id + '"><small>после ›</small>' + кр(сл.title) + '</button>' : '<span></span>') +
+      '</nav>';
+  }
   // 🗂️ 22.12 (план 32 · гл.4 Подредба 2): ВТОРИ РАФТ. „Ясла“ показваше 9 статии, а заглавия с „ясла“ има 36 в 12 рафта.
   //   Статията може да стои и на втори рафт — и в друга стая. Списъкът е подбран на ръка по заглавията (без
   //   „Токсоплазмоза… котешката тоалетна“ и подобни фалшиви съвпадения). ПЪТ НАЗАД: ВТОРИ = {} .
@@ -378,7 +396,10 @@ window.BL_ARTICLES_DATA = [
     const затвориТаблица = () => {
       if (!таблица) return;
       const [глава, ...редове] = таблица;
-      html += '<div class="art-table" role="table">' +
+      // 22.12 (план 32 · гл.4 Ново 9): таблицата „Обичайно е, ако… | Към лекар, ако…“ → зелена и червена колона (art-norma).
+      //   ПЪТ НАЗАД: махни „норма“ и върни реда без него.
+      const норма = /^Обичайно/.test(глава[0] || '') && /лекар/i.test(глава[1] || '');
+      html += '<div class="art-table' + (норма ? ' art-norma' : '') + '" role="table">' +
         '<div class="art-tr art-th" role="row">' + глава.map(к => `<span role="columnheader">${inline(к)}</span>`).join('') + '</div>' +
         редове.map(р => '<div class="art-tr" role="row">' + р.map(к => `<span role="cell">${inline(к)}</span>`).join('') + '</div>').join('') +
         '</div>';
@@ -422,6 +443,10 @@ window.BL_ARTICLES_DATA = [
       else { if (inList) { html += '</ul>'; inList = false; } html += `<p>${inline(l)}</p>`; }
     });
     затвори();
+    // 22.12 (план 32 · гл.4 Поправка 5): „### Откъде е“ + списък в края → сгъваемо „Откъде е това“ (не краде място
+    //   от текста, но е на един допир). Само там, където авторът е написал източниците — нищо не се приписва.
+    //   ПЪТ НАЗАД: махни този ред.
+    html = html.replace(/<h6 class="art-h3">Откъде е(?: това)?:?<\/h6>\s*(<ul[^>]*>[\s\S]*?<\/ul>)/, '<details class="art-src"><summary>📎 Откъде е това</summary>$1</details>');
     return html;
   }
 
@@ -652,7 +677,7 @@ window.BL_ARTICLES_DATA = [
       `<div class="art-tagrow">${a.tags.map(t => `<span class="art-tag">#${t}</span>`).join('')}<span class="art-read">⏱️ ${mins} мин четене</span>${възрастНа(a) ? '<span class="art-age">' + етикетВъзраст(възрастНа(a)) + '</span>' : ''}</div>` +
       накратко(a) +
       съдържание(a.body || '', words) +
-      fmt(a.body) + спешноHtml + токсHtml + следващаВПътеката(a.id) + relHtml +
+      fmt(a.body) + спешноHtml + токсHtml + следващаВПътеката(a.id) + месецНав(a.id) + relHtml +
       `<button class="art-ask" type="button" data-room="${a.room}">💬 Питай помощничката за това</button>`;
     $('artBody').querySelectorAll('[data-rel]').forEach(b => b.addEventListener('click', () => openArticle(b.dataset.rel)));
     монтирайЧеклист(a.id);
