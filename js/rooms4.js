@@ -189,6 +189,36 @@
     // проход 3 T25: изравнено с решението в базата (kb mb-kolko-mliako / zh-milk-qty),
     // които НАРОЧНО вече не дават число — рамката е на кутията и при педиатъра.
     c.appendChild(el('p', 'jr-privacy', 'При хранене само с шише количеството зависи от теглото. Точното пише на кутията и го казва педиатърът.'));
+    // 🍼 32 · 5.Н7: „Приготвих шише“ → „годно до 05:10“; след 2 ч → „изхвърли остатъка“ (СЗО 2007). bl_bottle_prep = { t }.
+    //    ПЪТ НАЗАД: махни блока до „// /5.Н7“.
+    const шш = el('div', 'jr-quick v32d-shishe');
+    const шшТ = el('p', 'jr-privacy v32d-shishe-t', ''); шшТ.setAttribute('aria-live', 'polite');
+    const шшБ = el('button', 'jr-chip', '🍼 Приготвих шише'); шшБ.type = 'button'; шшБ.style.minHeight = '44px';
+    const шшО = el('button', 'jr-chip', '↺ Отмени'); шшО.type = 'button'; шшО.style.minHeight = '44px'; шшО.hidden = true;
+    const шшЧ = t => String(new Date(t).getHours()).padStart(2, '0') + ':' + String(new Date(t).getMinutes()).padStart(2, '0');
+    let шшПреди = null, шшОТ = 0;
+    function шшРисувай() {
+      const п = load('bl_bottle_prep', null);
+      if (!п || typeof п.t !== 'number') { шшТ.textContent = ''; return; }
+      const до = п.t + 2 * 3600000, ост = до - Date.now();
+      if (ост > 0) шшТ.textContent = 'Шишето е годно до ' + шшЧ(до) + ' (още ' + Math.ceil(ост / 60000) + ' мин). Неизпитото след това се изхвърля.';
+      else if (-ост < 6 * 3600000) шшТ.textContent = '⚠️ Минаха 2 часа от ' + шшЧ(п.t) + ' — изхвърли остатъка от шишето.';
+      else шшТ.textContent = '';
+    }
+    шшБ.addEventListener('click', () => {
+      шшПреди = load('bl_bottle_prep', null);
+      if (!save('bl_bottle_prep', { t: Date.now() })) return;
+      шшРисувай(); fx().buzz(6);
+      шшО.hidden = false; clearTimeout(шшОТ); шшОТ = setTimeout(() => { шшО.hidden = true; }, 10000);
+    });
+    шшО.addEventListener('click', () => {
+      if (шшПреди) save('bl_bottle_prep', шшПреди); else { try { localStorage.removeItem('bl_bottle_prep'); } catch (e) {} }
+      шшО.hidden = true; шшРисувай();
+    });
+    шш.appendChild(шшБ); шш.appendChild(шшО); c.appendChild(шш); c.appendChild(шшТ); шшРисувай();
+    const шшИнт = setInterval(() => { if (!c.isConnected) { clearInterval(шшИнт); return; } шшРисувай(); }, 60000);
+    // /5.Н7
+    if (window.BL_NACHIN) BL_NACHIN.сгъни(c, ['shishe', 'smeseno'], 'Изпито днес');   // 32 · 5.Н5
     return c;
   }
 

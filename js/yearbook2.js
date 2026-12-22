@@ -182,14 +182,8 @@
       }
     }
 
-    // 12.8.5: истинският файл — системният прозорец умее „Запази като PDF“
-    const pdf = el('button', 'jr-chip yb2-pdf', '⬇️ Запази като PDF');
-    pdf.type = 'button';
-    pdf.addEventListener('click', () => {
-      if (window.BL_EXPR) BL_EXPR.printOverlay('', BL_YEARBOOK.build(), { cls: 'yb-book' });
-      if (window.BL_FX) BL_FX.cheer('В прозореца за печат избери „Запази като PDF“ — и книгата е файл. 📄');
-    });
-    кутия.appendChild(pdf);
+    // 32 · 2 Съкращаване 2: „⬇️ Запази като PDF“ отваряше същия лист като „📔 Направи книгата“ — махнат; редът
+    //    „📄 Запази като PDF“ стои в лентата на самия лист (expr.js printOverlay при cls yb-book). ПЪТ НАЗАД: yearbook2_predi_pdf.js.
     карта.appendChild(кутия);
   }
   const базаДневник = window.ROOM_FEATURES && window.ROOM_FEATURES['Дневник на мама'];

@@ -143,6 +143,9 @@
     const box = el('div', 'cs-box');
     c.appendChild(nav); c.appendChild(box);
     const seedY = d => { let h = 0; const s = 'zvezda' + d; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 997; return 20 + (h % 120); };
+    // 32 · 2 Анимация 6: щом днешната звезда се появи след „Как си днес“ (картата се пречертава през свежо()), тя пада отгоре
+    //    и линията до вчерашната се дорисува (stroke-dashoffset, 700 ms). При първото рисуване — нищо. ПЪТ НАЗАД: махни „видяни“/„нова“.
+    let видяни = null;
     function draw() {
       const now = BL_DATE.addMonths(new Date(), -off);
       const y = now.getFullYear(), m = now.getMonth();
@@ -161,12 +164,15 @@
       // фонови звездички
       for (let i = 0; i < 26; i++) svg += `<circle cx="${(i * 137) % 320}" cy="${(i * 61) % 170}" r="0.8" class="cs-dust"/>`;
       const P = pts.map(p => ({ x: 14 + (p.d - 1) / (days - 1) * 292, y: seedY(p.key), ...p }));
-      for (let i = 1; i < P.length; i++) svg += `<line x1="${P[i - 1].x}" y1="${P[i - 1].y}" x2="${P[i].x}" y2="${P[i].y}" class="cs-line"/>`;
+      const днесК = (д => д.getFullYear() + '-' + String(д.getMonth() + 1).padStart(2, '0') + '-' + String(д.getDate()).padStart(2, '0'))(new Date());
+      const нова = off === 0 && видяни && !видяни.has(днесК) && pts.some(p => p.key === днесК) ? днесК : null;
+      if (off === 0) видяни = new Set(pts.map(p => p.key));
+      for (let i = 1; i < P.length; i++) svg += `<line x1="${P[i - 1].x}" y1="${P[i - 1].y}" x2="${P[i].x}" y2="${P[i].y}" class="cs-line${P[i].key === нова ? ' v32d-cs-nl' : ''}"${P[i].key === нова ? ' pathLength="1"' : ''}/>`;
       P.forEach((p, i) => {
         const r = 2.2 + p.e / 100 * 2.6;
         // 🟠 25.08: без пазач звездата излизаше с fill="undefined" (тоест черна)
         //    и подсказка „24: undefined“. Цветът пада към средния тон.
-        svg += `<circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${MOODCOL[p.m] || MOODCOL[2]}" class="cs-star" style="animation-delay:${(i % 7) * 0.4}s"><title>${p.d}: ${лице(p)}</title></circle>`;
+        svg += `<circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${MOODCOL[p.m] || MOODCOL[2]}" class="cs-star${p.key === нова ? ' v32d-cs-nova' : ''}" style="animation-delay:${p.key === нова ? 0 : (i % 7) * 0.4}s"><title>${p.d}: ${лице(p)}</title></circle>`;
       });
       svg += `</svg>`;
       box.innerHTML = svg +
@@ -296,7 +302,7 @@
         //    го казваше по канал, който в лош ден не издава звук. Съобщението
         //    вече минава през BL_ZAPIS_PADNA (модал, вижда се винаги).
         if (!save('bl_dayphoto', photos)) { delete photos[t]; }
-        else { save('bl_photo_day', t); fx().buzz(12); fx().confetti(slot, 14); if (window.refreshToday) refreshToday(); }
+        else { if (window.BL_PECHAT) BL_PECHAT.пази('bl_dayphoto:' + t, url, f);   /* 32 · 2.Н2 */ save('bl_photo_day', t); fx().buzz(12); fx().confetti(slot, 14); if (window.refreshToday) refreshToday(); }
         draw();
       });
       file.value = '';
@@ -322,6 +328,7 @@
         const b = el('button', 'dp-cell'); b.type = 'button';
         b.innerHTML = `<img src="${/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(String(photos[k])) ? photos[k] : 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='}" alt=""><span>${k.slice(8)}.${k.slice(5, 7)}</span>`;
         b.addEventListener('click', () => {
+          if (window.BL_ALBUMI && BL_ALBUMI.отвориСнимка && BL_ALBUMI.отвориСнимка(photos[k])) return;   // 32 · 2 Подредба 1: общият прозорец (там е и „🗑 Махни“)
           (window.BL_UI ? BL_UI.confirm('Да изтрия ли снимката от ' + k + '?', { emoji: '📸', okText: 'Изтрий', cancelText: 'Остави', danger: true }) : Promise.resolve(confirm('Да изтрия ли снимката от ' + k + '?'))).then(да => { if (да) { photos = load('bl_dayphoto', {}); delete photos[k]; save('bl_dayphoto', photos); draw(); } });
         });
         strip.appendChild(b);
@@ -364,8 +371,10 @@
     // 05.08 (одит г06, №94): текстът обещаваше „дълго докосване", а слушателят
     // горе е обикновен click → мама чукваше стара снимка, за да я види, и ѝ
     // изскачаше „Да изтрия ли…". Текстът казва каквото кодът наистина прави.
-    c.appendChild(el('p', 'jr-privacy', '🔒 Снимките се смаляват и стоят само на телефона ти. Докосни стара снимка, за да я изтриеш. Ще те питам преди това.'));
+    // 32 · 2 Подредба 1: докосване = общият прозорец на снимките (там са ❤️, надпис, карта и „🗑 Махни“ с връщане)
+    c.appendChild(el('p', 'jr-privacy', window.BL_ALBUMI ? '🔒 Снимките се смаляват и стоят само на телефона ти. Докосни стара снимка, за да я видиш голяма — там е и „🗑 Махни“.' : '🔒 Снимките се смаляват и стоят само на телефона ти. Докосни стара снимка, за да я изтриеш. Ще те питам преди това.'));
     draw();
+    { const пр = () => { if (!c.isConnected) { window.removeEventListener('bl:snimki', пр); return; } draw(); }; window.addEventListener('bl:snimki', пр); }
     return c;
   }
 
@@ -596,7 +605,7 @@
         const cell = el('button', 'pho-cell'); cell.type = 'button';
         if (photos[wk]) {
           cell.innerHTML = `<img src="${/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(String(photos[wk])) ? photos[wk] : 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='}" alt=""><span class="pho-m">${wk} с.</span>`;
-          cell.addEventListener('click', () => { (window.BL_UI ? BL_UI.confirm('Изтриване на седмица ' + wk + '?', { emoji: '🤰', okText: 'Изтрий', cancelText: 'Остави', danger: true }) : Promise.resolve(confirm('Изтриване на седмица ' + wk + '?'))).then(да => { if (да) { photos = load('bl_bump', {}); delete photos[wk]; save('bl_bump', photos); draw(); } }); });
+          cell.addEventListener('click', () => { if (window.BL_ALBUMI && BL_ALBUMI.отвориСнимка && BL_ALBUMI.отвориСнимка(photos[wk])) return; /* 2 Подредба 1 */ (window.BL_UI ? BL_UI.confirm('Изтриване на седмица ' + wk + '?', { emoji: '🤰', okText: 'Изтрий', cancelText: 'Остави', danger: true }) : Promise.resolve(confirm('Изтриване на седмица ' + wk + '?'))).then(да => { if (да) { photos = load('bl_bump', {}); delete photos[wk]; save('bl_bump', photos); draw(); } }); });
         } else {
           cell.classList.add('empty');
           cell.innerHTML = `<span class="pho-plus">+</span><span class="pho-m">${wk} с.</span>`;
@@ -608,6 +617,7 @@
     c.appendChild(file); c.appendChild(grid);
     c.appendChild(el('p', 'jr-privacy', '🔒 През седмица — точно колкото да се види чудото.'));
     draw();
+    { const пр = () => { if (!c.isConnected) { window.removeEventListener('bl:snimki', пр); return; } draw(); }; window.addEventListener('bl:snimki', пр); }   // 2 Подредба 1
     return c;
   }
 

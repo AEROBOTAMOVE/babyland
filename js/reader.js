@@ -140,7 +140,10 @@
       body.addEventListener('scroll', () => {
         const макс = body.scrollHeight - body.clientHeight;
         const пр = макс > 20 ? Math.min(100, Math.round(body.scrollTop / макс * 100)) : 0;
-        const f = $('artProgFill'); if (f) f.style.width = пр + '%';
+        // 22.12 (план 32 · bl-ekrani): лентата се движи с transform (scaleX) в rAF — width прерисуваше при всеки скрол.
+        //   ПЪТ НАЗАД: върни „f.style.width = пр + '%'“ и махни правилото #artProgFill в pl-statii.css.
+        if (!body._progRaf) body._progRaf = requestAnimationFrame(() => { body._progRaf = 0; const f = $('artProgFill'); if (f) f.style.transform = 'scaleX(' + (body._progPr / 100) + ')'; });
+        body._progPr = пр;
         // 12.2.11: прочетена = стигнала е до дъното
         if (пр > 92 && body.dataset.artId) отбележиПрочетена(body.dataset.artId);
         if (!body._blТихо || Date.now() - body._blТихо > 900) запомниМястото(body.dataset.artId, пр);
@@ -222,7 +225,7 @@
 
     const body = $('artBody');
     if (body) { body.dataset.artId = id; body.scrollTop = 0; }
-    const f = $('artProgFill'); if (f) f.style.width = '0%';
+    const f = $('artProgFill'); if (f) f.style.transform = 'scaleX(0)';   // 22.12: transform, не width
     // 22.12 (план 32 · гл.4 Надграждане 3): отворена „на раздел“ (BL_ARTICLES.open(id, раздел)) → там, с розово
     //   светване (art-h-hit); иначе — хапчето „Продължи оттук“, ако е започната.
     if (body) {

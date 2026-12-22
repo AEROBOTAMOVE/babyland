@@ -83,7 +83,12 @@
   // + гласовите/рисунки-складове от rooms15 (диарий 180с, писмо в корема, песнички,
   //   рисунки по месеци) — те също са base64 мегабайти → в IndexedDB, не в localStorage,
   //   и така влизат в архива/износа/истинското триене като останалата медия.
-  const MEDIA_KEYS = ['bl_photos', 'bl_dayphoto', 'bl_bump', 'bl_voice', 'bl_baby_sounds', 'bl_art', 'bl_rash', 'bl_food_faces', 'bl_lull_rec', 'bl_voice_diary', 'bl_voice_womb', 'bl_voice_songs', 'bl_art_months', 'bl_wm_inframe'];
+  // 23.12 (план 32 · 1) + bl_echo (ехографиите, base64 — rooms17.js), bl_voice_shh (гласът за сън, extras.js),
+  //   bl_firsts_img (снимките на „Първите пъти“, rooms2.js). Старите им стойности от localStorage ги мести
+  //   тихата миграция в init (MEDIA_KEYS.forEach долу) — нищо не се губи; getItem ги дава от кеша.
+  //   ПЪТ НАЗАД: махни трите ключа от реда (каквото вече е в IndexedDB, се чете само докато са в списъка —
+  //   затова при връщане първо свали копие и го качи наново: вносът ги пише обратно в localStorage).
+  const MEDIA_KEYS = ['bl_photos', 'bl_dayphoto', 'bl_bump', 'bl_voice', 'bl_baby_sounds', 'bl_art', 'bl_rash', 'bl_food_faces', 'bl_lull_rec', 'bl_voice_diary', 'bl_voice_womb', 'bl_voice_songs', 'bl_art_months', 'bl_wm_inframe', 'bl_echo', 'bl_voice_shh', 'bl_firsts_img', 'bl_capsule_media', 'bl_otpechatak', 'bl_voice_rod'];   // 23.12 (план 32 · гл.2 вълни 9–11): медията на капсулите, отпечатъците, гласовете на рода
   const cache = {};          // ключ → JSON низ (в паметта, винаги синхронно четим)
   let db = null, ready = false;
 
@@ -426,6 +431,8 @@
     try {
       if (db) { db.close(); db = null; }
       indexedDB.deleteDatabase('babyland');   // името е същото като при open()
+      // 23.12 (план 32 · 2.Н): печатните оригинали (expr.js BL_PECHAT) са в отделна база — и тя се трие. ПЪТ НАЗАД: махни реда.
+      try { indexedDB.deleteDatabase('bl_pechat'); } catch (e) {}
     } catch (e) { останало++; }
     return { чисто: останало === 0, останало };
   }

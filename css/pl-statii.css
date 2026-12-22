@@ -956,3 +956,6 @@ html[data-theme="dark"] #artBody details.art-src > summary { color: #d9ccff; }
 #artBody .art-30s-more small { font-weight: 700; font-size: 12px; color: #a4505a; }
 html[data-theme="dark"] #artBody .art-30s-more { background: #5a2830; color: #ffe0e0; }
 html[data-theme="dark"] #artBody .art-30s-more small { color: #f4b9bf; }
+
+/* 22.12 (план 32 · bl-ekrani): прогресът с transform, не width */
+#artProgFill { width: 100%; transform: scaleX(0); transform-origin: 0 50%; will-change: transform; }

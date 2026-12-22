@@ -77,7 +77,9 @@
   const чч = мин => (мин >= 60 ? Math.floor(мин / 60) + 'ч ' : '') + (мин % 60) + 'м';
   function денят() {
     const д = локалнаДата(new Date()), сега = Date.now();
-    const тс = [...(чети('bl_nursing', []) || []).map(x => x && x.ts), ...(чети('bl_feedlog', []) || []), (чети('bl_feed', null) || {}).t]
+    // 23.12 (план 32 · 5.П7) + храненето от „⏳ Преди колко време?“ (chasovnik.js:40 — bl_chas = { hrana: { t, hist } });
+    //   близнакът в bl_feedlog (G-07) пада при дедупа под 60 s. ПЪТ НАЗАД: махни „, ((чети('bl_chas'…).t“.
+    const тс = [...(чети('bl_nursing', []) || []).map(x => x && x.ts), ...(чети('bl_feedlog', []) || []), (чети('bl_feed', null) || {}).t, ((чети('bl_chas', {}) || {}).hrana || {}).t]
       .filter(x => typeof x === 'number' && isFinite(x)).sort((a, b) => a - b)
       .filter((x, i, а) => i === 0 || x - а[i - 1] > 60000);
     const днешни = тс.filter(x => локалнаДата(new Date(x)) === д);
@@ -96,11 +98,13 @@
       сън: спиСега ? 'спи от ' + чч(спи) : сънМин ? чч(сънМин) + ' днес' : '+ запиши',
       пелени: пелени ? пелени + ' днес' : '+ запиши',
       има: { храна: !!днешни.length, сън: !!сънМин || спиСега, пелени: !!пелени },
-      // ЛЕНТАТА НА ДЕНЯ (реф. 20: „08:30 Хранене · 10:00 Сън · 12:00 Разходка“) — последните ТРИ записа
-      //   с час. Пелените нямат часове в склада (bl_diapers пази само броя за деня), затова в лентата
-      //   влизат храненията и съня; пелените остават в бързото „+“ отдолу.
+      // ЛЕНТАТА НА ДЕНЯ (реф. 20: „08:30 Хранене · 10:00 Сън · 12:00 Разходка“) — последните ТРИ записа с час.
+      // 23.12 (план 32 · пелените в лентата): пелените вече имат часове — bl_diapers_log = [{ t, k: 'wet'|'dirty', c? }]
+      //   (rooms2.js:830, 5.Н4). Днешните влизат в лентата до храненията и съня. Броят на плочката остава от bl_diapers.
+      //   ПЪТ НАЗАД: махни реда с bl_diapers_log и „пелени“ в ЛЕНТА_ИК / лентата().
       лента: (() => {
         const сб = днешни.map(t => ({ t, вид: 'храна', име: 'Хранене' }));
+        (Array.isArray(чети('bl_diapers_log', [])) ? чети('bl_diapers_log', []) : []).forEach(x => { if (x && typeof x.t === 'number' && x.t <= сега + 60000 && локалнаДата(new Date(x.t)) === д) сб.push({ t: x.t, вид: 'пелени', име: 'Пелена' }); });
         if (с && с.d === д && Array.isArray(с.segs)) с.segs.forEach(x => { if (x && typeof x.s === 'number') сб.push({ t: x.s, вид: 'сън', име: 'Сън' }); });
         if (с && с.open && сега - с.open > 0 && сега - с.open <= 14 * 3600000) сб.push({ t: с.open, вид: 'сън', име: 'Спи сега' });
         return сб.sort((a, b) => a.t - b.t).slice(-3).map(x => ({ ч: чм(x.t), вид: x.вид, име: x.име }));
@@ -129,7 +133,8 @@
     });
   }
 
-  const ЛЕНТА_ИК = { храна: '0% 33.333%', 'сън': '33.333% 33.333%' };
+  // 23.12 (план 32 · пелените в лентата): [лист, позиция] — пелената е същата рисунка като плочката „Пелени“ (ico-f 0% 0%)
+  const ЛЕНТА_ИК = { храна: ['ico-a', '0% 33.333%'], 'сън': ['ico-a', '33.333% 33.333%'], пелени: ['ico-f', '0% 0%'] };
   function лентата(д) {
     const е = document.getElementById('plLine'); if (!е) return;
     const подпис = д.лента.map(x => x.ч + x.вид + x.име).join('|');
@@ -138,8 +143,8 @@
     if (!д.лента.length) { if (!е.hidden) е.hidden = true; е.innerHTML = ''; return; }
     if (е.hidden) е.hidden = false;
     е.innerHTML = д.лента.map(x =>
-      '<span class="pl-li t-' + (x.вид === 'храна' ? 'feed' : 'sleep') + '">' +
-        '<i class="pl-art" aria-hidden="true" style="background-image:url(img/art/ico-a.webp);background-position:' + ЛЕНТА_ИК[x.вид] + '"></i>' +
+      '<span class="pl-li t-' + (x.вид === 'храна' ? 'feed' : x.вид === 'пелени' ? 'diaper' : 'sleep') + '">' +
+        '<i class="pl-art" aria-hidden="true" style="background-image:url(img/art/' + ЛЕНТА_ИК[x.вид][0] + '.webp);background-position:' + ЛЕНТА_ИК[x.вид][1] + '"></i>' +
         '<span class="pl-li-t"><b>' + esc(x.ч) + '</b><small>' + esc(x.име) + '</small></span>' +
       '</span>').join('<i class="pl-li-d" aria-hidden="true"></i>');
   }
@@ -267,6 +272,10 @@
         // 20.12 (обиколка G0.18): „Виж всички ›“ в „Нашият ден“ водеше само до върха на стаята — сега до картата с всички записи
         //   (същият път като „Виж всички“ в самата стая: pl-bebe.js иди(…, 'всички')). ПЪТ НАЗАД: махни следващия ред.
         if (ст.classList.contains('pl-all') && ст.getAttribute('data-room') === 'Моето бебе') [900, 1900].forEach(function (мс) { setTimeout(function () { try { var р = document.getElementById('roRoom'); if (р && window.BL_PL_BEBE) BL_PL_BEBE.иди(р, 'всички', true); } catch (x) {} }, мс); });   // втори път: стаята се дорисува и връща нагоре
+        // 23.12 (план 32 · 5.П1) плочките „Нашият ден“ водят до картата си, не до върха на стаята (pl-bebe.js ЦЕЛИ: храна/сън/пелени).
+        //   Първият път с фокус на бутона за запис, вторият — само догонва картата. ПЪТ НАЗАД: махни следващите 2 реда.
+        var цел = ст.classList.contains('t-feed') ? 'храна' : ст.classList.contains('t-sleep') ? 'сън' : ст.classList.contains('t-diaper') ? 'пелени' : '';
+        if (цел) [900, 1900].forEach(function (мс) { setTimeout(function () { try { var р = document.getElementById('roRoom'); if (р && window.BL_PL_BEBE) BL_PL_BEBE.иди(р, цел, мс !== 900); } catch (x) {} }, мс); });
         return;
       }
       if (e.target.closest('[data-pl="add"]')) { добави(); return; }
@@ -282,10 +291,31 @@
     return с;
   }
 
+  // 23.12 (план 32 · поправка 10): „Бременност“ стоеше първа в „Влез в своята стая“ и при бебе на 9 месеца.
+  //   Родено бебе без дата на бременност (BL_EXPECT.lmp() празно, няма bl_preg) или пауза (BL_EXPECT.paused()) →
+  //   къщичката отива последна; иначе — първа, както беше. Пипа само реда на бутоните (--i за появата).
+  //   ПЪТ НАЗАД: махни наредиСтаите() и двете ѝ извиквания в сложи().
+  function наредиСтаите() {
+    const ред = document.querySelector('#plHome .pl-rooms'); if (!ред) return;
+    const бр = ред.querySelector('.pl-room.c-preg'); if (!бр) return;
+    let последна = false;
+    try {
+      const пауза = !!(window.BL_EXPECT && BL_EXPECT.paused && BL_EXPECT.paused());
+      const дата = window.BL_EXPECT && BL_EXPECT.lmp ? BL_EXPECT.lmp() : чети('bl_lmp', '');
+      const родено = !!((чети('bl_baby', {}) || {}).birth);
+      последна = пауза || (родено && !дата && !чети('bl_preg', null));
+    } catch (e) { return; }
+    const сега = последна ? ред.lastElementChild === бр : ред.firstElementChild === бр;
+    if (сега) return;
+    if (последна) ред.appendChild(бр); else ред.insertBefore(бр, ред.firstElementChild);
+    [].forEach.call(ред.querySelectorAll('.pl-room'), (б, i) => б.style.setProperty('--i', i));
+  }
   function сложи() {
     const main = document.querySelector('main');
     if (!main || document.getElementById('plHome')) return;
     main.parentNode.insertBefore(рисувай(), main);
+    наредиСтаите();   // 23.12 (поправка 10)
+    document.addEventListener('bl:expect', наредиСтаите);   // пауза/връщане от настройките (expect.js)
     // 25.11 (одит A-09): бременна → css крие денонощието на бебето („Тревога · 38.5°“) — premium.css „pl-preg“
     document.documentElement.classList.toggle('pl-preg', !!бебето().бр);
     // 🎬 сцената по референция 20 — неподвижна зад цялата страница (css #plScene)
@@ -300,7 +330,8 @@
     // приложението, при запис от друг раздел и на всеки 30 с ("преди 2ч 10м" да не застива)
     const ов = document.getElementById('roomOverlay');
     if (ов) new MutationObserver(() => { clearTimeout(сложи.т); сложи.т = setTimeout(броячи, 300); }).observe(ов, { attributes: true, attributeFilter: ['class', 'hidden'] });
-    window.addEventListener('storage', e => { if (e.key && /^bl_(nursing|feed|feedlog|sleep|diapers)$/.test(e.key)) броячи(); });
+    // 23.12 (план 32): + bl_diapers_log и bl_chas — новите извори на „Нашият ден“. ПЪТ НАЗАД: махни „|diapers_log|chas“.
+    window.addEventListener('storage', e => { if (e.key && /^bl_(nursing|feed|feedlog|sleep|diapers|diapers_log|chas)$/.test(e.key)) броячи(); });
     setInterval(() => { if (!document.hidden) броячи(); }, 30000);
   }
   function опресни() {

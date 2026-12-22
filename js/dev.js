@@ -61,6 +61,7 @@
   const CALM_RE = /гушк|тих|шепот|книж|приказк|поглед|слуша|сгуш|огледал|песнич|сортир|прехвърл|нижи|рисув|драскул/i;
   const MOVE_RE = /танц|тунел|пълз|скач|топка|мечеш|тича|барабан|стълб|катер|коляно|велосипед|колело|подскок/i;
   const QUICK_RE = /минут|бърз|секунд/i;
+  window.BL_PLAY_FILTRI = { TIME_FILTER, NEED_FILTER, CALM_RE, MOVE_RE, QUICK_RE };   // 32 · гл.3 Подредба 1: листът „Игра за днес“ (pl-igri.js) взема етикетите и правилата оттук
 
   function playCard2() {
     const c = card('Какво да правим днес? 🎲 <span class="jr-sub">кажи ми колко време имаш и с какво — аз ще избера</span>');
@@ -306,10 +307,118 @@
     renderMs(cur);
   }
 
+  // ═══════════ 📖 32 · 3.Н4 + 3.Н5: приказката — схема, възраст, дължина и „днес“ ═══════════
+  //   Схемата: KB z2-izmislena-prikazka (име, място, малка беда, помощ, край в леглото; „в парка или на морето?“;
+  //   „било е на лекар, тръгнало е на ясла“ — днешното с добър край). Под 2 г.: звук + дума (KB zn4b-bebeshki-dumi).
+  //   От 3 г.: три сцени и един въпрос, без да чакаш дълъг отговор (KB zn6-legenda-leka-nosht).
+  //   Тялото на картата е от extras.js (storyCard, файл на session) — не го пипаме: тук махаме двата му реда
+  //   чипове и бутона и слагаме свои. Изходът е в същия .st-out като .st-story > p, затова „Запази я на рафта“
+  //   и „Нашите приказки“ работят без промяна. Нула нови ключове, нищо не се пази, без глас.
+  //   ПЪТ НАЗАД: махни реда `приказка32(sc);` в storyPlus.
+  function приказка32(sc) {
+    const D = window.BL_DATA || {}, S = D.story2, H = D.story && D.story.heroes;
+    const out = sc.querySelector(':scope > .st-out');
+    if (!S || !H || !out || sc.querySelector('.st32')) return;
+    const б2 = (window.BL_BABY2 && BL_BABY2.has && BL_BABY2.has()) ? (BL_BABY2.get() || {}) : null;
+    const деца = [load('bl_baby', {}) || {}].concat(б2 ? [б2] : []);
+    const имеНа = i => i === 0 ? ((деца[0].name || '').trim() || (деца.length > 1 ? 'първото' : '')) : BL_BABY2.име('второто');
+    const сл = { дете: '0', герой: Object.keys(H)[0], място: 'гора', беда: 'мече', днес: '', дълга: '0' };
+    const бебе = () => деца[+сл.дете] || {};
+    const месеци = () => { const б = бебе(); const а = б.birth && window.BL_AGE ? window.BL_AGE(б.birth) : null; return а && а.devMonths != null && isFinite(а.devMonths) ? Math.floor(а.devMonths) : null; };   // devMonths е дробно
+    const ниво = х => х == null ? 'B' : х < 24 ? 'A' : х < 36 ? 'B' : 'C';
+    const вПрозорец = (о, х) => !!о && (х == null || (х >= (о.от || 0) && х <= (о.до == null ? 999 : о.до)));
+    const кутия = el('div', 'st32');
+    const gen = el('button', 'jr-btn', '✨ Разкажи ми приказка'); gen.type = 'button';
+    function ред(етикет, ключ, опции) {
+      const р = el('div', 'st32-row'); р.dataset.k = ключ;
+      р.appendChild(el('p', 'dv-flabel', етикет));
+      const q = el('div', 'jr-quick');
+      опции.forEach(([v, л]) => {
+        const b = el('button', 'jr-chip', esc(л)); b.type = 'button'; b.dataset.v = v; b.style.minHeight = '44px';
+        b.addEventListener('click', () => {
+          сл[ключ] = ключ === 'днес' && сл.днес === v ? '' : v;   // „днес“ се маха с второ докосване
+          fx().buzz(6);
+          if (ключ === 'дете') рисувай(); else отбележи();
+        });
+        q.appendChild(b);
+      });
+      р.appendChild(q); return р;
+    }
+    function отбележи() {
+      const д = S.днес.find(z => z[0] === сл.днес);
+      кутия.querySelectorAll('.st32-row').forEach(р => {
+        const к = р.dataset.k;
+        р.querySelectorAll('.jr-chip').forEach(b => { const да = b.dataset.v === сл[к]; b.classList.toggle('on', да); b.setAttribute('aria-pressed', да ? 'true' : 'false'); });
+        р.classList.toggle('st32-off', !!д && д[1] === к);
+      });
+      const бел = кутия.querySelector('.st32-note');
+      if (бел) бел.textContent = !д ? '' : д[1] === 'място' ? 'Днешното става мястото в приказката.' : 'Днешното става малката беда в приказката.';
+    }
+    function рисувай() {
+      const х = месеци(), н = ниво(х), ясла = х != null && х < 36 ? 'ясла' : 'градина';
+      const беди = Object.keys(S.беди).filter(к => !S.беди[к].само && вПрозорец(S.беди[к], х));
+      if (беди.indexOf(сл.беда) < 0) сл.беда = беди[0];
+      const днес = S.днес.filter(z => z[1] === 'място' || вПрозорец(S.беди[z[0]], х));
+      if (сл.днес && !днес.some(z => z[0] === сл.днес)) сл.днес = '';
+      кутия.innerHTML = '';
+      if (деца.length > 1) кутия.appendChild(ред('За кого е приказката?', 'дете', деца.map((б, i) => [String(i), имеНа(i)])));
+      кутия.appendChild(ред('Героят', 'герой', Object.keys(H).map(h => [h, H[h] + ' ' + h.split(' ')[1]])));
+      кутия.appendChild(ред('Къде отива?', 'място', Object.keys(S.места).filter(к => !S.места[к].само).map(к => [к, S.места[к].е + ' ' + S.места[к].чип])));
+      if (беди.length > 1) кутия.appendChild(ред('Малката беда', 'беда', беди.map(к => [к, S.беди[к].е + ' ' + S.беди[к].чип.replace('{ясла}', ясла)])));
+      if (днес.length) кутия.appendChild(ред('Какво беше днес? (по желание)', 'днес', днес.map(z => [z[0], z[2]])));
+      кутия.appendChild(el('p', 'st32-note'));
+      if (н !== 'A') кутия.appendChild(ред('Дължина', 'дълга', [['0', '⏱️ кратка'], ['1', '⏱️ по-дълга']]));
+      кутия.appendChild(el('p', 'jr-privacy', (н === 'A'
+        ? 'До 2 години приказката е четири кратки реда — звук и дума заедно.'
+        : 'Нека детето избере мястото: „в гората или на морето?“.') + ' Изборът не се пази и нищо не излиза от телефона.'));
+      отбележи();
+    }
+    const посл = {};
+    const тегли = (к, арр) => { if (!арр || !арр.length) return ''; if (арр.length < 2) return арр[0]; let i; do { i = Math.floor(Math.random() * арр.length); } while (i === посл[к]); посл[к] = i; return арр[i]; };
+    gen.addEventListener('click', () => {
+      const х = месеци(), н = ниво(х), дълга = н !== 'A' && сл.дълга === '1';
+      const нм = (бебе().name || '').trim() || 'слънчице';
+      const пълно = сл.герой, кратко = пълно.split(' ')[0], герой = пълно.split(' ')[1] || кратко;
+      const д = S.днес.find(z => z[0] === сл.днес);
+      const мк = д && д[1] === 'място' ? д[0] : сл.място, бк = д && д[1] === 'беда' ? д[0] : сл.беда;
+      const М = S.места[мк], Б = S.беди[бк], К = S.краища;
+      if (!М || !Б) return;
+      const гл = s => s.charAt(0).toUpperCase() + s.slice(1);
+      const зам = { пълно, Пълно: гл(пълно), кратко, Кратко: гл(кратко), герой, име: нм, в: (д && д[0] === мк && М.вДнес) || М.в, ясла: х != null && х < 36 ? 'ясла' : 'градина' };
+      const п = s => гл(String(s).replace(/\{(пълно|Пълно|кратко|Кратко|герой|име|в|ясла)\}/g, (_, к) => зам[к]));   // функция: име с $& не се разширява
+      const ред = [];
+      if (н === 'A') {
+        ред.push(['{име} и {кратко} отидоха {в}. ' + М.звук]);
+        (Б.А || S.беди.мече.А).forEach(t => ред.push([t]));
+        ред.push([К.А]);
+      } else {
+        const сц = н === 'C' ? 'st-sc' : '';
+        ред.push([тегли('нач', S.начала)]);
+        ред.push([[дълга ? М.опис.join(' ') : тегли('м-' + мк, М.опис), д && д[1] === 'място' ? 'Точно там беше и {име} днес.' : '', дълга ? М.още : ''].filter(Boolean).join(' ')]);
+        if (дълга) {
+          const мид = ((D.story && D.story.mid) || []).filter(s => !(бк === 'тъмно' && /светулка/.test(s)) && !(бк === 'мече' && /врабченце/.test(s)));
+          if (мид.length) ред.push([мид.slice().sort(() => Math.random() - 0.5).slice(0, 2).join(' ')]);   // две срещи по пътя — като старата приказка
+        }
+        ред.push([[(д && д[0] === бк && Б.днесБеда) || Б.беда, дълга ? Б.още : ''].filter(Boolean).join(' '), сц]);
+        if (н === 'C') ред.push([Б.въпрос, 'st-q']);
+        ред.push([[Б.помощ[0], дълга ? Б.още2 : '', Б.помощ[1]].filter(Boolean).join(' '), сц]);
+        ред.push([тегли('пр', К.прибиране) + ' ' + (дълга ? К.бавно.join(' ') : К.легло)]);
+        ред.push([К.последно]);
+      }
+      out.innerHTML = '<div class="st-story pop">' + ред.map(([t, к]) => '<p' + (к ? ' class="' + к + '"' : '') + '>' + esc(п(t)) + '</p>').join('') + '</div>' +
+        (н === 'C' ? '<p class="jr-privacy st32-hint">Въпросът е за детето: спри и изчакай. Дълъг отговор не е нужен.</p>' : '');
+      out.querySelectorAll('.st-story > p').forEach((p, i) => { p.style.animationDelay = Math.min(i * 0.25, 2.5) + 's'; });   // 3.А1 и за 6+ абзаца
+    });
+    рисувай();   // първо строим — ако гръмне, старата карта остава цяла
+    sc.insertBefore(кутия, out); sc.insertBefore(gen, out);
+    sc.querySelectorAll(':scope > .jr-quick, :scope > .jr-btn').forEach(n => { if (n !== gen) n.remove(); });
+  }
+
   // ═══════════ 📖 приказката: дължина + запазване ═══════════
   function storyPlus(root) {
     const sc = [...root.querySelectorAll(':scope > .jr-card')].find(c => /Приказка за лека нощ/.test(c.textContent));
     if (!sc || sc.querySelector('.st-keep')) return;
+    try { приказка32(sc); } catch (e) { if (window.console) console.warn('приказка32:', e.message); }
     // 32 · 3.Н6 (22.12): детето иска СЪЩАТА приказка 30 вечери подред, а „Мигове за спомен“ я режеше на 400 знака.
     //   Сега пълният текст отива на рафта „📚 Нашите приказки“ (bl_tales: [{d, p:[абзаци], fav}], до 60) с дата,
     //   ♡ „любима“ и „Прочети пак“; любимата е първа. В Мигове за спомен остава ред-препратка.
@@ -436,7 +545,7 @@
       base(root);
       // старата „Какво да правим днес?“ отстъпва на новата с избор
       const old = [...root.querySelectorAll(':scope > .jr-card')].find(c => /Какво да правим днес/.test(c.textContent));
-      if (old) old.replaceWith(playCard2());
+      if (old) old.remove();   // 32 · гл.3 Подредба 1: изборът е в листа „Игра за днес“ (pl-igri.js). ПЪТ НАЗАД: old.replaceWith(playCard2())
       skillsPicker(root);
       storyPlus(root);
       lullabyPlus(root);

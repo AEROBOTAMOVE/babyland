@@ -105,6 +105,7 @@
     load('bl_voice_diary', []).forEach(x => x && R.push({ ts: x.ts, au: x.a, e: '🎙️', txt: 'Гласов дневник на мама' + (x.label ? ' · ' + x.label : '') }));
     load('bl_voice_womb', []).forEach(x => x && R.push({ ts: x.ts, au: x.a, e: '🤰', txt: 'Гласово писмо в корема' + (x.label ? ' · ' + x.label : '') }));
     load('bl_voice_songs', []).forEach(x => x && R.push({ ts: x.ts, au: x.a, e: '🎵', txt: 'Песничка с гласа на мама' + (x.label ? ' · ' + x.label : '') }));
+    load('bl_voice_rod', []).forEach(x => x && R.push({ ts: x.ts, au: x.a, e: '👵', txt: 'Гласът на рода' + (x.label ? ' · ' + x.label : '') }));   // 32 · 2 Ново 8
 
     // 💃 стая 8 — жената, не майката. Тези мигове са нейни, не на бебето.
     load('bl_wm_firsts', []).forEach(x => x && R.push({ ts: new Date(x.d + 'T12:00').getTime(), e: '🌟', txt: 'Първо за МЕН: ' + trim(x.t, 60), big: true }));
@@ -295,7 +296,8 @@
             <button class="rv-story-b" type="button" data-mk="${mKey}" data-ym="${ym}" aria-label="Месецът на ${esc(baby.name || 'бебето')}">✨</button></div>`;
           последенМесец = mKey;
         }
-        h += `<div class="rv-row${x.big ? ' rv-big' : ''}" data-i="${i}" data-mk="${mKey}"
+        // 32 · 2 Анимация 1: първите 12 реда влизат един след друг по 30 ms (--i), останалите — без анимация (css/v32d-den.css)
+        h += `<div class="rv-row${x.big ? ' rv-big' : ''}${j < 12 ? '' : ' v32d-rv-tiho'}"${j < 12 ? ` style="--i:${j}"` : ''} data-i="${i}" data-mk="${mKey}"
             data-q="${esc(x.txt.toLowerCase())}"${x.big ? ' data-big="1"' : ''}${x.img ? ' data-img="1"' : ''}${гласЛи(x) ? ' data-au="1"' : ''}${x.manual ? ' data-man="1"' : ''} data-ts="${x.ts}">
           <span class="rv-e">${esc(x.e)}</span>
           <div class="rv-body"><span class="rv-txt">${esc(x.txt)}</span>
@@ -657,7 +659,7 @@
       try {
         if (д.снимка && window.BL_FIZ) {
           const blob = await BL_FIZ.картичка(д.снимка.img, { заглавие: 'Месецът на ' + nm, подзаглавие: мк + месечнинаЗначка(ym).replace(/<[^>]+>/g, ''), име: ред.slice(0, 2).join(' · ') });
-          const к = await BL_FIZ.запази(blob, 'Месецът на ' + nm + ' ' + мк);
+          const к = await BL_FIZ.запази(blob, 'Месецът на ' + nm + ' ' + мк, { дата: new Date(ym + '-01T12:00') });   // 2.Н5
           ст.textContent = к === 'abort' ? '' : '✔ Картата е готова.';
         } else if (navigator.share) { await navigator.share({ text: текст }); ст.textContent = ''; }
         else { await navigator.clipboard.writeText(текст); ст.textContent = '✔ Копирах го — постави го в съобщение до баба.'; }

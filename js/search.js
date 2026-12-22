@@ -203,7 +203,9 @@
     //   заглавие, което ЗАПОЧВА с нея → още +0,5. Под +1,5 на инструментите (G-05 остава). ПЪТ НАЗАД: махни „доп: вЗаглавието(a.title), “.
     const тежкиДуми = words.filter(w => w.length > 3 && !СЛУЖЕБНИ.has(w));
     const вЗаглавието = t => { const h = norm(t).trim(); return (тежкиДуми.some(w => h.includes(w)) ? 0.5 : 0) + (тежкиДуми.some(w => h.startsWith(w)) ? 0.5 : 0); };
-    (window.BL_ARTICLES_DATA || []).forEach(a => сложи(hitЗапомни(a.title + ' ' + a.summary + ' ' + a.tags.join(' ') + ' ' + (a.keys || []).join(' ') + ' ' + a.room), { доп: вЗаглавието(a.title), type: 'article', id: a.id, label: a.title, sub: a.room, e: a.emoji }));
+    // 23.12 (план 32 · търсачка а): старите вградени статии (articles.js СТАРИ, извън рафта) имат библиотечен двойник —
+    //   в търсенето излизаха по две еднакви заглавия. Тук минава само това, което е на рафта. ПЪТ НАЗАД: махни .filter(…).
+    (window.BL_ARTICLES_DATA || []).filter(a => !(window.BL_ARTICLES && BL_ARTICLES.наРафта) || BL_ARTICLES.наРафта(a)).forEach(a => сложи(hitЗапомни(a.title + ' ' + a.summary + ' ' + a.tags.join(' ') + ' ' + (a.keys || []).join(' ') + ' ' + a.room), { доп: вЗаглавието(a.title), type: 'article', id: a.id, label: a.title, sub: a.room, e: a.emoji }));
     // храни
     (window.BL_DATA ? BL_DATA.foods : []).forEach(f => сложи(hitЗапомни(f.n + ' ' + f.cat + ' ' + f.how), { доп: 0.5, type: 'room', room: 'Захранване', label: f.n, sub: 'Храна · от ' + f.from + ' м.', e: f.e }));
     // инструменти (25.11, G-05: +1,5 — търсеният бутон е над статиите за него; бременните — само при бременност)
@@ -211,7 +213,8 @@
     SHORTCUTS.forEach(sc => { if (sc.preg && !б) return; сложи(hitЗапомни(sc.kw + ' ' + sc.label), { доп: 1.5, type: 'room', room: sc.room, label: sc.label, sub: (sc.room || 'Начало') + ' · инструмент', e: sc.e, card: sc.card, home: sc.home }); });
     // речникът на мама
     (window.BL_DATA && BL_DATA.glossary ? BL_DATA.glossary : []).forEach(g => сложи(hitЗапомни(g.t + ' ' + g.d), { type: 'room', room: 'Инструменти', label: g.t, sub: 'Речник на мама 📖', e: '📖' }));
-    return out.filter(r => !(точни.има && r.прилича)).sort((a, b) => b.s - a.s).slice(0, 18);
+    // 23.12 (план 32 · Надгр. 5): връща ВСИЧКО подредено; draw() показва първите 18 и „Още N“. ПЪТ НАЗАД: върни „.slice(0, 18)“ тук.
+    return out.filter(r => !(точни.има && r.прилича)).sort((a, b) => b.s - a.s);
   }
 
   // ═══════════ 💬 ПРИЯТЕЛСКОТО ПОЛЕ — балончето те посреща и отговаря ═══════════
@@ -238,6 +241,18 @@
     [/размер|списък|бюджет|количк|столче|документ|ясла|ноио|майчинств/i, 'Инструменти']
   ];
   const routeRoom = q => (ROUTE.find(([re]) => re.test(q)) || [null, 'Моето бебе'])[1];
+  // 23.12 (план 32 · Надгр. 7): [id, знак, кратко заглавие, само при бебе]. Пълните заглавия (lib/index.json, проверени с node -e):
+  //   lib-8c5bea4f „Кога е спешно: тревожните знаци и към кого да се обърнеш“ · lib-e8ca5340 „Температурата при новородено и бебе — кога е спешно“
+  //   · lib-7ca6f14a „Обриви при бебе и дете: кои са безобидни и кои са спешни“ · lib-e353bef0 „Задавя ли се или се напъва: как ги различаваш“
+  //   · lib-d0279b9f „Сън на новородено 0-3 месеца, ден/нощ и безопасна среда“ · lib-4e6abf4b „Началото на захранването: готовност, първи хапки, безопасност“
+  const НУЖНО = [
+    ['lib-8c5bea4f', '🩺', 'Кога е спешно', false],
+    ['lib-e8ca5340', '🌡️', 'Температурата при бебе', false],
+    ['lib-7ca6f14a', '🩹', 'Обривите', false],
+    ['lib-e353bef0', '🥄', 'Задавя ли се или се напъва', false],
+    ['lib-d0279b9f', '😴', 'Сън 0–3 месеца', true],
+    ['lib-4e6abf4b', '🥣', 'Началото на захранването', true]
+  ];
 
   function greet() {
     const box = $('searchResults');
@@ -278,18 +293,34 @@
       }
     }
     const скорошни = история.slice(-4).reverse();
+    // 23.12 (план 32 · Надгр. 7): „Най-нужното“ — 6 статии на едно докосване (id и заглавия сверени с lib/index.json).
+    //   При бременна без родено бебе — без съня 0–3 м. и захранването. ПЪТ НАЗАД: махни НУЖНО, нужно и ${нужно} долу.
+    const бремБезБебе = (() => { const бб = lsGet('bl_baby', {}); if (бб && бб.birth) return false; try { if (window.BL_EXPECT && BL_EXPECT.lmp && BL_EXPECT.lmp()) return true; } catch (e) {} return !!lsGet('bl_preg', null) || !!lsGet('bl_lmp', ''); })();
+    const нужно = НУЖНО.filter(н => !(бремБезБебе && н[3])).map(([ид, е, т]) => {
+      const а = (window.BL_ARTICLES_DATA || []).find(x => x && x.id === ид);
+      return `<button class="sf-idea sf-need-b" type="button" data-art="${ид}"${а ? ` aria-label="${esc(а.title)}"` : ''}>${е} ${esc(т)}</button>`;
+    }).join('');
     box.innerHTML = `
       <div class="sf-greet">
         <span class="sf-ava"><svg viewBox="0 0 60 96"><use href="#balloonShape"/></svg></span>
         <div class="sf-bub"><strong>${hi}</strong><br>${HELLO[Math.floor(Math.random() * HELLO.length)]}</div>
       </div>
+      ${нужно ? `<p class="sf-lead">Най-нужното:</p><div class="sf-ideas sf-need">${нужно}</div>` : ''}
       ${скорошни.length ? `<p class="sf-lead">Скоро търси:</p>
       <div class="sf-ideas">${скорошни.map(t => `<button class="sf-idea sf-recent" type="button" data-q="${esc(t)}">🕐 ${esc(t)}</button>`).join('')}<button class="sf-idea sf-forget" type="button">✕ забрави ги</button></div>` : ''}
       <p class="sf-lead">Например:</p>
       <div class="sf-ideas">${поЧаса.concat(IDEAS.slice(5)).filter((x, i, a) => a.findIndex(y => y[1] === x[1]) === i /* 20.12: без двоен чип („разсмей ме“ 11–18 ч.) */).map(([e, t]) => `<button class="sf-idea" type="button" data-q="${t}">${e} ${t}</button>`).join('')}</div>`;
-    box.querySelectorAll('.sf-idea:not(.sf-forget)').forEach(b => b.addEventListener('click', () => {
+    box.querySelectorAll('.sf-idea:not(.sf-forget):not(.sf-need-b)').forEach(b => b.addEventListener('click', () => {
       $('searchInput').value = b.dataset.q;
       draw(b.dataset.q);
+    }));
+    // 23.12 (Надгр. 7): статията направо; библиотеката още не е дошла → първо нея (иначе open() мълчи)
+    box.querySelectorAll('.sf-need-b').forEach(b => b.addEventListener('click', () => {
+      const ид = b.dataset.art;
+      close();
+      const пусни = () => { if (window.BL_ARTICLES) BL_ARTICLES.open(ид); };
+      if ((window.BL_ARTICLES_DATA || []).some(x => x && x.id === ид) || !(window.BL_LIB && BL_LIB.init)) пусни();
+      else BL_LIB.init().then(пусни, пусни);
     }));
     // 🤍 изход от собствените ѝ думи: редът „Скоро търси“ се маха с едно докосване
     const забрави = box.querySelector('.sf-forget');
@@ -435,11 +466,14 @@
     const box = $('searchResults');
     if (!norm(q).trim() || norm(q).trim().length < 2) { greet(); return; }
     if (!window.KB) { чакайЗнанието(box, q); return; }
-    const res = search(q);
+    // 23.12 (план 32 · Надгр. 5): първите 18 се рисуват както досега; останалите чакат зад „Още N“ (долу).
+    //   ПЪТ НАЗАД: `const res = search(q);` и махни „остатък“ и бутона .sf-oshte.
+    const всички = search(q);
+    const res = всички.slice(0, 18), остатък = всички.slice(18);
     // успешният въпрос изтрива своите недописани парчета от тефтера
     if (res.length) { clearTimeout(_миссЧас); изчистиНачалата(q); }
     const ans = answerBubble(q);
-    const sig = (ans ? ans.cls + ':' + ans.html.length : '-') + '#' + res.map(r => r.id || r.label).join('|');
+    const sig = (ans ? ans.cls + ':' + ans.html.length : '-') + '#' + res.map(r => r.id || r.label).join('|') + '+' + остатък.length;
     const fresh = (sig !== _drawSig); _drawSig = sig;
     box.innerHTML = '';
     if (ans) {
@@ -491,20 +525,61 @@
     lead.className = 'sf-found';
     lead.textContent = ans ? 'И ето какво още намерих за теб:' : 'Ето какво намерих за теб:';
     list.appendChild(lead);
-    res.forEach(r => {
+    const ред = r => {
       const b = document.createElement('button');
       b.className = 'search-res';
       b.type = 'button';
+      if (r.id) b.dataset.id = r.id;   // 23.12: за пробата (dev/proba/v32/ph_tarsach.js)
       b.innerHTML = `<span class="sr-e">${r.e}</span><span class="sr-txt"><span class="sr-label">${r.label}</span><span class="sr-sub">${r.type === 'article' ? '📄 Статия · ' : ''}${r.sub}</span></span><span class="sr-arr">→</span>`;
       b.addEventListener('click', () => {
         close();
-        if (r.type === 'article' && window.BL_ARTICLES) BL_ARTICLES.open(r.id);
+        // 23.12 (план 32 · търсачка б): статията се отваря на раздела, за който е дошла (reader.js _blArtRazdel).
+        //   Няма подзаглавие с дума от заявката → както досега, отгоре. ПЪТ НАЗАД: върни `BL_ARTICLES.open(r.id)`.
+        if (r.type === 'article' && window.BL_ARTICLES) { const рз = разделЗа(r.id, q); if (рз) BL_ARTICLES.open(r.id, рз); else BL_ARTICLES.open(r.id); }
         else if (r.card || r.home) отидиДоКарта(r);   // 25.11 (G-05): до самата карта
         else if (window.MamaHelper) MamaHelper.open(r.room);
       });
-      list.appendChild(b);
-    });
+      return b;
+    };
+    res.forEach(r => list.appendChild(ред(r)));
+    // 23.12 (план 32 · Надгр. 5): „Още N“ — статия 19-а вече съществува за мама. По 30 наведнъж (слаб телефон),
+    //   бутонът стои отдолу, докато има още. ПЪТ НАЗАД: махни този блок (и „остатък“ горе).
+    if (остатък.length) {
+      let показани = 0;
+      const още = document.createElement('button');
+      още.type = 'button'; още.className = 'sf-idea sf-oshte';
+      const надпис = () => {
+        const ост = остатък.slice(показани), статии = ост.every(r => r.type === 'article');
+        още.textContent = 'Още ' + ост.length + (статии ? (ост.length === 1 ? ' статия' : ' статии') : (ост.length === 1 ? ' резултат' : ' резултата')) + ' за „' + q.trim().slice(0, 40) + '“ ▾';
+      };
+      надпис();
+      още.addEventListener('click', () => {
+        остатък.slice(показани, показани + 30).forEach(r => list.insertBefore(ред(r), още));
+        показани += 30;
+        if (показани >= остатък.length) още.remove(); else надпис();
+      });
+      list.appendChild(още);
+    }
     box.appendChild(list);
+  }
+
+  // 23.12 (план 32 · търсачка б): разделът на статията — първото подзаглавие от lib/index.json (поле h, чрез BL_LIB.поId),
+  //   в което има дума от заявката (думи от 4+ букви; дългите — по корен без последните 2 букви). Без h или без съвпадение → null.
+  //   Мерено (ph_tarsach_sled): „температура ваксина“ скачаше на „Какво значи „висока температура““ — думата от ЗАГЛАВИЕТО
+  //   на статията посочва статията, не раздела. Затова те не броят; печели подзаглавието с най-много думи (при равенство — първото).
+  //   Само „температура“ → нищо не остава → статията се отваря отгоре, както досега.
+  const НЕ_ЗА_РАЗДЕЛ = new Set(['бебе', 'бебето', 'бебета', 'дете', 'детето', 'деца', 'мама', 'кога', 'какво', 'колко', 'защо', 'може', 'трябва', 'имам', 'като', 'много']);
+  function разделЗа(id, q) {
+    try {
+      const и = window.BL_LIB && BL_LIB.поId ? BL_LIB.поId(id) : null;
+      if (!и || !Array.isArray(и.h) || !и.h.length) return null;
+      const загл = norm(и.t || '');
+      const корени = norm(q).trim().split(/\s+/).filter(w => w.length >= 4 && !НЕ_ЗА_РАЗДЕЛ.has(w)).map(w => w.length > 5 ? w.slice(0, w.length - 2) : w).filter(к => !загл.includes(к));
+      if (!корени.length) return null;
+      let най = null, точки = 0;
+      и.h.forEach(з => { const н = norm(з); const т = корени.filter(к => н.includes(к)).length; if (т > точки) { точки = т; най = з; } });
+      return най;
+    } catch (e) { return null; }
   }
 
   // 📱 16.11: телефонното „Назад“ затваря търсачката, не стаята под нея / не излиза от приложението

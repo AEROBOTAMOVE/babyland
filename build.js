@@ -433,6 +433,12 @@ function главна() {
     if (!всички.length || празни.length) { console.log('🔴 ТЪРСАЧКАТА Е СЛЯПА за: ' + (празни.join(', ') || 'всички (0 статии)')); process.exit(1); }
     console.log('   търсачката: 6/6 думи намират статии (' + всички.length + ' статии)');
   } catch (e) { console.log('🔴 проверката на търсачката гръмна: ' + e.message); process.exit(1); }
+  // 23.12 (план 32 · 6): пазачът на библиотеката (забранени думи, дози, марки, „Обновено“) — изход ≠0 спира строежа.
+  //   ПЪТ НАЗАД: махни блока до „/пазач“.
+  {
+    const пз = require('child_process').spawnSync(process.execPath, [path.join(КОРЕН, 'dev', 'proba', 'lib_pazach.js')], { cwd: КОРЕН, stdio: 'inherit' });
+    if (пз.status !== 0) { console.log('🔴 ПАЗАЧЪТ НА БИБЛИОТЕКАТА спря строежа'); process.exit(1); }
+  } // /пазач
   console.log('✅ пакетът е пълен');
 
   if (!ЗА_ДЖАМП || САМО_ПРОВЕРКА) return;

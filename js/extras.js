@@ -1198,6 +1198,14 @@
         if (сл_дни >= 1 && сл_дни <= 3) html += `<button class="td-chip" data-x="nameday">🎉 ${сл_дни === 1 ? 'Утре' : 'След ' + сл_дни + ' дни'} е имен ден на ${esc(baby.name)} · картичка</button>`;
       }
     }
+    // 32 · 2 Ново 9: 5 дни преди празника — „🎄 Картичка за Коледа със снимка?“
+    празнициСкоро(5).slice(0, 1).forEach(п => {
+      html += `<button class="td-chip${п.след === 0 ? ' td-accent' : ''}" data-x="praz" data-p="${п.к}">${п.е} Картичка за ${п.име} със снимка${baby.name ? ' на ' + esc(baby.name) : ''}?</button>`;
+    });
+    // 32 · 2 Ново 7: Родът — 3 дни по-рано „В петък е рожденият ден на баба Мария · карта със снимка на Алекс“ (rod.js)
+    if (window.BL_ROD) BL_ROD.предстоящи(3).slice(0, 2).forEach((п, i) => {
+      html += `<button class="td-chip${п.след === 0 ? ' td-accent' : ''}" data-x="rod" data-rod="${i}">${п.вид === 'рожден' ? '🎂' : '🎉'} ${esc(BL_ROD.изречение(п))} · карта със снимка${baby.name ? ' на ' + esc(baby.name) : ''}</button>`;
+    });
     // 25.11 (одит A-26): чипът повтаряше акордеона „Добави ме на телефона“ — махнат. Обработката на data-x="install" остава. ПЪТ НАЗАД: върни реда с „📲 Добави ме на екрана си“.
     return html;
   };
@@ -1211,11 +1219,26 @@
     const [d, мм] = х.d.split(' '); const и = МС.indexOf(мм); return и < 0 ? null : { dd: +d, mm: и + 1 };
   }
   window.BL_IMEN_DEN = { ден: b => имендДен(b, D && D.names ? D.names.girl.concat(D.names.boy) : []) };
+  // 32 · 2 Ново 9: празниците — Коледа, Баба Марта, Бабинден и православният Великден (Мийъс, юлиански → григориански +13 дни;
+  //    сверено за 2023–2030: 16.04, 05.05, 20.04, 12.04, 02.05, 16.04, 08.04, 28.04). ПЪТ НАЗАД: махни BL_PRAZNICI и чиповете „praz“.
+  function великден(y) { const a = y % 4, b = y % 7, c = y % 19, d = (19 * c + 15) % 30, e = (2 * a + 4 * b - d + 34) % 7; const m = Math.floor((d + e + 114) / 31), ден = ((d + e + 114) % 31) + 1; const j = new Date(y, m - 1, ден); j.setDate(j.getDate() + 13); return j; }
+  const ПРАЗНИЦИ = [
+    { к: 'коледа', е: '🎄', име: 'Коледа', дата: y => new Date(y, 11, 25), заг: 'Весела Коледа!', под: и => 'от ' + и + ' с обич' },
+    { к: 'марта', е: '🧶', име: 'Баба Марта', дата: y => new Date(y, 2, 1), заг: 'Честита Баба Марта!', под: и => 'Бъдете живи и здрави · ' + и },
+    { к: 'бабинден', е: '💐', име: 'Бабинден', дата: y => new Date(y, 0, 21), заг: 'Честит Бабинден!', под: и => 'на най-милата баба · от ' + и },
+    { к: 'великден', е: '🥚', име: 'Великден', дата: великден, заг: 'Христос воскресе!', под: и => 'Честит Великден от ' + и }
+  ];
+  function празнициСкоро(n) {
+    const д0 = new Date(); д0.setHours(0, 0, 0, 0); const out = [];
+    ПРАЗНИЦИ.forEach(п => { for (const y of [д0.getFullYear(), д0.getFullYear() + 1]) { const д = п.дата(y); д.setHours(0, 0, 0, 0); const след = Math.round((д - д0) / 864e5); if (след >= 0 && след <= n) { out.push(Object.assign({ след, д }, п)); break; } } });
+    return out.sort((a, b) => a.след - b.след);
+  }
+  window.BL_PRAZNICI = { великден, празнициСкоро, ПРАЗНИЦИ };
   // 32 · 2.Н19/Н26: картичка със снимка (месечната / любимата / последната) — BL_FIZ; няма снимка → старата емоджи-карта
-  async function картичкаСъсСнимка(b, img, заглавие, подзаглавие, файл, резерва) {
+  async function картичкаСъсСнимка(b, img, заглавие, подзаглавие, файл, резерва, рамка) {
     if (!img || !window.BL_FIZ) { shareFrom(b, резерва); return; }
     const стар = b.textContent; b.disabled = true; b.textContent = 'Правя картата… ⏳';
-    try { const blob = await BL_FIZ.картичка(img, { заглавие, подзаглавие, име: getBaby().name || '' }); await BL_FIZ.запази(blob, файл); }
+    try { const blob = await BL_FIZ.картичка(img, { заглавие, подзаглавие, име: getBaby().name || '', рамка }); await BL_FIZ.запази(blob, файл); }
     catch (e) { shareFrom(b, резерва); }
     b.disabled = false; b.textContent = стар;
   }
@@ -1248,7 +1271,9 @@
           }, 900);
         }
       }
-      if (x === 'nameday') { fx().confetti(b); const т = 'Честит имен ден, ' + (getBaby().name || baby.name) + '!'; картичкаСъсСнимка(b, последнаСнимка(), т, 'От цялото семейство, с обич', т.replace('!', ''), { emoji: '🎉', title: т, sub: 'От цялото семейство, с обич' }); }
+      if (x === 'nameday') { fx().confetti(b); const т = 'Честит имен ден, ' + (getBaby().name || baby.name) + '!'; картичкаСъсСнимка(b, последнаСнимка(), т, 'От цялото семейство, с обич', т.replace('!', ''), { emoji: '🎉', title: т, sub: 'От цялото семейство, с обич' }, 'имен'); }
+      if (x === 'praz') { const п = ПРАЗНИЦИ.find(z => z.к === b.dataset.p); if (п) { const и = getBaby().name || 'бебето'; картичкаСъсСнимка(b, последнаСнимка(), п.заг, п.под(и), п.име + ' ' + и, { emoji: п.е, title: п.заг, sub: п.под(и) }, п.к); } }
+      if (x === 'rod' && window.BL_ROD) { const п = BL_ROD.предстоящи(3)[+b.dataset.rod]; if (п) { const т = 'Честит ' + (п.вид === 'рожден' ? 'рожден' : 'имен') + ' ден!'; const под = 'на ' + BL_ROD.етикет(п.ч) + ' · от ' + (getBaby().name || 'бебето') + ' с обич'; картичкаСъсСнимка(b, последнаСнимка(), т, под, т.replace('!', '') + ' ' + BL_ROD.етикет(п.ч), { emoji: п.вид === 'рожден' ? '🎂' : '🎉', title: т, sub: под }); } }
       if (x === 'install' && window.BL_INSTALL) { BL_INSTALL.prompt(); window.BL_INSTALL = null; }
       if (x === 'mebday' && window.MamaHelper) MamaHelper.open('Жената в мен');
       });
@@ -1274,7 +1299,9 @@
     //    (calm.js, Дневник). openBreath / window.BL_BREATH остават — pl-zamama.js го отваря отвън.
     //    ПЪТ НАЗАД: window.BL_DVOYNICI_EDNO = false.
     'Здраве и SOS': r => { if (!window.BL_DVOYNICI_EDNO) сложи(r, breathCard()); },
-    'Развитие и игри': r => { r.appendChild(storyCard()); r.appendChild(shareMemCard()); }
+    // 32 · 2 Съкращаване 3: „Сподели споменче“ остава само в Дневника; тук „Първите пъти“ имат своя „🖼️ Карта“ (2.Н12).
+    //    ПЪТ НАЗАД: върни „r.appendChild(shareMemCard());“.
+    'Развитие и игри': r => { r.appendChild(storyCard()); }
   };
   Object.keys(EXTRAS2).forEach(room => {
     const base = window.ROOM_FEATURES && window.ROOM_FEATURES[room];

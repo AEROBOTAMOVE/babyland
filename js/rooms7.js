@@ -511,7 +511,7 @@
 
   const ПАКЕТИ = {
     'Развитие и игри': root => {
-      root.appendChild(game5Card());
+      // 32 · гл.3 Подредба 1 (23.12): „Играта за 5 минути“ отпада — игрите ѝ са в общата банка, „⚡ 5 минутки“ е чип в листа „Игра за днес“. ПЪТ НАЗАД: върни root.appendChild(game5Card());
       root.appendChild(homeStuffCard());
       root.appendChild(grannyGamesCard());
       root.appendChild(signalsCard());

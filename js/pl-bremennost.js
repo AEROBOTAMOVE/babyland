@@ -68,7 +68,7 @@
     const D = window.BL_DATA || {};
     const плод = (D.pregWeeks || {})[пв] || null;                                   // data.js:11
     let ключ = 4; Object.keys(D.pregNotes || {}).map(Number).forEach(k => { if (k <= пв) ключ = k; });   // preg20.js:131
-    const бел = (D.pregNotes || {})[ключ] || {};                                   // data.js:26
+    const бел = window.BL_PREG_BELEZHKA ? BL_PREG_BELEZHKA(пв) : ((D.pregNotes || {})[ключ] || {});   // 22.12 (план 32 · гл.6 Надгр.6)                                   // data.js:26
     const Р = (window.BL_PREG20 && BL_PREG20.РАЗМЕРИ) || {};
     const кк = Object.keys(Р).map(Number).filter(k => k <= пв).sort((a, b) => b - a)[0];   // preg20.js:83-86
     const рз = кк != null ? Р[кк] : null;

@@ -47,7 +47,7 @@
   // 25.11 (одит D): версия ПО ФАЙЛ — поправка в една статия тегли само нейния файл, не всичките 18 (~2 MB).
   //   Пише я САМО dev/proba/lv_karta.js (md5 на съдържанието); build.js спира качването, ако не съвпада.
   //   Липсващ файл в картата → LV. ПЪТ НАЗАД: LVF = {} (всичко пак по LV).
-  const LVF = {"baby-1.json":"2b25294e","dev-1.json":"545fb509","feed-1.json":"88257110","feed-2.json":"d3d72733","health-1.json":"19b09ede","health-2.json":"b66366c7","health-3.json":"cad4aa7a","igri-1.json":"d96f9caa","index.json":"f2bb055a","lab-1.json":"060d472e","mama-1.json":"d4a8951a","modern-1.json":"d2e3e647","modern-2.json":"b302b915","preg-1.json":"7b22291f","sezoni-1.json":"a8e92b77","tools-1.json":"5dfa8bc6","women-1.json":"6966bbd2"};
+  const LVF = {"baby-1.json":"8c02c5b8","dev-1.json":"1db88643","feed-1.json":"88257110","feed-2.json":"d3d72733","health-1.json":"42f3492e","health-2.json":"ae94ca09","health-3.json":"cad4aa7a","igri-1.json":"d96f9caa","index.json":"df37163a","lab-1.json":"060d472e","mama-1.json":"6923fd74","modern-1.json":"d2e3e647","modern-2.json":"a1e98b9f","preg-1.json":"7b22291f","sezoni-1.json":"a8e92b77","tools-1.json":"d43693c8","women-1.json":"6966bbd2"};
   let index = null;          // items от lib/index.json
   const bundles = {};        // име на пакет → Promise<{id: body}>
   let loading = null;
@@ -455,7 +455,9 @@
   // Автоматичното търсене е добро за общите въпроси, но при тежка тема то
   // налучква — проверено: на „детето ми може да е аутист“ подаде „Ясла/градина“,
   // защото трите статии за аутизма живеят в друга стая и филтърът ги изряза.
-  function поId(id) { return index ? (index.find(x => x.id === id) || null) : null; }
+  // 23.12 (план 32 · 5): старо/слято id (articles.js ПРЕНАСОЧИ → window.BL_LIB_PRENASOCHI) води до живата статия,
+  //   вместо да връща null. ПЪТ НАЗАД: function поId(id) { return index ? (index.find(x => x.id === id) || null) : null; }
+  function поId(id) { if (!index) return null; const п = (window.BL_LIB_PRENASOCHI || {})[id]; return index.find(x => x.id === id) || (п ? index.find(x => x.id === п) : null) || null; }
 
   window.BL_LIB = { init, search, count, fetchBundle, роднини, поId };
 })();

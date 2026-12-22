@@ -319,8 +319,20 @@
         // 🔴 26.08 (ИЗМЕРЕНО): `[null]` в bl_prompt_log гърмеше на r.q и
         //    убиваше картата с подканата на деня.
         last.filter(r => r && r.q != null).forEach(r => {
-          hist.appendChild(el('div', 'pr-hrow',
-            `<span class="pr-hq">„${esc(r.q)}“</span><span class="pr-ht">${esc(r.t)}</span><span class="pr-hd">${new Date(r.d).toLocaleDateString('bg-BG')}</span>`));
+          const ред = el('div', 'pr-hrow',
+            `<span class="pr-hq">„${esc(r.q)}“</span><span class="pr-ht">${esc(r.t)}</span><span class="pr-hd">${new Date(r.d).toLocaleDateString('bg-BG')}</span>`);
+          // 32 · 2.Н14: ⭐ „за книгата“ на отговора (поле кн в същия запис). ПЪТ НАЗАД: махни до „/2.Н14“.
+          const зв = el('button', 'jr-chip v32d-kn' + (r.кн ? ' on' : ''), r.кн ? '⭐' : '☆'); зв.type = 'button';
+          зв.setAttribute('aria-pressed', String(!!r.кн)); зв.setAttribute('aria-label', 'За книгата'); зв.title = 'За книгата';
+          зв.addEventListener('click', () => {
+            const lg = load('bl_prompt_log', []); const з = lg.find(x => x && x.d === r.d && x.q === r.q); if (!з) return;
+            if (з.кн) delete з.кн; else з.кн = 1;
+            if (!save('bl_prompt_log', lg)) return; r.кн = з.кн;
+            зв.textContent = з.кн ? '⭐' : '☆'; зв.classList.toggle('on', !!з.кн); зв.setAttribute('aria-pressed', String(!!з.кн));
+          });
+          ред.appendChild(зв);
+          // /2.Н14
+          hist.appendChild(ред);
         });
         doneBox.appendChild(hist);
       }

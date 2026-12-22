@@ -243,8 +243,19 @@
     const file = el('input'); file.type = 'file'; file.accept = 'image/*'; file.style.display = 'none';
     const бележка = el('p', 'jr-reply'); бележка.hidden = true;
     let target = 0;
-    file.addEventListener('change', () => {
-      const f = file.files[0]; if (!f) return;
+    file.addEventListener('change', () => { const f = file.files[0]; file.value = ''; if (f) приеми(f); });
+    // 32 · 2 Ново 5: празният слот отваря камерата с призрак (js/kamera.js) — миналата снимка полупрозрачна отгоре;
+    //    „🖼️ От галерията“ или липса на камера → обикновеният избор на файл. ПЪТ НАЗАД: върни „target = m; file.click();“.
+    const снимайСлот = m => {
+      target = m;
+      if (!window.BL_KAMERA || !BL_KAMERA.можеЛи()) { file.click(); return; }
+      photos = load('bl_photos', {});
+      const мин = месециЛента().filter(x => x < m && photos[x]).pop();
+      BL_KAMERA.отвори({ призрак: мин !== undefined ? photos[мин] : null, заглавие: (baby.name ? baby.name + ' · ' : '') + етикетМ(m) }).then(р => {
+        if (р === 'галерия') file.click(); else if (р) { target = m; приеми(р); }
+      });
+    };
+    function приеми(f) {
       знак(бележка, '📸 Приемам снимката…', 8000);
       const img = new Image();
       // 🔴 11.08 (измерено с истински файл image/heic): без `onerror` картата
@@ -268,6 +279,7 @@
           delete photos[target];
         } else {
           знак(бележка, '✔ Прибрах я при ' + (target === 0 ? 'раждането' : етикетМ(target)));
+          if (window.BL_PECHAT) BL_PECHAT.пази('bl_photos:' + target, photos[target], f);   // 32 · 2.Н2: оригинал за печат
           // 🔁 11.08 (клас Б8): ключът `bl_photo_day` се чете от „днешната
           //    разходка" (js/daily.js, js/profile.js). rooms3.js пре-рисува
           //    след запис, тази карта — не: мама слага снимка, а началният
@@ -284,8 +296,7 @@
         fx().buzz(12);
       };
       img.src = URL.createObjectURL(f);
-      file.value = '';
-    });
+    }
     c.appendChild(file);
     function draw() {
       photos = load('bl_photos', {});   // пресен прочит при всяко рисуване
@@ -298,12 +309,13 @@
         } else {
           cell.classList.add('empty');
           cell.innerHTML = `<span class="pho-plus">+</span><span class="pho-m">${етикетМ(m)}</span>`;
-          cell.addEventListener('click', () => { target = m; file.click(); });
+          cell.addEventListener('click', () => снимайСлот(m));
         }
         grid.appendChild(cell);
       }
     }
     function view(m) {
+      if (window.BL_ALBUMI && BL_ALBUMI.отвориСнимка && BL_ALBUMI.отвориСнимка(photos[m])) return;   // 32 · 2 Подредба 1: общият прозорец
       let ov = document.getElementById('phoView');
       if (!ov) {
         ov = el('div', 'br-overlay'); ov.id = 'phoView';
@@ -344,8 +356,41 @@
     }
     c.appendChild(бележка);
     c.appendChild(grid);
+    // 32 · 2 Ново 11: „🖨️ Табелки“ — лист А4 с 13 плюшени табелки (Раждането, 1 месец … 12 месеца) с името, за изрязване.
+    //    ПЪТ НАЗАД: махни блока до „/Ново 11“.
+    if (window.BL_EXPR && BL_EXPR.печатЛист) {
+      const тб = el('button', 'jr-chip v32d-tab-b', '🖨️ Табелки за снимката'); тб.type = 'button'; тб.style.minHeight = '44px';
+      тб.addEventListener('click', () => {
+        const име = (getBaby().name || '').trim();
+        const ЦВ = ['#fde2ea', '#e3ecff', '#e6f6e9', '#fff1d6', '#efe4ff'];
+        let h = '<p class="v32d-a6-tip no-print">Изрежи табелката и я сложи до бебето на месечната снимка. В прозореца за печат включи „Фонови графики“, за да излязат цветовете.</p><div class="v32d-tab-pg">';
+        for (let m = 0; m <= 12; m++) {
+          const гл = m === 0 ? '🐣' : String(m), под = m === 0 ? 'Раждането' : (m === 1 ? 'месец' : 'месеца');
+          h += '<div class="v32d-tab" style="background:' + ЦВ[m % ЦВ.length] + '"><b>' + гл + '</b><i>' + под + '</i>' + (име ? '<small>' + esc(име) + '</small>' : '') + '</div>';
+        }
+        h += '</div>';
+        BL_EXPR.печатЛист('Табелки за месечната снимка', h, { cls: 'v32d-tabl', margin: '8mm' });
+      });
+      c.appendChild(тб);
+    }
+    // /Ново 11
+    // 32 · 2 Ново 4: „▶ Порасна“ — месечните снимки се сменят на място (0,8 s), подравняване с пръст, „💾 Запази видео“ (js/filmche.js).
+    //    ПЪТ НАЗАД: махни блока до „/Ново 4“.
+    if (window.BL_FILMCHE) {
+      const пб = el('button', 'jr-chip v32d-porasna-b', '▶ Порасна'); пб.type = 'button'; пб.style.minHeight = '44px';
+      const обнови = () => { const н = месециЛента().filter(m => load('bl_photos', {})[m]).length; пб.hidden = н < 2; пб.textContent = '▶ Порасна · ' + н + ' снимки'; };
+      пб.addEventListener('click', () => {
+        const ф = load('bl_photos', {});
+        const кадри = месециЛента().filter(m => ф[m]).map(m => ({ ид: 'bl_photos:' + m, img: ф[m], надпис: етикетМ(m) }));
+        BL_FILMCHE.отвори({ кадри, режим: 'порасна', заглавие: (getBaby().name ? getBaby().name + ' ' : '') + 'порасна', файл: 'Порасна ' + (getBaby().name || '') });
+      });
+      c.appendChild(пб); обнови();
+      const стДр = draw; draw = function () { стДр(); обнови(); };
+    }
+    // /Ново 4
     c.appendChild(el('p', 'jr-privacy', '🔒 Снимките се смаляват и стоят само на телефона ти.'));
     draw();
+    { const пр = () => { if (!c.isConnected) { window.removeEventListener('bl:snimki', пр); return; } draw(); }; window.addEventListener('bl:snimki', пр); }   // 2 Подредба 1
     return c;
   }
 

@@ -158,15 +158,18 @@
         кутия.setAttribute('data-pl', '1');
         кутия.querySelectorAll('.dv-firstrow').forEach(ред => {
           const е = ред.querySelector('.dv-firstlbl'); if (!е) return;
-          const м = (е.textContent || '').trim().match(/^(\S+)\s+([\s\S]+)$/u);
-          const име = м && !/[А-Яа-я]/.test(м[1]) ? м[2].trim() : (е.textContent || '').trim();
+          // 23.12 (план 32 · bl-ekrani 3.Н3): от 20.12 под етикета стои <small> с датата — четем само собствения текст, иначе ПЪРВИ[име] не намира рисунката.
+          //   ПЪТ НАЗАД: върни (е.textContent || '') на трите места и „if (м && п) е.textContent = име;“.
+          const собств = [...е.childNodes].filter(н => н.nodeType === 3).map(н => н.nodeValue).join('');
+          const м = собств.trim().match(/^(\S+)\s+([\s\S]+)$/u);
+          const име = м && !/[А-Яа-я]/.test(м[1]) ? м[2].trim() : собств.trim();
           const п = ПЪРВИ[име];
           const и = document.createElement('span');
           и.className = 'pl-fi'; и.setAttribute('aria-hidden', 'true');
           if (п) { и.style.backgroundImage = 'url(img/art/ico-d.webp)'; и.style.backgroundPosition = (п[1] * 100 / 3) + '% ' + (п[0] * 100 / 3) + '%'; }
           else и.textContent = м ? м[1] : '🌟';
           ред.insertBefore(и, ред.firstChild);
-          if (м && п) е.textContent = име;
+          if (м) { const тв = [...е.childNodes].find(н => н.nodeType === 3); if (тв) тв.nodeValue = име; }   // пази <small> с датата
         });
         кутия.addEventListener('change', () => setTimeout(() => злато(кутия), 0));
       }

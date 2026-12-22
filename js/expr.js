@@ -179,6 +179,7 @@
     }
     function view(idx) {
       const it = items[idx];
+      if (it && window.BL_ALBUMI && BL_ALBUMI.отвориСнимка && BL_ALBUMI.отвориСнимка(it.img)) return;   // 32 · 2 Подредба 1: в Албумите ли е — общият прозорец
       let ov = document.getElementById('exprView');
       if (!ov) { ov = el('div', 'br-overlay'); ov.id = 'exprView'; document.body.appendChild(ov); }
       ov.innerHTML = `<div class="pho-viewbox"><img src="${esc(it.img)}"><p>${esc(it.note)} · ${dstr(it.ts)}</p>
@@ -464,7 +465,15 @@
     { id: 'бележка', e: '📝', key: 'bl_voice_diary', labels: ['днес', 'тежко', 'хубаво', 'за после'], maxSec: 180 },
     { id: 'песен', e: '🎵', key: 'bl_voice_songs', labels: ['приспивна', 'весела', 'наша'], maxSec: 120, песни: true },
     { id: 'писмо', e: '🤰', key: 'bl_voice_womb', labels: ['писмо', 'песен', 'приказка'], maxSec: 120, корем: true },
-    { id: 'миг', e: '👶', key: 'bl_baby_sounds', labels: ['гукане', 'смях', 'дума', 'друго'], maxSec: 20 }
+    { id: 'миг', e: '👶', key: 'bl_baby_sounds', labels: ['гукане', 'смях', 'дума', 'друго'], maxSec: 20 },
+    // 32 · 2 Ново 8: баба или дядо отговарят на въпрос на телефона на мама (до 3 мин) → bl_voice_rod (МЕДИЯ), влиза в Историята
+    //    и може да се сложи в капсула. ПЪТ НАЗАД: махни този ред, реда в ИЗВОРИ_ГЛАС и блока „въпроси“ в рисувайЦели.
+    { id: 'родът', e: '👵', key: 'bl_voice_rod', labels: ['баба', 'дядо'], maxSec: 180, въпроси: true }
+  ];
+  const ВЪПРОСИ_РОД = [
+    'Как ме приспиваше, когато бях малка?', 'Коя е песента от твоето детство? Изпей я.', 'Какво помниш от деня, в който се родих?', 'Каква бях като бебе?',
+    'Как се запознахте с {друг}?', 'Каква беше къщата, в която порасна?', 'Коя е любимата ти приказка? Разкажи я.', 'Какво готвиш най-хубаво и как?',
+    'Какво искаш {бебе} да знае за нашето семейство?', 'Кой празник обичаше най-много като дете?', 'Какво ще кажеш на {бебе}, когато порасне?', 'Какво почувства, когато гушна {бебе} за първи път?'
   ];
   // откъде чете списъкът (bl_voice = старите гласови бележки до 30 сек)
   const ИЗВОРИ_ГЛАС = [
@@ -472,7 +481,8 @@
     { key: 'bl_voice', цел: 'бележка' },
     { key: 'bl_voice_songs', цел: 'песен' },
     { key: 'bl_voice_womb', цел: 'писмо', корем: true },
-    { key: 'bl_baby_sounds', цел: 'миг' }
+    { key: 'bl_baby_sounds', цел: 'миг' },
+    { key: 'bl_voice_rod', цел: 'родът' }
   ];
   // песните по име: 7 от games2.js (BL_GAMES2.ПЕСНИ) + 3 от extras2.js:388-392 (SONGS не е изнесен)
   const ПЕСНИ_EXTRAS2 = ['Зайченцето бяло 🐰', 'Пляс-пляс ръчички 👏', 'Люлка люлчица 🌙'];
@@ -483,7 +493,7 @@
     // подзаглавието се смята ТУК, за да не каже „писмо“ на жена след загуба;
     // първият текстов възел на заглавието остава байт по байт същият (blkey/забождания)
     const сПод = /jr-sub/.test(String(title || '')) ? title
-      : String(title || '') + '<span class="jr-sub">' + (коремСпрян() ? 'бележка · песен · миг' : 'бележка · песен · писмо · миг') + ' — гласът ти на едно място</span>';
+      : String(title || '') + '<span class="jr-sub">' + (коремСпрян() ? 'бележка · песен · миг · родът' : 'бележка · песен · писмо · миг · родът') + ' — гласът ти на едно място</span>';
     const c = card(сПод);
     const видими = () => ЦЕЛИ_ГЛАС.filter(x => !(x.корем && коремСпрян()));
     const емоджи = id => (ЦЕЛИ_ГЛАС.find(x => x.id === id) || {}).e || '🎙️';
@@ -491,6 +501,7 @@
     const етикети = {};   // избраният етикет за всяка цел
     ЦЕЛИ_ГЛАС.forEach(x => { етикети[x.id] = x.labels[0]; });
     let песен = '';       // избраната песен — името ѝ става label
+    let въпрос = 0;       // 2 Ново 8: кой въпрос към баба/дядо
     let филтър = 'всички', показани = НА_СТРАНИЦА;
     const песниТекст = () => (window.BL_GAMES2 && BL_GAMES2.ПЕСНИ) || {};
     const песни = () => {
@@ -498,7 +509,8 @@
       ПЕСНИ_EXTRAS2.forEach(п => { if (имена.indexOf(п) < 0) имена.push(п); });
       return имена;
     };
-    const текущЕтикет = () => (цел.песни && песен) ? песен : (етикети[цел.id] || '');
+    const въпросТекст = (i, кой) => { const бб = (load('bl_baby', {}) || {}).name || 'бебето'; return ВЪПРОСИ_РОД[i].replace(/\{друг\}/g, кой === 'дядо' ? 'баба' : 'дядо').replace(/\{бебе\}/g, бб); };
+    const текущЕтикет = () => цел.въпроси ? етикети[цел.id] + ' · ' + въпросТекст(въпрос, етикети[цел.id]) : (цел.песни && песен) ? песен : (етикети[цел.id] || '');
 
     const надЦел = el('p', 'jr-hint', 'За какво е записът?');
     const редЦел = el('div', 'jr-quick');
@@ -507,7 +519,8 @@
     const надПесен = el('p', 'jr-hint', 'Коя песен? (по избор)');
     const редПесен = el('div', 'jr-quick');
     const думи = el('details', 'jr-hint'); думи.hidden = true;
-    const надпис = () => '🎙️ Запиши ' + цел.id + ' (до ' + цел.maxSec + ' сек)';
+    const въпрБлок = el('div', 'v32d-rodv'); въпрБлок.hidden = true;
+    const надпис = () => цел.въпроси ? '🎙️ Запиши отговора (до 3 мин)' : '🎙️ Запиши ' + цел.id + ' (до ' + цел.maxSec + ' сек)';
     const recB = el('button', 'jr-btn vc-rec', надпис()); recB.type = 'button';
     recB.style.marginTop = '14px';   // 20.12 (обиколка G3.7): чиповете с етикетите опираха в бутона
     const бележка = el('p', 'jr-reply'); бележка.hidden = true;
@@ -535,6 +548,23 @@
       const текст = (цел.песни && песен && typeof песниТекст()[песен] === 'string') ? песниТекст()[песен] : '';
       думи.hidden = !текст;
       думи.innerHTML = текст ? '<summary>📜 думите на „' + esc(песен) + '“</summary>' + текст.split('\n').map(l => l ? '<p>' + esc(l) + '</p>' : '<br>').join('') : '';
+      // 2 Ново 8: въпросът стои едро — мама подава телефона, баба го чете и отговаря
+      въпрБлок.hidden = !цел.въпроси; въпрБлок.innerHTML = '';
+      if (цел.въпроси) {
+        const гол = el('p', 'v32d-rodv-q', esc(въпросТекст(въпрос, етикети[цел.id]))); гол.setAttribute('aria-live', 'polite');
+        const нав = el('div', 'v32d-rodv-n');
+        const пр = el('button', 'jr-chip', '‹'); пр.type = 'button'; пр.setAttribute('aria-label', 'Предишният въпрос');
+        const сл = el('button', 'jr-chip', '›'); сл.type = 'button'; сл.setAttribute('aria-label', 'Следващият въпрос');
+        const бр = el('span', '', (въпрос + 1) + ' от ' + ВЪПРОСИ_РОД.length);
+        const отг = load('bl_voice_rod', []) || []; const кв = въпросТекст(въпрос, етикети[цел.id]);
+        const има = отг.some(x => x && x.label === етикети[цел.id] + ' · ' + кв);
+        if (има) бр.textContent += ' · ✔ има отговор';
+        пр.addEventListener('click', () => { въпрос = (въпрос + ВЪПРОСИ_РОД.length - 1) % ВЪПРОСИ_РОД.length; рисувайЦели(); });
+        сл.addEventListener('click', () => { въпрос = (въпрос + 1) % ВЪПРОСИ_РОД.length; рисувайЦели(); });
+        [пр, бр, сл].forEach(n => нав.appendChild(n));
+        въпрБлок.appendChild(el('small', '', 'Дай телефона на ' + етикети[цел.id] + ' — да прочете въпроса и да отговори:'));
+        въпрБлок.appendChild(гол); въпрБлок.appendChild(нав);
+      }
       if (!mr && !зает) recB.textContent = надпис();
     }
 
@@ -586,6 +616,7 @@
               if (филтър !== 'всички' && филтър !== ц.id) { филтър = 'всички'; показани = НА_СТРАНИЦА; }
             }
             draw();
+            if (ц.въпроси) рисувайЦели();   // 2 Ново 8: „✔ има отговор“
           };
           rd.onerror = () => { знак(бележка, '😕 Записът не се прочете — пробвай пак.', 5000); };
           rd.readAsDataURL(blob);
@@ -665,7 +696,7 @@
       if (!ощеБ.hidden) ощеБ.textContent = 'покажи още (' + (показ.length - показани) + ')';
     }
 
-    [надЦел, редЦел, надЕтикет, редЕтикет, надПесен, редПесен, думи, recB, бележка, отмяна, редФилтър, list, ощеБ].forEach(n => c.appendChild(n));
+    [надЦел, редЦел, надЕтикет, редЕтикет, надПесен, редПесен, думи, въпрБлок, recB, бележка, отмяна, редФилтър, list, ощеБ].forEach(n => c.appendChild(n));
     c.appendChild(el('p', 'jr-privacy', '🔒 Записите стоят само на телефона ти. Мястото е малко, затова са кратки.'));
     рисувайЦели();
     draw();
@@ -689,7 +720,7 @@
       `<div class="pr-sheetwrap"><div class="pr-bar no-print">
          <button class="jr-chip" id="prPrint" type="button">🖨️ Принтирай / PDF</button>
          <button class="jr-chip" id="prClose" type="button">✕ Затвори</button>
-         <p class="v32d-pr-tip">За чист лист: в прозореца за печат махни отметката „Горен и долен колонтитул“ (Headers and footers).</p>
+         <p class="v32d-pr-tip">За чист лист: в прозореца за печат махни отметката „Горен и долен колонтитул“ (Headers and footers).</p>${/yb-book/.test(opts.cls || '') ? '<p class="v32d-pr-tip v32d-pr-pdf">📄 Книгата като файл: натисни „Принтирай / PDF“ и избери „Запази като PDF“.</p>' : ''}
        </div>
        <div class="pr-sheet ${opts.cls || ''}">
          <div class="pr-head"><span class="pr-logo">🎈 Бейби Ленд</span><h2>${заглавие}</h2></div>
@@ -706,7 +737,19 @@
     ov.onclick = e => { if (e.target === ov) затвориЛист(); };
   }
 
-  window.BL_EXPR = { photoListCard, voiceCard, voiceHubCard, printOverlay, shrinkImage, card, esc };
+  // 32 · глава 2 (ново): лист с точен размер — 4×A6, табелки, плик, календар. @page се слага, докато листът е отворен;
+  //    при печат главата и подписът на листа не заемат място (класът v32d-tochen). ПЪТ НАЗАД: махни функцията и износа.
+  function печатЛист(заглавие, html, оп) {
+    оп = оп || {};
+    printOverlay(заглавие, html, { cls: 'v32d-tochen ' + (оп.cls || '') });
+    const л = document.getElementById('printHolder'); if (!л) return null;
+    let ст = document.getElementById('v32dTochen'); if (!ст) { ст = document.createElement('style'); ст.id = 'v32dTochen'; document.head.appendChild(ст); }
+    ст.textContent = '@page { size: ' + (оп.page || 'A4') + '; margin: ' + (оп.margin || '0') + '; }';
+    const наблюд = new MutationObserver(() => { if (л.hidden || !л.querySelector('.v32d-tochen')) { const с2 = document.getElementById('v32dTochen'); if (с2) с2.remove(); наблюд.disconnect(); } });
+    наблюд.observe(л, { attributes: true, attributeFilter: ['hidden'], childList: true });
+    return л;
+  }
+  window.BL_EXPR = { photoListCard, voiceCard, voiceHubCard, printOverlay, shrinkImage, card, esc, печатЛист };
   // 25.11 (одит G-13): една гласова карта с цел вместо „Гласовият дневник“ и
   //   „Песничките с твоя глас“ (rooms15.js) — домакин е „Гласови бележки 🎙️“ (rooms3.js).
   // ПЪТ НАЗАД: window.BL_GLAS_EDIN = false → старите карти и стария запис; ключовете са същите.
@@ -945,7 +988,26 @@
     ], зш, зв);
     рисувай(x, сп, Р.подр === 'center' ? зх + зш / 2 : зх, зу + (зв - общо) / 2, Р.подр);
     лого(x, ...Р.лого, Р.подр);
+    if (opts.рамка) празничнаРамка(x, w, h, opts.рамка);   // 32 · 2 Ново 9
     return вБлоб(c);
+  }
+  // 32 · 2 Ново 9: плюшена празнична рамка — мек кант в цветовете на празника и по едно емоджи в ъглите.
+  //    Баба Марта: червено-бял усукан кант като мартеница. ПЪТ НАЗАД: махни функцията и реда в картичка().
+  const РАМКИ = { коледа: { ц: ['#c8344a', '#2f7d4f'], е: ['🎄', '⭐', '🎁', '❄️'] }, марта: { ц: ['#d22b3c', '#ffffff'], е: ['🧶', '🌸', '🧶', '🌸'] }, бабинден: { ц: ['#e58fb0', '#f6d3e1'], е: ['💐', '👵', '💐', '💛'] }, великден: { ц: ['#e9b949', '#9dc88d'], е: ['🥚', '🐣', '🌷', '🥚'] }, имен: { ц: ['#8f6cd8', '#f2c94c'], е: ['🎉', '💜', '🎈', '🎉'] } };
+  function празничнаРамка(x, w, h, вид) {
+    const р = РАМКИ[вид]; if (!р) return;
+    const м = Math.min(w, h), л = м * 0.026, о = м * 0.03;
+    x.save();
+    x.lineJoin = 'round'; x.lineWidth = л;
+    const път = () => { x.beginPath(); if (x.roundRect) x.roundRect(о, о, w - 2 * о, h - 2 * о, м * 0.05); else x.rect(о, о, w - 2 * о, h - 2 * о); };
+    x.strokeStyle = р.ц[0]; път(); x.stroke();
+    // втори цвят на прекъсната линия — усукан шнур (мартеница), иначе мек шев
+    x.setLineDash(вид === 'марта' ? [л * 1.6, л * 1.6] : [л * 0.6, л * 1.4]); x.lineWidth = вид === 'марта' ? л : л * 0.42; x.strokeStyle = р.ц[1]; път(); x.stroke();
+    x.setLineDash([]);
+    x.font = Math.round(м * 0.075) + 'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    const е = р.е, к = о + м * 0.01;
+    [[к, к], [w - к, к], [к, h - к], [w - к, h - к]].forEach(([хх, уу], i) => x.fillText(е[i], хх, уу));
+    x.restore();
   }
 
   // ── 🧩 колаж: 2–9 снимки в мрежа, заглавие отгоре („октомври 2026“); 2160×2160 ──
@@ -1017,10 +1079,44 @@
   // (NotAllowedError), минаваме към изтеглянето, вместо да мълчим.
   // 🔎 преглед 27.10: на компютър (Windows Chrome/Edge) системното „Сподели“ няма „Запази“ —
   //   там сваляме направо. Телефонът и таблетът (пръст) минават през „Сподели → Запази снимка“.
-  async function запази(blob, име) {
+  // 32 · 2.Н5: снимката застава в галерията на ИСТИНСКИЯ си ден — име „2026-06-20 Алекс 3 месеца.jpg“ и EXIF DateTimeOriginal
+  //    (малък APP1 сегмент: IFD0 DateTime + Exif IFD DateTimeOriginal). ПЪТ НАЗАД: махни exifДата и третия параметър на запази.
+  async function exifДата(blob, д) {
+    try {
+      const т = new Date(д); if (!blob || isNaN(т)) return blob;
+      const бт = new Uint8Array(await blob.arrayBuffer());
+      if (бт[0] !== 0xFF || бт[1] !== 0xD8) return blob;
+      const дв = n => String(n).padStart(2, '0');
+      if (!т.getHours() && !т.getMinutes() && !т.getSeconds()) т.setHours(12);   // само ден → обед, за да не прескочи деня в друга часова зона
+      const низ = т.getFullYear() + ':' + дв(т.getMonth() + 1) + ':' + дв(т.getDate()) + ' ' + дв(т.getHours()) + ':' + дв(т.getMinutes()) + ':' + дв(т.getSeconds());
+      const tiff = new DataView(new ArrayBuffer(96)); const u8 = new Uint8Array(tiff.buffer);
+      u8[0] = 0x49; u8[1] = 0x49; tiff.setUint16(2, 42, true); tiff.setUint32(4, 8, true);
+      tiff.setUint16(8, 2, true);
+      tiff.setUint16(10, 0x0132, true); tiff.setUint16(12, 2, true); tiff.setUint32(14, 20, true); tiff.setUint32(18, 56, true);
+      tiff.setUint16(22, 0x8769, true); tiff.setUint16(24, 4, true); tiff.setUint32(26, 1, true); tiff.setUint32(30, 38, true);
+      tiff.setUint32(34, 0, true);
+      tiff.setUint16(38, 1, true);
+      tiff.setUint16(40, 0x9003, true); tiff.setUint16(42, 2, true); tiff.setUint32(44, 20, true); tiff.setUint32(48, 76, true);
+      tiff.setUint32(52, 0, true);
+      for (let i = 0; i < 19; i++) { u8[56 + i] = низ.charCodeAt(i); u8[76 + i] = низ.charCodeAt(i); }
+      const сег = new Uint8Array(4 + 6 + 96);
+      сег[0] = 0xFF; сег[1] = 0xE1; сег[2] = 0; сег[3] = 2 + 6 + 96;
+      сег.set([0x45, 0x78, 0x69, 0x66, 0, 0], 4); сег.set(u8, 10);
+      // след APP0 (JFIF), ако го има; старо APP1 Exif не пипаме (платното не слага такова)
+      let къде = 2;
+      if (бт[2] === 0xFF && бт[3] === 0xE0) къде = 4 + ((бт[4] << 8) | бт[5]);
+      return new Blob([бт.subarray(0, къде), сег, бт.subarray(къде)], { type: 'image/jpeg' });
+    } catch (e) { return blob; }
+  }
+  async function запази(blob, име, оп) {
     if (!blob) return false;
+    if (оп && оп.дата && /jpe?g/.test(blob.type || 'image/jpeg')) {
+      blob = await exifДата(blob, оп.дата);
+      const т = new Date(оп.дата);
+      if (!isNaN(т) && !/^\d{4}-\d\d-\d\d /.test(String(име || ''))) име = т.getFullYear() + '-' + String(т.getMonth() + 1).padStart(2, '0') + '-' + String(т.getDate()).padStart(2, '0') + ' ' + (име || 'Бейби Ленд');
+    }
     let n = String(име || '').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim() || 'Бейби Ленд';
-    if (!/\.jpe?g$/i.test(n)) n += '.jpg';
+    if (!/\.(jpe?g|png|mp4|webm|zip)$/i.test(n)) n += '.jpg';   // 32 · 2 Ново 3: видеото пази своето разширение
     const компютър = !!(window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches);
     try {
       const f = new File([blob], n, { type: blob.type || 'image/jpeg', lastModified: Date.now() });
@@ -1038,5 +1134,48 @@
     } catch (e) { return false; }
   }
 
-  window.BL_FIZ = { картичка, колаж, плакат, запази };
+  window.BL_FIZ = { картичка, колаж, плакат, запази, exifДата };
+})();
+
+// ═══════════ 32 · 2.Н2: ОРИГИНАЛ ЗА ПЕЧАТ ═══════════
+// При избор на снимка (месечната, на деня, първите пъти) се пази и печатна версия: 1800 px, JPEG .88, като Blob
+// в отделен IndexedDB склад „bl_pechat“ — НЕ в localStorage (там стоят смалените 340–720 px). Чете се само при печат:
+// Карта 10×15, плакатът, книгата и пакетът за студиото. Ключът е идът на снимката в Албумите („bl_photos:3#отпечатък“) —
+// сменена снимка има нов отпечатък, така старият оригинал никога не се взима за новата.
+// ПЪТ НАЗАД: махни този IIFE (викачите минават през `window.BL_PECHAT &&`). Складът се трие с indexedDB.deleteDatabase('bl_pechat').
+(function () {
+  'use strict';
+  const БАЗА = 'bl_pechat', СКЛАД = 'snimki';
+  const отпечатък = s => { let h = 5381; for (let i = 0; i < s.length; i += 97) h = (h * 33 + s.charCodeAt(i)) >>> 0; return h.toString(36) + s.length.toString(36); };   // същият като в photos.js
+  let дб = null;
+  function база() {
+    if (дб) return дб;
+    дб = new Promise((ок, не) => {
+      if (!window.indexedDB) { не(new Error('без IndexedDB')); return; }
+      const р = indexedDB.open(БАЗА, 1);
+      р.onupgradeneeded = () => { if (!р.result.objectStoreNames.contains(СКЛАД)) р.result.createObjectStore(СКЛАД); };
+      р.onsuccess = () => ок(р.result);
+      р.onerror = () => не(р.error);
+    });
+    дб.catch(() => { дб = null; });
+    return дб;
+  }
+  const сделка = async (вид, работа) => { const д = await база(); return new Promise((ок, не) => { const т = д.transaction(СКЛАД, вид); const р = работа(т.objectStore(СКЛАД)); т.oncomplete = () => ок(р && р.result); т.onerror = () => не(т.error); т.onabort = () => не(т.error); }); };
+  async function печатна(file) {
+    const img = new Image(); const u = URL.createObjectURL(file);
+    try { img.src = u; await img.decode(); } finally { setTimeout(() => URL.revokeObjectURL(u), 0); }
+    const k = Math.min(1, 1800 / Math.max(img.naturalWidth, img.naturalHeight));
+    const cv = document.createElement('canvas'); cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
+    const x = cv.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, cv.width, cv.height);
+    return new Promise(r => cv.toBlob(r, 'image/jpeg', 0.88));
+  }
+  // ключ = „bl_photos:3“, малка = смалената dataURL, която е в паметта (за отпечатъка), file = избраният файл
+  async function пази(ключ, малка, file) {
+    try { const b = await печатна(file); if (!b) return false; await сделка('readwrite', с => с.put(b, ключ + '#' + отпечатък(String(малка)))); return true; } catch (e) { return false; }
+  }
+  async function вземи(ид) { try { return (await сделка('readonly', с => с.get(ид))) || null; } catch (e) { return null; } }
+  async function ключове() { try { return (await сделка('readonly', с => с.getAllKeys())) || []; } catch (e) { return []; } }
+  // чисти: оригинали, чиито снимки вече ги няма (изтрити/сменени) — вика се от Албумите
+  async function чисти(живи) { try { const всички = await ключове(); const стари = всички.filter(к => !живи.has(к)); if (стари.length) await сделка('readwrite', с => { стари.forEach(к => с.delete(к)); }); return стари.length; } catch (e) { return 0; } }
+  window.BL_PECHAT = { пази, вземи, ключове, чисти };
 })();

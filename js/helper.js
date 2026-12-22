@@ -738,6 +738,17 @@
           const med = m[Math.floor(m.length / 2)];
           if (med) f.push(`Твоите десетки ритания идват средно за ~<strong>${med}</strong> мин — броим заедно. 👣`);
         }
+        // 23.12 (план 32 · C т.9, bl-info): Мила помни какво е отбелязала — bl_pregsym {седмица: [симптоми]}
+        //   (rooms3.js:538, „Как е тази седмица?“) и въпросите за прегледа bl_qdoc_my (редове, preg20.js:398).
+        //   Само нейните думи, без извод. На пауза мълчи. ПЪТ НАЗАД: махни този блок.
+        if (!наПауза && lmp) {
+          const w2 = (window.BL_PREG ? BL_PREG.седмица(new Date(lmp)) : Math.floor((Date.now() - new Date(lmp)) / 604800000));
+          const сим = w2 >= 1 && w2 <= 45 ? ((lsGet('bl_pregsym', {}) || {})[w2] || []) : [];
+          const въпр = String(lsGet('bl_qdoc_my', '') || '').split('\n').map(x => x.trim()).filter(Boolean).length;
+          const симТ = Array.isArray(сим) && сим.length ? 'Тази седмица отбеляза ' + сим.slice(0, 3).map(s => esc(String(s).replace('апетит-чудо', 'силен апетит'))).join(', ') + '.' : '';
+          const въпрТ = въпр ? `За прегледа имаш <strong>${въпр}</strong> ${въпр === 1 ? 'въпрос' : 'въпроса'} в „Прегледът“.` : '';
+          if (симТ || въпрТ) f.push((симТ + ' ' + въпрТ).trim() + ' 🌸');
+        }
       }
       if (room === 'Развитие и игри') {
         const ms = Object.values(lsGet('bl_ms_done', {})).filter(Boolean).length;
@@ -4466,6 +4477,34 @@ function findEntry(text, room, exclude) {
     if (!w || w < 24 || !Array.isArray(списък)) return списък;
     return списък.map(q => q === 'Кога ще усетя бебето?' ? 'Как се броят движенията?' : q);
   }
+  // 23.12 (план 32 · B т.1–2, bl-ekrani): първите въпроси на Искра по възрастта (месециНаБебето — коригираната при
+  //   недоносено) и по рода (bl_baby.sex 'girl' → „ѝ“/„я“). Всеки въпрос е пуснат през BL_MATCH: коремче → rz-korem,
+  //   сяда → rz-sedene, думи → rz-parvi-dumi, „не“ → rz-inat-2g, гатанки → zn6-gatanki, градина → in-gradina,
+  //   първи клас → zn4b-gotov-za-parvi-klas, „Скучно ли му е?“ → живият отговор с игра (js/v32a-zhivi.js).
+  //   Без възраст — старият списък. ПЪТ НАЗАД: искраПърви → `return списък;` най-отгоре.
+  function искраПърви(списък) {
+    let м = null; try { м = месециНаБебето(); } catch (e) { м = null; }
+    if (typeof м !== 'number' || !isFinite(м) || !Array.isArray(списък)) return списък;
+    const скучно = 'Скучно ли му е?';
+    const нов = м < 6 ? ['Как да си играем с бебето?', 'Колко по коремче?', скучно]
+      : м < 12 ? ['Как да си играем с бебето?', 'Кога сяда и пълзи?', скучно]
+      : м < 24 ? ['На какво да си играем?', 'Кога казва думи?', скучно]
+      : м < 36 ? ['На какво да си играем?', 'Казва „не“ на всичко — какво да правя?', скучно]
+      : м < 54 ? [скучно, 'Гатанки за деца', 'Как го подготвям за градина?']
+      : [скучно, 'Гатанки за деца', 'Готово ли е за първи клас?'];
+    const момиче = (lsGet('bl_baby', {}) || {}).sex === 'girl';
+    return момиче ? нов.map(q => q.replace(' му е?', ' ѝ е?').replace('Как го ', 'Как я ')) : нов;
+  }
+  // 23.12 (план 32 · D · Поправка 6, bl-info): след тревога в бременността — спешните номера и статията от
+  //   библиотеката: „Тревожните сигнали в бременността и къде се звъни при всеки“ (lib-4f1ba3a8), а при движенията
+  //   на плода — „Намалени движения на плода и предупредителни сигнали преди раждане“ (lib-1c2e59e9). И двете са в
+  //   lib/index.json. „Чантата за спешното“ (rooms9.js „Тръгваме за спешното 🎒“) е списък за БЕБЕ — на бременна не
+  //   се предлага. ПЪТ НАЗАД: върни на трите места `setChips([{ label: '🆘 Спешните номера', act: 'sos' }])`.
+  function бремТревогаЧипове(движения) {
+    return [{ label: '🆘 Спешните номера', act: 'sos' },
+      движения ? { label: '📚 Намалени движения: кога се звъни', art: 'lib-1c2e59e9' }
+               : { label: '📚 Тревожните сигнали в бременността', art: 'lib-4f1ba3a8' }];
+  }
   function чипЗаминал(e) {
     if (currentRoom !== 'Бременност' || !e || typeof e.до !== 'number' || e.до >= 0) return false;
     const w = бремСедмицаЧип();
@@ -4752,11 +4791,11 @@ function findEntry(text, room, exclude) {
         // 22.12 (план 32 · Б5, js/v32b-mila.js): зацапване без опасна дума до 24-та седмица → „към лекаря още сега“, без 112-бутон
         //   (112 остава в текста при обилно/болка). ПЪТ НАЗАД: махни двата реда с „ниско“.
         const ниско = window.BL_V32B_PREG ? (() => { try { return BL_V32B_PREG.отговор(text); } catch (e) { return null; } })() : null;
-        if (ниско) { addMsg('bot', ниско.core); setTimeout(() => { addMsg('bot', ниско.tip); setChips([{ label: '🆘 Спешните номера', act: 'sos' }]); }, 700); return; }
+        if (ниско) { addMsg('bot', ниско.core); setTimeout(() => { addMsg('bot', ниско.tip); setChips(бремТревогаЧипове()); }, 700); return; }   // 23.12 (D · Поправка 6)
         addMsg('bot', KB.pregFlagAnswer.core);
         setTimeout(() => {
           addMsg('bot', KB.pregFlagAnswer.tip + '<br><br><a class="ro-sos" href="tel:112">📞 Обади се на 112</a>');
-          setChips([{ label: '🆘 Спешните номера', act: 'sos' }]);   // 22.12 план 32: след спешното — без теми за гнезденето. ПЪТ НАЗАД: roomChips(currentRoom)
+          setChips(бремТревогаЧипове());   // 22.12 план 32: след спешното — без теми за гнезденето · 23.12 (D · Поправка 6): + статията. ПЪТ НАЗАД: roomChips(currentRoom)
         }, 700);
         return;
       }
@@ -4915,7 +4954,7 @@ function findEntry(text, room, exclude) {
           addMsg('bot', KB.pregFlagAnswer.core);
           setTimeout(() => {
             addMsg('bot', KB.pregFlagAnswer.tip + '<br><br><a class="ro-sos" href="tel:112">📞 Обади се на 112</a>');
-            setChips([{ label: '🆘 Спешните номера', act: 'sos' }]);   // 22.12 план 32: след спешното — без теми за гнезденето. ПЪТ НАЗАД: roomChips(currentRoom)
+            setChips(бремТревогаЧипове(true));   // 22.12 план 32: без теми за гнезденето · 23.12 (D · Поправка 6): + статията за движенията. ПЪТ НАЗАД: roomChips(currentRoom)
           }, 700);
           return;
         }
@@ -5876,7 +5915,7 @@ function findEntry(text, room, exclude) {
       'Жената в мен': ['Каква е зодията ми?', 'Изгубих ли себе си?', 'Изтегли карта за днес'],
       'Лабораторията': ['Как се прави опит?', 'Защо 7 вечери?', 'Кое НЕ се проверява?']
     };
-    const списък = room === 'Бременност' ? бремПърви(ПРЕДЛОЖЕНИЯ[room]) : ПРЕДЛОЖЕНИЯ[room];   // 20.12: G1.13
+    const списък = room === 'Бременност' ? бремПърви(ПРЕДЛОЖЕНИЯ[room]) : room === 'Развитие и игри' ? искраПърви(ПРЕДЛОЖЕНИЯ[room]) : ПРЕДЛОЖЕНИЯ[room];   // 20.12: G1.13 · 23.12 (план 32 · B т.1): Искра по възрастта. ПЪТ НАЗАД: махни клона за 'Развитие и игри'
     if (!списък) return null;
     const ден = Math.floor(Date.now() / 86400000);
     return списък[ден % списък.length];
@@ -5999,7 +6038,13 @@ function findEntry(text, room, exclude) {
       [0, 3, 'На тази възраст лицето ти е най-добрата играчка. ✨ Питай.'],
       [3, 8, 'Сега ръцете откриват света. ✨ Казвай какво пробвате.'],
       [8, 14, 'Времето на кутиите, вадене и събаряне. ✨ Какво те интересува?'],
-      [14, 999, 'Вече играе с идеи, не само с предмети. ✨ Разказвай.']
+      // 23.12 (план 32 · B т.2, bl-ekrani): поясите до 6 г. — по KB zn8b-13-15-meseca…zn8b-5-6-godini (CDC, ААП).
+      //   Тук е РЕЗЕРВЪТ (когато smalltalk2.js липсва). ПЪТ НАЗАД: върни един ред [14, 999, 'Вече играе с идеи…'].
+      [14, 24, 'Сега идват стъпките и първите думи. ✨ Кажи какво ново казва.'],
+      [24, 36, 'Времето на играта „наужким“ и на въпроса „защо“. ✨ Разказвай.'],
+      [36, 48, 'Вече води разговор и играе с другите деца. ✨ Какво те интересува?'],
+      [48, 72, 'Времето на ролите, правилата и историите. ✨ Питай.'],
+      [72, 999, 'Вече играе с идеи, не само с предмети. ✨ Разказвай.']
     ],
     'Здраве и SOS': [
       [0, 3, 'Под три месеца прагът за лекар е нисък и това е нарочно. 💚 Кажи какво има.'],
@@ -6205,7 +6250,14 @@ function findEntry(text, room, exclude) {
     // да ѝ се представяш на четирийсетото влизане е точно папагалщината,
     // която стоящото правило забранява.
     if (влизането.пореден <= 2 || !p.пак || !p.пак.length) return безПовтор(p.greet, 'поздрав');
-    return безПовтор(p.пак.concat(контекстни(room, p)).concat(редаИме(room, p)), 'поздрав');
+    // 23.12 (план 32 · B т.2, bl-ekrani): „Какво ново може мъникът?“ беше в мъжки род и за момиче. При Искра
+    //   „мъникът“ става името, а без име — по bl_baby.sex: „малката“ / „малкият“ (без пол — „малкото“).
+    //   ПЪТ НАЗАД: върни `return безПовтор(…)` без .replace.
+    const поздр = безПовтор(p.пак.concat(контекстни(room, p)).concat(редаИме(room, p)), 'поздрав');
+    if (room !== 'Развитие и игри' || typeof поздр !== 'string' || поздр.indexOf('мъникът') < 0) return поздр;
+    const б = lsGet('bl_baby', {}) || {};
+    const име = б.name ? esc(String(б.name).trim()) : '';
+    return поздр.replace('мъникът', име || (б.sex === 'girl' ? 'малката' : б.sex === 'boy' ? 'малкият' : 'малкото'));
   }
 
   // ── Отваряне на стая ──
@@ -6230,6 +6282,7 @@ function findEntry(text, room, exclude) {
   //   Програмните отваряния (MamaHelper.open направо) са както досега — синхронни.
   //   ПЪТ НАЗАД: в BL_OTVORI_BARZO викай MamaHelper.open(стая) направо.
   let обвитаСтая = null;
+  let изходТаймер = 0;   // 32 · 7.Надгр.4: тече ли плавният изход на стаята (виж close())
   function обвивка(room) {
     const p = PERSONAS[room], ov = $('roomOverlay');
     if (!p || !ov || !ov.hidden) return false;
@@ -6281,6 +6334,7 @@ function findEntry(text, room, exclude) {
     отчетиВлизане(room);
 
     const ov = $('roomOverlay');
+    if (изходТаймер) { clearTimeout(изходТаймер); изходТаймер = 0; ov.classList.remove('v32c-izlaz'); }   // 32 · 7.Надгр.4: нова стая насред изхода
     ov.querySelector('.ro-panel').className = 'ro-panel ' + p.cls;
     if (обвитаСтая === room && $('roBanner') && $('roBanner').firstChild) обвитаСтая = null;   // обвивката вече го сложи
     else { обвитаСтая = null; mountBanner(room); }
@@ -6364,19 +6418,30 @@ function findEntry(text, room, exclude) {
       //    В 3:12 „Три е. Най-дългият час. Ще мине и той.“ изяждаше и трите
       //    слота и поздравът на помощничката изчезваше ЦЕЛИЯТ: мама научаваше
       //    колко е часът, но не и коя ѝ говори и какво може да я попита.
+      // 23.12 (план 32 · C т.1, bl-info): днес е казала „🫥 На ръба съм“ (bl_day_tone {d, v} — 'на ръба' от
+      //   firstday.js и women5.js, 'ръб' в стари копия). Картата ѝ обещава „Днес стаята мълчи“ — Ния казва едно топло
+      //   изречение: без чипове, без факти, без въпроси. Ако пише — отговорите са както винаги (пазачите също).
+      //   ПЪТ НАЗАД: `const ръб = false;`.
+      const ръб = room === 'Жената в мен' && (() => {
+        try { const т = lsGet('bl_day_tone', {}) || {}; const д = new Date();
+          const днес = д.getFullYear() + '-' + String(д.getMonth() + 1).padStart(2, '0') + '-' + String(д.getDate()).padStart(2, '0');
+          return т.d === днес && (т.v === 'на ръба' || т.v === 'ръб'); } catch (e) { return false; }
+      })();
       addMsg('bot', пауза
         ? тихо('Тук съм. Нищо няма да броя и нищо няма да питам. Пиши ми каквото ти тежи — за теб съм. 🤍', dayGreet)
+        : ръб ? тихо('Тук съм и днес нищо не искам от теб. 🤍', dayGreet)
         : тихо(поздравът(room, p), dayGreet));
       // ✨ покана да си говорят за всичко (не само по темата на стаята)
       // 7.4.12: при ПЪРВО влизане — 3 конкретни начални въпроса за стаята,
       // за да знае мама откъде да започне. После — обичайните чипове.
       const посетени = lsGet('bl_room_asked', {});
-      if (пауза) {
+      if (пауза || ръб) {
         // никакви въпроси за бебето под балончето — тя пише, ако поиска
         setChips([]);
       } else if (!посетени[room] && ПЪРВИ_ВЪПРОСИ[room]) {
         lsSet('bl_room_asked', Object.assign(посетени, { [room]: 1 }));
-        setChips((room === 'Бременност' ? бремПърви(ПЪРВИ_ВЪПРОСИ[room]) : ПЪРВИ_ВЪПРОСИ[room]).map(q => ({ label: q, ask: q }))   // 20.12: G1.13
+        // 23.12 (план 32 · B т.1): и Искра подбира по възрастта (искраПърви). ПЪТ НАЗАД: махни клона за 'Развитие и игри'.
+        setChips((room === 'Бременност' ? бремПърви(ПЪРВИ_ВЪПРОСИ[room]) : room === 'Развитие и игри' ? искраПърви(ПЪРВИ_ВЪПРОСИ[room]) : ПЪРВИ_ВЪПРОСИ[room]).map(q => ({ label: q, ask: q }))   // 20.12: G1.13
           .concat([{ label: '💬 Как си, ' + p.name + '?' }]));
       } else {
         // Е1.5: при отваряне — 2 чипа, не 5. Мама има поле за писане;
@@ -6395,12 +6460,12 @@ function findEntry(text, room, exclude) {
       //    в половината влизания.
       // 22.12 (план 32 · надграждане 6): важният факт (нов месец, нова седмица, преглед утре) печели пред случайния.
       //   ПЪТ НАЗАД: махни реда с „важен“ и върни условието само на facts.length.
-      let важен = null; if (!пауза) { try { важен = window.BL_VAZHEN_FAKT ? BL_VAZHEN_FAKT(room) : null; } catch (e) { важен = null; } }
+      let важен = null; if (!пауза && !ръб) { try { важен = window.BL_VAZHEN_FAKT ? BL_VAZHEN_FAKT(room) : null; } catch (e) { важен = null; } }   // 23.12 (C т.1): и „на ръба“ мълчи
       if (важен) setTimeout(() => { addMsg('bot', typeof важен === 'object' ? важен.html : важен); if (typeof важен === 'object' && важен.chips) setChips(важен.chips.concat(roomChips(room, 2))); }, 900);
-      else if (facts.length) setTimeout(() => addMsg('bot', кратко(безПовтор(facts, 'факт'))), 900);
+      else if (facts.length && !ръб) setTimeout(() => addMsg('bot', кратко(безПовтор(facts, 'факт'))), 900);
       // 🚪 вратата към съдържанието на стаята. При пауза (загуба) — нищо:
       //    на жена, спряла тихо броенето, не се предлагат теми за бебето.
-      if (!пауза) предложиТеми(room, facts.length > 0);
+      if (!пауза && !ръб) предложиТеми(room, facts.length > 0);
       // 🚪 и ако сме дошли с въпрос — задаваме го тук, вместо да я караме да
       //   го пише пак. Поздравът остава: тя вижда КОЯ ѝ отговаря, и веднага
       //   след това своя въпрос и отговора му.
@@ -6434,29 +6499,47 @@ function findEntry(text, room, exclude) {
     roФокусПреди = null;
   }
 
-  function close() {
-    ВИЗИТА++;   // 15.11: затворена стая — чакащият отговор не отива в скрития чат
-    $('roomOverlay').hidden = true;
+  // 32 · 7.Надгр.4 (bl-ekrani, 23.12): изходът е огледален на входа — за 200 ms фонът избледнява и панелът слиза 24 px
+  //   (css/anim.css .v32c-izlaz), после се скрива. Само при жест на мама: ✕/← (истински допир), „назад“ на телефона,
+  //   дърпане надолу. Програмното MamaHelper.close() остава мигновено — след него веднага се отваря друго.
+  //   Таймер, не animationend: скрит таб не праща кадри. „назад“ вече маха и ro-otvorena.
+  //   ПЪТ НАЗАД: върни старите close() и popstate (scratchpad helper.PREDI_IZHOD.js) и махни редовете с изходТаймер.
+  function скрийНаистина() {
+    if (изходТаймер) { clearTimeout(изходТаймер); изходТаймер = 0; }
+    const ov = $('roomOverlay');
+    ov.classList.remove('v32c-izlaz');
+    ov.hidden = true;
+    const p = ov.querySelector('.ro-panel');
+    if (p) { p.style.transform = ''; p.style.transition = ''; p.style.removeProperty('--v32c-dy'); p.classList.remove('v32c-vlachi'); }
     document.body.style.overflow = '';
     document.documentElement.classList.remove('ro-otvorena');   // 🔋 задният двор пак живва
+    if (window.refreshToday) window.refreshToday();
+  }
+  function излез(плавно) {
+    const ov = $('roomOverlay');
+    if (!плавно || ov.hidden || document.hidden) { скрийНаистина(); return; }
+    document.documentElement.classList.remove('ro-otvorena');   // началото е отдолу още докато панелът слиза
+    ov.classList.add('v32c-izlaz');
+    const тихо = !!(window.BL_TIER && BL_TIER.reduced && BL_TIER.reduced());
+    изходТаймер = setTimeout(скрийНаистина, тихо ? 120 : 200);
+  }
+  function close(e) {
+    if (изходТаймер) return;          // вече излиза — второ ✕ не прави нищо
+    ВИЗИТА++;   // 15.11: затворена стая — чакащият отговор не отива в скрития чат
     document.title = 'Бейби Ленд — вълшебните помощнички на мама';   // 12.10.5
     махниКапан();
-    // 12.10.6: затворено с ✕ → нашето състояние си отива от историята,
-    // за да не трябва две „назад“ после
+    // 12.10.6: затворено с ✕ → нашето състояние си отива от историята, за да не трябва две „назад“ после
     if (history.state && history.state.blRoom) history.back();
-    if (window.refreshToday) window.refreshToday();
+    излез(e === true || !!(e && e.isTrusted));
   }
   // 12.10.6: „назад“ от телефона — стаята се затваря, мама остава в приложението
   window.addEventListener('popstate', () => {
     const ov = $('roomOverlay');
-    if (ov && !ov.hidden) {
-      ВИЗИТА++;   // 15.11: както close()
-      ov.hidden = true;
-      document.body.style.overflow = '';
-      document.title = 'Бейби Ленд — вълшебните помощнички на мама';
-      махниКапан();
-      if (window.refreshToday) window.refreshToday();
-    }
+    if (!ov || ov.hidden || изходТаймер) return;   // изходът вече тече (✕ сам прави history.back())
+    ВИЗИТА++;   // 15.11: както close()
+    document.title = 'Бейби Ленд — вълшебните помощнички на мама';
+    махниКапан();
+    излез(true);
   });
 
   // ── Свързване ──
@@ -6488,29 +6571,52 @@ function findEntry(text, room, exclude) {
       close();
     });
 
-    // 12.7.6: свайп надолу за затваряне. Само от ГЛАВАТА (банера) — иначе
-    // всеки скрол на съдържанието щеше да затваря стаята. Мама държи телефона
-    // с една ръка; палецът стига най-лесно до горе.
+    // 12.7.6 → 32 · 7.Ново6 (bl-ekrani, 23.12): дърпане надолу от ГЛАВАТА затваря стаята. Панелът следва пръста;
+    //   пуснат след 30 % от височината → същият изход като ✕ (close(true), продължава от мястото на пръста);
+    //   иначе се връща с пружина. Не тръгва от бутоните в главата (←, 🆘 със задържане, ✕), нито при плъзгане
+    //   нагоре/настрани (табовете). css: anim.css блок 32 · 7.Надгр.4 + 7.Ново6.
+    //   ПЪТ НАЗАД: върни стария блок „12.7.6“ (scratchpad helper.PREDI_IZHOD.js).
     const head = document.querySelector('.ro-head');
     if (head) {
-      let y0 = null, влачи = false;
-      const panel = () => document.querySelector('.ro-panel');
+      let y0 = null, x0 = 0, dy = 0, h = 1, влачи = false, решено = false;
+      const panel = () => document.querySelector('#roomOverlay .ro-panel');
       head.addEventListener('touchstart', (e) => {
-        y0 = e.touches[0].clientY; влачи = true;
-        if (panel()) panel().style.transition = 'none';
+        y0 = null;
+        if (e.touches.length !== 1 || изходТаймер || (e.target.closest && e.target.closest('button, a, input'))) return;
+        const p = panel(); if (!p) return;
+        y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; влачи = false; решено = false;
+        h = p.offsetHeight || window.innerHeight;
       }, { passive: true });
       head.addEventListener('touchmove', (e) => {
-        if (!влачи) return;
-        const dy = e.touches[0].clientY - y0;
-        if (dy > 0 && panel()) panel().style.transform = 'translateY(' + Math.min(dy, 400) + 'px)';
+        if (y0 === null) return;
+        const t = e.touches[0], d = t.clientY - y0, dx = t.clientX - x0;
+        const p = panel(); if (!p) return;
+        if (!решено) {
+          if (Math.abs(d) < 8 && Math.abs(dx) < 8) return;
+          решено = true;
+          if (d <= 0 || Math.abs(dx) > Math.abs(d)) { y0 = null; return; }   // нагоре или настрани — не е наше
+          влачи = true;
+          p.style.transition = 'none';
+          p.classList.add('v32c-vlachi');
+        }
+        dy = Math.max(0, d);
+        p.style.transform = 'translate3d(0,' + dy.toFixed(1) + 'px,0)';
       }, { passive: true });
-      head.addEventListener('touchend', (e) => {
-        if (!влачи) return; влачи = false;
-        const dy = e.changedTouches[0].clientY - y0;
-        const p = panel();
-        if (p) { p.style.transition = ''; p.style.transform = ''; }
-        if (dy > 110) close();               // достатъчно надолу → затвори
-      });
+      const пусни = () => {
+        if (y0 === null) return;
+        y0 = null;
+        if (!влачи) return;
+        влачи = false;
+        const p = panel(); if (!p) return;
+        p.classList.remove('v32c-vlachi');
+        if (dy > h * 0.3) { p.style.setProperty('--v32c-dy', dy.toFixed(1) + 'px'); close(true); return; }
+        const тихо = !!(window.BL_TIER && BL_TIER.reduced && BL_TIER.reduced());
+        p.style.transition = тихо ? 'transform .12s ease-out' : 'transform .36s cubic-bezier(.34, 1.56, .64, 1)';   // пружина
+        p.style.transform = '';
+        setTimeout(() => { if (!влачи && y0 === null) p.style.transition = ''; }, 420);
+      };
+      head.addEventListener('touchend', пусни);
+      head.addEventListener('touchcancel', пусни);
     }
   });
 

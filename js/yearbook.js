@@ -149,7 +149,13 @@
     //   в книгата ЗА ПЕЧАТ „и за баба“ по подразбиране — с тайния ред („днес плаках в банята“).
     //   Заключеното не отива на хартия: при ПИН редовете от свободната страница остават вътре.
     const заключено = !!(window.BL_PIN && BL_PIN.has && BL_PIN.has());
-    const lines = (заключено ? [] : load('bl_freepage', []).slice(-5)).concat(load('bl_prompt_log', []).filter(x => x && x.d && x.q).slice(-3).map(x => ({ t: '„' + x.q + '“ — ' + x.t, d: x.d }))).concat(писма);
+    // 32 · 2.Н14: има ли ⭐ „за книгата“ — книгата взима звездните (до 40, по дата); без звезди — както досега. Заключеното с ПИН не влиза.
+    //    ПЪТ НАЗАД: върни само реда „const lines = … .concat(писма)“ (yearbook_predi_N14.js).
+    const звСвоб = заключено ? [] : load('bl_freepage', []).filter(x => x && x.d && x.кн && x.t != null);
+    const звПодк = load('bl_prompt_log', []).filter(x => x && x.d && x.q && x.кн).map(x => ({ t: '„' + x.q + '“ — ' + x.t, d: x.d }));
+    const lines = (звСвоб.length || звПодк.length)
+      ? звСвоб.concat(звПодк).sort((a, b) => +new Date(a.d) - +new Date(b.d)).slice(-40).concat(писма)
+      : (заключено ? [] : load('bl_freepage', []).slice(-5)).concat(load('bl_prompt_log', []).filter(x => x && x.d && x.q).slice(-3).map(x => ({ t: '„' + x.q + '“ — ' + x.t, d: x.d }))).concat(писма);
 
     // растеж
     const growth = load('bl_growth', []);
@@ -241,6 +247,7 @@
         `</ul></div>`;
     }
 
+    if (window.BL_ROD) html += BL_ROD.годишникHTML() + (BL_ROD.отпечатъциHTML ? BL_ROD.отпечатъциHTML() : '');   // 32 · 2 Ново 7: страница „Родът“ (rod.js)
     html += `<div class="yb-page yb-end"><p>Направено с безкрайна обич.<br>🎈 Бейби Ленд · ${new Date().toLocaleDateString('bg-BG')}</p></div>`;
     return html;
   }
@@ -253,7 +260,22 @@
     btn.addEventListener('click', () => {
       if (window.BL_EXPR) BL_EXPR.printOverlay('', buildYearbook(), { cls: 'yb-book' });
       if (window.BL_FX) BL_FX.chime();
+      разтвори();   // 32 · 2 Анимация 4
     });
+    // 32 · 2 Анимация 4: над листа стои затворена плюшена корица (снимката + името) и се разтваря наляво (rotateY 3D, 500 ms).
+    //    Reduced-motion — направо листът. ПЪТ НАЗАД: махни „разтвори()“.
+    function разтвори() {
+      const л = document.getElementById('printHolder'); const лист = л && л.querySelector('.pr-sheet.yb-book'); const кор = лист && лист.querySelector('.yb-cover');
+      if (!кор || !document.body.animate || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+      if (getComputedStyle(лист).position === 'static') лист.style.position = 'relative';
+      const сн = кор.querySelector('.yb-coverimg'); const им = (кор.querySelector('h1') || {}).textContent || '';
+      const к = el('div', 'v32d-yb-kn'); к.setAttribute('aria-hidden', 'true');
+      к.innerHTML = (сн ? '<img src="' + сн.src + '" alt="">' : '<span class="v32d-yb-kn-e">🎈</span>') + '<b>' + esc(им) + '</b><small>📔 Годишник</small>';
+      к.style.cssText = 'top:' + кор.offsetTop + 'px;left:' + кор.offsetLeft + 'px;width:' + кор.offsetWidth + 'px;height:' + кор.offsetHeight + 'px';
+      лист.appendChild(к);
+      к.animate([{ transform: 'perspective(1400px) rotateY(0deg)', opacity: 1 }, { transform: 'perspective(1400px) rotateY(-100deg)', opacity: 1, offset: .7 }, { transform: 'perspective(1400px) rotateY(-150deg)', opacity: 0 }], { duration: 500, delay: 180, easing: 'cubic-bezier(.45,.05,.35,1)', fill: 'both' });
+      setTimeout(() => к.remove(), 800);
+    }
     c.appendChild(btn);
     return c;
   }

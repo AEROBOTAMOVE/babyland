@@ -612,7 +612,11 @@
           //    НЕ е безопасна за второ пускане: без флага тя би пренаредила вече
           //    пренаредени отметки и мама щеше да види чужди ваксини. Флагът е част
           //    от смисъла на данните, не украса.
-          const НЕ_ВЛИЗА = /^(bl_folds|bl_folddefaults|bl_fskeep_fix|bl_seen_cards|bl_carduse|bl_pins|bl_lib_open|bl_lib_opens|bl_room_asked|bl_room_visited|bl_wm_visits|bl_theme|bl_sounds|bl_font|bl_tz|bl_pin|bl_pin_h|bl_pin_set|bl_backup_last|bl_backup_partial_last|bl_agent_miss|bl_heavy_day)$/;
+          const НЕ_ВЛИЗА = /^(bl_folds|bl_folddefaults|bl_fskeep_fix|bl_seen_cards|bl_carduse|bl_pins|bl_lib_open|bl_lib_opens|bl_room_asked|bl_room_visited|bl_wm_visits|bl_theme|bl_sounds|bl_font|bl_tz|bl_pin|bl_pin_h|bl_pin_set|bl_backup_last|bl_backup_partial_last|bl_agent_miss|bl_heavy_day|bl_backup_ids|bl_kadar_nap)$/;
+          // 23.12 (план 32 · 3): + bl_backup_ids (снимката на албумите при копието, polish.js 2.С4) и bl_kadar_nap
+          //   (денят на напомнянето „Влез в кадъра“, 2.С5) — служебни, при качване на копие не застават отгоре.
+          //   „Изтрий всичко“ (rooms7.js:397) мете всички bl_* — там няма какво да се пипа.
+          //   ПЪТ НАЗАД: махни „|bl_backup_ids|bl_kadar_nap“ от израза.
           const неин = k => k.indexOf('bl_') === 0 && !НЕ_ВЛИЗА.test(k);
           // 🟠 11.08: чужд JSON минаваше право към червения диалог за
           //    презаписване. Първо — има ли изобщо какво да влезе.
@@ -1034,6 +1038,9 @@
       //    отключва медальона „Пазителка“ — иначе мама остава с нарочно непълен
       //    файл и месец наред никой не ѝ споменава за истинско копие.
       save(тайно ? 'bl_backup_partial_last' : 'bl_backup_last', today());
+      // 23.12 (план 32 · 4): кои снимки влязоха в копието — същият ред като в rooms2.js (2.С4), за да брои чипът
+      //   на „Днес“ (polish.js) само новите и когато копието е свалено от профила. ПЪТ НАЗАД: махни реда.
+      if (!тайно) try { if (window.BL_ALBUMI && BL_ALBUMI.всички) save('bl_backup_ids', { d: today(), ids: BL_ALBUMI.всички().map(x => String(x.ид).split('#')[1] || String(x.ид)) }); } catch (e) {}
       бутон.textContent = 'Изпратено към Изтегляния 💜'; setTimeout(() => бутон.textContent = надпис, 2600);
       const рав = дн2.querySelector('.prof-mediasum') || el('p', 'prof-note prof-mediasum', '');
       // 🔴 21.08 · ОБЕЩАНИЕТО „снимките са вътре“ СЕ ДАВАШЕ, БЕЗ ДА Е ПРОВЕРЕНО.

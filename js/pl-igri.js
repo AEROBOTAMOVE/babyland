@@ -65,7 +65,17 @@
     Object.keys(брой).forEach(к => { if (!най || брой[к] > брой[най]) най = к; });
     return { бр: тази.length, най, пъти: най ? брой[най] : 0 };
   }
-  window.BL_PLAY_LOG = { запиши: запишиИгра, седмица };
+  // 32 · гл.3 Подредба 1: „↩ Отмени“ за „Направихме я“ — маха последния запис на тази игра (брояч + _log)
+  function отмениИгра(заглавие) {
+    const d = зареди('bl_play_done', {});
+    if (!d[заглавие]) return false;
+    d[заглавие]--; if (!d[заглавие]) delete d[заглавие];
+    const лог = Array.isArray(d._log) ? d._log : [];
+    for (let i = лог.length - 1; i >= 0; i--) if (Array.isArray(лог[i]) && лог[i][0] === заглавие) { лог.splice(i, 1); break; }
+    d._log = лог;
+    return запиши('bl_play_done', d);
+  }
+  window.BL_PLAY_LOG = { запиши: запишиИгра, седмица, отмени: отмениИгра };
   // цифрите в серифен текст — на Nunito (Georgia има старинни цифри: „10“ се чете „1о“)
   const цифри = s => esc(s).replace(/\d+/g, '<span class="pl-ig-n">$&</span>');
   // линейните знаци като SVG — ▶/♥ като символи стават цветни емоджи на част от телефоните
@@ -122,6 +132,55 @@
     if (!п.length) return null;
     return п[денИндекс() % п.length];
   }
+  // ═══ 32 · 3.Ново14 (bl-ekrani): „Игра за двете деца“ — KB y9-dve-deca-zaedno ═══
+  //   Чипът е само когато и второто дете (BL_BABY2, baby2.js:33) има рождена дата и двете са в 12–96 м. (от/до на записа).
+  //   Изборът е само в паметта — без нов ключ. Ролите следват KB („голямото строи, малкото подава“; „Голямото не е бавачка“),
+  //   не плана („големият крие играчката“ го няма в KB). ПЪТ НАЗАД: махни блока и редовете с „заДвама“/„dvama“/„pl-ig-dv“.
+  let заДвама = false;
+  const мг = м => м < 24 ? м + ' м.' : Math.floor(м / 12) + ' г.';
+  function възрастиДвама() {
+    if (!window.BL_BABY2 || !BL_BABY2.has || !BL_BABY2.has() || !window.BL_AGE) return null;
+    const в = BL_BABY2.get() || {}, б = зареди('bl_baby', { name: '', birth: '' });
+    if (!в.birth || !б || !б.birth) return null;
+    const а1 = BL_AGE(б.birth), а2 = BL_AGE(в.birth);
+    if (!а1 || !а2) return null;
+    const м1 = Math.floor(а1.devMonths), м2 = Math.floor(а2.devMonths);   // devMonths е дробно
+    if (!isFinite(м1) || !isFinite(м2) || Math.min(м1, м2) < 12 || Math.max(м1, м2) > 96) return null;
+    const и1 = (typeof б.name === 'string' && б.name.trim()) || 'първото дете', и2 = BL_BABY2.име('второто дете');
+    return м1 >= м2 ? { гол: м1, мал: м2, имеГ: и1, имеМ: и2 } : { гол: м2, мал: м1, имеГ: и2, имеМ: и1 };
+  }
+  // ролевите сцени — изречение по изречение от KB y9-dve-deca-zaedno (core: „голямото рисува, малкото цапа до него;
+  //   голямото „чете“ картинките, малкото обръща страниците“; tip: „Един плот, два легена… заедно са, а не си пречат“,
+  //   „има роля и за двете и никой не чака“); водата — надзорът от KB y9-voda-i-pyasak follow (и „Потъва или плува“ в data.js)
+  const ДВАМА = [
+    { a0: 30, a1: 96, b0: 12, need: 'хартия', t: 'Рисуваме един до друг', k: 'y9-dve-deca-zaedno',
+      x: 'Сложи два листа един до друг на масата. Голямото рисува, а малкото цапа на своя лист до него. Нарисуваното на голямото остава на неговата половина.',
+      w: 'Обща сцена с различни роли — заедно са, а не си пречат.' },
+    { a0: 30, a1: 96, b0: 12, need: 'нищо', t: 'Голямото „чете“, малкото обръща', k: 'y9-dve-deca-zaedno',
+      x: 'Седнете тримата с една книжка с картинки. Голямото „чете“ картинките, а малкото обръща страниците. Ти слушаш.',
+      w: 'Има роля и за двете и никой не чака.' },
+    { a0: 30, a1: 96, b0: 12, need: 'кухня', t: 'Един плот, два легена', k: 'y9-dve-deca-zaedno',
+      x: 'Наредете на плота два легена. В единия — малко вода и купички за малкото, в другия — тесто за голямото. Ти стоиш до водата през цялото време.',
+      w: 'Заедно са, а не си пречат.' }
+  ];
+  // басейнът за двамата: (а) банката с k y9-dve-deca-zaedno + (б) ДВАМА — по възрастта на голямото (малкото ≥ b0);
+  //   (в) игрите от банката, чийто прозорец a0–a1 побира и двете възрасти
+  function пулДвама(в) {
+    const банка = (window.BL_DATA && Array.isArray(window.BL_DATA.activities) ? window.BL_DATA.activities : [])
+      .filter(x => x && typeof x.t === 'string' && typeof x.x === 'string');
+    const роли = банка.filter(x => x.k === 'y9-dve-deca-zaedno' && в.гол >= x.a0 && в.гол <= x.a1)
+      .concat(ДВАМА.filter(x => в.гол >= x.a0 && в.гол <= x.a1 && в.мал >= x.b0));
+    const общи = банка.filter(x => x.k !== 'y9-dve-deca-zaedno' && x.a0 <= в.мал && x.a1 >= в.гол);
+    return роли.concat(общи);
+  }
+  function играЗаДвама(в) {
+    const пул = пулДвама(в);
+    if (!пул.length) return null;
+    return Object.assign({}, пул[денИндекс() % пул.length], { двама: в });
+  }
+  function играСега() { const в = заДвама ? възрастиДвама() : null; return (в && играЗаДвама(в)) || играЗаДнес(етап().мес); }
+  // край 32 · 3.Ново14 (блок)
+
   // Банката няма поле за продължителност. Ако описанието казва минути („20 мин мир“) — тях;
   // иначе 5, колкото е „Играта за 5 минути“ (rooms7.js:112). На екрана пише „около“ и „Примерно време“.
   function минути(игра) {
@@ -282,7 +341,7 @@
   }
   function игратаПо(заглавие) {
     const всички = window.BL_DATA && Array.isArray(window.BL_DATA.activities) ? window.BL_DATA.activities : [];
-    return всички.find(x => x.t === заглавие) || null;
+    return всички.find(x => x.t === заглавие) || ДВАМА.find(x => x.t === заглавие) || null;   // 32 · 3.Ново14
   }
   function рисувайБлок(е, ет, игра) {
     const ав = ет.вид === 'бебе' ? (ет.ym >= 6 ? ['ico-d', 1, 0] : ['ico-d', 0, 1]) : ['ico-d', 0, 1];
@@ -290,6 +349,7 @@
       : ет.вид === 'бременност' ? 'Нашият етап: очакваме бебето — към стаята „Бременност“'
       : 'Нашият етап: добави рождената дата в „Моето бебе“';
     const н = игра ? минути(игра) : 5;
+    const в2 = възрастиДвама();   // 32 · 3.Ново14: чипът „за двамата“
     е.innerHTML =
       '<button type="button" class="pl-ig-stage pl-soft" data-ig="etap" aria-label="' + esc(етапЕтикет) + '">' +
         '<span class="pl-ig-av pl-ig-i" aria-hidden="true" style="' + ико(ав[0], ав[1], ав[2]) + '"></span>' +
@@ -310,7 +370,9 @@
           '<div class="pl-ig-game-t">' +
             '<small class="pl-ig-eyebrow">Игра за днес</small>' +
             '<h3 class="pl-ig-title">' + цифри(игра.t) + '</h3>' +
-            '<p class="pl-ig-meta">Заедно · около ' + н + ' минути</p>' +
+            '<p class="pl-ig-meta">' + (игра.двама ? 'За двамата' : 'Заедно') + ' · около ' + н + ' минути</p>' +
+            (в2 ? '<button type="button" class="pl-ig-dv2' + (заДвама ? ' on' : '') + '" data-ig="dvama" aria-pressed="' + заДвама + '" aria-label="' + esc('Игра за двамата: ' + в2.имеГ + ' и ' + в2.имеМ) + '">' +
+              '<i class="pl-ig-i" aria-hidden="true" style="' + ико('ico-k', 3, 2) + '"></i><i class="pl-ig-i" aria-hidden="true" style="' + ико('ico-d', 0, 1) + '"></i><span>за двамата</span></button>' : '') +   // 32 · 3.Ново14 (👧 ico-k 3/2, 👶 ico-d 0/1 — pl-plyush.js)
             '<button type="button" class="pl-ig-play pl-gel" data-ig="play" aria-haspopup="dialog">' + SVG_ИГРАЙ + '<span>Да поиграем</span><em aria-hidden="true">›</em></button>' +
           '</div>' +
         '</div>' : '') +
@@ -458,7 +520,12 @@
       else отвориСтая(ет.вид === 'бременност' ? 'Бременност' : 'Моето бебе');
       return;
     }
-    if (д === 'play') { const и = играЗаДнес(етап().мес); if (и) отвориЛист(и, б); return; }
+    if (д === 'play') { const и = играСега(); if (и) отвориЛист(и, б); return; }   // 32 · 3.Ново14: при „за двамата“ — игра за двете възрасти
+    if (д === 'dvama') {   // 32 · 3.Ново14: ключът на сложи() се сменя → блокът се прерисува; фокусът се връща на новия чип
+      заДвама = !заДвама; сложи();
+      const н = document.querySelector('#roRoom .pl-ig [data-ig="dvama"]'); if (н) try { н.focus({ preventScroll: true }); } catch (e) {}
+      return;
+    }
     if (д === 'paklub') { const и = игратаПо(седмица().най); if (и) отвориЛист(и, б); return; }   // 32 · 3.Н13
     const карта = б.getAttribute('data-karta');
     if (карта) { къмКарта(стая, карта, б.getAttribute('data-kat')); return; }
@@ -482,9 +549,9 @@
       if (!игри) { if (стар) стар.remove(); return; }
       if (!стая.querySelector('.sec-nav')) return;          // още не е нарисувана (или е друг раздел)
       const ет = етап();
-      const игра = играЗаДнес(ет.мес);
+      const игра = играСега();   // 32 · 3.Ново14: при „за двамата“ — игра за двете възрасти
       const св = седмица();   // 32 · 3.Н13: новата игра в дневника прерисува реда „Тази седмица“
-      const ключ = ет.вид + '|' + ет.т + '|' + ет.корр + '|' + (игра ? игра.t : '-') + '|' + месецИд() + '|' + св.бр + '|' + (св.най || '');
+      const ключ = ет.вид + '|' + ет.т + '|' + ет.корр + '|' + (игра ? игра.t : '-') + '|' + месецИд() + '|' + св.бр + '|' + (св.най || '') + '|' + (игра && игра.двама ? 'д' : '') + (възрастиДвама() ? '2' : '');   // 32 · 3.Ново14
       let е = стар;
       if (!е) {
         е = document.createElement('section');
@@ -561,12 +628,14 @@
             '<p>Избрана за днес по възрастта <i aria-hidden="true">♡</i></p>' +   // 25.11 (B-18): беше „Малките моменти създават големи усмивки“
           '</div>' +
         '</div>' +
+        '<div class="pl-ig-flt" role="group" aria-label="Каква игра да е"></div>' +   // 32 · гл.3 Подредба 1
         '<section class="pl-ig-book pl-felt" aria-labelledby="plIgB">' +
           '<h3 id="plIgB">Малък момент за двама <i aria-hidden="true">♡</i></h3>' +
           '<p class="pl-ig-need"></p>' +
           '<ol class="pl-ig-steps" role="list"></ol>' +
           '<p class="pl-ig-why" hidden></p>' +   // 32 · Б4: редът „защо работи“ от записа в kb.js
           '<p class="pl-ig-utre" hidden></p>' +  // 32 · 3.Н14: „➕ Утре пробвай“ след третото „Направихме я“
+          '<p class="pl-ig-dv" hidden></p>' +    // 32 · 3.Ново14: безопасността за двете деца (KB y9-dve-deca-zaedno follow)
         '</section>' +
         '<div class="pl-ig-timer pl-felt">' +
           '<i class="pl-ig-clock pl-ig-i" aria-hidden="true" style="' + ико('ico-b', 3, 0) + '"></i>' +
@@ -578,7 +647,10 @@
           '<button type="button" class="pl-ig-done pl-soft" data-ig="done" hidden>✔ Направихме я</button>' +
         '</div>' +
         '<button type="button" class="pl-ig-fav pl-soft" data-ig="fav" aria-pressed="false">' + SVG_СЪРЦЕ + '<span>Запази идеята</span></button>' +
-        '<p class="pl-ig-note">Времето е примерно — води се по бебето. Любимите се пазят в „Какво да правим днес?“.</p>' +
+        '<div class="pl-ig-more"><button type="button" class="pl-ig-next pl-soft" data-ig="next">' + чип('🎲 Друга') + '</button></div>' +   // 32 · гл.3 Подредба 1
+        '<div class="pl-ig-favs" hidden></div>' +
+        '<p class="pl-ig-undo" role="status" hidden></p>' +
+        '<p class="pl-ig-note">Времето е примерно — води се по детето.</p>' +
         '<p class="pl-ig-sr" aria-live="polite"></p>' +
       '</div>';
     в.addEventListener('click', e => {
@@ -591,7 +663,18 @@
       else if (д === 'reset') отначало();
       else if (д === 'fav') любима();
       else if (д === 'done') направихме();
+      else if (д === 'flt') избериФилтър(б.getAttribute('data-f'));            // 32 · гл.3 Подредба 1
+      else if (д === 'next') друга();
+      else if (д === 'kid') избериДете(б.getAttribute('data-k'));                // + 3.Ново14: data-k="д" = „за двамата“
+      else if (д === 'favgo') { const и = игратаПо(б.getAttribute('data-t')); if (и) покажиИгра(и, '♡ От любимите ви'); }
+      else if (д === 'undo') отмениНаправена();
       else if (д === 'sos') { затвориЛист(true); if (window.MamaHelper) setTimeout(() => MamaHelper.open('Здраве и SOS'), 60); }   // 20.12 (G3.3)
+      // 32 · гл.3 Подредба 1: чиповете се прерисуват → фокусът отива на новия същия чип (иначе пада в <body>)
+      if (!б.isConnected && лист && !лист.hidden) {
+        const а = д === 'flt' ? 'data-f' : д === 'kid' ? 'data-k' : д === 'favgo' ? 'data-t' : '';
+        const н = а ? [...лист.querySelectorAll('[data-ig="' + д + '"]')].find(x => x.getAttribute(а) === б.getAttribute(а)) : д === 'undo' ? лист.querySelector('.pl-ig-done') : null;
+        if (н) try { н.focus({ preventScroll: true }); } catch (er) {}
+      }
     });
     // 20.10 · при плъзгане бутоните ✕ и SOS 112 висят над текста (снимка ig20_C3_l_v: „SOS 112“ легна върху
     //   хапчето „Игра заедно“) → щом листът е превъртян, под лентата светва меко кремаво було (css/pl-igri.css).
@@ -604,11 +687,34 @@
 
   function отвориЛист(игра, бутон) {
     if (!лист) лист = направиЛист();
-    текуща = игра;
     отКого = бутон || document.activeElement;
+    филтър = 'all'; дете = игра && игра.двама ? 'д' : 0;   // 32 · гл.3 Подредба 1: всяко отваряне почва от играта за днес (3.Ново14: или „за двамата“)
+    const с = лист.querySelector('.pl-ig-sheet');
+    покажиИгра(игра);
+    // 🪤 22.09 (мерено на снимка: воалът се виждаше, листът — НЕ): touch.css:708 спира
+    //   animation-play-state на всичко в <body> извън #roomOverlay, докато стаята е отворена.
+    //   CSS анимацията на листа замръзваше на първия кадър (opacity 0). Сега е ПРЕХОД от клас
+    //   is-from; преходите не се спират от онова правило, а ако не тръгне — листът пак е видим.
+    с.classList.add('is-from');
+    лист.hidden = false;
+    if (window.BL_НАЗАД) BL_НАЗАД.отвори('igra', () => затвориЛист(false));   // 32 · Подредба 1: „Назад“ на телефона затваря листа, не стаята
+    void с.offsetWidth;
+    побери(с.querySelector('#plIgT'));   // 34px: „Прехвърляне“ е 247px, а колоната ~214px
+    с.classList.remove('is-from');
+    document.addEventListener('keydown', клавиш, true);
+    document.addEventListener('visibilitychange', тик);
+    const x = с.querySelector('.pl-ig-x');
+    try { x.focus({ preventScroll: true }); } catch (e) { x.focus(); }
+  }
+  // 32 · гл.3 Подредба 1: съдържанието на листа — при отваряне, „🎲 Друга“, чип и любима (без ново отваряне)
+  function покажиИгра(игра, защо) {
+    текуща = игра;
     const с = лист.querySelector('.pl-ig-sheet');
     с.querySelector('#plIgT').innerHTML = цифри(игра.t);
-    с.querySelector('.pl-ig-tag').textContent = 'Игра заедно · ' + възрастЕт(игра.a0, игра.a1);
+    // 32 · 3.Ново14: „За двамата · 3 г. и 14 м.“
+    с.querySelector('.pl-ig-tag').textContent = игра.двама ? 'За двамата · ' + мг(игра.двама.гол) + ' и ' + мг(игра.двама.мал) : 'Игра заедно · ' + възрастЕт(игра.a0, игра.a1);
+    const пх = с.querySelector('.pl-ig-hero-t p');
+    if (пх) пх.innerHTML = esc(защо || (игра.двама ? 'Избрана за днес за двамата' : 'Избрана за днес по възрастта')) + ' <i aria-hidden="true">♡</i>';
     с.querySelector('.pl-ig-need').textContent = НУЖНО[игра.need] || '';
     с.querySelector('.pl-ig-need').hidden = !НУЖНО[игра.need];
     // реф. 12: всяка стъпка е рамка с фигурка, а номерът е кръгче върху горния ѝ ъгъл
@@ -622,26 +728,22 @@
         '</span>' +
         '<span class="pl-ig-stx">' + esc(x) + '</span></li>';
     }).join('');
-    const защо = с.querySelector('.pl-ig-why');
-    if (защо) { защо.textContent = игра.w ? 'Защо работи: ' + игра.w : ''; защо.hidden = !игра.w; }
+    const защоР = с.querySelector('.pl-ig-why');
+    if (защоР) { защоР.textContent = игра.w ? 'Защо работи: ' + игра.w : ''; защоР.hidden = !игра.w; }
+    const дв = с.querySelector('.pl-ig-dv');   // 32 · 3.Ново14 — KB y9-dve-deca-zaedno follow (дребните части у голямото; „не оставяй двете сами“) и core („Голямото не е бавачка“)
+    if (дв) {
+      const в = игра.двама;
+      дв.textContent = в ? (в.мал < 36 ? 'Дребните играчки на голямото — лего, мъниста, магнитчета — само на масата или в стая с врата, докато малкото е под 3 години. ' : '') +
+        'Голямото не е бавачка: не ги оставяй сами в стаята, докато малкото не може да се отмести само.' : '';
+      дв.hidden = !в;
+    }
     рисувайУтре(игра);
     т.общо = минути(игра) * 60000;
     отначало(true);
     рисувайЛюбима();
+    рисувайИзбор();
     с.scrollTop = 0;
-    // 🪤 22.09 (мерено на снимка: воалът се виждаше, листът — НЕ): touch.css:708 спира
-    //   animation-play-state на всичко в <body> извън #roomOverlay, докато стаята е отворена.
-    //   CSS анимацията на листа замръзваше на първия кадър (opacity 0). Сега е ПРЕХОД от клас
-    //   is-from; преходите не се спират от онова правило, а ако не тръгне — листът пак е видим.
-    с.classList.add('is-from');
-    лист.hidden = false;
-    void с.offsetWidth;
-    побери(с.querySelector('#plIgT'));   // 34px: „Прехвърляне“ е 247px, а колоната ~214px
-    с.classList.remove('is-from');
-    document.addEventListener('keydown', клавиш, true);
-    document.addEventListener('visibilitychange', тик);
-    const x = с.querySelector('.pl-ig-x');
-    try { x.focus({ preventScroll: true }); } catch (e) { x.focus(); }
+    if (!лист.hidden) побери(с.querySelector('#plIgT'));
   }
 
   function затвориЛист(върниФокус) {
@@ -649,6 +751,7 @@
     сприИнтервал();
     т.с = 'готов';
     лист.hidden = true;
+    if (window.BL_НАЗАД) BL_НАЗАД.затворен('igra');   // 32 · гл.3 Подредба 1
     document.removeEventListener('keydown', клавиш, true);
     document.removeEventListener('visibilitychange', тик);
     if (върниФокус) {
@@ -731,7 +834,7 @@
     const го = с.querySelector('.pl-ig-go');
     if (го.classList.contains('is-run') !== (т.с === 'върви')) го.classList.toggle('is-run', т.с === 'върви');
     const рс = с.querySelector('.pl-ig-reset'), дн = с.querySelector('.pl-ig-done');
-    const скрийР = !(т.с === 'пауза'), скрийД = !(т.с === 'край' || т.с === 'пауза');
+    const скрийР = !(т.с === 'пауза'), скрийД = false;   // 32 · гл.3 Подредба 1: „✔ Направихме я“ е винаги под ръка (беше само след пауза/край)
     if (рс.hidden !== скрийР) рс.hidden = скрийР;
     if (дн.hidden !== скрийД) дн.hidden = скрийД;
     if (!скрийД && текуща) {
@@ -748,6 +851,7 @@
     const i = f.indexOf(текуща.t);
     if (i > -1) f.splice(i, 1); else f.push(текуща.t);
     if (запиши('bl_play_favs', f)) обяви(i > -1 ? 'Махнах я от любимите.' : 'Запазих я в любимите.');
+    рисувайИзбор();   // 32 · Подредба 1: редът „♡ Любимите ви“
     рисувайЛюбима();
   }
   function рисувайЛюбима() {
@@ -765,6 +869,13 @@
     рисувайТаймер();
     рисувайУтре(текуща);
     отложено();   // листът е извън стаята → сами казваме на картата да пречете „Тази седмица“
+    const у = лист.querySelector('.pl-ig-undo');   // 32 · гл.3 Подредба 1: нов запис → „↩ Отмени“ 10 s
+    if (н && у) {
+      у.dataset.t = текуща.t;
+      у.innerHTML = 'Записах „' + цифри(текуща.t) + '“. <button type="button" class="pl-ig-chip" data-ig="undo">↩ Отмени</button>';
+      у.hidden = false;
+      clearTimeout(у._ч); у._ч = setTimeout(() => { у.hidden = true; у.innerHTML = ''; delete у.dataset.t; }, 10000);
+    }
   }
   // 32 · 3.Н14 (22.12): една игра става поредица — след третото „Направихме я“ листът показва
   //   полето u („утре пробвай“) от новите игри в data.js. ПЪТ НАЗАД: махни функцията и реда .pl-ig-utre.
@@ -776,6 +887,106 @@
     const да = !!(игра.u && пъти >= 3);
     сложиТекст(у, да ? '➕ Утре пробвай: ' + игра.u : '');
     if (у.hidden === да) у.hidden = !да;
+  }
+
+  // ═══════════ 32 · гл.3 ПОДРЕДБА 1 (23.12): ЕДНО МЯСТО ЗА ИГРА ═══════════
+  // Бяха три карти: „Игра за днес“ (тук), „Какво да правим днес?“ (dev.js) и „Играта за 5 минути“ (rooms7.js). Остава листът:
+  // чиповете от dev.js (window.BL_PLAY_FILTRI — етикети и правила), „🎲 Друга“, любимите (bl_play_favs), „✔ Направихме я“
+  // с „↩ Отмени“ 10 s и при второ дете с дата (bl_baby2) — „👶 за {име}“ и (3.Ново14) „за двамата“. Емоджитата са плюшени
+  // клетки от BL_PL_PLYUSH.К (листът е в <body>, извън обвиването на pl-plyush). Нови ключове: НЯМА.
+  // Двете деца имат ЕДНО състояние: заДвама (чипът на картата и чипът „за двамата“ в листа го сменят заедно).
+  // ПЪТ НАЗАД: махни блока, върни старото отвориЛист и редовете с „Подредба 1“; в dev.js — old.replaceWith(playCard2()).
+  let филтър = 'all', дете = 0;   // дете: 0/1 = индекс в деца(), 'д' = за двамата
+  const ФИЛТРИ = ['quick', 'calm', 'move', 'нищо', 'кухня'];
+  function плюшЕм(е) {
+    const P = window.BL_PL_PLYUSH;
+    const р = P && P.К && (P.К[е] || P.К[е + '\uFE0F'] || P.К[String(е).replace(/\uFE0F/g, '')]);
+    if (!р || !P.ЛИСТ || !P.ЛИСТ[р[0]]) return '';            // без плюш → без емоджи (никога голо системно)
+    const две = P.ДВЕРЕДНИ && P.ДВЕРЕДНИ[р[0]];
+    return '<i class="pl-ig-i pl-ig-ce" aria-hidden="true" style="background-image:url(img/art/' + P.ЛИСТ[р[0]] + '.webp);background-position:' +
+      (р[2] * 100 / 3) + '% ' + (две ? р[1] * 100 : р[1] * 100 / 3) + '%;background-size:' + (две ? '400% 200%' : '400% 400%') + '"></i>';
+  }
+  function чип(текст) {
+    const s = String(текст), м = s.match(ЕМ_НАЧАЛО);
+    return м ? плюшЕм(м[2]) + '<span>' + esc(s.slice(м[0].length).trim()) + '</span>' : '<span>' + esc(s) + '</span>';
+  }
+  function етикетФ(в) {
+    const П = window.BL_PLAY_FILTRI;
+    const н = П && [].concat(П.TIME_FILTER || [], П.NEED_FILTER || []).find(x => x[0] === в);
+    return н ? н[1] : в;
+  }
+  const безЕм = s => String(s).replace(ЕМ_НАЧАЛО, '').trim();
+  function деца() {
+    const сп = [];
+    [зареди('bl_baby', {}), зареди('bl_baby2', {})].forEach((б, i) => {
+      const а = б && б.birth && window.BL_AGE ? window.BL_AGE(б.birth) : null;
+      if (i && !а) return;                                       // второто дете — само с рождена дата
+      сп.push({ име: (б && typeof б.name === 'string' && б.name.trim()) || (i ? 'второто дете' : 'бебето'), мес: а ? Math.floor(а.devMonths) : null });
+    });
+    return сп;
+  }
+  // база (3.Ново14): готов басейн за двамата — тогава без търсене по възраст
+  function пулЗа(мес, ф, база) {
+    const всички = (window.BL_DATA && Array.isArray(window.BL_DATA.activities) ? window.BL_DATA.activities : [])
+      .filter(x => x && typeof x.t === 'string' && typeof x.x === 'string');
+    let п = база ? база.slice() : мес != null ? всички.filter(x => мес >= x.a0 && мес <= x.a1) : всички.slice();
+    if (!база && !п.length && мес != null) п = всички.filter(x => x.a1 >= мес - 6 && x.a0 <= мес);   // същото правило като играЗаДнес (32 · Б4)
+    const П = window.BL_PLAY_FILTRI;
+    if (!П || ф === 'all') return { п, празно: false };
+    const т = x => x.t + ' ' + x.x;
+    const ф2 = ф === 'calm' ? п.filter(x => П.CALM_RE.test(т(x))) : ф === 'move' ? п.filter(x => П.MOVE_RE.test(т(x)))
+      : ф === 'quick' ? п.filter(x => П.QUICK_RE.test(x.x) || x.need === 'нищо') : п.filter(x => x.need === ф);
+    return ф2.length ? { п: ф2, празно: false } : { п, празно: true };
+  }
+  function рисувайИзбор() {
+    if (!лист) return;
+    const к = лист.querySelector('.pl-ig-flt'), лб = лист.querySelector('.pl-ig-favs');
+    const дц = деца(), в2 = възрастиДвама();
+    if (дете === 'д' ? !в2 : дете >= дц.length) дете = 0;
+    if (к) к.innerHTML =
+      (дц.length > 1 ? '<div class="pl-ig-kids">' + дц.map((д, i) => '<button type="button" class="pl-ig-chip' + (i === дете ? ' on' : '') + '" data-ig="kid" data-k="' + i + '" aria-pressed="' + (i === дете) + '">' + чип('👶 за ' + д.име) + '</button>').join('') +
+        (в2 ? '<button type="button" class="pl-ig-chip pl-ig-chd' + (дете === 'д' ? ' on' : '') + '" data-ig="kid" data-k="д" aria-pressed="' + (дете === 'д') + '" aria-label="' + esc('Игра за двамата: ' + в2.имеГ + ' и ' + в2.имеМ) + '">' +
+          плюшЕм('👧') + плюшЕм('👶') + '<span>за двамата</span></button>' : '') + '</div>' : '') +
+      (window.BL_PLAY_FILTRI ? '<div class="pl-ig-chips">' + ФИЛТРИ.map(в => '<button type="button" class="pl-ig-chip' + (в === филтър ? ' on' : '') + '" data-ig="flt" data-f="' + esc(в) + '" aria-pressed="' + (в === филтър) + '">' + чип(етикетФ(в)) + '</button>').join('') + '</div>' : '');
+    if (лб) {
+      const ф = зареди('bl_play_favs', []).map(игратаПо).filter(Boolean);
+      лб.hidden = !ф.length;
+      лб.innerHTML = ф.length ? '<p>♡ Любимите ви</p><div class="pl-ig-chips">' + ф.map(и => '<button type="button" class="pl-ig-chip" data-ig="favgo" data-t="' + esc(и.t) + '">' + цифри(и.t) + '</button>').join('') + '</div>' : '';
+    }
+  }
+  function избериФилтър(ф) { филтър = филтър === ф ? 'all' : ф; друга(); }   // второ докосване маха избора
+  // 3.Ново14: „за двамата“ в листа и чипът на картата са едно и също състояние (заДвама) → картата се пречертава
+  function избериДете(к) {
+    дете = к === 'д' ? 'д' : (+к || 0);
+    const дв = дете === 'д';
+    if (заДвама !== дв) { заДвама = дв; отложено(); }
+    друга();
+  }
+  function друга() {
+    const дц = деца();
+    let в = дете === 'д' ? възрастиДвама() : null;
+    const бд = в ? пулДвама(в) : null;
+    if (дете === 'д' && !(бд && бд.length)) { дете = 0; в = null; }   // празен басейн за двамата → първото дете (както на картата)
+    const д = в ? null : (дц[дете] || дц[0]);
+    const р = в ? пулЗа(null, филтър, бд) : пулЗа(д ? д.мес : null, филтър);
+    if (!р.п.length) { обяви('За тази възраст още нямам игри тук.'); return; }
+    const други = р.п.filter(x => !текуща || x.t !== текуща.t);
+    const и0 = други.length ? други[Math.floor(Math.random() * други.length)] : р.п[0];
+    const и = в ? Object.assign({}, и0, { двама: в }) : и0;
+    const заКого = в ? ' за двамата' : дц.length > 1 ? ' за ' + д.име : '';
+    const име = безЕм(етикетФ(филтър));
+    const защо = р.празно ? 'За „' + име + '“ няма игра на тази възраст — ето друга' + заКого
+      : филтър !== 'all' ? 'Избрана' + заКого + ': ' + име.toLowerCase() : 'Избрана по възрастта' + заКого;
+    if (р.празно) филтър = 'all';
+    покажиИгра(и, защо);
+    обяви(други.length ? 'Нова игра: ' + и.t + '.' : 'Тази е единствената за възрастта.');
+  }
+  function отмениНаправена() {
+    const у = лист && лист.querySelector('.pl-ig-undo');
+    if (!у || !у.dataset.t) return;
+    if (отмениИгра(у.dataset.t)) обяви('Отменено.');
+    clearTimeout(у._ч); у.hidden = true; у.innerHTML = ''; delete у.dataset.t;
+    рисувайТаймер(); рисувайУтре(текуща); отложено();
   }
 
   // ═══════════ наблюдателят ═══════════

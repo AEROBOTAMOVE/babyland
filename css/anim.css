@@ -841,3 +841,21 @@ html body #roomOverlay .pl-bb-a.t-sleep  .pl-bb-plus { animation-duration: .36s;
 html body #roomOverlay .pl-bb-a.t-diaper .pl-bb-plus { animation-duration: .36s; animation-delay: .26s; }
 html body #roomOverlay .pl-bb-cta { animation-duration: .36s; animation-delay: .2s; }
 /* край 32 · 7.Подредба1 */
+/* ═══ 32 · 7.Надгр.4 + 7.Ново6 (bl-ekrani): изходът от стаята и дърпането надолу (класовете ги слага helper.js) ═══
+   .v32c-izlaz: 200 ms — фонът избледнява, панелът слиза 24 px от там, където е (--v32c-dy = докъдето е стигнал пръстът).
+   „По-малко движение“: само преливане 120 ms. running !important — plavno.js иначе би ги спрял при жест/нощем.
+   touch-action: pan-x (не none) — главата пуска хоризонталните табове, но не и дърпането за опресняване.
+   ПЪТ НАЗАД: махни блока (без класовете helper.js се връща към мигновеното скриване). */
+html body #roomOverlay.v32c-izlaz { animation: v32cIzlazFon .2s ease-in both, plRoBezBlur 0s both; animation-play-state: running !important; }
+html body #roomOverlay.v32c-izlaz .ro-panel { animation: v32cIzlaz .2s cubic-bezier(.4, 0, 1, 1) both; animation-play-state: running !important; }
+@keyframes v32cIzlazFon { to { opacity: 0; } }
+@keyframes v32cIzlaz { to { transform: translate3d(0, calc(var(--v32c-dy, 0px) + 24px), 0); } }
+html[data-motion="reduce"] body #roomOverlay.v32c-izlaz { animation-duration: .12s; }
+html[data-motion="reduce"] body #roomOverlay.v32c-izlaz .ro-panel { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  html body #roomOverlay.v32c-izlaz { animation-duration: .12s; }
+  html body #roomOverlay.v32c-izlaz .ro-panel { animation: none; }
+}
+html body #roomOverlay .ro-panel .ro-head { touch-action: pan-x; }
+html body #roomOverlay .ro-panel.v32c-vlachi { will-change: transform; }
+/* край 32 · 7.Надгр.4 + 7.Ново6 */

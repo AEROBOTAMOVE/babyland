@@ -833,3 +833,43 @@ html[data-theme="dark"] .pl-ig-wk b { color: #fff; }
 html[data-theme="dark"] .pl-ig-wkb { background: #5a2f48; color: #ffd6e6; }
 html[data-theme="dark"] .pl-ig-utre { background: rgba(90, 47, 72, .5); color: #ffe3ee; border-color: rgba(255, 194, 216, .4); }
 /* край 32 · 3.Н13 + 3.Н14 */
+
+/* ═══ 32 · гл.3 Подредба 1 (23.12): чиповете, „Друга“, любимите и „Отмени“ в листа „Игра за днес“ ═══
+   Без преходи и анимации. ПЪТ НАЗАД: махни блока до „край 32 · гл.3 Подредба 1“. */
+.pl-ig-flt { margin: 12px 12px 0; }
+.pl-ig-flt:empty { display: none; }
+.pl-ig-kids, .pl-ig-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.pl-ig-kids { margin-bottom: 8px; }
+.pl-ig-chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 999px;
+  border: 1.5px solid rgba(214, 186, 158, .8); background: rgba(255, 255, 255, .88);
+  font: 800 14px/1.1 var(--ig-sans); color: var(--pl-navy, #1d2a5c); cursor: pointer;
+}
+.pl-ig-chip.on { background: #fde6ef; border-color: var(--ig-rose-ink); color: var(--ig-rose-ink); }
+.pl-ig-ce { width: 22px; height: 22px; flex: none; }
+.pl-ig-chd { gap: 2px; padding-left: 8px; }
+.pl-ig-more { display: flex; justify-content: center; margin: 12px 14px 0; }
+.pl-ig-next { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 18px; border-radius: 999px; font: 800 15px/1 var(--ig-sans); }
+.pl-ig-favs { margin: 14px 12px 0; padding: 10px 12px; border-radius: 18px; background: rgba(255, 250, 244, .92); }
+.pl-ig-favs p { margin: 0 0 8px; font: 800 14px/1.2 var(--ig-sans); color: var(--ig-rose-ink); }
+.pl-ig-undo { margin: 10px 20px 0; padding: 8px 12px; border-radius: 14px; background: rgba(255, 250, 244, .95); font: 700 14px/1.4 var(--ig-sans); color: #3b3f5c; text-align: center; }
+.pl-ig-undo .pl-ig-chip { margin-left: 6px; vertical-align: middle; }
+.pl-ig-favs[hidden], .pl-ig-undo[hidden] { display: none; }
+html[data-theme="dark"] .pl-ig-chip { background: rgba(22, 32, 74, .9); border-color: rgba(255, 255, 255, .22); color: #e8e9f5; }
+html[data-theme="dark"] .pl-ig-chip.on { background: #4a2a4f; border-color: #ff9cc2; color: #ffd6e7; }
+html[data-theme="dark"] .pl-ig-favs, html[data-theme="dark"] .pl-ig-undo { background: rgba(22, 32, 74, .9); color: #d6d8ee; }
+html[data-theme="dark"] .pl-ig-favs p { color: #ff9cc2; }
+/* край 32 · гл.3 Подредба 1 */
+
+/* ═══ 32 · 3.Ново14 (bl-ekrani): чипът „за двамата“ на картата + безопасността в листа. Без анимации. ПЪТ НАЗАД: махни блока. ═══ */
+.pl-ig-dv2 { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; padding: 0 12px 0 6px; margin: 0 0 8px;
+  border: none; border-radius: 999px; cursor: pointer; font: inherit; font-size: 14px; font-weight: 800; color: #9c2f5e; background: rgba(255, 250, 242, .92); }
+.pl-ig-dv2 .pl-ig-i { width: 26px; height: 26px; }
+.pl-ig-dv2.on { background: #fde6ef; box-shadow: inset 0 0 0 2px rgba(229, 109, 153, .6); }
+.pl-ig-dv { margin: 12px 0 0; padding: 10px 12px; border-radius: 14px; background: rgba(223, 234, 251, .7);
+  font-size: 14.5px; line-height: 1.45; font-weight: 700; color: #2c3e6b; }
+.pl-ig-dv[hidden] { display: none; }
+html[data-theme="dark"] .pl-ig-dv2 { background: rgba(27, 37, 84, .88); color: #ffd6e6; }
+html[data-theme="dark"] .pl-ig-dv2.on { background: #5a2f48; }
+html[data-theme="dark"] .pl-ig-dv { background: rgba(27, 37, 84, .7); color: #e3e5f5; }
+/* край 32 · 3.Ново14 */

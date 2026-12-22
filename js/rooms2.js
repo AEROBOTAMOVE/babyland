@@ -2005,6 +2005,7 @@
           if (!url) { ст.textContent = 'Тази снимка не се отвори. Пробвай друга.'; return; }
           const всички = load('bl_firsts_img', {}) || {}; const старо = всички[f];
           всички[f] = url; if (!save('bl_firsts_img', всички)) return;
+          if (window.BL_PECHAT) BL_PECHAT.пази('bl_firsts_img:' + f, url, ф);   // 32 · 2.Н2: оригинал за печат
           обнови();
           отмени(ст, '✔ Снимката е тук и в Албумите.', () => { const с2 = load('bl_firsts_img', {}) || {}; if (старо) с2[f] = старо; else delete с2[f]; save('bl_firsts_img', с2); обнови(); });
         });
@@ -2026,7 +2027,7 @@
         try {
           const nm = getBaby().name || '';
           const blob = await BL_FIZ.картичка(сн, { заглавие: f.replace(/^\S+\s/, ''), подзаглавие: [nm, възрТогава(д)].filter(Boolean).join(' · '), дата: д });
-          const р = await BL_FIZ.запази(blob, f.replace(/^\S+\s/, '') + (nm ? ' ' + nm : ''));
+          const р = await BL_FIZ.запази(blob, f.replace(/^\S+\s/, '') + (nm ? ' ' + nm : ''), { дата: д ? new Date(д + 'T12:00') : null });   // 2.Н5
           ст.textContent = р === 'abort' ? '' : '✔ Картата е готова.';
         } catch (e) { ст.textContent = 'Не се получи. Опитай пак.'; }
         картБ.disabled = false;
@@ -2118,6 +2119,40 @@
       fBox.appendChild(row);
     };
     firsts.concat((load('bl_firsts_custom', []) || []).filter(x => typeof x === 'string' && x && firsts.indexOf(x) < 0)).forEach(строиРед);
+    // 32 · 2 Ново 10: първите празници — в деня (и до 7 дни след него) предложен ред „🎄 Първа Коледа“; мама го приема
+    //    (влиза в bl_firsts_custom с датата на празника, после 📸 като всеки ред) или го скрива (bl_firsts_skip [име]).
+    //    Само ако празникът е първият след раждането. ПЪТ НАЗАД: махни блока до „/Ново 10“.
+    {
+      const бр = getBaby().birth ? new Date(getBaby().birth + 'T00:00:00') : null;
+      const вд = y => { if (window.BL_PRAZNICI) return BL_PRAZNICI.великден(y); return null; };
+      const ПП = [['🎄 Първа Коледа', y => new Date(y, 11, 25)], ['🧶 Първа Баба Марта', y => new Date(y, 2, 1)], ['🥚 Първи Великден', вд]];
+      const д0 = new Date(); д0.setHours(0, 0, 0, 0);
+      const ключД = д => д.getFullYear() + '-' + String(д.getMonth() + 1).padStart(2, '0') + '-' + String(д.getDate()).padStart(2, '0');
+      const скрити = load('bl_firsts_skip', []) || [];
+      const вСп = т => firsts.indexOf(т) >= 0 || (load('bl_firsts_custom', []) || []).indexOf(т) >= 0;
+      const предл = бр && !isNaN(бр) ? ПП.map(([т, ф]) => { const д = ф(д0.getFullYear()) || null; if (!д) return null; д.setHours(0, 0, 0, 0); const след = Math.round((д0 - д) / 864e5); const мин = ф(д.getFullYear() - 1); return след >= 0 && след <= 7 && д >= бр && (!мин || мин < бр) && !вСп(т) && скрити.indexOf(т) < 0 ? { т, д } : null; }).filter(Boolean)[0] : null;
+      if (предл) {
+        const пр = el('div', 'v32d-pp-praz'); пр.setAttribute('role', 'group'); пр.setAttribute('aria-label', 'Предложен първи път');
+        пр.innerHTML = '<span><b>' + esc(предл.т) + '</b><small>' + предл.д.getDate() + '.' + (предл.д.getMonth() + 1) + '.' + предл.д.getFullYear() + ' · да го запиша ли?</small></span>';
+        const да = el('button', 'jr-chip v32d-pp-praz-da', '✔ Запиши'); да.type = 'button';
+        const не = el('button', 'jr-chip v32d-pp-praz-ne', 'Скрий'); не.type = 'button';
+        пр.appendChild(да); пр.appendChild(не);
+        const ст = el('p', 'v32d-pp-st'); ст.setAttribute('role', 'status');
+        да.addEventListener('click', () => {
+          const сп = load('bl_firsts_custom', []) || []; if (сп.indexOf(предл.т) < 0) сп.push(предл.т); if (!save('bl_firsts_custom', сп)) return;
+          const дт = load('bl_firsts', {}) || {}; дт[предл.т] = ключД(предл.д); if (!save('bl_firsts', дт)) return; fdata[предл.т] = дт[предл.т];
+          пр.remove(); строиРед(предл.т); const нов = fBox.lastElementChild; if (window.BL_FX) BL_FX.confetti(нов);
+          const сн = нов.querySelector('.v32d-pp-b button'); if (сн) { сн.classList.add('v32d-flash'); setTimeout(() => сн.classList.remove('v32d-flash'), 1600); }
+          отмени(ст, '✔ ' + предл.т + ' е в Първите пъти — сложи снимка 📸.', () => { save('bl_firsts_custom', (load('bl_firsts_custom', []) || []).filter(x => x !== предл.т)); const д = load('bl_firsts', {}) || {}; delete д[предл.т]; save('bl_firsts', д); delete fdata[предл.т]; нов.remove(); });
+        });
+        не.addEventListener('click', () => {
+          const с = load('bl_firsts_skip', []) || []; с.push(предл.т); if (!save('bl_firsts_skip', с)) return; пр.hidden = true;
+          отмени(ст, 'Скрих го.', () => { save('bl_firsts_skip', (load('bl_firsts_skip', []) || []).filter(x => x !== предл.т)); пр.hidden = false; });
+        });
+        c3.appendChild(пр); c3.appendChild(ст);
+      }
+    }
+    // /Ново 10
     c3.appendChild(fBox);
     c3.appendChild(свои);
     {
@@ -3339,6 +3374,19 @@
         const row = el('div', 'nt-row');
         row.innerHTML = `<div class="nt-txt">${esc(n.t)}</div><div class="nt-meta"><span>${new Date(n.d).toLocaleDateString('bg-BG')}</span><button class="nt-del" type="button" aria-label="Изтрий">🗑</button></div>`;
         const кР = ключ;   // 25.11 (одит G-12): редът трие от ключа, от който е нарисуван
+        // 32 · 2.Н14: ⭐ „за книгата“ — само на свободната страница (поле кн в същия запис). ПЪТ НАЗАД: махни този блок.
+        if (кР === 'bl_freepage') {
+          const зв = el('button', 'jr-chip v32d-kn' + (n.кн ? ' on' : ''), n.кн ? '⭐' : '☆'); зв.type = 'button';
+          зв.setAttribute('aria-pressed', String(!!n.кн)); зв.setAttribute('aria-label', 'За книгата');
+          зв.title = 'За книгата';
+          зв.addEventListener('click', () => {
+            const сега = load(кР, []); const з = сега.find(x => x && x.d === n.d && x.t === n.t); if (!з) return;
+            if (з.кн) delete з.кн; else з.кн = 1;
+            if (!save(кР, сега)) return; n.кн = з.кн;
+            зв.textContent = з.кн ? '⭐' : '☆'; зв.classList.toggle('on', !!з.кн); зв.setAttribute('aria-pressed', String(!!з.кн));
+          });
+          row.querySelector('.nt-meta').insertBefore(зв, row.querySelector('.nt-del'));
+        }
         row.querySelector('.nt-del').addEventListener('click', () => {
           const сега = load(кР, []);   // пресен прочит ПРЕДИ записа
           const i = сега.findIndex(x => x && x.d === n.d && x.t === n.t);

@@ -31,8 +31,12 @@
     if (!тихоГ()) ов.classList.add('bg-vliza');
     document.body.appendChild(ов);
     if (!тихоГ()) requestAnimationFrame(() => requestAnimationFrame(() => ов.classList.remove('bg-vliza')));
+    // 32 · 3.Н9: телефонното „Назад“ затваря слоя (картинки, звуци, огледало), не стаята под него.
+    //   махниСлой спира микрофона/камерата (ов._спри); затворен() е празен ход, щом „Назад“ вече е махнало реда.
+    if (window.BL_НАЗАД) BL_НАЗАД.отвори('игри-слой', () => махниСлой(ов));
   }
   function махниСлой(ов) {
+    if (window.BL_НАЗАД) BL_НАЗАД.затворен('игри-слой');   // 32 · 3.Н9
     if (ов._спри) ов._спри();
     if (тихоГ() || !ов.isConnected) { ов.remove(); return; }
     ов.classList.add('bg-vliza');
@@ -101,6 +105,188 @@
     if (window.BL_STORE && BL_STORE.init && BL_STORE.init.then) BL_STORE.init.then(мести, мести); else мести();
   })();
   const имаЗапис = п => !!записите()[п];
+  // ═══════════ 🎙️ 32 · 3.Н8 „КОЙ ПЕЕ“ ═══════════
+  // Гласовете са като в „Моето шшш“ (extras.js) + „друг“. bl_lull_rec остава { име: dataURL } (четат го
+  // expr.js, v32c-vecher.js, rooms7.js) — затова кой пее стои отделно: bl_glas_koy = { 'lull|<име>': 'тати' }.
+  // Без ред → „мама“, както досега. „кака/батко“ — решение на собственика (не е сложено).
+  // ПЪТ НАЗАД: махни блока до „/3.Н8“, редовете с „3.Н8“ в записвачката и КОЙ/лице/кой/запомниКой от BL_GAMES2.
+  const КОЙ = [['мама', '👩'], ['тати', '👨'], ['баба', '👵'], ['дядо', '🎩'], ['друг', '🙂']];
+  const КОЙ_КЛЮЧ = 'bl_glas_koy';
+  const лице = к => к === 'детето' ? '👶' : ((КОЙ.find(x => x[0] === к) || [])[1] || '🙂');
+  const гласНа = к => к === 'мама' ? 'твоя глас' : к === 'друг' ? 'записа' : 'гласа на ' + к;
+  function койЗа(име) {
+    const к = load(КОЙ_КЛЮЧ, {})['lull|' + име];
+    if (к) return к;
+    if (/^👵/.test(име)) return 'баба';     // „Как я играеше нашата баба“ (rooms7.js)
+    if (/^🧩/.test(име)) return 'детето';   // „Твой ред“ в гатанките (v32c-vecher.js)
+    return 'мама';
+  }
+  function запомниКой(име, к) {
+    const м = load(КОЙ_КЛЮЧ, {});
+    if (к && к !== 'мама') м['lull|' + име] = String(к).slice(0, 16); else delete м['lull|' + име];
+    return save(КОЙ_КЛЮЧ, м);
+  }
+  function редКой(избран, наИзбор, надпис) {
+    надпис = надпис || 'Кой пее:';
+    const р = el('div', 'jr-quick lr-koy'); р.setAttribute('role', 'group'); р.setAttribute('aria-label', надпис.replace(':', ''));
+    р.appendChild(el('span', 'lr-koy-t', esc(надпис)));
+    КОЙ.forEach(([к, е]) => {
+      const вкл = к === избран;
+      const б = el('button', 'jr-chip' + (вкл ? ' on' : ''), '<span class="pl-em" aria-hidden="true">' + е + '</span> ' + к); б.type = 'button';
+      б.setAttribute('aria-pressed', вкл ? 'true' : 'false');
+      б.addEventListener('click', () => {
+        р.querySelectorAll('.jr-chip').forEach(x => { x.classList.remove('on'); x.setAttribute('aria-pressed', 'false'); });
+        б.classList.add('on'); б.setAttribute('aria-pressed', 'true'); наИзбор(к); fx().buzz(6);
+      });
+      р.appendChild(б);
+    });
+    return р;
+  }
+  // /3.Н8
+  // ═══════════ 🐄 32 · 3.Н9 ЗВУЦИТЕ С ГЛАСА НА СЕМЕЙСТВОТО ═══════════
+  // Задръж плочка (0,6 s) или „🎤 Моят глас“ → докосни плочка: 3 секунди запис. Има ли запис — свири той;
+  // няма ли — както досега (BL_ZVUK, изключението на собственика, glas.js).
+  // KB zn4b-bebeshki-dumi (tip): „звук плюс дума“ — „Кучето прави бау! Ето го кучето.“; w3-zvukove-zhivotni: звуците са сред първите думи.
+  // bl_zvuci_glas = { 'Мууу': { a, кой, ts } } → за MEDIA_KEYS (store.js, ББ ЛЕНД); чете се след BL_STORE.init.
+  // Звуците са на семейството — общи за двете деца. ПЪТ НАЗАД: махни блока до „/3.Н9“ и реда „гласЖивотни(ов);“ в „2) звуци“.
+  const ЗВ = 'bl_zvuci_glas';
+  const зв = () => load(ЗВ, {});
+  const складГотов = () => (window.BL_STORE && BL_STORE.init && BL_STORE.init.then) ? BL_STORE.init.then(() => {}, () => {}) : Promise.resolve();
+  const ДУМА_ЗВ = { 'Мууу': 'Кравата прави мууу!', 'Бау-бау': 'Кучето прави бау-бау!', 'Мяу': 'Котето прави мяу!', 'Кукуригу': 'Петелът прави кукуригу!', 'Бее': 'Овцата прави бее!', 'Ква-ква': 'Жабата прави ква-ква!', 'Бррр': 'Колата прави бррр!', 'Дзън': 'Звънчето прави дзън!' };
+  const пем = е => '<span class="pl-em" aria-hidden="true">' + е + '</span>';
+  function гласЖивотни(ов) {
+    const бар = ов.querySelector('.bg-bar'); if (!бар) return;
+    const кажи = т => { const с = ов.querySelector('#bgSay'); if (с) с.textContent = т; };
+    let режим = false, избран = null, кой = 'мама', зап = null, поток = null, взима = false, тик = null, свири = null, задТ = null, хванат = false, отказ = false, върниТ = null;
+    const мой = el('button', 'jr-chip bg-moy', пем('🎤') + ' Моят глас'); мой.type = 'button';
+    мой.setAttribute('aria-pressed', 'false'); мой.setAttribute('aria-label', 'Запиши звуците с твоя глас');
+    бар.insertBefore(мой, бар.querySelector('#bgX'));
+    const панел = el('div', 'bg-zap'); панел.hidden = true;
+    const вътре = el('div', 'bg-zap-in'), отмСлот = el('div', 'bg-zap-undo');
+    панел.appendChild(вътре); панел.appendChild(отмСлот);
+    бар.insertBefore(панел, бар.firstChild);
+    // панелът вдига лентата → решетката получава място отдолу колкото лентата (иначе последният ред остава под нея)
+    if (window.ResizeObserver) new ResizeObserver(() => { ов.style.paddingBottom = режим ? (бар.offsetHeight + 24) + 'px' : ''; }).observe(бар);
+    function знаци() {
+      const з = зв();
+      ов.querySelectorAll('.bg-sbtn').forEach(б => {
+        const и = з[б.dataset.z], стар = б.querySelector('.bg-koy');
+        if (стар) стар.remove();
+        б.setAttribute('aria-label', б.dataset.z + (и && и.a ? ' — с гласа на ' + (и.кой || 'мама') : ''));
+        if (и && и.a) { const м = el('i', 'bg-koy pl-em', лице(и.кой || 'мама')); м.setAttribute('aria-hidden', 'true'); б.appendChild(м); }
+      });
+    }
+    function сприЗвук() { if (свири) { try { свири.pause(); } catch (e) {} свири = null; } }
+    function сприЗапис() {
+      отказ = true; clearInterval(тик); тик = null;
+      try { if (зап && зап.state !== 'inactive') зап.stop(); } catch (e) {}
+      if (поток) { поток.getTracks().forEach(t => t.stop()); поток = null; }
+      ов.classList.remove('bg-zapis');
+    }
+    function отмяна(з, беше, текст) {
+      clearTimeout(върниТ); отмСлот.innerHTML = '';
+      const р = el('p', 'bg-undo', esc(текст) + ' '); р.setAttribute('role', 'status');
+      const б = el('button', 'jr-chip', '↩ Отмени'); б.type = 'button';
+      б.addEventListener('click', () => {
+        const всички = зв(); if (беше) всички[з] = беше; else delete всички[з];
+        if (save(ЗВ, всички)) { знаци(); кажи('Върнах го както беше.'); }
+        clearTimeout(върниТ); отмСлот.innerHTML = ''; рисувайПанел();
+      });
+      р.appendChild(б); отмСлот.appendChild(р);
+      върниТ = setTimeout(() => { отмСлот.innerHTML = ''; }, 10000);
+    }
+    function рисувайПанел(з) {
+      if (з) избран = з;
+      вътре.innerHTML = '';
+      if (!избран) { вътре.appendChild(el('p', 'bg-zap-t', 'Докосни животинка — и кажи звука ѝ с твоя глас.')); return; }
+      const и = зв()[избран];
+      вътре.appendChild(el('p', 'bg-zap-t', 'Как казваш „' + esc(избран) + '“? <small>Звук и дума заедно: „' + esc(ДУМА_ЗВ[избран] || избран) + '“</small>'));
+      вътре.appendChild(редКой(кой, к => { кой = к; }, 'Кой казва:'));
+      const зб = el('button', 'jr-btn bg-zap-rec', пем('🎤') + (и && и.a ? ' Запиши наново · 3 сек' : ' Запиши · 3 сек')); зб.type = 'button';
+      зб.addEventListener('click', () => запиши(избран));
+      вътре.appendChild(зб);
+      if (и && и.a) {
+        const тр = el('button', 'jr-chip bg-zap-del', пем('🗑️') + ' Махни записа'); тр.type = 'button';
+        тр.setAttribute('aria-label', 'Махни записа за „' + избран + '“');
+        тр.addEventListener('click', () => {
+          const всички = зв(); const беше = всички[избран]; if (!беше) return;
+          delete всички[избран]; if (!save(ЗВ, всички)) return;
+          знаци(); рисувайПанел(); отмяна(избран, беше, 'Махнах записа.');
+        });
+        вътре.appendChild(тр);
+      }
+    }
+    async function запиши(з) {
+      if (зап || поток || взима) return;
+      if (!navigator.mediaDevices || !window.MediaRecorder) { кажи('Този телефон не позволява запис оттук.'); return; }
+      сприЗвук(); отказ = false; взима = true;
+      кажи('Чакам позволение за микрофона…');
+      try { поток = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+      catch (e) { поток = null; взима = false; кажи('Микрофонът не е позволен. Ако размислиш — от настройките на браузъра.'); return; }
+      взима = false;
+      if (!ов.isConnected || отказ) { сприЗапис(); return; }
+      const части = [], от = Date.now();
+      try { зап = new MediaRecorder(поток, { audioBitsPerSecond: 32000 }); } catch (e) { зап = new MediaRecorder(поток); }
+      зап.ondataavailable = e => { if (e.data && e.data.size) части.push(e.data); };
+      зап.onstop = () => {
+        clearInterval(тик); тик = null;
+        if (поток) { поток.getTracks().forEach(t => t.stop()); поток = null; }
+        const тип = (зап && зап.mimeType) || 'audio/webm'; зап = null;
+        ов.classList.remove('bg-zapis');
+        if (отказ || !ов.isConnected) { отказ = false; return; }
+        if (Date.now() - от < 700 || !части.length) { кажи('Прекалено кратко — пробвай пак.'); return; }
+        const рд = new FileReader();
+        рд.onload = () => {
+          const всички = зв(); const беше = всички[з] || null;
+          всички[з] = { a: рд.result, кой, ts: Date.now() };
+          if (!save(ЗВ, всички)) { кажи('Паметта на телефона е пълна — не можах да го запазя.'); return; }
+          знаци(); рисувайПанел(); fx().buzz(10);
+          кажи('„' + з + '“ вече е с ' + гласНа(кой) + '.');
+          отмяна(з, беше, беше ? 'Смених записа.' : 'Записах го.');
+        };
+        рд.readAsDataURL(new Blob(части, { type: тип }));
+      };
+      зап.start();
+      ов.classList.add('bg-zapis');
+      let ост = 3; кажи('Говори сега… ' + ост);
+      тик = setInterval(() => {
+        ост--;
+        if (ост > 0) кажи('Говори сега… ' + ост);
+        else { clearInterval(тик); тик = null; try { if (зап && зап.state !== 'inactive') зап.stop(); } catch (e) {} }
+      }, 1000);
+    }
+    function вРежим(да) {
+      режим = да; мой.classList.toggle('on', да); мой.setAttribute('aria-pressed', да ? 'true' : 'false');
+      панел.hidden = !да; ов.classList.toggle('bg-rejim', да);
+      if (да) рисувайПанел(); else { сприЗапис(); избран = null; кажи('Пипни животинка'); }
+    }
+    мой.addEventListener('click', () => { вРежим(!режим); fx().buzz(6); });
+    ов.querySelectorAll('.bg-sbtn').forEach(б => {
+      б.addEventListener('contextmenu', e => e.preventDefault());
+      б.addEventListener('pointerdown', () => {
+        clearTimeout(задТ); хванат = false;
+        задТ = setTimeout(() => { хванат = true; вРежим(true); рисувайПанел(б.dataset.z); кажи('„' + б.dataset.z + '“ — натисни „Запиши“.'); fx().buzz(12); }, 600);
+      });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => б.addEventListener(t, () => clearTimeout(задТ)));
+    });
+    // захват на слоя: минава ПРЕДИ слушателя на плочката (той вика BL_ZVUK)
+    ов.addEventListener('click', e => {
+      const б = e.target.closest ? e.target.closest('.bg-sbtn') : null; if (!б) return;
+      const з = б.dataset.z;
+      if (хванат) { хванат = false; e.stopPropagation(); return; }          // кликът след задържането
+      if (режим) { e.stopPropagation(); рисувайПанел(з); кажи('„' + з + '“ — натисни „Запиши“.'); return; }
+      const и = зв()[з];
+      if (!и || !и.a) return;                                              // няма запис → както досега
+      e.stopPropagation();
+      кажи(з + '!');
+      б.classList.remove('pop'); void б.offsetWidth; б.classList.add('pop'); clearTimeout(б._поп); б._поп = setTimeout(() => б.classList.remove('pop'), 620);
+      сприЗвук(); свири = new Audio(и.a); свири.play().catch(() => {});
+      fx().buzz(8);
+    }, true);
+    ов._спри = () => { clearTimeout(задТ); clearTimeout(върниТ); сприЗапис(); сприЗвук(); };
+    складГотов().then(знаци);
+  }
+  // /3.Н9
 
   function записвачка(име, наИзход, н) {   // 32 · 3.Н10: н = { запиши, наново, бележка } — по желание (баба)
     н = н || {};
@@ -108,13 +294,18 @@
     let рекордер = null, парчета = [], тече = false, тик = null, сек = 0;
     const бутон = el('button', 'jr-chip', '🎤 Запиши моя глас'); бутон.type = 'button';
     const бел = el('span', 'lr-note', '');
+    // 32 · 3.Н8: кой пее. Гатанката (🧩) е гласът на детето → без чипове; н.кой = знаем предварително.
+    const знаемКой = н.кой || (/^🧩/.test(име) ? 'детето' : '');
+    let кой = знаемКой || койЗа(име), отмСп = null;
+    if (!знаемКой) кутия.appendChild(редКой(кой, к => { кой = к; if (имаЗапис(име)) запомниКой(име, к); рисувай(); }));
+    const пусниТекст = () => кой === 'мама' ? '▶️ Пусни моя глас' : '▶️ Пусни ' + гласНа(кой);
     кутия.appendChild(бутон); кутия.appendChild(бел);
 
     function рисувай() {
       const има = имаЗапис(име);
       кутия.querySelectorAll('.lr-extra').forEach(x => x.remove());
       if (има && !тече) {
-        const пусни = el('button', 'jr-chip lr-extra', '▶️ Пусни моя глас'); пусни.type = 'button';
+        const пусни = el('button', 'jr-chip lr-extra', пусниТекст()); пусни.type = 'button';
         // 🚨 22.07 (армия): „⏹️ Спри“ НЕ спираше. Първият слушател оставаше
         //   закачен завинаги, а „спри“ се добавяше ВТОРИ — при второто
         //   докосване се изпълняваха и двата: първо тръгваше НОВО аудио, после
@@ -143,7 +334,7 @@
         const сприВсичко = () => {
           if (часовникГлас) { clearInterval(часовникГлас); часовникГлас = null; }
           if (текущо) { try { текущо.pause(); текущо.currentTime = 0; текущо.volume = 1; } catch (e) {} текущо = null; }
-          пусни.textContent = '▶️ Пусни моя глас';
+          пусни.textContent = пусниТекст();
         };
         пусни.addEventListener('click', () => {
           if (текущо) { сприВсичко(); return; }        // второ докосване = стоп
@@ -159,7 +350,7 @@
           if ('mediaSession' in navigator) {
             try {
               navigator.mediaSession.metadata = new MediaMetadata({
-                title: 'Приспивна с гласа на мама 🎤',
+                title: кой === 'детето' ? име : кой === 'друг' ? 'Приспивна' : 'Приспивна с гласа на ' + кой,   // 32 · 3.Н8
                 artist: 'Помощникът на мама', album: име
               });
               navigator.mediaSession.setActionHandler('pause', () => { a.pause(); navigator.mediaSession.playbackState = 'paused'; });
@@ -205,7 +396,7 @@
             return;
           }
           clearTimeout(часовник);
-          const з = записите(); delete з[име]; save(ЗАПИСИ, з); fx().buzz(6); рисувай();
+          const з = записите(); delete з[име]; save(ЗАПИСИ, з); запомниКой(име, 'мама'); fx().buzz(6); рисувай();
           if (наИзход) наИзход();          // чипът на песничката губи своето 🎤
         });
         кутия.appendChild(пусни); кутия.appendChild(трий);
@@ -238,9 +429,25 @@
         }
         const чт = new FileReader();
         чт.onload = () => {
-          const з = записите(); з[име] = чт.result;
+          const з = записите(); const беше = з[име], бешеКой = койЗа(име); з[име] = чт.result;
           try { save(ЗАПИСИ, з); } catch (e) {}
-          тече = false; рисувай(); fx().cheer('Гласът ти е запазен. 💜'); if (наИзход) наИзход();
+          запомниКой(име, кой);   // 32 · 3.Н8
+          тече = false; рисувай(); fx().cheer(кой === 'мама' ? 'Гласът ти е запазен. 💜' : 'Запазих ' + гласНа(кой) + '. 💜'); if (наИзход) наИзход();
+          // 32 · 3.Н8 · общото правило: нов запис → „Отмени“ 10 секунди (връща стария глас или маха новия).
+          //   Класът е lr-undo (не lr-extra) — рисувай() не бива да го маха при смяна на чип.
+          if (отмСп) отмСп.remove();
+          const у = el('span', 'lr-undo', беше ? 'Смених записа. ' : 'Записах го. '); у.setAttribute('role', 'status');
+          const уб = el('button', 'jr-chip', '↩ Отмени'); уб.type = 'button';
+          уб.addEventListener('click', () => {
+            const з2 = записите(); if (беше) з2[име] = беше; else delete з2[име];
+            save(ЗАПИСИ, з2); запомниКой(име, беше ? бешеКой : 'мама'); кой = знаемКой || койЗа(име);
+            у.remove(); отмСп = null;
+            const ред = кутия.querySelector('.lr-koy');
+            if (ред) { const нов = редКой(кой, к => { кой = к; if (имаЗапис(име)) запомниКой(име, к); рисувай(); }); ред.replaceWith(нов); }
+            рисувай(); if (наИзход) наИзход();
+          });
+          у.appendChild(уб); кутия.appendChild(у); отмСп = у;
+          setTimeout(() => { у.remove(); if (отмСп === у) отмСп = null; }, 10000);
         };
         чт.readAsDataURL(блоб);
       };
@@ -262,33 +469,91 @@
     return кутия;
   }
 
-  // Обвивам картата с песничките: добавям новите текстове и записвачката,
-  // без да пипам extras2.js. Оригиналът рисува чиповете от СВОЯ SONGS —
-  // затова слагам моите чипове след неговите, в същия ред.
+  // ═══════════ 🎵 32 · гл.3 ПОДРЕДБА 2 (23.12) · ЕДНА КАРТА „ПЕСНИЧКИ 🎵“ ═══════════
+  // Бяха две карти: „Приспивни песнички“ (extras2.js, 3 песни само с текст) и „Още песнички“ (тук, 7 със запис).
+  // Сега е една: 10 песни, всяка със запис, „Вашата песен“ отгоре. Трите от extras2.js — СЪЩИТЕ имена и текстове
+  // (копие от extras2.js SONGS), защото името е ключът на записа (bl_lull_rec) и на „вашата песен“ (bl_lullaby_fav).
+  // ПЪТ НАЗАД: games2.js.3.Подредба2.bak (scratchpad/v32_backup/impl).
+  const ПРИСПИВНИ = {
+    'Зайченцето бяло 🐰': 'Зайченцето бяло\nцял ден си играло\nв горската полянка\nсъс своята другарка.\n\nЩом се мръкна вече,\nв къщичка далече\nвсички се прибраха\nи сладко заспаха. 🌙',
+    'Пляс-пляс ръчички 👏': 'Пляс, пляс, пляс ръчички,\nпляс, пляс, пляс!\nМама пее песничка\nтихичко на глас.\n\nТроп, троп, троп краченца,\nтроп, троп, троп!\nРасне ми юначе —\nхоп, хоп, хоп! 💛',
+    'Люлка люлчица 🌙': 'Люлка, люлчица,\nспинкай, детчица.\nМама е до теб,\nсънчо иде с лек напев.\n\nЗвездичките греят,\nприказки живеят.\nСпинкай, мило, спинкай ти —\nмама тук ще бди. 💜'
+  };
+  const ВСИЧКИ_ПЕСНИ = Object.assign({}, ПРИСПИВНИ, ОЩЕ_ПЕСНИ);
+  const ЛЮБИМА = 'bl_lullaby_fav';
+  // dev.js lullabyPlus записваше текста на чипа — при песен със запис и „ 🎤“, а после v32c-vecher.js
+  //   търсеше записи[люб] и не го намираше. Тук пазим чистото име; старите стойности се чистят веднъж.
+  const безМикрофон = s => String(s == null ? '' : s).replace(/\s*🎤\s*$/u, '').trim();
+  const безЕмоджи = s => String(s).replace(/[\s\p{Extended_Pictographic}\uFE0F\u200D]+$/u, '').trim();
+  function редЛюбима(c, ред) {
+    // Същото като dev.js lullabyPlus (20.12), но отгоре и с чистото име. dev.js вижда .lul-fav и не слага втори.
+    const кутия = el('div', 'lul-fav');
+    let последна = '';
+    const тихо = тихоГ;
+    { const ст = load(ЛЮБИМА, ''); if (typeof ст === 'string' && ст && безМикрофон(ст) !== ст) save(ЛЮБИМА, безМикрофон(ст)); }
+    ред.addEventListener('click', e => {
+      const ch = e.target.closest('.jr-chip[data-song]');
+      if (!ch) return;
+      последна = ch.dataset.song; if (!load(ЛЮБИМА, '')) рисувай();
+    });
+    function рисувай(отмени) {
+      const люб = безМикрофон(load(ЛЮБИМА, ''));
+      const има = люб && Object.prototype.hasOwnProperty.call(ВСИЧКИ_ПЕСНИ, люб);
+      кутия.innerHTML = люб
+        ? '<p class="dv-flabel">💜 Вашата песен: ' + (има ? '<button class="jr-chip lul-go" type="button">' + esc(люб) + '</button>' : '<strong>' + esc(люб) + '</strong>') +
+          ' <button class="jr-chip lul-x" type="button">смени</button></p>'
+        : '<p class="dv-flabel">Докосни песничка отдолу — после я направи „вашата“. 💜</p>';
+      const х = кутия.querySelector('.lul-x');
+      if (х) х.addEventListener('click', () => { save(ЛЮБИМА, ''); fx().buzz(6); рисувай(люб); });
+      const го = кутия.querySelector('.lul-go');
+      if (го) го.addEventListener('click', () => {
+        const ch = [...ред.querySelectorAll('.jr-chip[data-song]')].find(b => b.dataset.song === люб);
+        if (!ch) return;
+        ch.click();
+        const т = c.querySelector('.lul-out .lul-text');
+        if (т && т.scrollIntoView) т.scrollIntoView({ block: 'nearest', behavior: тихо() ? 'auto' : 'smooth' });
+      });
+      if (!люб && последна) {
+        const b = el('button', 'jr-chip', '💜 „' + esc(безЕмоджи(последна)) + '“ е нашата песен'); b.type = 'button';
+        const име = последна;
+        b.addEventListener('click', () => { save(ЛЮБИМА, име); fx().buzz(10); рисувай(); });
+        кутия.appendChild(b);
+      }
+      // общото правило: промяна → „↩ Отмени“ 10 секунди (връща предишната любима)
+      if (отмени) {
+        const у = el('span', 'lr-undo', 'Махнах я. '); у.setAttribute('role', 'status');
+        const уб = el('button', 'jr-chip', '↩ Отмени'); уб.type = 'button';
+        уб.addEventListener('click', () => { save(ЛЮБИМА, отмени); рисувай(); });
+        у.appendChild(уб); кутия.appendChild(у);
+        setTimeout(() => { if (у.isConnected) у.remove(); }, 10000);
+      }
+    }
+    рисувай();
+    return кутия;
+  }
   function картаПесни() {
-    const c = card('Още песнички 🎵 <span class="jr-sub">наши кратки песнички · пей ги на всяка мелодия · можеш да ги запишеш с твоя глас</span>');
+    const c = card('Песнички 🎵 <span class="jr-sub">текстът е тук · всяка можеш да запишеш с твоя глас</span>');
     const ред = el('div', 'jr-quick');
     const изход = el('div', 'lul-out');
-    Object.keys(ОЩЕ_ПЕСНИ).forEach(име => {
-      const b = el('button', 'jr-chip', име + (имаЗапис(име) ? ' 🎤' : '')); b.type = 'button';
+    const записи = записите();                                  // един прочит за всички чипове (аудиото е тежко)
+    Object.keys(ВСИЧКИ_ПЕСНИ).forEach(име => {
+      const b = el('button', 'jr-chip', esc(име) + (записи[име] ? ' 🎤' : '')); b.type = 'button';
+      b.dataset.song = име;                                     // чистото име (без „ 🎤“) — за „Вашата песен“
       b.addEventListener('click', () => {
-        // 🔴 25.08 (обход „Игри и Лаборатория", ИЗМЕРЕНО): смяната на песничка
-        //    НЕ спираше робота. Натиснеш „Изпей я вместо мен", избереш друга —
-        //    и на екрана пише едно, а гласът чете друго. Сестринската карта в
-        //    extras2.js (приспивните) прави точно това от 11.08; тук го нямаше.
-        //    32 · 3.С1 (22.12): машинният глас го няма от 25.11 — спирането му е махнато.
+        // 32 · 3.С1 (22.12): машинният глас го няма от 25.11 — нищо не се чете на глас.
         ред.querySelectorAll('.jr-chip').forEach(x => x.classList.remove('on'));
         b.classList.add('on');
         изход.innerHTML = '';
-        const т = el('div', 'lul-text pop',
-          ОЩЕ_ПЕСНИ[име].split('\n').map(l => l ? '<p>' + esc(l) + '</p>' : '<br>').join(''));
-        изход.appendChild(т);
+        изход.appendChild(el('div', 'lul-text pop',
+          ВСИЧКИ_ПЕСНИ[име].split('\n').map(l => l ? '<p>' + esc(l) + '</p>' : '<br>').join('')));
         изход.appendChild(записвачка(име, () => {
           b.textContent = име + (имаЗапис(име) ? ' 🎤' : '');
+          delete b.dataset.plW;   // pl-plyush.js обвий() обвива веднъж (data-pl-w) — без това новият текст остава с голи емоджита
         }));
       });
       ред.appendChild(b);
     });
+    c.appendChild(редЛюбима(c, ред));                           // „Вашата песен“ — отгоре, над чиповете
     c.appendChild(ред); c.appendChild(изход);
     return c;
   }
@@ -366,6 +631,7 @@
         fx().buzz(8);
       }));
       ов.querySelector('#bgX').addEventListener('click', () => махниСлой(ов));
+      гласЖивотни(ов);   // 32 · 3.Н9
       покажиСлой(ов);
     });
     // 3) огледало
@@ -474,11 +740,26 @@
     // 32 · 3.П8 (22.12): ключът е за балончето — песните с гласа на мама остават ВИНАГИ.
     // 32 · 3.П6: „Три неща за бебето“ (черно-бели картинки, огледало) — до 18 м.; без рождена дата се показва.
     //   ПЪТ НАЗАД: върни песните под if (!изключени()) и махни проверката за месеци().
-    root.appendChild(картаПесни());
+    // 32 · гл.3 Подредба 2: една карта „Песнички 🎵“ на мястото на „Приспивни песнички“ (extras2.js); ако я няма — най-отдолу.
+    //   Закачането, сгъването и употребата на старите две карти минават към новата (ключ = стая|заглавие, polish.js cardKey).
+    //   ПЪТ НАЗАД: върни root.appendChild(картаПесни()).
+    ['Приспивни песнички 🎵', 'Още песнички 🎵'].forEach(с => {
+      ['bl_pins', 'bl_folds', 'bl_carduse'].forEach(к => {
+        const о = load(к, {}), ст = 'Развитие и игри|' + с, нв = 'Развитие и игри|Песнички 🎵';
+        if (о[ст] == null) return;
+        if (о[нв] == null) о[нв] = о[ст];
+        else if (к === 'bl_carduse' && typeof о[нв] === 'number' && typeof о[ст] === 'number') о[нв] += о[ст];
+        else if (к === 'bl_pins' && о[ст]) о[нв] = о[ст];
+        delete о[ст]; save(к, о);
+      });
+    });
+    const новаП = картаПесни();
+    const стараП = [...root.querySelectorAll(':scope > .jr-card')].find(к => { const з = к.querySelector('.jr-title'); return з && /^Приспивни песнички/.test(з.textContent.trim()); });
+    if (стараП) стараП.replaceWith(новаП); else root.appendChild(новаП);
     const м = месеци();
     if (!изключени() && (м == null || м <= 18)) root.appendChild(картаБебе());
     root.appendChild(картаКлюч());
   };
 
-  window.BL_GAMES2 = { покани: поканиБалонче, балонче: пуснБалонче, изключени, ПЕСНИ: ОЩЕ_ПЕСНИ, записвачка };
+  window.BL_GAMES2 = { покани: поканиБалонче, балонче: пуснБалонче, изключени, ПЕСНИ: ВСИЧКИ_ПЕСНИ, записвачка, КОЙ, лице, кой: койЗа, запомниКой };   // 32 · 3.Н8: + КОЙ, лице, кой, запомниКой · Подредба 2: ПЕСНИ = всички 10
 })();

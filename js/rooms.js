@@ -679,11 +679,33 @@
     let capsules = load('bl_capsules', []);
     const capType = el('div', 'jr-quick');
     let toWhom = 'baby';
-    [['baby', '👶 До бебето'], ['self', '💜 До себе си след 1 г.']].forEach(([v, lbl]) => {
-      const b = el('button', 'jr-chip' + (v === 'baby' ? ' on' : ''), lbl); b.type = 'button';
+    // 32 · 2 Съкращаване 1: писмото „до себе си след година“ живее в „Жената в мен“ (women2.js „Писмо до мен след година“);
+    //    тук чипът води дотам и пренася написаното, ако там е празно. Старите капсули до себе си си стоят и се отварят.
+    //    ПЪТ НАЗАД: върни ['self', '💜 До себе си след 1 г.'] в масива и махни „към себе си“.
+    [['baby', '👶 До бебето'], ['self', '💜 До себе си → „Писмо до мен“']].forEach(([v, lbl]) => {
+      const b = el('button', 'jr-chip' + (v === 'baby' ? ' on' : '') + (v === 'self' ? ' v32d-cap-sebe' : ''), lbl); b.type = 'button';
+      if (v === 'self') { b.addEventListener('click', къмСебеСи); capType.appendChild(b); return; }
       b.addEventListener('click', () => { capType.querySelectorAll('.jr-chip').forEach(x => x.classList.remove('on')); b.classList.add('on'); toWhom = v; кога.hidden = v !== 'baby'; });
       capType.appendChild(b);
     });
+    function къмСебеСи() {
+      const текст = (capText && capText.value || '').trim();
+      if (!window.MamaHelper) return;
+      MamaHelper.open('Жената в мен');
+      let опит = 0;
+      const намери = () => {
+        const к = [...document.querySelectorAll('#roRoom section.jr-card')].find(x => /Писмо до мен след година/.test((x.querySelector('.jr-title') || x).textContent.slice(0, 60)));
+        if (!к) { if (++опит < 20) setTimeout(намери, 150); return; }
+        if (к.classList.contains('folded')) { const ф = к.querySelector('.fold-btn'); if (ф) ф.click(); }
+        const та = к.querySelector('textarea'); if (та && текст && !та.value.trim()) { та.value = текст; та.dispatchEvent(new Event('input', { bubbles: true })); }
+        // картите отгоре са с content-visibility и сменят височината си при приближаване → довършвам, докато горният ръб застане
+        let н = 0, пипна = false; const спри = () => { пипна = true; }; ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(с => document.addEventListener(с, спри, { once: true, capture: true, passive: true }));
+        const дотам = () => { if (!к.isConnected || пипна) return; const т = к.getBoundingClientRect().top; if (т < 0 || т > 160) к.scrollIntoView({ block: 'start' }); if (++н < 14) setTimeout(дотам, 200); };
+        дотам();
+        к.classList.add('v32d-flash'); setTimeout(() => к.classList.remove('v32d-flash'), 1700);
+      };
+      setTimeout(намери, 300);
+    }
     c7.appendChild(capType);
     // 💌 32 · 2.П11: писмото до бебето вече е ЗАПЕЧАТАНО до дата, която мама избира (по подразбиране — 18-ият
     //    рожден ден). Досега unlock = днес → в същата секунда пишеше „· виж“. ПЪТ НАЗАД: махни блока до „// /2.П11“
@@ -713,6 +735,59 @@
     capText.dataset.draft = 'bl_draft_capsule';
     capText.value = load('bl_draft_capsule', '');
     c7.appendChild(capText);
+    // ── 32 · 2.Н9: „+ 📸 снимка“ и „+ 🎙️ глас до 2 мин“ — пазят се в bl_capsule_media {at: {img, a}} (медия, не в bl_capsules).
+    //    ПЪТ НАЗАД: махни блока до „/2.Н9“, „медия“ при запечатването и в drawCaps/отварянето (rooms_predi_N9.js).
+    const медия = { img: null, a: null };
+    const капМед = el('div', 'v32d-cap-add');
+    const мФайл = document.createElement('input'); мФайл.type = 'file'; мФайл.accept = 'image/*'; мФайл.hidden = true;
+    const мСн = el('button', 'jr-chip', '+ 📸 снимка'); мСн.type = 'button';
+    const мГл = el('button', 'jr-chip', '+ 🎙️ глас до 2 мин'); мГл.type = 'button';
+    const мСт = el('div', 'v32d-cap-med');
+    [мСн, мГл].forEach(б => { б.style.minHeight = '44px'; });
+    let мЗап = null, мЗвук = null;
+    const мПиши = () => {
+      мСн.textContent = медия.img ? '📸 смени снимката' : '+ 📸 снимка';
+      if (!мЗап) мГл.textContent = медия.a ? '🎙️ запиши наново' : '+ 🎙️ глас до 2 мин';
+      мСт.innerHTML = (медия.img ? '<span class="v32d-cap-th"><img src="' + медия.img + '" alt="Снимката към писмото"><button type="button" class="jr-chip" data-m="img" aria-label="Махни снимката">✕</button></span>' : '')
+        + (медия.a ? '<span class="v32d-cap-gl"><button type="button" class="jr-chip" data-m="play">▶ гласът</button><button type="button" class="jr-chip" data-m="a" aria-label="Махни гласа">✕</button></span>' : '');
+      мСт.querySelectorAll('[data-m]').forEach(б => б.addEventListener('click', () => {
+        if (б.dataset.m === 'play') { if (мЗвук) { мЗвук.pause(); мЗвук = null; б.textContent = '▶ гласът'; return; } try { мЗвук = new Audio(медия.a); б.textContent = '⏸'; мЗвук.onended = () => { мЗвук = null; б.textContent = '▶ гласът'; }; const п = мЗвук.play(); if (п && п.catch) п.catch(() => {}); } catch (e) {} return; }
+        медия[б.dataset.m] = null; мПиши();
+      }));
+    };
+    мСн.addEventListener('click', () => мФайл.click());
+    мФайл.addEventListener('change', () => {
+      const f = мФайл.files && мФайл.files[0]; мФайл.value = ''; if (!f || !window.BL_EXPR || !BL_EXPR.shrinkImage) return;
+      BL_EXPR.shrinkImage(f, 720, url => { медия.img = url; мПиши(); }, () => { capHint.textContent = 'Снимката не се отвори — пробвай друга.'; });
+    });
+    мГл.addEventListener('click', async () => {
+      if (мЗап) { мЗап.stop(); return; }
+      if (!navigator.mediaDevices || !window.MediaRecorder) { capHint.textContent = 'Този телефон не дава запис оттук.'; return; }
+      let поток; try { поток = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { capHint.textContent = 'Нямам достъп до микрофона — разреши го в настройките на браузъра.'; return; }
+      const части = [], от = Date.now(); let оп = {}; try { if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) оп = { mimeType: 'audio/webm;codecs=opus', audioBitsPerSecond: 32000 }; } catch (e) {}
+      try { мЗап = new MediaRecorder(поток, оп); } catch (e) { мЗап = new MediaRecorder(поток); }
+      мЗап.ondataavailable = e => { if (e.data && e.data.size) части.push(e.data); };
+      const тик = setInterval(() => { const s = Math.round((Date.now() - от) / 1000); мГл.textContent = '⏹ ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + ' · спри'; if (s >= 120 && мЗап && мЗап.state === 'recording') мЗап.stop(); }, 250);
+      мЗап.onstop = () => {
+        clearInterval(тик); поток.getTracks().forEach(т => т.stop()); мЗап = null;
+        if (Date.now() - от < 1000 || !части.length) { мПиши(); capHint.textContent = 'Прекалено кратко — пробвай пак.'; return; }
+        const рд = new FileReader(); рд.onload = () => { медия.a = рд.result; мПиши(); }; рд.readAsDataURL(new Blob(части, { type: части[0].type || 'audio/webm' }));
+      };
+      мЗап.start(250); мГл.textContent = '⏹ 0:00 · спри';
+    });
+    // 32 · 2 Ново 8: „+ 👵 глас от рода“ — избира готов запис от bl_voice_rod (баба/дядо) и го слага като гласа на капсулата
+    const мРод = el('button', 'jr-chip', '+ 👵 глас от рода'); мРод.type = 'button'; мРод.style.minHeight = '44px';
+    const мРодСп = el('div', 'v32d-cap-rod'); мРодСп.hidden = true;
+    мРод.addEventListener('click', () => {
+      const сп = (load('bl_voice_rod', []) || []).filter(x => x && x.a);
+      if (!сп.length) { capHint.textContent = 'Още няма запис от баба или дядо — „Гласови бележки“ → 👵 родът.'; return; }
+      мРодСп.hidden = !мРодСп.hidden; мРодСп.innerHTML = '';
+      сп.slice().sort((a, b) => (+b.ts || 0) - (+a.ts || 0)).slice(0, 8).forEach(x => { const б = el('button', 'jr-chip', '👵 ' + esc(String(x.label || 'запис').slice(0, 60))); б.type = 'button'; б.style.minHeight = '44px'; б.addEventListener('click', () => { медия.a = x.a; мРодСп.hidden = true; мПиши(); capHint.textContent = '✔ Гласът е към писмото.'; }); мРодСп.appendChild(б); });
+    });
+    капМед.appendChild(мСн); капМед.appendChild(мГл); капМед.appendChild(мРод); капМед.appendChild(мФайл);
+    капМед.appendChild(мРодСп);
+    c7.appendChild(капМед); c7.appendChild(мСт);
+    // /2.Н9
     const sealBtn = el('button', 'jr-btn', 'Запечатай капсулата 💌'); sealBtn.type = 'button';
     const capHint = el('p', 'jr-hint', '');
     const capList = el('div', 'jr-caplist');
@@ -728,16 +803,40 @@
       capHint.textContent = '';
       const unlock = toWhom === 'self' ? localDate(new Date(Date.now() + 365 * 86400000)) : (отключи > t ? отключи : слГод(18));
       capsules = load('bl_capsules', []);   // пресен прочит ПРЕДИ записа
-      capsules.push({ to: toWhom, text: txt, sealed: t, unlock, at: Date.now() });
+      const сегаАт = Date.now();
+      // 2.Н9: снимката и гласът — в медийния ключ, капсулата носи само знак „м“
+      if (медия.img || медия.a) { const м = load('bl_capsule_media', {}) || {}; м[сегаАт] = { img: медия.img || null, a: медия.a || null }; if (!save('bl_capsule_media', м)) { capHint.textContent = 'Няма място за снимката/гласа — махни ги или освободи място.'; return; } }
+      capsules.push(Object.assign({ to: toWhom, text: txt, sealed: t, unlock, at: сегаАт }, (медия.img || медия.a) ? { м: 1 } : {}));
       // 🔴🔴 25.08: полето се изчистваше и се празнуваше „Капсулата е запечатана“
       //    ДОРИ когато записът е паднал — писмото изчезваше и от паметта, и от
       //    екрана. Празникът идва СЛЕД записа, не вместо него.
       if (!save('bl_capsules', capsules)) return;
       save('bl_draft_capsule', '');
       capText.value = '';
-      if (window.BL_FX) { BL_FX.confetti(sealBtn); BL_FX.cheer('Капсулата е запечатана 💌'); }
+      медия.img = null; медия.a = null; мПиши();   // 2.Н9
+      // 32 · 2 Анимация 3: вместо конфети — плюшен плик се затваря и отгоре пада восъчен печат с датата (600 ms);
+      //    редът „🔒 отваря се на …“ влиза след това. Записът е вече направен. Reduced-motion — само редът.
+      //    ПЪТ НАЗАД: върни „BL_FX.confetti(sealBtn)“ и махни „запечатай(…)“.
+      if (window.BL_FX) BL_FX.cheer('Капсулата е запечатана 💌');
       drawCaps();
+      запечатай(unlock);
     });
+    function запечатай(отв) {
+      const нов = capList.querySelector('.v32d-caprow');
+      const безД = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (безД || !document.body.animate) return;
+      if (нов) { нов.style.opacity = '0'; setTimeout(() => { нов.style.opacity = ''; if (нов.animate) нов.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' }); }, 900); }
+      const д = new Date(отв); const дт = isNaN(д) ? '' : String(д.getDate()).padStart(2, '0') + '.' + String(д.getMonth() + 1).padStart(2, '0') + '.' + д.getFullYear();
+      const ст = el('div', 'v32d-seal'); ст.setAttribute('aria-hidden', 'true');
+      ст.innerHTML = '<div class="v32d-seal-plik"><div class="v32d-seal-dno"></div><div class="v32d-seal-kapak"></div><div class="v32d-seal-vosuk"><b>💌</b><small>' + дт + '</small></div></div>';
+      document.body.appendChild(ст);
+      const к = ст.querySelector('.v32d-seal-kapak'), в = ст.querySelector('.v32d-seal-vosuk'), п = ст.querySelector('.v32d-seal-plik');
+      п.animate([{ opacity: 0, transform: 'scale(.85)' }, { opacity: 1, transform: 'none' }], { duration: 160, easing: 'ease-out', fill: 'both' });
+      к.animate([{ transform: 'rotateX(180deg)' }, { transform: 'rotateX(0deg)' }], { duration: 320, delay: 120, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'both' });
+      в.animate([{ opacity: 0, transform: 'translateY(-70px) scale(1.5)' }, { opacity: 1, transform: 'translateY(0) scale(.92)', offset: .8 }, { opacity: 1, transform: 'none' }], { duration: 260, delay: 400, easing: 'ease-in', fill: 'both' });
+      ст.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, delay: 1100, fill: 'forwards' });
+      setTimeout(() => ст.remove(), 1450);
+    }
     c7.appendChild(sealBtn); c7.appendChild(capHint); c7.appendChild(capList);
     function drawCaps() {
       capsules = load('bl_capsules', []);   // пресен прочит при всяко рисуване
@@ -750,24 +849,43 @@
         const who = c.to === 'baby' ? '👶 До бебето' : '💜 До себе си';
         const поправи = typeof c.at === 'number' && Date.now() - c.at < 600000 ? `<button class="jr-chip v32d-cap-fix" type="button" data-fix="${idx}">✏️ Поправи</button>` : '';
         const махни = `<button class="jr-chip v32d-cap-del" type="button" data-del="${idx}"${locked ? ' data-lock="1"' : ''} aria-label="Махни капсулата ${who}">🗑</button>`;
-        if (locked) return `<div class="v32d-caprow"><div class="jr-caprow locked"><span>🔒 ${who}</span><span class="jr-capdate">отваря се на ${new Date(c.unlock).toLocaleDateString('bg-BG')}</span></div>${поправи}${махни}</div>`;
+        if (locked) return `<div class="v32d-caprow"><div class="jr-caprow locked"><span>🔒 ${who}</span><span class="jr-capdate">отваря се на ${new Date(c.unlock).toLocaleDateString('bg-BG')}</span></div>${поправи}<button class="jr-chip v32d-cap-plik" type="button" data-plik="${idx}" aria-label="Плик за печат">🖨️ Плик</button>${махни}</div>`;
         return `<div class="v32d-caprow"><button class="jr-caprow" data-cap="${idx}"><span>💌 ${who}</span><span class="jr-capdate">${new Date(c.sealed).toLocaleDateString('bg-BG')} · виж</span></button>${поправи}${махни}</div>`;
       }).join('');
       capList.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => {
         if (b.dataset.lock && !b.dataset.sure) { b.dataset.sure = '1'; b.textContent = '🗑 Наистина? Натисни пак'; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = '🗑'; } }, 4000); return; }
         const всички = load('bl_capsules', []); const i = +b.dataset.del; const махната = всички[i]; if (!махната) return;
         всички.splice(i, 1); if (!save('bl_capsules', всички)) return;
+        // 2.Н9: медията си отива с капсулата, „↺ Върни“ я връща
+        const мВс = load('bl_capsule_media', {}) || {}; const мМах = махната.м ? мВс[махната.at] : null; if (мМах) { delete мВс[махната.at]; save('bl_capsule_media', мВс); }
         drawCaps();
         capHint.textContent = 'Махнах капсулата. ';
         const в = el('button', 'jr-chip', '↺ Върни'); в.type = 'button'; в.style.minHeight = '44px';
-        в.addEventListener('click', () => { const сега = load('bl_capsules', []); сега.splice(Math.min(i, сега.length), 0, махната); if (save('bl_capsules', сега)) { capHint.textContent = '✔ Върнах я.'; drawCaps(); } });
+        в.addEventListener('click', () => { const сега = load('bl_capsules', []); сега.splice(Math.min(i, сега.length), 0, махната); if (мМах) { const м2 = load('bl_capsule_media', {}) || {}; м2[махната.at] = мМах; save('bl_capsule_media', м2); } if (save('bl_capsules', сега)) { capHint.textContent = '✔ Върнах я.'; drawCaps(); } });
         capHint.appendChild(в);
         clearTimeout(capHint._v32); capHint._v32 = setTimeout(() => { if (в.isConnected) capHint.textContent = ''; }, 10000);
+      }));
+      // 32 · 2 Ново 1: „🖨️ Плик“ — лист А4 на три части за сгъване: отвън „До Алекс · да се отвори на …“, отвътре писмото,
+      //    датата на писане и една снимка (тази от капсулата, иначе най-близката до деня на писане). ПЪТ НАЗАД: махни бутона и този блок.
+      capList.querySelectorAll('[data-plik]').forEach(b => b.addEventListener('click', () => {
+        const к = load('bl_capsules', [])[+b.dataset.plik]; if (!к || !window.BL_EXPR || !BL_EXPR.печатЛист) return;
+        const име = ((load('bl_baby', {}) || {}).name || '').trim();
+        const до = к.to === 'baby' ? (име ? 'До ' + име : 'До моето бебе') : 'До мен';
+        const мм = к.м ? (load('bl_capsule_media', {}) || {})[к.at] : null;
+        let снимка = мм && мм.img;
+        if (!снимка && window.BL_ALBUMI) { try { const пис = new Date(к.sealed + 'T12:00'); const вс = BL_ALBUMI.всички().filter(x => x.д && x.вид !== 'чакането'); вс.sort((x, y) => Math.abs(x.д - пис) - Math.abs(y.д - пис)); снимка = вс[0] && вс[0].img; } catch (e) {} }
+        const дата = д => new Date(д + 'T12:00').toLocaleDateString('bg-BG', { day: 'numeric', month: 'long', year: 'numeric' });
+        const ес = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        const h = '<p class="v32d-a6-tip no-print">Сгъни листа на три по пунктира — надписът остава отгоре. Сложи го в кутия до деня на отваряне.</p>'
+          + '<div class="v32d-plik"><div class="v32d-plik-vun"><p class="v32d-plik-do">' + ес(до) + '</p><p class="v32d-plik-kog">да се отвори на ' + ес(дата(к.unlock)) + '</p><p class="v32d-plik-pech">💌</p></div>'
+          + '<div class="v32d-plik-vut"><p class="v32d-plik-d">Писано на ' + ес(дата(к.sealed)) + '</p><p class="v32d-plik-t">' + ес(к.text) + '</p>' + (снимка ? '<img class="v32d-plik-img" src="' + ес(снимка) + '" alt="">' : '') + '<p class="v32d-plik-p">С обич, мама</p></div></div>';
+        BL_EXPR.печатЛист('Плик за капсулата', h, { cls: 'v32d-plikl', margin: '0' });
       }));
       capList.querySelectorAll('[data-fix]').forEach(b => b.addEventListener('click', () => {
         const всички = load('bl_capsules', []); const i = +b.dataset.fix; const к = всички[i]; if (!к) return;
         всички.splice(i, 1); if (!save('bl_capsules', всички)) return;
         capText.value = к.text; save('bl_draft_capsule', к.text);
+        if (к.м) { const мВс = load('bl_capsule_media', {}) || {}; const мм = мВс[к.at]; if (мм) { медия.img = мм.img || null; медия.a = мм.a || null; delete мВс[к.at]; save('bl_capsule_media', мВс); мПиши(); } }   // 2.Н9
         toWhom = к.to === 'self' ? 'self' : 'baby';
         capType.querySelectorAll('.jr-chip').forEach((x, j) => x.classList.toggle('on', (j === 0) === (toWhom === 'baby')));
         кога.hidden = toWhom !== 'baby'; if (toWhom === 'baby' && к.unlock > t) { отключи = к.unlock; кДата.value = к.unlock; кога.querySelectorAll('.jr-chip').forEach(x => x.classList.remove('on')); }
@@ -779,9 +897,29 @@
         const c = capsules[+b.dataset.cap];
         // капсула-писмото е емоционален момент — топъл оверлей, не студен alert
         const заглавие = (c.to === 'baby' ? '👶 До бебето' : '💜 До себе си') + ' · ' + new Date(c.sealed).toLocaleDateString('bg-BG');
+        // 2.Н9: със снимка/глас — писмото, снимката от деня на писане и ▶ гласът ѝ; без тях — както досега
+        const мм = c.м ? (load('bl_capsule_media', {}) || {})[c.at] : null;
+        if (мм && (мм.img || мм.a)) { отвориКапсула(c, заглавие, мм); return; }
         if (window.BL_UI) BL_UI.note(c.text, { title: заглавие, okText: 'Затвори 💜' });
         else alert(заглавие + '\n\n' + c.text);
       }));
+    }
+    // 2.Н9: отворената капсула със снимка и глас — собствен лист; „Назад“ го затваря (BL_НАЗАД)
+    function отвориКапсула(c, заглавие, мм) {
+      let ов = document.getElementById('v32dCapOv');
+      if (!ов) { ов = el('div', 'v32d-cap-ov'); ов.id = 'v32dCapOv'; ов.setAttribute('role', 'dialog'); ов.setAttribute('aria-modal', 'true'); document.body.appendChild(ов); }
+      ов.innerHTML = '<div class="v32d-cap-in"><h3></h3>' + (мм.img ? '<img class="v32d-cap-img" alt="Снимката от деня на писмото">' : '') + '<p class="v32d-cap-t"></p>' + (мм.a ? '<button type="button" class="jr-btn v32d-cap-pl">▶ Гласът на мама</button>' : '') + '<button type="button" class="jr-chip v32d-cap-x">Затвори 💜</button></div>';
+      ов.querySelector('h3').textContent = заглавие; ов.querySelector('.v32d-cap-t').textContent = c.text;
+      if (мм.img) ов.querySelector('.v32d-cap-img').src = мм.img;
+      let зв = null;
+      const спри = () => { if (зв) { зв.pause(); зв = null; } };
+      const пл = ов.querySelector('.v32d-cap-pl');
+      if (пл) пл.addEventListener('click', () => { if (зв) { спри(); пл.textContent = '▶ Гласът на мама'; return; } try { зв = new Audio(мм.a); пл.textContent = '⏸ спри'; зв.onended = () => { зв = null; пл.textContent = '▶ Гласът на мама'; }; const п = зв.play(); if (п && п.catch) п.catch(() => {}); } catch (e) {} });
+      const затвори = отИст => { спри(); ов.hidden = true; if (!отИст && window.BL_НАЗАД) BL_НАЗАД.затворен('капсула'); };
+      ов.querySelector('.v32d-cap-x').addEventListener('click', () => затвори(false));
+      ов.hidden = false;
+      if (window.BL_НАЗАД) BL_НАЗАД.отвори('капсула', () => затвори(true));
+      try { ов.querySelector('.v32d-cap-x').focus({ preventScroll: true }); } catch (e) {}
     }
     drawCaps();
     root.appendChild(c7);

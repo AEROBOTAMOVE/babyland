@@ -215,6 +215,12 @@
     });
     ред.appendChild(назад); ред.appendChild(игра); ред.appendChild(напред);
     c.appendChild(стая); c.appendChild(cap); c.appendChild(ред); рисувай();
+    // 32 · 2 Ново 4: същото за коремчето — „💾 Видео“ от лентата (js/filmche.js, подравняване с пръст). ПЪТ НАЗАД: махни блока.
+    if (window.BL_FILMCHE) {
+      const вб = el('button', 'jr-chip v32d-porasna-b', '🎬 Видео от лентата'); вб.type = 'button'; пръст(вб);
+      вб.addEventListener('click', () => { спри(); const ф = load('bl_bump', {}); BL_FILMCHE.отвори({ кадри: седмици.filter(w => ф[w]).map(w => ({ ид: 'bl_bump:' + w, img: ф[w], надпис: (window.BL_REDNA ? BL_REDNA(w) : w + '-та') + ' седмица' })), режим: 'порасна', заглавие: 'Коремчето седмица по седмица', файл: 'Коремчето седмица по седмица' }); });
+      c.appendChild(вб);
+    }
     c.appendChild(el('p', 'jr-privacy',
       `${седмици.length} снимки, от ${window.BL_REDNA ? BL_REDNA(седмици[0]) : седмици[0] + '-та'} до ${window.BL_REDNA ? BL_REDNA(седмици[седмици.length - 1]) : седмици[седмици.length - 1] + '-та'} седмица. Тялото ти свърши това за ${window.BL_BROI ? BL_BROI(седмици[седмици.length - 1] - седмици[0], 'седмица', 'седмици') : (седмици[седмици.length - 1] - седмици[0]) + ' седмици'}.`));
     return c;

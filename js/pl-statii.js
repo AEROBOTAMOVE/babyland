@@ -717,13 +717,45 @@
       const lib = Array.isArray(з.lib) ? з.lib[0] : з.lib;
       const има = () => !!lib && (window.BL_ARTICLES_DATA || []).some(х => х && х.id === lib);
       const пусни = () => {
-        if (има() && window.BL_ARTICLES && BL_ARTICLES.open) BL_ARTICLES.open(lib);
+        if (има() && window.BL_ARTICLES && BL_ARTICLES.open) BL_ARTICLES.open(lib, к._plZnRazdel || undefined);
         else разгъни(к, б, з, изр.slice(n), нач.цяло);
       };
       if (lib && window.BL_LIB && BL_LIB.init) BL_LIB.init().then(пусни, пусни).catch(е => console.error('[pl-zn] статията не се отвори', е));
       else пусни();
     });
+    // 🎯 22.12 (план 32 · гл.4 На стероиди 1): „Прочети цялото“ отваряше статията НАЙ-ОТГОРЕ — мама търсеше сама
+    //   реда, за който е дошла. Сега: щом тялото е заредено, избираме раздела (## ), чиито думи най-много се
+    //   срещат в заглавието и ключовете на знанието; бутонът казва „Към раздела „…“ →“ и четецът скролва дотам
+    //   (reader.js _blArtRazdel). Няма ясно съвпадение (под 2 думи) → както досега, отгоре. ПЪТ НАЗАД: махни блока.
+    const libИд = Array.isArray(з.lib) ? з.lib[0] : з.lib;
+    if (libИд && window.BL_LIB && BL_LIB.init) {
+      BL_LIB.init().then(() => {
+        const а = (window.BL_ARTICLES_DATA || []).find(х => х && х.id === libИд);
+        if (!а) return null;
+        return Promise.resolve(typeof а.body === 'string' && а.body.charAt(0) !== '⏳' ? а.body : (а.load ? а.load() : null)).then(т => {
+          if (typeof т !== 'string') return;
+          const р = найдобърРаздел(т, [з.title, ...(Array.isArray(з.keys) ? з.keys : [])].join(' '));
+          if (!р || !к.isConnected) return;
+          к._plZnRazdel = р;
+          const сп = б.querySelector('span'); if (сп) сп.textContent = 'Към раздела ' + (/^[„"«]/.test(р) ? р : '„' + р + '“');
+        });
+      }).catch(() => {});
+    }
     return к;
+  }
+  const СТОП = /^(като|когато|какво|който|която|които|може|много|всичко|това|тази|този|защо|кога|колко|бебето|бебе|детето|дете|мама|майка|твоят|твоята|твоето|после|преди|около|между|седмица|седмици|месеца|месец)$/;
+  const корен = д => д.slice(0, Math.max(4, Math.min(6, д.length - 2)));
+  const думиОт = т => String(т || '').toLowerCase().replace(/[^а-яёa-z0-9 ]+/gi, ' ').split(/\s+/).filter(д => д.length >= 4 && !СТОП.test(д)).map(корен);
+  function найдобърРаздел(тяло, въпрос) {
+    const в = new Set(думиОт(въпрос)); if (!в.size) return null;
+    let най = null, точки = 1;
+    тяло.split('\n').forEach(ред => {
+      const м = ред.match(/^##\s+(.+)/); if (!м) return;
+      const з = м[1].replace(/[*_]/g, '').trim();
+      const т = new Set(думиОт(з)); let н = 0; т.forEach(д => { if (в.has(д)) н++; });
+      if (н > точки) { точки = н; най = з; }
+    });
+    return най;
   }
 
   // ── без статия: останалото от картата — на място, по две изречения на абзац, съветът отделно ──

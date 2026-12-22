@@ -2511,3 +2511,37 @@ html body .bg-overlay .bg-bar .jr-chip.bg-sos { background: #c8324f !important; 
 }
 html[data-motion='reduce'] .bg-overlay { transition: none; }
 /* край 32 · глава 3 слоевете */
+
+/* ═══ 32 · глава 3: 3.Н8 „кой пее“ (js/games2.js). ПЪТ НАЗАД: махни блока. ═══ */
+.lr-koy { flex-basis: 100%; margin: 0 0 2px; align-items: center; }
+.lr-koy-t { font-size: 12.5px; font-weight: 800; opacity: .75; margin-right: 2px; align-self: center; }
+.lr-undo { display: flex; align-items: center; gap: 6px; flex-basis: 100%; font-size: 13px; font-weight: 700; }
+[data-theme="dark"] .lr-koy-t, [data-theme="dark"] .lr-undo { color: #efe9ff; }
+/* край 3.Н8 */
+
+/* ═══ 32 · глава 3: 3.Н9 звуците с гласа на семейството (js/games2.js). ПЪТ НАЗАД: махни блока. ═══ */
+.bg-sbtn { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+.bg-sbtn > i.bg-koy.pl-em { position: absolute; right: 8px; bottom: 8px; width: 30px; height: 30px; margin: 0; font-size: 15px; font-style: normal; }
+.bg-sounds .bg-bar { flex-wrap: wrap; }
+.bg-zap { flex-basis: 100%; display: flex; flex-direction: column; gap: 6px; padding: 0 0 8px; border-bottom: 1px solid rgba(0, 0, 0, .08); }
+.bg-zap[hidden] { display: none; }
+.bg-zap-in { display: flex; flex-direction: column; gap: 6px; }
+.bg-zap-in .lr-koy { margin: 0; justify-content: flex-start; }
+.bg-zap-rec { align-self: flex-start; }
+.bg-zap-del { align-self: flex-start; }
+.bg-zap-t { margin: 0; font-size: 14.5px; font-weight: 800; color: #3b2f4a; }
+.bg-zap-t small { display: block; font-weight: 600; font-size: 12.5px; opacity: .75; }
+.bg-undo { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; font-weight: 700; }
+.bg-overlay.bg-sounds.bg-rejim { padding-bottom: 300px; }
+.bg-overlay.bg-rejim #bgSay { flex-basis: 100%; text-align: center; font-weight: 700; }
+.bg-overlay.bg-zapis .bg-sbtn { opacity: .5; }
+.bg-moy.on { box-shadow: inset 0 0 0 2px rgba(229, 109, 153, .6); }
+/* отскокът на плочката — същият спокоен кадър и при избраното в приложението „по-малко движение“ */
+html[data-motion='reduce'] .bg-sbtn.pop > span, html[data-motion='reduce'] .bg-sbtn.pop::before, html[data-motion='reduce'] .bg-sbtn.pop::after { animation: none; }
+html[data-motion='reduce'] .bg-sbtn.pop { box-shadow: 0 0 0 4px rgba(160, 140, 220, .55); }
+[data-theme="dark"] .bg-sounds { background: linear-gradient(160deg, #1f1b33, #15132a); }
+[data-theme="dark"] .bg-sbtn { background: #2a2542; box-shadow: 0 4px 14px rgba(0, 0, 0, .4); }
+[data-theme="dark"] .bg-sounds .bg-bar { background: rgba(26, 22, 44, .96); color: #f1edf9; border-top-color: rgba(255, 255, 255, .08); }
+[data-theme="dark"] .bg-zap { border-bottom-color: rgba(255, 255, 255, .1); }
+[data-theme="dark"] .bg-zap-t, [data-theme="dark"] .bg-undo { color: #f1edf9; }
+/* край 3.Н9 */

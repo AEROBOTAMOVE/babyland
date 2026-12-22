@@ -80,6 +80,18 @@
 @media (prefers-reduced-motion: reduce) { .st-story.pop p { animation: none; } }
 html[data-motion="reduce"] .st-story.pop p { animation: none; }
 .st-story p { font-size: 14px; font-weight: 600; color: var(--ink); line-height: 1.65; margin-bottom: 8px; }
+/* 32 · 3.Н4/Н5 (bl-ekrani): приказката с избор; 3 сцени и въпрос от 3 г. ПЪТ НАЗАД: махни блока до „/Н4“. */
+.st32-row { transition: opacity .2s ease; }
+.st32-row.st32-off { opacity: .45; }
+.st32-note { font-size: 12.5px; font-weight: 700; color: var(--ink-soft); margin: 4px 2px 0; }
+.st32-note:empty { display: none; }
+.st-story p.st-sc { margin-top: 14px; }
+.st-story p.st-sc::before { content: '✦'; content: '✦' / ''; display: block; text-align: center; font-size: 11px; color: #b9a7e0; margin-bottom: 8px; }
+.st-story p.st-q { font-style: italic; color: #7d5fc0; border-left: 3px solid #e3c39c; padding-left: 10px; }
+[data-theme="dark"] .st-story p.st-q { color: #d9ccff; border-left-color: rgba(240, 210, 137, .6); }
+@media (prefers-reduced-motion: reduce) { .st32-row { transition: none; } }
+html[data-motion="reduce"] .st32-row { transition: none; }
+/* /Н4 */
 .st-read { margin-top: 4px; }
 
 /* ПИН пад */
