@@ -59,8 +59,16 @@ html body .d24-go.d24-go:active, html body .net-go.net-go:active, html body .ask
 html body .jr-btn.jr-btn:focus-visible, html body .pl-cta.pl-cta:focus-visible { outline: none; box-shadow: var(--ui-ring), 0 3px 0 #a83566 !important; }
 html body .jr-btn.jr-btn:disabled, html body .jr-btn.jr-btn[aria-disabled="true"] { filter: grayscale(.55) opacity(.7); transform: none !important; }
 /* работещото (напр. таймерът „Събуди се“) — пулсиращо сияние, не мигане */
-html body .jr-btn.jr-btn.running { animation: uiGlow 2.4s ease-in-out infinite; }
-@keyframes uiGlow { 50% { box-shadow: inset 0 1.5px 0 rgba(255,255,255,.55), inset 0 -3px 0 rgba(120,20,60,.22), 0 3px 0 #a83566, 0 0 0 7px rgba(217, 90, 142, .18), 0 10px 20px rgba(200,69,122,.32); } }
+/* 32 · 7.П7 (22.12): uiGlow анимираше 4 box-shadow — прерисуване 60 пъти в секунда за таймер, който върви с минути.
+   Сега ореолът е отделен пръстен в ::after и диша само с opacity и scale. ПЪТ НАЗАД: върни uiGlow (git show HEAD:css/pl-ui.css). */
+html body .jr-btn.jr-btn.running { position: relative; }
+html body .jr-btn.jr-btn.running::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow: 0 0 0 7px rgba(217, 90, 142, .18), 0 10px 20px rgba(200, 69, 122, .32);
+  opacity: 0; animation: uiGlowPrasten 2.4s ease-in-out infinite;
+}
+@keyframes uiGlowPrasten { 0%, 100% { opacity: 0; transform: scale(.97); } 50% { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { html body .jr-btn.jr-btn.running::after { animation: none; opacity: .6; } }
 
 /* ═══ 2 · ВТОРОСТЕПЕННОТО — кремав филц: чипове, хапчета, отговори ═══ */
 html body .jr-chip.jr-chip, html body #roChips .ro-chip.ro-chip, html body #roomOverlay .ask-chip.ask-chip, html body .pl-soft.pl-soft,

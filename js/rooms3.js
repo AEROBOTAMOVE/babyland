@@ -2587,7 +2587,13 @@
     'Бременност': r => { [symptomCard(), pregWeightCard(), bumpCard(), letterToBabyCard(), namesCard(), playlistCard(), birthPlanCard()].forEach(c => c && r.appendChild(c)); },
     'Моето бебе': r => { r.appendChild(nursingCard()); r.appendChild(weekPicCard()); r.appendChild(recordsCard()); if (window.BL_EXPR) r.appendChild(BL_EXPR.voiceCard('Звукови мигове 🎙️ <span class="jr-sub">гукане, смях, първа дума — съкровища</span>', 'bl_baby_sounds', { labels: ['гукане', 'смях', 'дума', 'друго'], maxSec: 20 })); },
     'Захранване': r => { r.appendChild(rainbowCard()); r.appendChild(menuCard()); r.appendChild(recipesCard()); r.appendChild(allergyPassCard()); if (window.BL_EXPR) r.appendChild(BL_EXPR.photoListCard('Първата реакция 😋 <span class="jr-sub">гримасите при нова храна — злато</span>', 'bl_food_faces', { notePrompt: 'Коя храна беше?', empty: 'Първата гримаса при броколи си заслужава кадър. 😄' })); },
-    'Здраве и SOS': r => { r.appendChild(tempCard()); r.appendChild(medsCard()); r.appendChild(visitNoteCard(r)); if (window.BL_EXPR) r.appendChild(BL_EXPR.photoListCard('Фото на обрив 📷 <span class="jr-sub">снимай — показваш на лекаря как е изглеждало</span>', 'bl_rash', { notePrompt: 'Къде е обривът?', empty: 'Дано никога не потрябва. Но ако — снимай веднага.' })); r.appendChild(pharmacyCard()); },
+    'Здраве и SOS': r => { r.appendChild(tempCard()); r.appendChild(medsCard()); r.appendChild(visitNoteCard(r)); if (window.BL_EXPR) { const обрив = BL_EXPR.photoListCard('Фото на обрив 📷 <span class="jr-sub">снимай — показваш на лекаря как е изглеждало</span>', 'bl_rash', { notePrompt: 'Къде е обривът?', empty: 'Дано никога не потрябва. Но ако — снимай веднага.' });
+      // 🥛 32 · 5.Н16: тестът с чашата ПРЕДИ снимката (NHS: обрив, който не избледнява, с температура е знак за
+      //    менингококова инфекция — часовете имат значение). ПЪТ НАЗАД: махни трите реда до r.appendChild(обрив).
+      const чаша = document.createElement('div'); чаша.className = 'v32d-chasha';
+      чаша.innerHTML = '<p><strong>Първо — тестът с чашата:</strong> притисни прозрачна чаша върху обрива. <strong>Не избледнява → 112 веднага</strong>, особено при температура.</p><a class="v32d-chasha-112" href="tel:112">📞 112</a>';
+      const заглОбрив = обрив.querySelector('.jr-title'); if (заглОбрив) заглОбрив.insertAdjacentElement('afterend', чаша); else обрив.prepend(чаша);
+      r.appendChild(обрив); } r.appendChild(pharmacyCard()); },
     // 05.08 (одит г06, №181): тук имаше втора галерия за рисунки — „Първите
     // драскулки 🎨“ на ключ bl_art, с ДУМА ПО ДУМА същото подзаглавие като
     // „Рисунките по месеци 🎨“ (rooms15.js:185) и с друга памет. Двете падаха

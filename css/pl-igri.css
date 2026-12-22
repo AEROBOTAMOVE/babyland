@@ -809,3 +809,10 @@ html[data-theme="dark"] .pl-ig-bar::before { background: linear-gradient(180deg,
   .pl-ig-bar::before { transition: none; }
 }
 /* край 20.10 */
+
+/* 32 · Б4 (22.12): „Защо работи“ под трите стъпки — ред от записа в kb.js, тих, не трета карта.
+   ПЪТ НАЗАД: махни този блок (и реда .pl-ig-why в pl-igri.js). */
+.pl-ig-why { margin: 12px 2px 0; font-size: 14px; line-height: 1.45; color: #4a4660; font-style: italic; }
+.pl-ig-why[hidden] { display: none; }
+html[data-theme="dark"] .pl-ig-why { color: #d9dbef; }
+/* край 32 · Б4 */

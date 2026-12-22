@@ -33,7 +33,16 @@
       cx = r.left + r.width / 2; cy = r.top + r.height / 2;
     }
     const n = count || 26;
-    const theme = window.BL_CONF_THEME; // конфети с характера на стаята (💜 сърца, ⭐ звезди…)
+    // 32 · 7.Н5 (22.12): плюшени конфети — сърце, звезда и кръгче (маските на сърчицата от сцената, pl-zhivo.css .pl-zh-h/.pl-zh-s)
+    //   в цветовете на отворената стая (--rmx-a/--rmx-b, anim.css:353). Без системни емоджи и плоски квадратчета.
+    //   ПЪТ НАЗАД: върни реда с BL_CONF_THEME и клона „fx-emoji“ отдолу (fx_backup).
+    const панел = document.querySelector('#roomOverlay:not([hidden]) .ro-panel');
+    const пс = панел ? getComputedStyle(панел) : null;
+    // 🪤 мерено на кадър (konf_konfeti): --rmx-b и бялото са пастел за фон — върху светлата стая не се виждат. Остават
+    //   --rmx-a + златото и розовото на сцената (pl-zhivo.css .pl-zh-s #f3c96a, .pl-zh-h #f59cbb).
+    const стая = пс ? [пс.getPropertyValue('--rmx-a').trim()].filter(Boolean) : [];
+    const ЦВ = стая.length ? стая.concat(['#f3c96a', '#f59cbb']) : COLORS;
+    const ФОРМИ = ['fx-h', 'fx-s', 'fx-o'];
     for (let i = 0; i < n; i++) {
       const p = document.createElement('span');
       p.className = 'fx-conf';
@@ -43,13 +52,8 @@
       p.style.setProperty('--dx', Math.cos(ang) * dist + 'px');
       p.style.setProperty('--dy', (Math.sin(ang) * dist - 40) + 'px');
       p.style.setProperty('--rot', (Math.random() * 720 - 360) + 'deg');
-      if (theme && theme.length && i % 3 === 0) {
-        p.classList.add('fx-emoji');
-        p.textContent = theme[i % theme.length];
-      } else {
-        p.style.background = COLORS[i % COLORS.length];
-        if (Math.random() < 0.4) p.style.borderRadius = '50%';
-      }
+      p.classList.add(ФОРМИ[i % 3]);
+      p.style.background = ЦВ[i % ЦВ.length];
       p.style.animationDelay = (Math.random() * 0.1) + 's';
       L.appendChild(p);
       setTimeout(() => p.remove(), 1300);
@@ -93,8 +97,17 @@
   function chime() { if (!soundsOn()) return; blip(660, 660, 0.18, 0.06, 'triangle'); setTimeout(() => blip(880, 880, 0.22, 0.06, 'triangle'), 130); } // тих звън
 
   // празничен банер (кратко изникващ надпис)
+  // 32 · 7.П17 (22.12): два cheer в рамките на 2,4 s рисуваха два банера на едно място (top 20%) — не се четяха.
+  //   Сега идват един след друг: вторият чака първия. ПЪТ НАЗАД: махни „заетДо“ и опашката, cheer = показ.
+  let заетДо = 0;
   function cheer(text) {
     if (тъженДен()) return;   // 🔗 не празнуваме шумно в тежък ден
+    const сега = Date.now();
+    if (!reduce && сега < заетДо) { const ч = заетДо - сега; заетДо += 2400; setTimeout(() => показ(text), ч); return; }
+    if (!reduce) заетДо = сега + 2400;
+    показ(text);
+  }
+  function показ(text) {
     chime();
     if (reduce) { return; }
     const L = ensureLayer();

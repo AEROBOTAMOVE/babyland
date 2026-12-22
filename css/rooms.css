@@ -823,7 +823,7 @@
 /* ═══════════ П1: ЖИВИЯТ ХЕДЪР + МОДЕРНАТА СТАЯ ═══════════ */
 
 /* сцената на стаята живее умалена в хедъра */
-.ro-head { position: relative; overflow: hidden; transition: padding 0.35s var(--bl-ease-out); }
+.ro-head { position: relative; overflow: hidden; }   /* 32 · 7.П15 (22.12): без „transition: padding .35s“ — подредба на всеки кадър при първото превъртане */
 .ro-head > * { position: relative; z-index: 1; }
 .ro-banner { position: absolute; inset: 0; z-index: 0 !important; pointer-events: none; }
 .ro-banner-in { position: absolute; inset: 0; }
@@ -840,10 +840,9 @@
 
 /* collapse при скрол — хедърът се свива в лентичка */
 .ro-head.shrunk { padding: 7px 16px; }
-.ro-head .ro-avatar { transition: width 0.35s var(--bl-ease-out), height 0.35s var(--bl-ease-out); }
+/* 32 · 7.П15: аватарът и името сменят размера наведнъж (width/height/font-size в преход = подредба). ПЪТ НАЗАД: върни двата transition реда. */
 .ro-head.shrunk .ro-avatar { width: 32px; height: 40px; }
 .ro-head.shrunk .ro-avatar .ro-badge { font-size: 13px; right: -6px; }
-.ro-head .ro-name { transition: font-size 0.35s ease; }
 .ro-head.shrunk .ro-name { font-size: 15.5px; }
 .ro-head.shrunk .ro-sub { display: none; }
 .ro-head.shrunk .ro-banner svg.scene { opacity: 0.26; }
@@ -887,7 +886,7 @@
   animation: fabBob 3.4s ease-in-out infinite;
   transition: transform 0.25s var(--bl-ease-spring);
 }
-.ro-fab:hover { transform: scale(1.12); }
+@media (hover: hover) and (pointer: fine) { .ro-fab:hover { transform: scale(1.12); } }   /* 32 · 7.П6 */
 .ro-fab .ro-balloon { width: 100%; height: auto; display: block; }
 .ro-fab .ro-badge { position: absolute; right: -4px; bottom: 16px; font-size: 16px; }
 .ro-fab-hint {
@@ -1466,7 +1465,7 @@
 /* ── 12.2: читателят — прогрес, шрифт, стрелки, прочетени ── */
 .art-prog { height: 3px; background: rgba(0,0,0,.06); flex: none; }
 .art-progfill { display: block; height: 100%; width: 0;
-  background: linear-gradient(90deg, #f8b3d0, #8d78d8); transition: width .15s linear; }
+  background: linear-gradient(90deg, #f8b3d0, #8d78d8); }   /* 32 · 7.П10: без „transition: width .15s linear“ — рестартираше се при всяко мръдване */
 .art-fs { display: flex; gap: 2px; align-items: center; margin-left: auto; }
 .art-fsb { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid transparent;
   background: transparent; cursor: pointer; color: inherit; font-family: inherit; padding: 0; line-height: 1; }

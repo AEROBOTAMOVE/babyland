@@ -260,6 +260,8 @@ header.hero.sky-night .hero-flip { color: #ece8f5; }
 
 /* ── 🎈 скрол-балончето ── */
 .scrollfly { position: fixed; top: 0; left: 0; right: 0; height: 0; z-index: 120; pointer-events: none; }
+/* 32 · 7.С1 (22.12): в плюшения вид — отрязан червен кръг в ъгъла (и над отворената стая). ПЪТ НАЗАД: махни реда. */
+html.pl-on .scrollfly { display: none; }
 /* 🔴 12.08: тези две правила пипаха ПОДРЕДБАТА на всеки кадър от скрола.
    `width` и `left` са layout-свойства, а js/home.js ги пишеше кадър по кадър —
    плюс преход от 0.15s, който се РЕСТАРТИРАШЕ на всеки кадър.

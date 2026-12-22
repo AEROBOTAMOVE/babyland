@@ -313,7 +313,111 @@
       });
       row.appendChild(b);
     });
+    // 🎙️ 32 · 5.Н9 „Моето шшш“: истински семеен глас, не машинен. Мама (или тати/баба) записва 5–60 с шшш или
+    //    песничка; пази се САМО на телефона (bl_voice_shh = [{ a: dataURL, кой, ts }], до 3); свири в кръг със
+    //    същия таймер 15/30/60. ПЪТ НАЗАД: махни блока до „// /5.Н9“ — другите три звука не са пипани.
+    ИМЕНА.glas = 'Моят глас';
+    const ШШ = 'bl_voice_shh';
+    const шшИзбран = () => { const л = load(ШШ, []); return Array.isArray(л) ? л.filter(x => x && x.a) : []; };
+    let шшИнд = 0;
+    const пусниГлас = з => {
+      const желан = SND.wanted;
+      sndStop();
+      if (желан) setTimeout(() => sndTimer(желан), 0);
+      const au = new Audio(з.a); au.loop = true; au.volume = 0.85;
+      au.play().catch(() => {});
+      SND.nodes.push({ stop() { try { au.pause(); au.removeAttribute('src'); au.load(); } catch (e) {} } });
+      SND.type = 'glas';
+    };
+    const глБ = el('button', 'jr-chip snd-btn v32d-glas', '🎙️ Моят глас'); глБ.type = 'button'; глБ.style.minHeight = '44px';
+    if (SND.type === 'glas') глБ.classList.add('on');
+    const шшПан = el('div', 'v32d-shh'); шшПан.hidden = true;
+    глБ.addEventListener('click', () => {
+      if (глБ.classList.contains('on')) { sndStop(); рисувайСъстояние(); return; }
+      const л = шшИзбран();
+      if (!л.length) { шшПан.hidden = !шшПан.hidden; рисувайШш(); return; }
+      пусниГлас(л[Math.min(шшИнд, л.length - 1)]);
+      row.querySelectorAll('.snd-btn').forEach(x => x.classList.remove('on'));
+      глБ.classList.add('on'); шшПан.hidden = false; рисувайШш();
+      рисувайСъстояние();
+    });
+    row.appendChild(глБ);
+    let шшКой = 'мама', шшМр = null, шшТ = 0, шшТик = 0, шшВърни = null, шшВърниТ = 0;
+    const шшЗапБ = el('button', 'jr-btn v32d-shh-rec', ''); шшЗапБ.type = 'button';
+    const шшКаз = el('p', 'jr-hint'); шшКаз.hidden = true; шшКаз.setAttribute('aria-live', 'polite');
+    const шшСписък = el('div', 'v32d-shh-list');
+    const шшНадпис = () => { шшЗапБ.textContent = '🎙️ Запиши ' + (шшКой === 'мама' ? 'своето' : 'на ' + шшКой) + ' шшш (до 60 с)'; };
+    const кажи = т => { шшКаз.textContent = т; шшКаз.hidden = !т; };
+    function рисувайШш() {
+      шшНадпис();
+      const л = шшИзбран();
+      шшСписък.innerHTML = '';
+      л.forEach((з, i) => {
+        const р = el('div', 'v32d-shh-row' + (i === шшИнд ? ' on' : ''));
+        const пусни = el('button', 'jr-chip', (i === шшИнд && SND.type === 'glas' ? '⏸ ' : '▶ ') + 'Гласът на ' + esc(з.кой || 'мама')); пусни.type = 'button';
+        пусни.addEventListener('click', () => {
+          if (i === шшИнд && SND.type === 'glas') { sndStop(); рисувайСъстояние(); рисувайШш(); return; }
+          шшИнд = i; пусниГлас(з);
+          row.querySelectorAll('.snd-btn').forEach(x => x.classList.remove('on')); глБ.classList.add('on');
+          рисувайСъстояние(); рисувайШш();
+        });
+        const маха = el('button', 'nt-del', '🗑'); маха.type = 'button'; маха.setAttribute('aria-label', 'Изтрий гласа на ' + (з.кой || 'мама')); маха.style.minWidth = '44px'; маха.style.minHeight = '44px';
+        маха.addEventListener('click', () => {
+          const цял = load(ШШ, []); const k = цял.findIndex(x => x && x.ts === з.ts); if (k < 0) return;
+          const [махнат] = цял.splice(k, 1); if (!save(ШШ, цял)) return;
+          if (SND.type === 'glas' && i === шшИнд) sndStop();
+          шшИнд = 0; шшВърни = { з: махнат, k };
+          рисувайШш(); рисувайСъстояние();
+          шшКаз.innerHTML = 'Изтрих гласа на ' + esc(махнат.кой || 'мама') + '. ';
+          const в = el('button', 'jr-chip', '↺ Върни'); в.type = 'button';
+          в.addEventListener('click', () => { if (!шшВърни) return; const сега = load(ШШ, []); сега.splice(Math.min(шшВърни.k, сега.length), 0, шшВърни.з); if (save(ШШ, сега)) { шшВърни = null; кажи('✔ Върнах го.'); рисувайШш(); } });
+          шшКаз.appendChild(в); шшКаз.hidden = false;
+          clearTimeout(шшВърниТ); шшВърниТ = setTimeout(() => { шшВърни = null; if (шшКаз.querySelector('button')) кажи(''); }, 10000);
+        });
+        р.appendChild(пусни); р.appendChild(маха); шшСписък.appendChild(р);
+      });
+      шшЗапБ.hidden = л.length >= 3;
+    }
+    const шшКойР = el('div', 'jr-quick');
+    шшКойР.appendChild(el('span', 'jr-elabel', 'Кой записва:'));
+    ['мама', 'тати', 'баба', 'дядо'].forEach(к => {
+      const б = el('button', 'jr-chip' + (к === шшКой ? ' on' : ''), к); б.type = 'button'; б.style.minHeight = '44px';
+      б.addEventListener('click', () => { шшКойР.querySelectorAll('.jr-chip').forEach(x => x.classList.remove('on')); б.classList.add('on'); шшКой = к; шшНадпис(); });
+      шшКойР.appendChild(б);
+    });
+    шшЗапБ.addEventListener('click', async () => {
+      if (шшМр) { if (шшМр.state !== 'inactive') шшМр.stop(); return; }
+      if (!navigator.mediaDevices || !window.MediaRecorder) { кажи('Този телефон не поддържа запис.'); return; }
+      let поток;
+      try { поток = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+      catch (e) { кажи('Нужно е позволение за микрофона 🎙️'); return; }
+      const парчета = []; const начало = Date.now();
+      try { шшМр = new MediaRecorder(поток, { audioBitsPerSecond: 32000 }); } catch (e) { шшМр = new MediaRecorder(поток); }
+      шшМр.ondataavailable = e => { if (e.data && e.data.size) парчета.push(e.data); };
+      шшМр.onstop = () => {
+        clearTimeout(шшТ); clearInterval(шшТик); поток.getTracks().forEach(t => t.stop());
+        const тип = (шшМр && шшМр.mimeType) || 'audio/webm'; шшМр = null; шшЗапБ.classList.remove('rec');
+        if (Date.now() - начало < 4000) { кажи('Само няколко секунди — запиши поне 5, по-добре 20–60.'); шшНадпис(); return; }
+        const rd = new FileReader();
+        rd.onload = () => {
+          const л = load(ШШ, []); const цял = Array.isArray(л) ? л : [];
+          цял.push({ a: rd.result, кой: шшКой, ts: Date.now() });
+          if (!save(ШШ, цял.slice(-3))) { кажи('Паметта на телефона е пълна — не можах да го запазя.'); return; }
+          шшИнд = Math.min(цял.length, 3) - 1; кажи('✔ Гласът на ' + шшКой + ' е тук. Пусни го с ▶.'); рисувайШш();
+        };
+        rd.readAsDataURL(new Blob(парчета, { type: тип }));
+      };
+      шшМр.start(); шшЗапБ.classList.add('rec');
+      let ост = 60; шшЗапБ.textContent = '⏹ Спри · ' + ост + ' с';
+      шшТик = setInterval(() => { ост--; if (шшМр && ост >= 0) шшЗапБ.textContent = '⏹ Спри · ' + ост + ' с'; }, 1000);
+      шшТ = setTimeout(() => { if (шшМр && шшМр.state !== 'inactive') шшМр.stop(); }, 60000);
+    });
+    шшПан.appendChild(el('p', 'jr-privacy', 'Шшш, песничка или тихо „ето, мама е тук“ — както го правиш на ръце. Пази се само на този телефон.'));
+    шшПан.appendChild(шшКойР); шшПан.appendChild(шшЗапБ); шшПан.appendChild(шшКаз); шшПан.appendChild(шшСписък);
+    рисувайШш();
+    // /5.Н9
     c.appendChild(row);
+    c.appendChild(шшПан);
     const tr = el('div', 'jr-quick');
     tr.appendChild(el('span', 'jr-elabel', '⏲ Спри след:'));
     [[15, '15 мин'], [30, '30 мин'], [60, '60 мин'], [0, '∞']].forEach(([m, l]) => {

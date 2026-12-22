@@ -18,6 +18,8 @@
   const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { if (window.BL_ZAPIS_PADNA) BL_ZAPIS_PADNA(); return false; } return true; };
   const el = (t, c, h) => { const n = document.createElement(t); if (c) n.className = c; if (h !== undefined) n.innerHTML = h; return n; };
   const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  // 22.12 (план 32, Б2): тежко ли е изречението (насилие, загуба, майката в беда)? true/false; null = не знаем (знанието не е заредено)
+  const тежко = т => { if (!window.BL_MOTHERFLAG || !window.KB) return null; try { return !!BL_MOTHERFLAG(т); } catch (e) { return null; } };
 
   // 22.5: жив подканващ ред + 3 примера — РАЗЛИЧНИ за всяка помощничка
   const ПОКАНИ = {
@@ -150,7 +152,10 @@
       // чак СЛЕД като въпросът е тръгнал: чистим черновата и помним последното
       try { localStorage.removeItem(ЧЕРНОВА); } catch (e) {}
       const посл = load('bl_ask_last', {});
-      посл[стая] = { q: v.slice(0, 120), d: new Date().toISOString().slice(0, 10) };
+      // 22.12 (план 32, Б2): тежките думи (насилие, загуба, „не издържам“) НЕ остават като бутон в стаята —
+      //   който вземе телефона, не бива да ги види. Не знаем ли (знанието не е заредено) — не пазим. ПЪТ НАЗАД: махни `тежко`.
+      if (тежко(v) !== false) delete посл[стая];
+      else посл[стая] = { q: v.slice(0, 120), d: new Date().toISOString().slice(0, 10) };
       save('bl_ask_last', посл);
       setTimeout(() => { праща = false; }, 900);
     };
@@ -158,7 +163,9 @@
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); изпрати(); } });
 
     // 🎤 диктовка (22.4) — само ако телефонът я може
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    // 22.12 (план 32 · поправка 11): диктовката на Chrome минава през чужд сървър, а на екрана стои „само на телефона“.
+    //   Изключена; микрофонът на клавиатурата остава избор на мама. ПЪТ НАЗАД: window.BL_DIKTOVKA = true.
+    const SR = window.BL_DIKTOVKA === true ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null;
     if (SR) {
       const mic = el('button', 'ask-mic', '🎤'); mic.type = 'button'; mic.setAttribute('aria-label', 'Кажи го на глас');
       mic.title = 'Ще трябва да го кажеш на глас — после ти решаваш дали да го пратиш';
@@ -205,8 +212,12 @@
     //    промени и сама решава дали да го прати. Нищо не тръгва без нея.
     //    ПЪТ НАЗАД: върни надписа „↩ последно попита“ и тялото
     //    `() => { MamaHelper.showTab('chat'); }`.
-    const посл = load('bl_ask_last', {})[стая];
-    if (посл && посл.q) {
+    const всичкиПосл = load('bl_ask_last', {});
+    const посл = всичкиПосл[стая];
+    // 22.12 (план 32, Б2): старите тежки следи се чистят при първото влизане
+    const т = посл && посл.q ? тежко(посл.q) : null;
+    if (т === true) { delete всичкиПосл[стая]; save('bl_ask_last', всичкиПосл); }
+    else if (т === false) {
       const л = el('button', 'ask-last', '↩ Попитай пак: „' + esc(посл.q.slice(0, 46)) + (посл.q.length > 46 ? '…' : '') + '“');
       л.type = 'button';
       л.addEventListener('click', () => {
@@ -215,7 +226,11 @@
         мълчи();
         inp.focus();
       });
-      c.appendChild(л);
+      // 22.12 (план 32, Б2): ✕ — мама сама маха следата от стаята
+      const махни = el('button', 'ask-last-x', '✕'); махни.type = 'button';
+      махни.setAttribute('aria-label', 'Махни последния въпрос от стаята');
+      махни.addEventListener('click', () => { const в = load('bl_ask_last', {}); delete в[стая]; save('bl_ask_last', в); ред.remove(); });
+      const ред = el('div', 'ask-last-row'); ред.appendChild(л); ред.appendChild(махни); c.appendChild(ред);
     }
     return c;
   }

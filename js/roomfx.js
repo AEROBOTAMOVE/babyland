@@ -32,11 +32,18 @@
     'Лабораторията':   { e: '🔬', вид: 'cloud' }
   };
 
+  // 32 · 7.Н1 (22.12): завесата се разтваря за 380 ms без закъснение, в центъра за 400 ms изплува лицето на
+  //   помощничката (persony.webp — същото като медальона, pl-figuri.css:67) вместо системно емоджи 54 px.
+  //   „Здраве и SOS“ — без портал: SOS е там от първия кадър. Второ влизане в същата стая в сесията = кратко преливане.
+  //   ПЪТ НАЗАД: махни „влизания“, проверката за „Здраве и SOS“ и „rmx-face“/„rmx-kratko“ (anim.css блок 32 · 7.Н1).
+  var влизания = {};
   function портал(room) {
     if (reduce) return;
+    if (room === 'Здраве и SOS') return;
     var ov = document.getElementById('roomOverlay');
     var panel = ov && ov.querySelector('.ro-panel');
     if (!panel) return;
+    var пак = !!влизания[room]; влизания[room] = 1;
     // бърза смяна на стаи: старият воал (живее 950мс) не бива да блокира новия
     var стар = panel.querySelector('.rmx-veil');
     if (стар) стар.remove();
@@ -44,14 +51,14 @@
     var v = document.createElement('div');
     // „една врата": ирисът от къщичката вече боядисва прехода → само печатът
     var самоПечат = !!document.querySelector('.ld-iris');
-    v.className = 'rmx-veil rmx-' + х.вид + (самоПечат ? ' rmx-lite' : '');
+    v.className = 'rmx-veil rmx-' + х.вид + (самоПечат ? ' rmx-lite' : '') + (пак ? ' rmx-kratko' : '');
     v.setAttribute('aria-hidden', 'true');
-    v.innerHTML = (самоПечат ? '' :
+    v.innerHTML = пак ? '' : (самоПечат ? '' :
       '<div class="rmx-half rmx-top"></div><div class="rmx-half rmx-bot"></div>') +
-      '<span class="rmx-seal">' + х.e + '</span>';
+      '<span class="rmx-seal rmx-face"></span>';
     panel.appendChild(v);
-    // порталът живее под секунда и се самопочиства (НЕ луп)
-    setTimeout(function () { if (v && v.remove) v.remove(); }, 950);
+    // порталът живее под половин секунда и се самопочиства (НЕ луп)
+    setTimeout(function () { if (v && v.remove) v.remove(); }, 480);
   }
 
   // ═══════════ 🎈 нишката ═══════════

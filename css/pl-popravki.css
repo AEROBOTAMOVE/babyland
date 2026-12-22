@@ -20,6 +20,10 @@
   html.ro-otvorena body > .prof-overlay, html.ro-otvorena body > .prof-overlay *,
   html.ro-otvorena body > .np-veil, html.ro-otvorena body > .np-veil *,
   html.ro-otvorena body > .md-veil, html.ro-otvorena body > .md-veil *,
+  /* 32 · Б3 (22.12): конфетите и „Браво“ живеят в body > .fx-layer — без него замръзваха в стаята (paused, op .4, scale .8).
+     :not(#roomOverlay) вдига специфичността до тази в touch.css:707 (1-1-2), иначе !important там печели. */
+  html.ro-otvorena body > .fx-layer:not(#roomOverlay), html.ro-otvorena body > .fx-layer:not(#roomOverlay) *,
+  html.ro-otvorena body > .fx-layer:not(#roomOverlay) *::before, html.ro-otvorena body > .fx-layer:not(#roomOverlay) *::after,
   html.ro-otvorena body > .fx-cheer, html.ro-otvorena body > .bo-bar, html.ro-otvorena body > #blNewVer {
     animation-play-state: running !important;
   }

@@ -94,11 +94,14 @@ html.pl-on header.hero .sky-layer .sk-sun.pl-pl {
   border-radius: 50% !important;
   -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 56%, transparent 71%); mask-image: radial-gradient(circle at 50% 50%, #000 56%, transparent 71%);
   animation: plSlanceDishe 7s ease-in-out infinite !important;
+  filter: drop-shadow(0 0 18px rgba(255, 200, 90, .55));   /* 32 · 7.П4: ореолът стои, не се анимира */
 }
 html.pl-on header.hero .sky-layer .sk-sun.dawn.pl-pl { animation: skRise 3s ease-out forwards, plSlanceDishe 7s ease-in-out 3s infinite !important; }
 @keyframes plSlanceDishe {
-  0%, 100% { transform: translateY(0) scale(1); filter: drop-shadow(0 0 14px rgba(255, 200, 90, .45)); }
-  50% { transform: translateY(-5px) scale(1.04); filter: drop-shadow(0 0 24px rgba(255, 200, 90, .7)); }
+  /* 32 · 7.П4 (22.12): filter беше в кадрите — прерисуване на всеки кадър за ореол, който маската реже.
+     ПЪТ НАЗАД: върни filter 14px/.45 и 24px/.7 в двата кадъра. */
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-5px) scale(1.03); }
 }
 @media (prefers-reduced-motion: reduce) { html.pl-on header.hero .sky-layer .sk-sun.pl-pl, html.pl-on header.hero .sky-layer .sk-sun.dawn.pl-pl { animation: none !important; } }
 /* светулките ✨ (12px — твърде дребни за рисунка): златни ✦, като звездите на същото небе */
@@ -286,7 +289,6 @@ html body #roomOverlay #roFab.ro-fab .ro-balloon { animation: none !important; }
    ≤ 6 px и ±1,5° (ambient по ANIMACII_UMENIYA_20_12.md). ПЪТ НАЗАД: върни „fabBob 3.4s …, plFabDiha 3.8s …“. */
 html body #roomOverlay #roFab.ro-fab { animation: plFabLeko 4.2s ease-in-out infinite; }
 @keyframes plFabLeko { 0%, 100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-5px) rotate(1.5deg); } }
-@keyframes plFabDiha { 0%, 100% { scale: 1; } 50% { scale: 1.035; } }
 @media (prefers-reduced-motion: reduce) { html body #roomOverlay #roFab.ro-fab { animation: none !important; } }
 
 /* 3 · ПОД ОТВОРЕНАТА СТАЯ (телефон: панелът покрива целия екран — touch.css:700):
@@ -501,7 +503,8 @@ html body .pl-bb:has(.pl-bb-empty) .pl-bb-a::after {
   content: ''; position: absolute; z-index: 0; left: 50%; bottom: 0; width: 46px; height: 46px; margin-left: -23px;
   border-radius: 50%; box-shadow: 0 0 0 9px rgba(229, 109, 153, .38); pointer-events: none;
   opacity: 0; transform: scale(.72); will-change: transform, opacity;
-  animation: plBbInviteR 3.4s ease-out infinite; animation-play-state: var(--bb-play, paused);
+  /* 32 · 7.Н6 (22.12): безкрайното пулсиране ставаше натякване — три пъти при влизане, после покой. ПЪТ НАЗАД: „infinite“ вместо „3“. */
+  animation: plBbInviteR 3.4s ease-out 3; animation-play-state: var(--bb-play, paused);
 }
 html body .pl-bb:has(.pl-bb-empty) .pl-bb-a.t-feed::after   { animation-delay: 1.4s; }
 html body .pl-bb:has(.pl-bb-empty) .pl-bb-a.t-sleep::after  { animation-delay: 2.2s; }
@@ -829,7 +832,9 @@ html.pl-on header.hero .sky-layer .sk-star:not(:nth-child(3n+1)) { animation: no
 html.pl-gl20 #plHome .pl-napomni.is-hot .pl-np-i::after { animation: plGlDishMek 3.6s cubic-bezier(.45, 0, .55, 1) infinite; }
 @keyframes plGlDishMek { 0% { transform: scale(1); opacity: 0; } 12% { opacity: .9; } 70%, 100% { transform: scale(1.32); opacity: 0; } }
 /* A9 · луната плуваше под бутона за тема горе вдясно → вляво от него */
-html.pl-on header.hero .sky-layer .sk-moon { right: 24% !important; top: 11% !important; }
+/* 32 · 7.П13 (22.12): на right:24% тя беше наполовина зад балона на логото — горе вляво небето е празно.
+   ПЪТ НАЗАД: „right: 24% !important; top: 11% !important;“ */
+html.pl-on header.hero .sky-layer .sk-moon { right: auto !important; left: 8% !important; top: 7% !important; }
 /* Нощ (тъмна тема), втори пас: петната на фона стоят на мястото си; от 4-те светулки мърдат 2 (15% и 59%),
    другите две светят неподвижно на средна яркост. Балоните и облаците остават живи. */
 html[data-theme="dark"].pl-on .sky .blob { animation: none !important; }

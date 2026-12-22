@@ -600,6 +600,9 @@
 .rmx-walker.rmx-done { animation: medalPop 500ms var(--bl-ease-spring); }
 /* в чата и статиите нишката се снишава (setTab слага data-tab на панела) */
 .ro-panel:not([data-tab="room"]) .rmx-thread { opacity: 0; }
+/* 32 · 7.П3 (22.12): в плюшения вид табовете горе вече показват къде е мама; емоджито беше отрязано на ръба (y −6…7 px),
+   а transition .18s се рестартираше на всеки кадър. ПЪТ НАЗАД: махни реда. */
+html.pl-on .rmx-thread { display: none; }
 [data-theme="dark"] .rmx-thread { background: rgba(255, 255, 255, .1); }
 
 /* ═══════════ 📱 ДОЛНАТА ЛЕНТА ОЖИВЯВА (П5, брифът на арт-директора) ═══════════
@@ -665,7 +668,8 @@
 .rmx-aurora {
   position: absolute; inset: 0; z-index: 0;
   pointer-events: none; overflow: hidden; border-radius: inherit;
-  opacity: 0; animation: rmxAuroraFade 1.2s var(--bl-ease-soft, var(--bl-ease-out)) .15s forwards;
+  /* 32 · 7.Подредба1 (22.12): аврората е там от първия кадър, без отделна поява. ПЪТ НАЗАД: „opacity: 0; animation: rmxAuroraFade 1.2s … .15s forwards;“ */
+  opacity: 1;
 }
 @keyframes rmxAuroraFade { to { opacity: 1; } }
 .rmx-blob {
@@ -686,6 +690,9 @@
 @keyframes rmxDrift3 { 0%,100% { transform: translate3d(0,0,0) rotate(0deg) scale(1); } 50% { transform: translate3d(4%,-6%,0) rotate(8deg) scale(1.1); } }
 [data-theme="dark"] .rmx-blob.b3 { opacity: .14; }
 @media (prefers-reduced-motion: reduce) { .rmx-blob { animation: none !important; } }
+/* 32 · 7.С2 (22.12): мерено — аврората със и без движение = 20/255 разлика в 8% от пикселите. В стаите с плюшена
+   сцена (.pl-zh-on) стои; появата остава. ПЪТ НАЗАД: махни реда. */
+.pl-zh-on .rmx-blob, html.pl-on #roomOverlay .rmx-blob { animation: none !important; }
 
 /* ════════════════════════════════════════════════════════════════
    НАМАЛЕНО ДВИЖЕНИЕ — уморена майка в 3ч не бива да получи вертиго.
@@ -763,3 +770,33 @@
   from { opacity: .4; transform: translateY(36px) rotate(-1.2deg); }   /* 24.10: от .4 */
   to   { opacity: 1; transform: none; }
 }
+
+/* ═══ 32 · 7.Н1 (22.12): ПОРТАЛЪТ — 380 ms, лицето на помощничката, кратко второ влизане ═══
+   Кадър на 250 ms (an22p_portal_250) показваше размазано Начало под розова завеса и скрит SOS; печатът беше
+   системно емоджи 54 px за 760 ms. ПЪТ НАЗАД: махни блока и промяната в js/roomfx.js (портал). */
+.rmx-veil .rmx-half { animation-duration: 380ms; animation-delay: 0ms; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
+.rmx-veil .rmx-seal.rmx-face {
+  width: 76px; height: 76px; border-radius: 50%; font-size: 0;
+  background: #fff url(../img/art/persony.webp) 0 0 / 300% 300% no-repeat;
+  box-shadow: 0 0 0 3px #fff, 0 0 0 5px rgba(229, 109, 153, .35), 0 8px 16px rgba(110, 76, 52, .22);
+  filter: none;
+  animation: rmxLice 400ms cubic-bezier(.3, 1.3, .5, 1) forwards;
+}
+@keyframes rmxLice {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(.8); }
+  45%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.08); }
+}
+.ro-panel.ro-peach  .rmx-face { background-position: 0 0; }
+.ro-panel.ro-sky    .rmx-face { background-position: 50% 0; }
+.ro-panel.ro-carrot .rmx-face { background-position: 100% 0; }
+.ro-panel.ro-green  .rmx-face { background-position: 0 50%; }
+.ro-panel.ro-lav    .rmx-face { background-position: 50% 50%; }
+.ro-panel.ro-sun    .rmx-face { background-position: 100% 50%; }
+.ro-panel.ro-mint   .rmx-face { background-position: 0 100%; }
+.ro-panel.ro-rose   .rmx-face { background-position: 50% 100%; }
+.ro-panel.ro-cork   .rmx-face { background-position: 100% 100%; }
+/* второ влизане в същата стая: само кратко преливане в цвета на стаята */
+.rmx-veil.rmx-kratko { background: var(--rmx-b, #fde8f1); animation: rmxKratko 220ms ease-out forwards; }
+@keyframes rmxKratko { from { opacity: .7; } to { opacity: 0; } }
+/* край 32 · 7.Н1 */

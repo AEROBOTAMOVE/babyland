@@ -47,7 +47,7 @@
   // 25.11 (одит D): версия ПО ФАЙЛ — поправка в една статия тегли само нейния файл, не всичките 18 (~2 MB).
   //   Пише я САМО dev/proba/lv_karta.js (md5 на съдържанието); build.js спира качването, ако не съвпада.
   //   Липсващ файл в картата → LV. ПЪТ НАЗАД: LVF = {} (всичко пак по LV).
-  const LVF = {"baby-1.json":"2b76d498","dev-1.json":"24f940e9","feed-1.json":"953c3ad8","feed-2.json":"d3d72733","health-1.json":"4c999078","health-2.json":"6d80e30e","health-3.json":"cad4aa7a","igri-1.json":"598e0768","index.json":"5874d45f","lab-1.json":"060d472e","mama-1.json":"fcc4034b","modern-1.json":"6df3fbf0","modern-2.json":"a5a3838f","preg-1.json":"9578494f","sezoni-1.json":"7060cfdb","tools-1.json":"88ad14c1","women-1.json":"2c1d2bd9"};
+  const LVF = {"baby-1.json":"2b76d498","dev-1.json":"24f940e9","feed-1.json":"953c3ad8","feed-2.json":"d3d72733","health-1.json":"9d0051d6","health-2.json":"c93e2d61","health-3.json":"cad4aa7a","igri-1.json":"598e0768","index.json":"5874d45f","lab-1.json":"060d472e","mama-1.json":"fcc4034b","modern-1.json":"6df3fbf0","modern-2.json":"2eb44768","preg-1.json":"1a985e1d","sezoni-1.json":"a8e92b77","tools-1.json":"820a2e7e","women-1.json":"2c1d2bd9"};
   let index = null;          // items от lib/index.json
   const bundles = {};        // име на пакет → Promise<{id: body}>
   let loading = null;
@@ -76,7 +76,7 @@
               id: it.id, room: it.r, title: it.t, emoji: it.e, cat: it.c || '',
               tags: (it.g ? it.g.split(', ').filter(Boolean) : []).slice(0, 3),
               summary: it.s || 'От Голямата библиотека',
-              keys: it.k || '',                    // рафтът търси и в тях
+              keys: it.k ? [it.k] : [],            // рафтът търси и в тях · 22.12 (план 32, Б1): СПИСЪК — search.js:193 вика .join; низът гърмеше на всяко търсене. ПЪТ НАЗАД: `it.k || ''`
               lib: true,
               source: 'Голямата библиотека 📚 · образователно — не замества лекар.',
               load: () => {

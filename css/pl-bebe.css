@@ -404,9 +404,10 @@
 @keyframes plBbBob     { 50% { transform: translateY(-4px) rotate(2.5deg); } }
 
 /* куполите дишат с три различни такта — три еднакви махала изглеждат като машина */
-.pl-bb-a.t-feed   .pl-bb-ico { animation: plBbBreath 4.2s ease-in-out 1.1s infinite; }
-.pl-bb-a.t-sleep  .pl-bb-ico { animation: plBbBreath 5.3s ease-in-out 1.6s infinite; }
-.pl-bb-a.t-diaper .pl-bb-ico { animation: plBbBreath 4.7s ease-in-out 1.35s infinite; }
+/* 32 · 7.Н7 (22.12): трите арки дишаха еднакво — украса. Сега мърда само луната в „Сън“ и само докато сънят тече
+   (редът „Спи сега“ е .pl-bb-row.is-live, pl-bebe.js:383) — бавно, 6 s. Движението става знак, че таймерът върви.
+   ПЪТ НАЗАД: върни трите реда plBbBreath 4.2 / 5.3 / 4.7 s. */
+.pl-bb:has(.pl-bb-row.is-live) .pl-bb-a.t-sleep .pl-bb-ico { animation: plBbBreath 6s ease-in-out infinite; }
 /* звездичките: четири различни периода, за да не мигат в такт */
 /* 21.12 (анимации A8): четирите такта (3,1–5,1 s) мигаха нервно — еднакво бавно 6 s, закъсненията пазят разминаването */
 .pl-bb-st.s1 { animation: plBbTwinkle 6s ease-in-out .4s infinite; }
@@ -416,7 +417,7 @@
 /* 21.12 (анимации A8): докато тече поканата („+“ с пръстен), иконата на арката стои — едно движение на арка, не две */
 html body .pl-bb:has(.pl-bb-empty) .pl-bb-ico { animation: none; }
 .pl-bb-st.s0 { animation: plBbSway 7.4s ease-in-out infinite; }
-.pl-bb-eico  { animation: plBbBob 5.6s ease-in-out infinite; }
+.pl-bb-eico  { animation: plBbBob 5.6s ease-in-out 3; }   /* 32 · 7.Н6: три подскока и покой (беше infinite) */
 /* бликът по розовия гел: минава веднъж на ~6 секунди, останалото време е извън бутона */
 .pl-bb-cta { position: relative; }
 /* 🪤 КОНТРАСТ · мерено по пиксели (ag2_bebe_piksel.js): бликът първо беше inset:0 — минаваше

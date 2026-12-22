@@ -122,7 +122,8 @@ html.pl-on .room-card[data-pl-st] .room-badge {
   box-shadow: 0 6px 14px rgba(224, 122, 160, .3), inset 0 1px 0 rgba(255, 255, 255, .85);
 }
 html.pl-on .room-card[data-pl-st] .rr-go { opacity: 1; color: #6d2646; }   /* .85 гаснеше върху гела */
-html.pl-on .room-card[data-pl-st]:hover .rr-go { animation: plStGo 1.1s ease-in-out infinite; }
+/* 32 · 7.П6 (22.12): на телефон :hover остава след докосване — стрелката подскачаше безкрайно. Само за мишка. */
+@media (hover: hover) and (pointer: fine) { html.pl-on .room-card[data-pl-st]:hover .rr-go { animation: plStGo 1.1s ease-in-out infinite; } }
 @keyframes plStGo { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(4px); } }
 
 /* ── избирачът „Деветте стаи“: същата снимка в арката ── */
@@ -155,7 +156,8 @@ html.pl-on .pl-room .pl-arch img {
   transform: scale(1.06);
   transition: transform .5s cubic-bezier(.22, .9, .3, 1);
 }
-html.pl-on .pl-room:hover .pl-arch img,
+/* 32 · 7.П6: арката оставаше уголемена ×1.14 след връщане от стаята — уголемяването е за мишка и клавиатура */
+@media (hover: hover) and (pointer: fine) { html.pl-on .pl-room:hover .pl-arch img { transform: scale(1.14) translateY(-2px); } }
 html.pl-on .pl-room:focus-visible .pl-arch img { transform: scale(1.14) translateY(-2px); }
 html.pl-on .pl-rooms .pl-room { animation: plStArch 5.2s ease-in-out infinite; }
 html.pl-on .pl-rooms .pl-room:nth-child(2n) { animation-delay: .7s; }
@@ -251,8 +253,11 @@ html.pl-gl20 #plHome .pl-rooms::after {
   content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 42%; z-index: 2; pointer-events: none;
   background: linear-gradient(105deg, rgba(255, 246, 222, 0) 0, rgba(255, 246, 222, .5) 50%, rgba(255, 246, 222, 0) 100%);
   transform: translate3d(-130%, 0, 0) skewX(-12deg);
-  animation: plGlSjaj 9s cubic-bezier(.45, 0, .25, 1) 2.2s infinite;
+  /* 32 · 7.П12 (22.12): лъчът минаваше вечно на 9 s — сега веднъж, щом рафтът влезе в кадър (.pl-vh, premium-home.js:860).
+     ПЪТ НАЗАД: „animation: plGlSjaj 9s cubic-bezier(.45, 0, .25, 1) 2.2s infinite;“ */
+  animation: none;
 }
+html.pl-gl20 #plHome .pl-shelf.pl-vh .pl-rooms::after { animation: plGlSjaj 9s cubic-bezier(.45, 0, .25, 1) .6s 1 both; }
 @keyframes plGlSjaj { 0% { transform: translate3d(-130%, 0, 0) skewX(-12deg); } 22%, 100% { transform: translate3d(340%, 0, 0) skewX(-12deg); } }
 /* поява: арките изплуват веднъж, когато рафтът влезе в кадър (класът .pl-vh — js/premium-home.js) */
 /* 27.10 · ЗАКОНЪТ ЗА СКРИТИЯ ТАБ (комит 25f85ec): арките са навигацията на началото. html.pl-gl20-io се слага ВЕДНАГА

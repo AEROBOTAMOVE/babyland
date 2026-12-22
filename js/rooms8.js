@@ -503,9 +503,27 @@
       if (последно.беше == null) delete мои[последно.име]; else мои[последно.име] = последно.беше;
       // и връщането назад: не мине ли записът, не казваме, че е върнато
       if (!save('bl_allerg', мои)) return;
-      покажиОтмяна(null); прерисувай(); обнови(); fx().buzz(6);
+      const върнато = последно.име;
+      покажиОтмяна(null); прерисувай(); обнови(); синхКалендар(върнато); fx().buzz(6);
     });
     let прерисувай = () => {};
+    // 🥚 32 · 5.П4: едно яйце — един запис. Отметка тук пише и в Календара на храните (bl_tried, rooms2.js)
+    //    „😐 неутрално“, ако там я няма; махната днес — маха и неутралното от днес. Календарът пише датата
+    //    тук (rooms2.js cycleTried) → броячът вижда и двата. ПЪТ НАЗАД: махни „синхКалендар“ и трите извиквания.
+    const ХРАНА = { 'Яйце': 'Яйце', 'Риба': 'Риба', 'Млечно': 'Кисело мляко', 'Фъстък': 'Фъстъчено масло' };
+    const синхКалендар = име => {
+      const х = ХРАНА[име]; if (!х) return;
+      try {
+        const тр = load('bl_tried', {}) || {}, тд = load('bl_tried_d', {}) || {};
+        const днесТд = тд[х] && new Date(тд[х]).toDateString() === new Date().toDateString();
+        if (мои[име] && !тр[х]) { тр[х] = '😐 неутрално'; тд[х] = Date.now(); if (save('bl_tried', тр)) save('bl_tried_d', тд); }
+        else if (!мои[име] && тр[х] === '😐 неутрално' && днесТд) { delete тр[х]; delete тд[х]; if (save('bl_tried', тр)) save('bl_tried_d', тд); }
+        else return;
+        document.dispatchEvent(new CustomEvent('bl:tried-changed'));
+      } catch (e) {}
+    };
+    const наТр = () => { if (!c.isConnected) { document.removeEventListener('bl:tried-changed', наТр); return; } мои = load('bl_allerg', {}); прерисувай(); обнови(); };
+    document.addEventListener('bl:tried-changed', наТр);
     обнови();
     АЛЕРГЕНИ.forEach(([e, име, бел]) => {
       // ♿ 11.08 (обиколка с четец/клавиатура): осемте реда бяха <div> със
@@ -524,8 +542,34 @@
         r.querySelector('.al-d').textContent = мои[име] ? '✔ ' + мои[име] : '';
       };
       освежи();
+      // 🔁 32 · 5.Н10: поддръжка след въвеждането (ASCIA): въведеният алерген се дава редовно. Под реда —
+      //    „последно: преди N дни · Дадох днес“; над 7 дни — мек ред „около 2 пъти седмично“. Нов ключ
+      //    bl_allerg_last = { име: 'YYYY-MM-DD' }; първата дата (bl_allerg) не се пипа. ПЪТ НАЗАД: махни „подд“.
+      const подд = el('div', 'v32d-alp'); подд.hidden = true;
+      let поддТ = 0;
+      const освежиП = (сОтмени, беше) => {
+        подд.innerHTML = '';
+        if (!мои[име]) { подд.hidden = true; return; }
+        const посл = load('bl_allerg_last', {}) || {};
+        const д = [мои[име], посл[име]].filter(x => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x)).sort().pop();
+        const дни = д ? Math.round((new Date(today() + 'T12:00:00') - new Date(д + 'T12:00:00')) / 864e5) : null;
+        подд.hidden = false;
+        подд.appendChild(el('span', 'v32d-alp-t', дни == null ? '' : 'последно: ' + (дни <= 0 ? 'днес' : дни === 1 ? 'вчера' : 'преди ' + дни + ' дни')));
+        if (сОтмени) {
+          const о = el('button', 'jr-chip', '↺ Отмени'); о.type = 'button';
+          о.addEventListener('click', () => { const п = load('bl_allerg_last', {}) || {}; if (беше) п[име] = беше; else delete п[име]; if (save('bl_allerg_last', п)) { clearTimeout(поддТ); освежиП(false); } });
+          подд.appendChild(о);
+          clearTimeout(поддТ); поддТ = setTimeout(() => { if (подд.isConnected) освежиП(false); }, 10000);
+        } else if (дни > 0) {
+          const б = el('button', 'jr-chip', '✔ Дадох днес'); б.type = 'button';
+          б.addEventListener('click', () => { const п = load('bl_allerg_last', {}) || {}; const стар = п[име] || null; п[име] = today(); if (save('bl_allerg_last', п)) { освежиП(true, стар); fx().buzz(6); } });
+          подд.appendChild(б);
+        }
+        if (дни > 7) подд.appendChild(el('p', 'v32d-alp-n', 'Да остане в менюто — около 2 пъти седмично. Така тялото го помни.'));
+      };
+      освежиП(false);
       const предишно = прерисувай;
-      прерисувай = () => { предишно(); освежи(); };
+      прерисувай = () => { предишно(); освежи(); освежиП(false); };
       r.addEventListener('click', () => {
         мои = load('bl_allerg', {});   // пресен прочит ПРЕДИ записа
         const беше = мои[име] == null ? null : мои[име];
@@ -535,10 +579,10 @@
         //    а в паметта нямаше нищо. „Кога му дадох яйце" е точно от нещата,
         //    които мама после чете пред педиатъра.
         if (!save('bl_allerg', мои)) return;
-        освежи(); обнови(); покажиОтмяна({ име, беше });
+        освежи(); освежиП(false); обнови(); покажиОтмяна({ име, беше }); синхКалендар(име);
         fx().buzz(6);
       });
-      c.appendChild(r);
+      c.appendChild(r); c.appendChild(подд);
     });
     c.appendChild(отмени);
     c.appendChild(el('p', 'jr-privacy',

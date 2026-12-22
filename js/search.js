@@ -305,7 +305,10 @@
     }
     // 🚨 спешното винаги първо — същата проверка като в стаите
     if (window.BL_REDFLAG && BL_REDFLAG(q)) {
-      return { cls: 'sf-sos', html: `<strong>Спри при мен — това е за ЛЕКАР, веднага. 🚨</strong><br>Не губи минута с приложения.
+      // 22.12 (план 32, Б7): при отравяне/погълнато — и Токсикологията (Пирогов, 02 9154 233, потвърдена 18.11). ПЪТ НАЗАД: махни `токс`.
+      const токс = /отрав|отров|погълн|глътна|изпи|препарат|белина|гъб/.test(nq)
+        ? '<br>Отравяне или погълнато: Токсикология „Пирогов“ денонощно — <a href="tel:029154233">02 9154 233</a>.' : '';
+      return { cls: 'sf-sos', html: `<strong>Спри при мен — това е за ЛЕКАР, веднага. 🚨</strong><br>Не губи минута с приложения.${токс}
         <a class="ro-sos sf-112" href="tel:112">📞 Обади се на 112</a>`, sos: true };
     }
     // 💬 приятелски разговор (поздрав, виц, „коя си“…)
@@ -314,7 +317,25 @@
       if (st) return { cls: 'sf-chat', html: st.text };
     }
     // 🧠 истински отговор от базата — с покана към стаята
-    if (window.KB) {
+    // 22.12 (план 32 · поправка 12): същият двигател като в чата — първо живите отговори (нейните числа),
+    //   после BL_MATCH (нормализиране, прошка, възраст). Реже по ЦЯЛО изречение, не посред дума.
+    //   ПЪТ НАЗАД: махни блока до „if (window.KB) {“ — старият подбор остава под него.
+    if (window.KB && window.BL_MATCH) {
+      const room = routeRoom(nq);
+      const p = { 'Бременност': 'Мила 🌸', 'Моето бебе': 'Мира 📏', 'Захранване': 'Малина 🍓', 'Здраве и SOS': 'Вита 💚', 'Дневник на мама': 'Луна 🌙', 'Развитие и игри': 'Искра ✨', 'Инструменти': 'Дара 🎀', 'Жената в мен': 'Ния 💃', 'Лабораторията': 'Ема 🔬' };
+      const бутон = r => `<button class="sf-more" type="button" data-room="${r}" data-q="${q.replace(/"/g, '')}">💬 Продължи с ${p[r] || 'помощничката'} →</button>`;
+      for (const жив of (window.BL_ZHIVI_OTGOVORI || [])) {
+        let о = null; try { о = жив(q, room); } catch (e) { о = null; }
+        if (о) return { cls: 'sf-ans', html: (typeof о === 'object' ? о.html : о) + бутон(room) };
+      }
+      const best = BL_MATCH(q, room);
+      if (best) {
+        const изр = String(best.core || '').split(/(?<=[.?!…])\s+/);
+        let кратко = ''; for (const и of изр) { if ((кратко + ' ' + и).length > 230 && кратко) break; кратко += (кратко ? ' ' : '') + и; }
+        return { cls: 'sf-ans', html: `<strong>${best.title}</strong><br>${кратко}${бутон(best.room)}` };
+      }
+    }
+    if (window.KB && !window.BL_MATCH) {
       const room = routeRoom(nq);
       let best = null, bestScore = 0;
       KB.entries.forEach(e => {
@@ -488,7 +509,8 @@
       inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); draw(inp.value); } });
     }
     // 🎤 диктовка в полето
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    // 22.12 (план 32 · поправка 11): без диктовка — гласът минава през чужд сървър. ПЪТ НАЗАД: window.BL_DIKTOVKA = true.
+    const SR = window.BL_DIKTOVKA === true ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null;
     const bar = document.querySelector('.search-bar');
     if (SR && bar && !document.getElementById('sfMic')) {
       const mic = document.createElement('button');
@@ -511,4 +533,6 @@
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && ov && !ov.hidden) close(); });
   });
   window.BL_SEARCH = { open, close };
+  // 22.12 (план 32 · ново 5): скокът до карта и от чата на помощничките (js/v32a-zhivi.js). ПЪТ НАЗАД: махни реда.
+  window.BL_DO_KARTA = (стая, заглавие) => отидиДоКарта({ room: стая, card: заглавие instanceof RegExp ? заглавие : new RegExp(String(заглавие).replace(/[.*+?^${}()|[\]\\]/g, ч => '\\' + ч)) });
 })();

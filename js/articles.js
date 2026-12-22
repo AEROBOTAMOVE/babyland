@@ -254,7 +254,29 @@ window.BL_ARTICLES_DATA = [
   const $ = id => document.getElementById(id);
   const data = window.BL_ARTICLES_DATA || [];
 
-  function forRoom(room) { return data.filter(a => a.room === room); }
+  // 📚 22.12 (план 32 · гл.4 „Съкращаване“ 2): 10-те стари вградени статии от по 1 минута стояха НАЙ-ОТГОРЕ
+  //   на рафтовете и дублираха по-силни от библиотеката (a-mb-1 = lib-3842dd3e със същото заглавие).
+  //   Вече не са на рафта, а там, където има ясна библиотечна двойка, старото id води към нея.
+  //   Без двойка (a-mb-2, a-zh-1, a-zd-2, a-rz-1, a-ch-1) статията остава отваряема по id, само не е на рафта.
+  //   ПЪТ НАЗАД: изпразни ПРЕНАСОЧИ и върни `const наРафта = () => true`.
+  const ПРЕНАСОЧИ = { 'a-pr-1': 'lib-9b4d8abd', 'a-pr-2': 'lib-bda10798', 'a-mb-1': 'lib-3842dd3e', 'a-zd-1': 'lib-e8ca5340', 'a-dn-1': 'lib-3ad31147' };
+  const СТАРИ = /^a-(pr|mb|zh|zd|dn|rz|ch)-\d$/;
+  const наРафта = a => !СТАРИ.test(a.id);
+  // 22.12 (план 32 · гл.4 Подредба 1): „Започни оттук“ — 5 ключови статии на стая, подбрани на ръка
+  //   (заглавията проверени в lib/index.json). Липсващо id просто се прескача.
+  const ЗАПОЧНИ = {
+    'Здраве и SOS': ['lib-8c5bea4f', 'lib-7ca6f14a', 'lib-7208e8f9', 'lib-1dc8f65b', 'lib-42860c5b'],
+    'Моето бебе': ['lib-e8ca5340', 'lib-c6b71640', 'lib-0e812906', 'lib-d0279b9f', 'lib-70d8bffe'],
+    'Захранване': ['lib-4e6abf4b', 'lib-e353bef0', 'lib-e6104297', 'lib-59e4e3b6', 'lib-370a8ee9'],
+    'Развитие и игри': ['lib-35902530', 'lib-549d24f2', 'lib-595247d4', 'lib-83d9159e', 'lib-49b4b191'],
+    'Дневник на мама': ['lib-4de59f2b', 'lib-3ad31147', 'lib-2e9b0c8d', 'lib-f6425e7a', 'lib-1ca5c23f'],
+    'Бременност': ['lib-4f1ba3a8', 'lib-e24d283e', 'lib-056b3625', 'lib-a0c4baa9', 'lib-1640ce7f'],
+    'Инструменти': ['lib-432237c2', 'lib-fd05835e', 'lib-d30eec25', 'lib-a63cf17a', 'lib-416c6e12'],
+    'Жената в мен': ['lib-zhm-depresia', 'lib-5ac84a40', 'lib-nia-tazovo', 'lib-nov-skrining', 'lib-nov-sun-mama'],
+    'Лабораторията': ['lib-a467c35f', 'lib-267c772b']
+  };
+  const ЗАБАВНИ = /Бабини деветини|Трикове/;
+  function forRoom(room) { return data.filter(a => a.room === room && наРафта(a)); }
 
   // 📑 02.09 — СЪДЪРЖАНИЕ НА ДЪЛГИТЕ СТАТИИ.
   //
@@ -281,24 +303,68 @@ window.BL_ARTICLES_DATA = [
       .map(s => s.slice(3).replace(/\*\*(.+?)\*\*/g, '$1').trim());
     if (заглавия.length < 4) return '';
     // 🚨 разделът отива ПЪРВИ, каквото и да е мястото му в текста
-    const спешни = заглавия.filter(з => з.indexOf('🚨') >= 0);
-    const другите = заглавия.filter(з => з.indexOf('🚨') < 0);
+    // 22.12 (план 32 · гл.4 Поправка 3): в 395 статии разделът за лекар е БЕЗ 🚨 и стоеше където е в текста
+    //   (колики: „Кога да потърсиш лекар“ 11-и от 11) → и той става първи червен бутон. ПЪТ НАЗАД: върни `з.indexOf('🚨') >= 0`.
+    const еСпешен = з => з.indexOf('🚨') >= 0 || /лекар|спешн|112|червен|не чака|тревожн|педиатър|болница/i.test(з);
+    const спешни = заглавия.filter(еСпешен);
+    const другите = заглавия.filter(з => !еСпешен(з));
     const редени = спешни.concat(другите);
     const бутони = редени.map(з =>
-      `<button type="button" class="art-toc-b${з.indexOf('🚨') >= 0 ? ' art-toc-sos' : ''}" data-toc="${слъг(з)}">${з}</button>`
+      `<button type="button" class="art-toc-b${еСпешен(з) ? ' art-toc-sos' : ''}" data-toc="${слъг(з)}">${з}</button>`
     ).join('');
     return `<nav class="art-toc" aria-label="В тази статия"><span class="art-toc-h">📑 В тази статия</span>${бутони}</nav>`;
   }
 
+  // 22.12 (план 32 · гл.4 Поправка 4 + Ново 7): fmt() познаваше само ##, -, > и 🚨. Таблиците излизаха като
+  //   „| --- |“, ### — буквално, курсивът — със звездичките, а номерираните стъпки („1. …“, 81 статии) — като
+  //   обикновени абзаци. Сега: таблица → филцова карта, ### → по-малко подзаглавие, *курсив*/_курсив_ → курсив,
+  //   „1. “ → кръгчета със свързваща линия. ПЪТ НАЗАД: върни fmt() от git (HEAD:js/articles.js).
   function fmt(body) {
     const lines = body.split('\n');
-    let html = '', inList = false;
-    const inline = s => s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    let html = '', inList = false, inOl = false, таблица = null, чкБр = 0, чкОтворен = false;
+    const inline = s => s
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/(^|[\s(„])\*([^*\s][^*]*?)\*(?=[\s.,;:!?)“]|$)/g, '$1<em>$2</em>')
+      .replace(/(^|[\s(„])_([^_\s][^_]*?)_(?=[\s.,;:!?)“]|$)/g, '$1<em>$2</em>');
+    const затвориТаблица = () => {
+      if (!таблица) return;
+      const [глава, ...редове] = таблица;
+      html += '<div class="art-table" role="table">' +
+        '<div class="art-tr art-th" role="row">' + глава.map(к => `<span role="columnheader">${inline(к)}</span>`).join('') + '</div>' +
+        редове.map(р => '<div class="art-tr" role="row">' + р.map(к => `<span role="cell">${inline(к)}</span>`).join('') + '</div>').join('') +
+        '</div>';
+      таблица = null;
+    };
+    const затвори = () => { if (inList) { html += '</ul>'; inList = false; } if (inOl) { html += '</ol>'; inOl = false; } затвориТаблица(); };
     lines.forEach(raw => {
       const l = raw.trim();
-      if (!l) { if (inList) { html += '</ul>'; inList = false; } return; }
-      if (l.startsWith('## ')) { if (inList) { html += '</ul>'; inList = false; } html += `<h5 id="${слъг(l.slice(3).replace(/\*\*(.+?)\*\*/g, '$1').trim())}">${inline(l.slice(3))}</h5>`; }
-      else if (l.startsWith('- ')) { if (!inList) { html += '<ul>'; inList = true; } html += `<li>${inline(l.slice(2))}</li>`; }
+      if (!l) { затвори(); return; }
+      if (/^\|.*\|$/.test(l)) {
+        if (inList || inOl) { const т = таблица; таблица = null; затвори(); таблица = т; }
+        if (/^\|[\s:|-]+\|$/.test(l)) return;              // разделителят | --- | --- |
+        const клетки = l.slice(1, -1).split('|').map(к => к.trim());
+        (таблица || (таблица = [])).push(клетки);
+        return;
+      }
+      if (таблица) затвориТаблица();
+      const стъпка = l.match(/^(\d{1,2})[.)]\s+(.+)$/);
+      if (стъпка) {
+        if (inList) { html += '</ul>'; inList = false; }
+        if (!inOl) { html += `<ol class="art-steps" start="${+стъпка[1]}" style="counter-reset:stp ${+стъпка[1] - 1}">`; inOl = true; }
+        html += `<li>${inline(стъпка[2])}</li>`;
+        return;
+      }
+      if (inOl) { html += '</ol>'; inOl = false; }
+      if (l.startsWith('### ')) { if (inList) { html += '</ul>'; inList = false; } html += `<h6 class="art-h3">${inline(l.slice(4))}</h6>`; }
+      else if (l.startsWith('## ')) { if (inList) { html += '</ul>'; inList = false; } html += `<h5 id="${слъг(l.slice(3).replace(/\*\*(.+?)\*\*/g, '$1').trim())}">${inline(l.slice(3))}</h5>`; }
+      // ☑️ 22.12 (план 32 · гл.4 Ново 6): „- [ ] Пелени“ → плюшено квадратче. Номерът (data-chk) е редът на
+      //   отметката в статията; кое е отметнато пази монтирайЧеклист() в bl_art_chk. ПЪТ НАЗАД: махни клона.
+      else if (/^- \[[ xX]\] /.test(l)) {
+        if (inList && !чкОтворен) { html += '</ul>'; inList = false; }
+        if (!inList) { html += '<ul class="art-chk">'; inList = true; чкОтворен = true; }
+        html += `<li><button class="art-chkb" type="button" role="checkbox" aria-checked="false" data-chk="${чкБр++}"><span class="art-chkbox" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="art-chkt">${inline(l.slice(6))}</span></button></li>`;
+      }
+      else if (l.startsWith('- ')) { if (inList && чкОтворен) { html += '</ul>'; inList = false; } if (!inList) { html += '<ul>'; inList = true; чкОтворен = false; } html += `<li>${inline(l.slice(2))}</li>`; }
       // 🔴 05.08 (одит г11, №299): редовете с „> " (цитат) падаха в общото else и
       //    се показваха ЗАЕДНО с водещия знак. Точно на изречението, което мама
       //    трябва да препише на приятелката си, стоеше залепено „>".
@@ -306,11 +372,65 @@ window.BL_ARTICLES_DATA = [
       else if (l.startsWith('🚨')) { if (inList) { html += '</ul>'; inList = false; } html += `<p class="art-warn">${inline(l)}</p>`; }
       else { if (inList) { html += '</ul>'; inList = false; } html += `<p>${inline(l)}</p>`; }
     });
-    if (inList) html += '</ul>';
+    затвори();
     return html;
   }
 
-  function openArticle(id) {
+  // ☑️ 22.12 (план 32 · гл.4 Ново 6 + Анимация 1): отметките в чеклиста се пазят в bl_art_chk = { id: [номера] }
+  //   само на телефона (bl_ → влиза в резервното копие и в „Изтрий всичко“). Горе: „N от M готови“ + „Изчисти
+  //   отметките“. Отметнатото се пише в статията веднага — без „Запази“. ПЪТ НАЗАД: махни функцията и извикването ѝ.
+  function монтирайЧеклист(id) {
+    const тяло = $('artBody'); if (!тяло) return;
+    const копчета = [...тяло.querySelectorAll('.art-chkb')];
+    if (!копчета.length) return;
+    const чети = () => { try { const v = JSON.parse(localStorage.getItem('bl_art_chk')); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } };
+    const пиши = в => { try { localStorage.setItem('bl_art_chk', JSON.stringify(в)); } catch (e) {} };
+    const лента = document.createElement('div'); лента.className = 'art-chkbar';
+    лента.innerHTML = '<span class="art-chkn" aria-live="polite"></span><button class="art-chkclr" type="button">Изчисти отметките</button>';
+    const първи = тяло.querySelector('ul.art-chk'); първи.parentNode.insertBefore(лента, първи);
+    const брояч = лента.querySelector('.art-chkn'), чисти = лента.querySelector('.art-chkclr');
+    const покажи = (мръдни) => {
+      const отм = new Set(чети()[id] || []);
+      копчета.forEach(б => б.setAttribute('aria-checked', отм.has(+б.dataset.chk) ? 'true' : 'false'));
+      const н = копчета.filter(б => б.getAttribute('aria-checked') === 'true').length;
+      брояч.textContent = н + ' от ' + копчета.length + ' готови';
+      лента.classList.toggle('art-chkall', н === копчета.length);
+      чисти.hidden = !н;
+      if (мръдни) { брояч.classList.remove('art-chkbump'); void брояч.offsetWidth; брояч.classList.add('art-chkbump'); }
+    };
+    копчета.forEach(б => б.addEventListener('click', () => {
+      const в = чети(); const отм = new Set(в[id] || []); const к = +б.dataset.chk;
+      if (отм.has(к)) отм.delete(к); else отм.add(к);
+      if (отм.size) в[id] = [...отм].sort((x, y) => x - y); else delete в[id];
+      пиши(в); покажи(true);
+    }));
+    чисти.addEventListener('click', () => { const в = чети(); delete в[id]; пиши(в); покажи(true); });
+    покажи(false);
+  }
+
+  // 💬 22.12 (план 32 · гл.4 Ново 2): „НАКРАТКО“ — отговорът в 2 реда най-горе. В 3 през нощта мама няма сили
+  //   за 900 думи. Текстът е полето o в lib/index.json (до 160 знака, САМО от тялото на статията, всяко число
+  //   сверено с тялото — dev: scratch nakratko). lib.js не го пренася в данните → четем го от индекса (BL_LIB.поId).
+  //   Няма ли o — нищо не се показва. ПЪТ НАЗАД: махни „накратко(a) +“.
+  function накратко(a) {
+    const и = (a && a.lib && window.BL_LIB && BL_LIB.поId) ? BL_LIB.поId(a.id) : null;
+    const o = (и && typeof и.o === 'string') ? и.o.trim() : (a && a.short) || '';
+    if (!o) return '';
+    const esc = s => String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    return `<aside class="art-short" aria-label="Накратко"><b class="art-short-h">Накратко</b><p>${esc(o)}</p></aside>`;
+  }
+
+  function openArticle(id, раздел) {
+    // 22.12 (план 32): старото вградено id → библиотечната двойка; ако библиотеката още не е дошла, първо нея
+    if (ПРЕНАСОЧИ[id]) {
+      const цел = ПРЕНАСОЧИ[id];
+      if (data.find(x => x.id === цел)) return openArticle(цел, раздел);
+      if (window.BL_LIB && BL_LIB.init) {
+        BL_LIB.init().then(() => { openArticle(data.find(x => x.id === цел) ? цел : id + '#стара', раздел); });
+        return;
+      }
+    }
+    if (/#стара$/.test(id)) id = id.replace(/#стара$/, '');
     const a = data.find(x => x.id === id);
     if (!a) return;
     window._blCurArt = id; // за свайпа между статии
@@ -327,7 +447,9 @@ window.BL_ARTICLES_DATA = [
         a.body = b || 'Страницата не се зареди. Провери интернета и опитай пак. 📚';
         a.__телоПадна = b ? 0 : Date.now();
         const ov = $('artOverlay');
-        if (ov && !ov.hidden && $('artHTitle').textContent === a.title) openArticle(id);
+        // 22.12: през обвивката (reader.js) — иначе стрелките, „Продължи оттук“ и раздела се губеха,
+        //   когато тялото дойде след първото рисуване. ПЪТ НАЗАД: върни `openArticle(id)`.
+        if (ov && !ov.hidden && $('artHTitle').textContent === a.title) window.BL_ARTICLES.open(id, раздел);
       }).catch(() => { a.body = null; });
     }
     $('artHTitle').textContent = a.title;
@@ -371,14 +493,41 @@ window.BL_ARTICLES_DATA = [
     const спешноHtml = СПЕШНИ.test(a.body || '')
       ? '<a class="art-112" href="tel:112">🚨 Спешно сега? Звънни <strong>112</strong><span>натисни тук</span></a>'
       : '';
+    // ☎️ 22.12 (план 32 · Б7): номерът на токсикологията липсваше точно в статиите за отравяне. Втора лента със
+    //   същия вид като 112 — под всяка статия, която говори за отравяне, поглъщане, препарат или предозиране.
+    //   ПЪТ НАЗАД: махни ТОКС и токсHtml (и „+ токсHtml“ отдолу).
+    const ТОКС = /отрав|погълн|глътна|глътне|изгълта|белина|химикал|почистващ|препарат за |токсиколог|антифриз|капсула за пране|предозир/i;
+    const токсHtml = ТОКС.test((a.title || '') + ' ' + (a.body || ''))
+      ? '<a class="art-112 art-tox" href="tel:+35929154233">☎️ Глътнало е нещо? Токсикология <strong>02 9154 233</strong><span>денонощно · натисни</span></a>'
+      : '';
+    // 🚨 22.12 (план 32 · гл.4 Поправка 6): лентата 112 е НАЙ-ДОЛУ, след 900 думи. В спешна статия (или с 🚨
+    //   подзаглавие) горе в главата на четеца стои малък червен кръг 112, а при отравяне — и ☎️ токсикологията.
+    //   Долните ленти остават. ПЪТ НАЗАД: махни този блок.
+    {
+      const глава = document.querySelector('.art-head');
+      if (глава) {
+        глава.querySelectorAll('.art-hsos').forEach(x => x.remove());
+        const спешна = !!спешноHtml || /(^|\n)##\s*[^\n]*🚨/.test(a.body || '');
+        const звезда = $('artStar');
+        const сложи = (href, текст, етикет, клас) => {
+          const к = document.createElement('a'); к.className = 'art-hsos ' + клас; к.href = href; к.textContent = текст;
+          к.setAttribute('aria-label', етикет); глава.insertBefore(к, звезда || null);
+        };
+        if (спешна) сложи('tel:112', '112', 'Спешно: звънни на 112', 'art-h112');
+        if (токсHtml) сложи('tel:+35929154233', '☎️', 'Токсикология 02 9154 233', 'art-htox');
+      }
+    }
+    window._blArtRazdel = раздел || null;   // 22.12: reader.js скролва до раздела вместо до началото
     const words = (a.body || '').split(/\s+/).length;
     const mins = Math.max(1, Math.round(words / 180));
     $('artBody').innerHTML = `<span class="art-emoji">${a.emoji}</span><h3 class="art-title">${a.title}</h3>` +
       `<div class="art-tagrow">${a.tags.map(t => `<span class="art-tag">#${t}</span>`).join('')}<span class="art-read">⏱️ ${mins} мин четене</span></div>` +
+      накратко(a) +
       съдържание(a.body || '', words) +
-      fmt(a.body) + спешноHtml + relHtml +
+      fmt(a.body) + спешноHtml + токсHtml + relHtml +
       `<button class="art-ask" type="button" data-room="${a.room}">💬 Питай помощничката за това</button>`;
     $('artBody').querySelectorAll('[data-rel]').forEach(b => b.addEventListener('click', () => openArticle(b.dataset.rel)));
+    монтирайЧеклист(a.id);
     // ⚡ 15.11 (одит): преди знанието (kb.js е async) библиотеката мълчи → „Виж също“ липсваше до
     //   следващото отваряне. Щом знанието дойде и същата статия е още отворена — добавя се на мястото си.
     //   ПЪТ НАЗАД: махни този блок.
@@ -485,7 +634,10 @@ window.BL_ARTICLES_DATA = [
     //    името на стаята, не казва нищо — статиите му се четат от „Всички“,
     //    както другите без категория. ПЪТ НАЗАД: махни `.filter(c => ...)`.
     const cats = [...new Set(arts.map(a => a.cat).filter(Boolean))]
-      .filter(c => c.replace(/^[^\p{L}]+/u, '').trim() !== room);
+      .filter(c => c.replace(/^[^\p{L}]+/u, '').trim() !== room)
+      // 22.12 (план 32 · гл.4 Подредба 4): първото копче беше „Бабини деветини“ → основното първо,
+      //   митовете и триковете най-накрая. Иначе редът на рафтовете остава. ПЪТ НАЗАД: махни .sort(...).
+      .sort((x, y) => (ЗАБАВНИ.test(x) ? 1 : 0) - (ЗАБАВНИ.test(y) ? 1 : 0));
     let catRow = null;
     if (arts.length > 25 && cats.length > 1) {
       catRow = mk('div', 'art-cats');
@@ -547,16 +699,67 @@ window.BL_ARTICLES_DATA = [
       else if (curCat) shown = shown.filter(a => a.cat === curCat);
       // любимите изплуват най-отгоре
       shown = shown.slice().sort((a, b) => (fv[b.id] ? 1 : 0) - (fv[a.id] ? 1 : 0));
-      if (!shown.length) { grid.appendChild(mk('p', 'jr-privacy', 'Няма съвпадение. Пробвай друга дума или рафт.')); return; }
+      // ✨ 22.12 (план 32 · гл.4 Подредба 1): горната част на рафта беше пълнеж — „Бабини деветини, част 1…5“
+      //   и „7 трика“ преди библиотеката (редът в масива). Без търсене и на „Всички“: първо „Започни оттук“
+      //   (5 ръчно подбрани за стаята), после любимите, после останалото; митовете и триковете — най-долу.
+      //   ПЪТ НАЗАД: махни този блок и „начало“ в сложиКарта.
+      let начало = 0;
+      if (!nq && !curCat) {
+        const избрани = (ЗАПОЧНИ[room] || []).map(id => shown.find(a => a.id === id)).filter(a => a && !fv[a.id]);
+        const ид = new Set(избрани.map(a => a.id));
+        const ост = shown.filter(a => !ид.has(a.id));
+        const забавни = ост.filter(a => ЗАБАВНИ.test(a.cat || ''));
+        shown = избрани.concat(ост.filter(a => !ЗАБАВНИ.test(a.cat || '')), забавни);
+        начало = избрани.length;
+      }
+      // 🔎 22.12 (план 32 · гл.4 Надграждане 4): „Няма съвпадение“ в Моето бебе за „ваксина“, а 27 статии стоят
+      //   в Здраве и SOS → под съобщението има бутон към голямото търсене със същата дума. ПЪТ НАЗАД: махни „навсякъде“.
+      const навсякъде = () => {
+        if (!nq || !window.BL_SEARCH || !BL_SEARCH.open) return;
+        const общо = (window.BL_ARTICLES_DATA || []).filter(наРафта).length;
+        const б = mk('button', 'art-more art-everywhere', 'Търси „' + esc(q.trim()) + '“ във всичките ' + общо + ' статии →');
+        б.type = 'button';
+        б.addEventListener('click', () => {
+          BL_SEARCH.open();
+          const п = document.getElementById('searchInput');
+          if (п) { п.value = q.trim(); п.dispatchEvent(new Event('input', { bubbles: true })); }
+        });
+        grid.appendChild(б);
+      };
+      if (!shown.length) { grid.appendChild(mk('p', 'jr-privacy', 'Няма съвпадение. Пробвай друга дума или рафт.')); навсякъде(); return; }
       if (поКорен) grid.appendChild(mk('p', 'jr-privacy', 'Точно това не намерих — ето близките по смисъл 💛'));
-      shown.forEach(a => {
+      // ⏱️ 22.12 (план 32 · гл.4 Надграждане 2): renderList рисуваше ВСИЧКИ карти наведнъж (295 в Здраве и SOS,
+      //   1194 възела, 310 ms до първия кадър на настолен процесор) → първо 30, после „Покажи още 30“.
+      //   Търсенето и рафтовете филтрират всичките. ПЪТ НАЗАД: върни `shown.forEach(сложиКарта)`.
+      const ПАРТИДА = 30;
+      const сложиКарта = a => {
         const c = mk('button', 'art-card');
         c.type = 'button';
         c.innerHTML = `<span class="art-cemoji">${fv[a.id] ? '⭐' : a.emoji}</span><span class="art-ctitle">${a.title}</span><span class="art-csum">${a.summary}</span>`;
         c.addEventListener('click', () => openArticle(a.id));
         grid.appendChild(c);
-      });
+      };
+      let до = 0;
+      const още = () => {
+        const стар = grid.querySelector(':scope > .art-more-n'); if (стар) стар.remove();
+        shown.slice(до, до + ПАРТИДА).forEach((a, i) => {
+          const н = до + i;
+          if (начало && н === 0) grid.appendChild(mk('p', 'art-sect', '✨ Започни оттук'));
+          if (начало && н === начало) grid.appendChild(mk('p', 'art-sect', '📚 Всички статии в стаята'));
+          сложиКарта(a);
+        });
+        до += ПАРТИДА;
+        const остават = shown.length - до;
+        if (остават > 0) {
+          const б = mk('button', 'art-more art-more-n', 'Покажи още ' + Math.min(ПАРТИДА, остават) + ' <span>(' + остават + ' остават)</span>');
+          б.type = 'button';
+          б.addEventListener('click', () => { още(); if (window.BL_FX) BL_FX.buzz(6); });
+          grid.appendChild(б);
+        }
+      };
+      още();
     }
+    const esc = s => String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     // ⭐ 15.09 (E2E „бременна“, B11): ⭐ в отворената статия не пре-рисуваше списъка под нея —
     //   любимата изплуваше чак при следващо отваряне на стаята. Звездата пуска „bl:artfavs“;
     //   списъкът, който е още на екрана, се пре-рисува. Един слушател на контейнер — не се трупат.
@@ -578,7 +781,7 @@ window.BL_ARTICLES_DATA = [
   function swipeNext(dir) {
     const a = data.find(x => x.id === window._blCurArt);
     if (!a) return;
-    const shelf = data.filter(x => x.room === a.room && (x.cat || '') === (a.cat || ''));
+    const shelf = data.filter(x => x.room === a.room && (x.cat || '') === (a.cat || '') && наРафта(x));   // 22.12: без старите вградени
     const i = shelf.findIndex(x => x.id === a.id);
     const nx = shelf[i + dir];
     if (nx) { openArticle(nx.id); if (window.BL_FX) BL_FX.buzz(6); }
@@ -611,5 +814,5 @@ window.BL_ARTICLES_DATA = [
     document.addEventListener('keydown', artTrap);
   });
 
-  window.BL_ARTICLES = { forRoom, renderList, open: openArticle };
+  window.BL_ARTICLES = { forRoom, renderList, open: openArticle, наРафта };
 })();

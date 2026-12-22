@@ -1154,8 +1154,11 @@ h1, h2, h3 { font-family: 'Comfortaa', 'Comfortaa-fallback', 'Nunito', sans-seri
   background: linear-gradient(180deg, #fdfbff, #f7f4fc);
   display: flex; flex-direction: column;
   overflow: hidden;
-  animation: roIn 0.45s var(--bl-ease-out);
+  /* 32 · 7.Подредба1 (22.12): четири входа наведнъж (roIn 450 ms + 46 px, портал 950, сцена 1,3 s, аврора 1,2 s) → един
+     до 600 ms: панелът 300 ms без пътуване. ПЪТ НАЗАД: „animation: roIn 0.45s var(--bl-ease-out);“ */
+  animation: roPanelIn .3s var(--bl-ease-out);
 }
+@keyframes roPanelIn { from { opacity: .4; transform: scale(.985); } to { opacity: 1; transform: none; } }
 @media (min-width: 600px) {
   .ro-panel { height: min(88vh, 760px); border-radius: 30px; box-shadow: 0 40px 90px rgba(60, 50, 90, 0.45); }
 }
@@ -1309,7 +1312,7 @@ h1, h2, h3 { font-family: 'Comfortaa', 'Comfortaa-fallback', 'Nunito', sans-seri
   transition: transform 0.2s ease, background 0.2s ease;
   animation: msgIn 0.4s ease both;
 }
-.ro-chip:hover { transform: translateY(-2px); background: var(--pink-soft); }
+@media (hover: hover) and (pointer: fine) { .ro-chip:hover { transform: translateY(-2px); background: var(--pink-soft); } }   /* 32 · 7.П6: не залепва на телефон */
 
 .ro-inputbar {
   display: flex; gap: 8px;
@@ -1666,3 +1669,19 @@ body { overflow-x: clip; }
    собственият им родител, а не прозорецът */
 .logo-stage { overflow: hidden; }
 .btn, .jr-btn, .cta-main, .cta-mini, .btn-pink, .btn-blue { overflow: hidden; }
+
+/* 32 · 7.С3 (22.12): в плюшения вид остават само плюшените облаци в героя (.sk-cloud) — плоските .sky .cloud
+   стърчаха от левия ръб между картите. ПЪТ НАЗАД: махни реда. */
+html.pl-on .sky .cloud { display: none; }
+
+/* 32 · 7.Н2 (22.12): небето .sky е fixed и вървеше на всяка височина (4 петна + 3 мини-балона = 7 безкрайни).
+   Мерено с elementFromPoint на Начало горе: и седемте са ПОД героя, заглавието, картите и долната лента;
+   под героя планът иска небето да стои. Значи в плюшения вид движението му не се вижда никъде → стои винаги.
+   ПЪТ НАЗАД: махни правилото. */
+html.pl-on .sky, html.pl-on .sky * { animation-play-state: paused !important; }
+
+/* 32 · 7.Н5 (22.12): плюшените конфети (js/fx.js) — сърце и звезда със същите маски като сърчицата на сцената
+   (pl-zhivo.css .pl-zh-h / .pl-zh-s), кръгчето е меко. Цветът идва от стаята. ПЪТ НАЗАД: махни блока. */
+.fx-conf.fx-h, .fx-conf.fx-s { width: 15px; height: 15px; border-radius: 0; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-7.5-4.6-9.4-8.9C1.2 8.7 3.2 4.6 7 4.6c2.1 0 3.6 1.2 5 3 1.4-1.8 2.9-3 5-3 3.8 0 5.8 4.1 4.4 7.5C19.5 16.4 12 21 12 21z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-7.5-4.6-9.4-8.9C1.2 8.7 3.2 4.6 7 4.6c2.1 0 3.6 1.2 5 3 1.4-1.8 2.9-3 5-3 3.8 0 5.8 4.1 4.4 7.5C19.5 16.4 12 21 12 21z'/%3E%3C/svg%3E") center / contain no-repeat; }
+.fx-conf.fx-s { -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z'/%3E%3C/svg%3E") center / contain no-repeat; }
+.fx-conf.fx-o { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .08); }

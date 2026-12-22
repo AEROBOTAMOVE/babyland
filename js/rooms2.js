@@ -526,6 +526,55 @@
     const feedOut = el('p', 'bb-feed', ''); c3.appendChild(feedOut);
     // проход 4: жива прогноза напред от НЕЙНИЯ ритъм — спира гадаенето в 13:00.
     const predOut = el('p', 'bb-feed bb-pred', ''); c3.appendChild(predOut);
+    // ✏️ 32 · 5.Нг3: половината записи се правят СЛЕД храненето → грешен час разваля прогнозата.
+    //    „Беше по-рано?“ → −10 / −20 / −30 мин / друг час. Пипа само bl_feed и неговия близнак в bl_feedlog
+    //    (кърмене-таймерът и часовникът имат свои записи). „↺ Отмени“ 10 s. ПЪТ НАЗАД: махни блока до „// /5.Нг3“.
+    const НАЗ_ФИД = { left: 1, right: 1, bottle: 1 };
+    const поправиК = el('div', 'v32d-fix'); поправиК.hidden = true;
+    const поправиБ = el('button', 'jr-chip v32d-fix-b', '✏️ Беше по-рано?'); поправиБ.type = 'button';
+    const поправиЧ = el('div', 'jr-quick v32d-fix-ch'); поправиЧ.hidden = true;
+    const поправиКаз = el('p', 'jr-hint v32d-fix-k'); поправиКаз.hidden = true; поправиКаз.setAttribute('aria-live', 'polite');
+    поправиК.appendChild(поправиБ); поправиК.appendChild(поправиЧ); поправиК.appendChild(поправиКаз);
+    c3.appendChild(поправиК);
+    let поправиОтм = null, поправиТ = 0;
+    const чмФ = т => { const д = new Date(т); return String(д.getHours()).padStart(2, '0') + ':' + String(д.getMinutes()).padStart(2, '0'); };
+    const можеПоправка = () => { const f = load('bl_feed', null); return f && НАЗ_ФИД[f.s] && typeof f.t === 'number' && Date.now() - f.t >= 0 && Date.now() - f.t < 12 * 36e5 ? f : null; };
+    const видимостПоправка = () => { поправиК.hidden = !можеПоправка() && !поправиОтм; };
+    const преместиХранене = нова => {
+      const f = можеПоправка(); if (!f) return;
+      нова = Math.min(нова, Date.now());
+      if (Math.abs(нова - f.t) < 30000) return;
+      const старЛог = load('bl_feedlog', []);
+      const fl = Array.isArray(старЛог) ? старЛог.slice() : [];
+      let k = -1; for (let i = fl.length - 1; i >= 0; i--) if (Math.abs(fl[i] - f.t) < 2000) { k = i; break; }
+      if (!save('bl_feed', Object.assign({}, f, { t: нова }))) return;
+      if (k >= 0) { fl[k] = нова; fl.sort((a, b) => a - b); save('bl_feedlog', fl); }
+      поправиОтм = { f, лог: старЛог };
+      поправиЧ.hidden = true;
+      поправиКаз.innerHTML = 'Записах <strong>' + чмФ(нова) + '</strong> вместо ' + чмФ(f.t) + ' ';
+      const о = el('button', 'jr-chip', '↺ Отмени'); о.type = 'button';
+      о.addEventListener('click', () => {
+        if (!поправиОтм) return;
+        if (save('bl_feed', поправиОтм.f)) save('bl_feedlog', поправиОтм.лог);
+        поправиОтм = null; clearTimeout(поправиТ); поправиКаз.hidden = true; refreshFeed(); тикЧасовник(); видимостПоправка();
+      });
+      поправиКаз.appendChild(о); поправиКаз.hidden = false;
+      clearTimeout(поправиТ); поправиТ = setTimeout(() => { поправиОтм = null; поправиКаз.hidden = true; видимостПоправка(); }, 10000);
+      refreshFeed(); тикЧасовник(); if (window.BL_FX) BL_FX.buzz(6);
+    };
+    [10, 20, 30].forEach(м => { const б = el('button', 'jr-chip', '−' + м + ' мин'); б.type = 'button'; б.addEventListener('click', () => { const f = можеПоправка(); if (f) преместиХранене(f.t - м * 60000); }); поправиЧ.appendChild(б); });
+    const друг = el('label', 'v32d-fix-l', 'друг час ');
+    const другИн = el('input', 'v32d-fix-in'); другИн.type = 'time'; другИн.setAttribute('aria-label', 'Друг час на храненето');
+    другИн.addEventListener('change', () => {
+      const м = /^(\d{2}):(\d{2})$/.exec(другИн.value); if (!м) return;
+      const д = new Date(); д.setHours(+м[1], +м[2], 0, 0);
+      if (д.getTime() > Date.now()) д.setDate(д.getDate() - 1);   // „23:40“ след полунощ = снощи
+      преместиХранене(д.getTime());
+    });
+    друг.appendChild(другИн); поправиЧ.appendChild(друг);
+    поправиБ.addEventListener('click', () => { поправиЧ.hidden = !поправиЧ.hidden; поправиБ.setAttribute('aria-expanded', поправиЧ.hidden ? 'false' : 'true'); const f = можеПоправка(); if (f) другИн.value = чмФ(f.t); });
+    new MutationObserver(видимостПоправка).observe(feedOut, { childList: true, characterData: true, subtree: true });
+    // /5.Нг3
     const feedRow = el('div', 'jr-quick');
     // проход 3 T10: грешен тап в 3ч заместваше безвъзвратно реалното „преди 2ч, лявата".
     // 25.11 (одит G-07): „Хранене“ от часовника на Начало вече се огледва тук със s:'chas' — непознатото
@@ -700,9 +749,60 @@
     //    приложението, тоест полунощ ги заварва верни.
     //    ПЪТ НАЗАД: върни `dip[t][k]` и махни рисувайПелени/dipTick/onDipVis.
     const броячи = {};
+    // 🕐 32 · 5.Н4: час на всяка пелена — нов ключ bl_diapers_log = [{ t, k: 'wet'|'dirty', c? }] (60 дни).
+    //    Старите броячи bl_diapers не се пипат. „−“ маха последния днешен запис от същия вид.
+    //    ПЪТ НАЗАД: махни пелЛог/рисувайПосл/палитрата и реда „if (o[д][k] !== беше) пелЛог…“.
+    const пелЛог = (посока, k) => {
+      let л = load('bl_diapers_log', []); if (!Array.isArray(л)) л = [];
+      let нов = null;
+      if (посока > 0) { нов = { t: Date.now(), k }; л.push(нов); }
+      else { const д0 = new Date(); д0.setHours(0, 0, 0, 0); for (let i = л.length - 1; i >= 0; i--) if (л[i] && л[i].k === k && л[i].t >= д0.getTime()) { л.splice(i, 1); break; } }
+      const праг = Date.now() - 60 * 864e5; л = л.filter(x => x && typeof x.t === 'number' && x.t >= праг).slice(-600);
+      save('bl_diapers_log', л);
+      return нов;
+    };
+    const пелПосл = el('p', 'jr-hint v32d-dip-last', ''); пелПосл.hidden = true;
+    const колкоПреди = т => { const м = Math.max(0, Math.floor((Date.now() - т) / 60000)); return м < 1 ? 'току-що' : 'преди ' + (м >= 60 ? Math.floor(м / 60) + ' ч ' : '') + (м % 60) + ' мин'; };
+    const рисувайПосл = () => {
+      const л = load('bl_diapers_log', []); const р = Array.isArray(л) ? л.slice().reverse() : [];
+      const пм = р.find(x => x && x.k === 'wet'), пи = р.find(x => x && x.k === 'dirty');
+      const ч = []; if (пм) ч.push('Последна мокра: ' + колкоПреди(пм.t)); if (пи) ч.push('с изхождане: ' + колкоПреди(пи.t));
+      пелПосл.textContent = ч.join(' · '); пелПосл.hidden = !ч.length;
+    };
+    // 🎨 32 · 5.Н6: цветът на изпражненията (0–6 м.), по желание. Картата с цветовете хваща жлъчната атрезия
+    //    рано (Тайван, Hsiao et al., Hepatology 2008). Светлите три → „покажи на лекар още днес“.
+    const ЦВЕТОВЕ = [['zhalto', 'жълто', '#e9c23b', 0], ['gorchica', 'горчица', '#c69b26', 0], ['zeleno', 'зелено', '#6e8c3b', 0], ['kafyavo', 'кафяво', '#7b5331', 0],
+      ['bledo', 'бледожълто', '#f2e7a8', 1], ['byalo', 'бяло-сиво', '#dcd9d1', 1], ['glina', 'глинесто', '#c9b896', 1]];
+    const палитра = el('div', 'v32d-stool'); палитра.hidden = true;
+    const палБел = el('p', 'v32d-stool-warn'); палБел.hidden = true; палБел.setAttribute('role', 'alert');
+    let палТ = 0;
+    const покажиПалитра = запис => {
+      const ам = ageFromBirth(baby.birth);
+      if (!запис || !ам || ам.totalDays >= 183) return;
+      палитра.innerHTML = '';
+      палитра.appendChild(el('p', 'v32d-stool-h', 'Какъв цвят? <span class="jr-sub">по желание</span>'));
+      const ред = el('div', 'v32d-stool-row');
+      ЦВЕТОВЕ.forEach(([ид, име, цв, светло]) => {
+        const б = el('button', 'v32d-sw', '<span class="v32d-sw-c" style="background:' + цв + '"></span><span class="v32d-sw-n">' + име + '</span>'); б.type = 'button';
+        б.addEventListener('click', () => {
+          let л = load('bl_diapers_log', []); if (!Array.isArray(л)) л = [];
+          const з = л.find(x => x && x.t === запис.t && x.k === 'dirty'); if (з) { з.c = ид; save('bl_diapers_log', л); }
+          палитра.hidden = true; clearTimeout(палТ);
+          if (светло) { палБел.innerHTML = '⚠️ <strong>Покажи на лекар още днес</strong> — светлите изпражнения (бледожълти, бяло-сиви, глинести) в първите месеци се проверяват. Снимка на пелената помага.'; палБел.hidden = false; }
+          else палБел.hidden = true;
+          if (window.BL_FX) BL_FX.buzz(6);
+        });
+        ред.appendChild(б);
+      });
+      палитра.appendChild(ред);
+      const пр = el('button', 'jr-chip', 'Пропусни'); пр.type = 'button'; пр.addEventListener('click', () => { палитра.hidden = true; clearTimeout(палТ); }); палитра.appendChild(пр);
+      палитра.hidden = false;
+      clearTimeout(палТ); палТ = setTimeout(() => { палитра.hidden = true; }, 30000);
+    };
     const рисувайПелени = () => {
       const { д, o } = дневник();
       Object.keys(броячи).forEach(k => { броячи[k].textContent = (o[д][k] || 0); });
+      рисувайПосл();
     };
     const grid = el('div', 'bb-dip');
     [['wet', '💧 Мокри'], ['dirty', '💩 С изхождане']].forEach(([k, lbl]) => {
@@ -728,7 +828,9 @@
         o[д][k] = Math.max(0, беше + посока);
         if (!save('bl_diapers', o)) { дипБел.textContent = ПЪЛНА; дипБел.hidden = false; return false; }
         дипБел.hidden = true;
+        const нов = o[д][k] !== беше ? пелЛог(посока, k) : null;
         рисувайПелени();
+        if (нов && k === 'dirty') покажиПалитра(нов);
         return true;
       };
       minus.addEventListener('click', () => { бутни(-1); });
@@ -738,7 +840,7 @@
     });
     const дипБел = el('p', 'jr-hint', ''); дипБел.hidden = true;
     дипБел.setAttribute('aria-live', 'polite');
-    c4.appendChild(grid); c4.appendChild(дипБел);
+    c4.appendChild(grid); c4.appendChild(дипБел); c4.appendChild(пелПосл); c4.appendChild(палитра); c4.appendChild(палБел);
     рисувайПелени();
     // 🕛 полунощ заварва числата верни, без мама да презарежда
     const dipTick = setInterval(() => { if (!grid.isConnected) { clearInterval(dipTick); return; } рисувайПелени(); }, 60000);
@@ -749,7 +851,12 @@
     //    — а числото е само това, което мама е успяла да ЦЪКНЕ. Картата за съня
     //    в същата стая си го признава („броя само това, което си отбелязала“);
     //    тази — не. Празно поле не е доказателство.
-    c4.appendChild(el('p', 'jr-privacy', '6+ мокри пелени на ден = млякото стига. Броя само пелените, които отбележиш. 💪' /* 20.12 (G1.31): иконата в края */));
+    // 32 · 5.П3: „6+ мокри = млякото стига“ важи от 5-ия ден до 6-ия месец (NHS). На 9 м. при пълна чиния
+    //    числото плашеше майка с 4 отбелязани пелени. Без рождена дата — само честният ред.
+    //    ПЪТ НАЗАД: върни голия текст „6+ мокри пелени на ден = млякото стига. Броя само…“.
+    const аПел = ageFromBirth(baby.birth);
+    const пелШест = !!(аПел && аПел.totalDays >= 5 && аПел.months < 6);
+    c4.appendChild(el('p', 'jr-privacy', (пелШест ? '6+ мокри пелени на ден = млякото стига. ' : '') + 'Броя само пелените, които отбележиш. 💪' /* 20.12 (G1.31): иконата в края */));
     root.appendChild(c4);
 
     // 5. Сън днес
@@ -851,8 +958,30 @@
         s.segs.push({ s: s.open, e: Date.now() }); s.open = null;
       } else s.open = Date.now();
       save('bl_sleep', s); refreshSleep(); тикЧасовник();
+      // 😴 32 · 5.Нг4: мама натиска, след като е заспало и тя се е измъкнала → „преди 10/20/30 мин“ 10 s.
+      //    Будният прозорец се смята от вярното време. Не по-рано от края на предишния сън. ПЪТ НАЗАД: махни реда.
+      if (s.open) заспаПреди(s.open); else { заспаЧ.hidden = true; }
     });
-    c5.appendChild(sleepBtn); c5.appendChild(sleepWin); c5.appendChild(sleepOut); refreshSleep();
+    const заспаЧ = el('div', 'jr-quick v32d-zaspa'); заспаЧ.hidden = true;
+    let заспаТ = 0;
+    function заспаПреди(котва) {
+      заспаЧ.innerHTML = '';
+      заспаЧ.appendChild(el('span', 'v32d-zaspa-t', 'Заспа по-рано?'));
+      [10, 20, 30].forEach(м => {
+        const б = el('button', 'jr-chip', 'преди ' + м + ' мин'); б.type = 'button';
+        б.addEventListener('click', () => {
+          const s = sleepData(); if (!s.open || s.open !== котва) { заспаЧ.hidden = true; return; }
+          const край = s.segs.length ? s.segs[s.segs.length - 1].e : 0;
+          s.open = Math.max(котва - м * 60000, край + 60000);
+          if (save('bl_sleep', s)) { refreshSleep(); тикЧасовник(); if (window.BL_FX) BL_FX.buzz(6); }
+          заспаЧ.hidden = true; clearTimeout(заспаТ);
+        });
+        заспаЧ.appendChild(б);
+      });
+      заспаЧ.hidden = false;
+      clearTimeout(заспаТ); заспаТ = setTimeout(() => { заспаЧ.hidden = true; }, 10000);
+    }
+    c5.appendChild(sleepBtn); c5.appendChild(заспаЧ); c5.appendChild(sleepWin); c5.appendChild(sleepOut); refreshSleep();
     // жив ъпдейт всяка минута (self-correcting, чисти се при откачане) + при връщане
     const winTick = setInterval(() => { if (!sleepWin.isConnected) { clearInterval(winTick); return; } refreshSleep(); }, 60000);
     const onSleepVis = () => { if (!sleepWin.isConnected) { document.removeEventListener('visibilitychange', onSleepVis); return; } if (!document.hidden) refreshSleep(); };
@@ -1376,7 +1505,7 @@
           // сама е добавила („Добави своя храна“ → bl_custom_foods) — тоест
           // нейн свободен текст, който досега влизаше суров в innerHTML.
           // Името и начинът на поднасяне минават през esc().
-          cardE.innerHTML = `<span class="fd-emoji">${esc(f.e)}</span><span class="fd-name">${esc(f.n)}${f.alrg ? ' ⚠️' : ''}</span>` +
+          cardE.innerHTML = `<span class="fd-emoji">${esc(f.e)}</span><span class="fd-name">${esc(f.n)}${f.alrg ? ' ⚠️' : ''}</span>${/* 32 · 5.Н12: желязото от 6 м. (ESPGHAN 2017) */ ['Пилешко', 'Яйце', 'Леща', 'Грах'].includes(f.n) ? '<span class="v32d-fe">желязо</span>' : ''}` +
             `<span class="fd-from">от ${esc(f.from)} м.</span><span class="fd-how">${esc(f.how)}</span>` +
             (done ? `<span class="fd-badge">${esc(done)}</span>` : '<span class="fd-tap">опитахме?</span>');
           cardE.addEventListener('click', () => cycleTried(f.n, cardE));
@@ -1433,11 +1562,26 @@
       // 🛡️ 11.08: „Алергия-паспорт“ (rooms3.js) чете bl_tried и е в СЪЩАТА стая.
       //    Без известие тя маркираше „⚠️ реакция“ горе, а паспортът долу още
       //    твърдеше „нищо записано“ до следващото влизане в стаята.
+      // 🥚 32 · 5.П4: едно яйце — един запис. Първата отметка на алерген в Календара пише датата и в
+      //    „Алергените“ (bl_allerg, rooms8.js) → броячът „2–3 дни“ я вижда. Махната отметка маха датата само
+      //    ако е днешна и никоя друга храна от същия алерген не е отметната. ПЪТ НАЗАД: махни блока try.
+      try {
+        const КЪМ = { 'Яйце': 'Яйце', 'Риба': 'Риба', 'Кисело мляко': 'Млечно', 'Извара / сирене': 'Млечно', 'Фъстъчено масло': 'Фъстък' };
+        const ал = КЪМ[name];
+        if (ал) {
+          const ag = load('bl_allerg', {}) || {};
+          if (tried[name] && !ag[ал]) { ag[ал] = today(); save('bl_allerg', ag); }
+          else if (!tried[name] && ag[ал] === today() && !Object.keys(КЪМ).some(n => n !== name && КЪМ[n] === ал && tried[n])) { delete ag[ал]; save('bl_allerg', ag); }
+        }
+      } catch (e) {}
       try { document.dispatchEvent(new CustomEvent('bl:tried-changed')); } catch (e) {}
       // (тук стоеше cardE.classList.add('pp') — мъртъв код: draw() по-горе вече
       //  е пресъздал всички картички и cardE е откачен от документа.)
     }
     draw();
+    // 32 · 5.П4: „Алергените“ (rooms8.js) вече пишат и в bl_tried → календарът се опреснява на живо
+    const наТр = () => { if (!c2.isConnected) { document.removeEventListener('bl:tried-changed', наТр); return; } draw(); };
+    document.addEventListener('bl:tried-changed', наТр);
     root.appendChild(c2);
     if (къснаГотовност) { готовност.classList.add('folded'); root.appendChild(готовност); }   // 20.12 (G2.26)
 
@@ -2269,6 +2413,47 @@
     const a = ageFromBirth(baby.birth);
     const done = load('bl_vax', {});
     if (!baby.birth) c1.appendChild(el('p', 'jr-privacy', 'Задай рождена дата в „Моето бебе“ и ще ти сметна датите. Засега — общият график:'));
+    // 💉 32 · 5.П6: ваксините с ИСТИНСКА дата. bl_vax остава отметка по индекс (четат го home2, rooms5, iface);
+    //    датата живее в нов ключ bl_vax_d = { индекс: 'YYYY-MM-DD' } и влиза в bl_vax_log, който четат
+    //    „След ваксината“ (rooms6), прегледите (checkups) и Здраве (pl-zdrave). Нищо старо не се пренаписва.
+    //    ПЪТ НАЗАД: махни блока до „const vlist“ и редовете с „32 · 5.П6“ по-долу; bl_vax_d просто остава неизползван.
+    const бгД = д => { const x = new Date(д + 'T12:00:00'); return isNaN(x.getTime()) ? String(д) : x.toLocaleDateString('bg-BG'); };
+    const ISO = /^\d{4}-\d{2}-\d{2}$/;
+    const сложиДата = (i, нова, стара) => {
+      const дд = load('bl_vax_d', {}) || {};
+      if (нова) дд[i] = нова; else delete дд[i];
+      if (!save('bl_vax_d', дд)) return false;
+      let лог = load('bl_vax_log', []); if (!Array.isArray(лог)) лог = [];
+      const заети = new Set(Object.values(дд));
+      if (стара && стара !== нова && !заети.has(стара)) { const k = лог.lastIndexOf(стара); if (k >= 0) лог.splice(k, 1); }
+      if (нова && !лог.includes(нова)) лог.push(нова);
+      лог = лог.filter(x => typeof x === 'string' && ISO.test(x)).sort();
+      save('bl_vax_log', лог);
+      return true;
+    };
+    // 48 ч след поставена ваксина — най-горе в календара: какво е нормално и температурата
+    const vxНаскоро = el('div', 'v32d-vx48'); vxНаскоро.hidden = true;
+    const рисувай48 = () => {
+      const дати = Object.values(load('bl_vax_d', {}) || {}).filter(x => typeof x === 'string' && ISO.test(x)).sort();
+      const п = дати[дати.length - 1];
+      vxНаскоро.innerHTML = '';
+      const мин = п ? (Date.now() - new Date(п + 'T00:00:00').getTime()) / 36e5 : Infinity;
+      if (!(мин >= 0 && мин < 72)) { vxНаскоро.hidden = true; return; }
+      vxНаскоро.hidden = false;
+      vxНаскоро.appendChild(el('p', 'v32d-vx48-t', '💉 Ваксина на ' + бгД(п) + ' — първите два дни гледай знаците.'));
+      const ред = el('div', 'jr-quick');
+      [['✅ След ваксината', 'След ваксината'], ['🌡️ Запиши температура', 'Температурен ориентир']].forEach(([т, търси]) => {
+        const б = el('button', 'jr-chip', т); б.type = 'button';
+        б.addEventListener('click', () => {
+          const h = [...root.querySelectorAll('.jr-card h4, .jr-card .jr-title')].find(x => x.textContent.includes(търси));
+          const к = h && h.closest('.jr-card');
+          if (к) { к.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); const inp = к.querySelector('input'); if (inp && търси.startsWith('Темп')) setTimeout(() => inp.focus({ preventScroll: true }), 400); }
+        });
+        ред.appendChild(б);
+      });
+      vxНаскоро.appendChild(ред);
+    };
+    c1.appendChild(vxНаскоро);
     const vlist = el('div', 'vx-list');
     // 20.10 · по месец: варицелата е накрая на масива (индексът = отметката), а се показва на мястото си
     VACCINES.map((v, i) => [v, i]).sort((x, y) => x[0].m - y[0].m).forEach(([v, i]) => {
@@ -2300,6 +2485,33 @@
         `<span class="vx-when">${v.m === 0 ? 'Раждане' : v.m >= 24 && v.m % 12 === 0 ? (v.m / 12) + ' г.' : v.m + ' мес'}</span>` +
         `<span class="vx-name">${v.n}${v.d ? '<br><small>' + v.d + '</small>' : ''}${dateStr ? '<br><small>≈ ' + dateStr + (седмТекст ? ' · ' + седмТекст : '') + '</small>' : ''}${near ? ' <span class="vx-near">наближава!</span>' : ''}</span>`;
       row.setAttribute('aria-pressed', isDone ? 'true' : 'false');   // ♿ отметка, не просто бутон
+      // 32 · 5.П6: под отметнатия ред — „Поставена: дата · 📅 друга дата“ (+ „↺ Отмени“ 10 s след отметката)
+      const вд = el('div', 'v32d-vxd'); вд.hidden = true;
+      let отмТ = 0;
+      const рисувайДата = сОтмени => {
+        вд.innerHTML = '';
+        if (!done[i]) { вд.hidden = true; return; }
+        вд.hidden = false;
+        const д = (load('bl_vax_d', {}) || {})[i];
+        вд.appendChild(el('span', 'v32d-vxd-t', д ? 'Поставена: ' + бгД(д) : 'Поставена — без дата'));
+        const lbl = el('label', 'v32d-vxd-l', '📅 друга дата ');
+        const inp = el('input', 'v32d-vxd-in'); inp.type = 'date'; inp.max = today(); inp.value = д || '';
+        inp.setAttribute('aria-label', 'Дата на поставяне · ' + v.n);
+        inp.addEventListener('change', () => { if (!ISO.test(inp.value) || inp.value > today()) return; сложиДата(i, inp.value, д); рисувайДата(false); рисувай48(); });
+        lbl.appendChild(inp); вд.appendChild(lbl);
+        if (сОтмени) {
+          const о = el('button', 'jr-chip', '↺ Отмени'); о.type = 'button';
+          о.addEventListener('click', () => {
+            clearTimeout(отмТ);
+            const св = load('bl_vax', {}); св[i] = false; if (!save('bl_vax', св)) return;
+            сложиДата(i, null, (load('bl_vax_d', {}) || {})[i]);
+            done[i] = false; row.classList.remove('done'); row.setAttribute('aria-pressed', 'false');
+            row.querySelector('.jr-check').textContent = ''; рисувайДата(false); рисувай48();
+          });
+          вд.appendChild(о);
+          clearTimeout(отмТ); отмТ = setTimeout(() => { if (вд.isConnected) рисувайДата(false); }, 10000);
+        }
+      };
       row.addEventListener('click', () => {
         // read-merge-write: обектът беше прочетен при СТРОЕЖА на картата
         const св = load('bl_vax', {});
@@ -2313,11 +2525,47 @@
         row.setAttribute('aria-pressed', св[i] ? 'true' : 'false');
         row.querySelector('.jr-check').textContent = св[i] ? '✔' : '';
         if (св[i]) row.classList.remove('near');
+        // 32 · 5.П6: отметка = поставена днес (датата се сменя под реда); махната отметка маха и датата
+        сложиДата(i, св[i] ? today() : null, (load('bl_vax_d', {}) || {})[i]);
+        рисувайДата(!!св[i]); рисувай48();
         if (window.BL_FX) BL_FX.buzz(8);
       });
       vlist.appendChild(row);
+      vlist.appendChild(вд); рисувайДата(false);
     });
-    c1.appendChild(vlist);
+    c1.appendChild(vlist); рисувай48();
+    // 📅 32 · 5.Н17: „В календара на телефона“ — .ics със следващите 3 неотметнати приема и напомняне ден преди
+    //    (09:00). Файлът се прави на телефона, нищо не минава през сървър. ПЪТ НАЗАД: махни блока до „// /5.Н17“.
+    if (baby.birth && window.BL_DATE) {
+      const icsБ = el('button', 'jr-chip v32d-ics', '📅 В календара на телефона'); icsБ.type = 'button';
+      const icsКаз = el('p', 'jr-hint'); icsКаз.hidden = true;
+      icsБ.addEventListener('click', () => {
+        const св = load('bl_vax', {}) || {};
+        const днесД = денНула(new Date());
+        const сл = VACCINES.map((v, i) => ({ v, i, д: BL_DATE.addMonths(денНула(baby.birth), v.m) }))
+          .filter(x => x.v.m > 0 && !св[x.i] && x.д >= днесД).sort((a1, b1) => a1.д - b1.д).slice(0, 3);
+        if (!сл.length) { icsКаз.textContent = 'Няма предстоящи неотметнати приеми.'; icsКаз.hidden = false; return; }
+        const дд = д => д.getFullYear() + String(д.getMonth() + 1).padStart(2, '0') + String(д.getDate()).padStart(2, '0');
+        const ет = т => String(т).replace(/<[^>]+>/g, ' ').replace(/\\/g, '\\\\').replace(/([,;])/g, '\\$1').replace(/\s+/g, ' ').trim();
+        const штамп = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+        const ред = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Baby Land//BG', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+        сл.forEach(x => {
+          const следв = new Date(x.д); следв.setDate(следв.getDate() + 1);
+          ред.push('BEGIN:VEVENT', 'UID:bl-vax-' + x.i + '-' + дд(x.д) + '@babyland', 'DTSTAMP:' + штамп, 'DTSTART;VALUE=DATE:' + дд(x.д), 'DTEND;VALUE=DATE:' + дд(следв),
+            'SUMMARY:' + ет('💉 ' + (baby.name ? baby.name + ' · ' : '') + x.v.n),
+            'DESCRIPTION:' + ет('Ориентир по графика (≈). Точния ден и ваксините казва личният лекар.'),
+            'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + ет('Утре: ' + x.v.n), 'TRIGGER:-PT15H', 'END:VALARM', 'END:VEVENT');
+        });
+        ред.push('END:VCALENDAR');
+        const файл = new File([ред.join('\r\n') + '\r\n'], 'vaksini-babyland.ics', { type: 'text/calendar' });
+        const свали = () => { const u = URL.createObjectURL(файл); const a = document.createElement('a'); a.href = u; a.download = файл.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); };
+        try { if (navigator.canShare && navigator.canShare({ files: [файл] })) navigator.share({ files: [файл], title: 'Ваксините' }).catch(() => {}); else свали(); } catch (e) { свали(); }
+        icsКаз.textContent = 'Готово: ' + сл.length + (сл.length === 1 ? ' дата' : ' дати') + ' с напомняне ден преди. Отвори файла и избери „Добави в календара“.';
+        icsКаз.hidden = false;
+      });
+      c1.appendChild(icsБ); c1.appendChild(icsКаз);
+    }
+    // /5.Н17
     c1.appendChild(el('p', 'jr-privacy', '⚠️ Ориентир — точните дати и ваксини определя личният лекар по актуалния календар на МЗ.'));
     root.appendChild(c1);
 
@@ -2400,6 +2648,30 @@
       }
     }
     tI.addEventListener('input', evalTemp); evalTemp();
+    // 🚦 32 · 5.Нг6: знаците, не само числото. NICE NG143 (температура под 5 г.) съди по детето: жълт знак →
+    //    лекар днес; червен (обрив, който не избледнява) → 112. Отметките не се пазят — само присъдата сега.
+    //    ПЪТ НАЗАД: махни блока до „// /5.Нг6“.
+    const ЗНАЦИ = [['пие по-малко', 'ж'], ['по-малко мокри пелени', 'ж'], ['необичайно сънливо, вяло', 'ж'], ['диша бързо', 'ж'], ['обрив, който не избледнява при натиск', 'ч']];
+    const знаци = el('div', 'v32d-znaci'); знаци.hidden = true;
+    знаци.appendChild(el('p', 'v32d-znaci-h', 'Гледай детето — отбележи, ако го има:'));
+    const знРед = el('div', 'v32d-znaci-row'); знаци.appendChild(знРед);
+    const знПрис = el('div', 'v32d-znaci-p'); знПрис.setAttribute('aria-live', 'polite'); знаци.appendChild(знПрис);
+    const знИзбр = new Set();
+    const присъдаЗнаци = () => {
+      const ч = [...знИзбр].some(i => ЗНАЦИ[i][1] === 'ч'), ж = знИзбр.size > 0;
+      знПрис.className = 'v32d-znaci-p' + (ч ? ' v32d-red' : ж ? ' v32d-amber' : '');
+      знПрис.innerHTML = ч ? '🚨 <strong>Обрив, който не избледнява, с температура — обади се на 112 сега.</strong> <a class="v32d-znaci-112" href="tel:112">📞 112</a>'
+        : ж ? '⚠️ <strong>Обади се на лекар още днес</strong> — заради знака, не заради градуса.' : '';
+    };
+    ЗНАЦИ.forEach(([т], i) => {
+      const б = el('button', 'jr-chip v32d-znak', т); б.type = 'button'; б.setAttribute('aria-pressed', 'false');
+      б.addEventListener('click', () => { if (знИзбр.has(i)) знИзбр.delete(i); else знИзбр.add(i); б.classList.toggle('on', знИзбр.has(i)); б.setAttribute('aria-pressed', знИзбр.has(i) ? 'true' : 'false'); присъдаЗнаци(); });
+      знРед.appendChild(б);
+    });
+    tOut.after(знаци);
+    const видимостЗнаци = () => { const t = parseFloat(tI.value); знаци.hidden = !(t >= 38 && t <= 43); };
+    tI.addEventListener('input', видимостЗнаци); видимостЗнаци();
+    // /5.Нг6
     root.appendChild(c2);
 
     // 3. SOS
@@ -2408,6 +2680,11 @@
     const b112 = el('a', 'sos-btn', '📞 Обади се на 112<span class="sos-cap">спешна помощ — денонощно</span>');
     b112.href = 'tel:112';
     c3.appendChild(b112);
+    // 32 · 5.П5: глътнато лекарство в „Здраве“ — номерът на Токсикологията стои там, където мама гледа,
+    //    точно под 112 (същият номер като в SOS, sos.js:64). ПЪТ НАЗАД: махни трите реда.
+    const bTox = el('a', 'v32d-tox', '☠️ Отрови — „Пирогов“ <span class="v32d-nw">02 9154 233</span><span class="v32d-tox-cap">глътнато лекарство, химикал или растение — звъни веднага</span>');
+    bTox.href = 'tel:029154233';
+    c3.appendChild(bTox);
     const sos = load('bl_sos', { pedName: '', pedPhone: '', closeName: '', closePhone: '' });
     function contactRow(nk, pk, ph) {
       const row = el('div', 'sos-row');

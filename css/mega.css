@@ -284,6 +284,12 @@
   display: flex; align-items: flex-end; justify-content: center;
 }
 .bl-lamp[hidden] { display: none; }
+/* 32 · 7.П18 (22.12): лампата държи екрана буден с часове, а под нея вървяха анимациите на стаята/началото.
+   Самата лампа остава неукрасена (pl-ui.css:349). ПЪТ НАЗАД: махни правилото. */
+html:has(.bl-lamp:not([hidden])) body > :not(.bl-lamp),
+html:has(.bl-lamp:not([hidden])) body > :not(.bl-lamp) *,
+html:has(.bl-lamp:not([hidden])) body > :not(.bl-lamp) *::before,
+html:has(.bl-lamp:not([hidden])) body > :not(.bl-lamp) *::after { animation-play-state: paused !important; }
 /* това е ЕДИНСТВЕНИЯТ изход от лампата — на .4 контрастът върху #3d0f0a е
    2.45:1 и надписът се губи. Тонът остава нощен, четивността се връща. */
 .bl-lamp-hint { color: rgba(255, 190, 165, 0.72); font-size: 12px; font-weight: 700; padding-bottom: 26px; }
@@ -411,8 +417,11 @@
   background: linear-gradient(170deg, #fff6f6, #fdeef0);
   border-radius: 26px; padding: 18px;
   box-shadow: 0 40px 90px rgba(60, 20, 30, 0.55);
-  animation: roIn 0.35s var(--bl-ease-out);
+  /* 32 · 7.П14 (22.12): roIn пътуваше 46 px за 350 ms — бутонът 112 се движеше под пръста. Сега само поява на място, 120 ms.
+     ПЪТ НАЗАД: „animation: roIn 0.35s var(--bl-ease-out);“ */
+  animation: sosPojava .12s linear both;
 }
+@keyframes sosPojava { from { opacity: .4; } to { opacity: 1; } }
 .sos-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
 .sos-head h3 { font-family: 'Comfortaa', 'Comfortaa-fallback', sans-serif; font-size: 19px; color: #a13a3a; flex: 1; }
 .sos-edit { border: 1.5px solid #eec7c7; background: #fff; border-radius: 999px; padding: 6px 12px; cursor: pointer; font-family: inherit; font-size: 12px; font-weight: 800; color: #a13a3a; }
@@ -669,8 +678,11 @@
 @keyframes rvIn { from { opacity: .4; transform: translateX(-8px); } /* 27.10: от .4 (скрит таб) */ to { opacity: 1; transform: none; } }
 .cs-line { stroke-dasharray: 60; stroke-dashoffset: 60; animation: csDraw 1.6s ease forwards; }
 @keyframes csDraw { to { stroke-dashoffset: 0; } }
-.pd-top .pd-medal { animation: medalShine 3.5s ease-in-out infinite; }
-@keyframes medalShine { 0%, 88%, 100% { filter: none; transform: none; } 92% { filter: brightness(1.5) drop-shadow(0 0 6px #f5d47e); transform: rotate(-8deg) scale(1.15); } }
+/* 32 · 7.П8 (22.12): медалът се въртеше и святкаше (filter) безкрай — сега един проблясък при отваряне, после покой.
+   ПЪТ НАЗАД: „medalShine 3.5s ease-in-out infinite“ и кадрите с filter. */
+.pd-top .pd-medal { display: inline-block; animation: medalShine 1.1s cubic-bezier(.3, 1.4, .5, 1) .4s 1 both; }
+@keyframes medalShine { 0%, 100% { transform: none; } 45% { transform: rotate(-8deg) scale(1.15); } }
+@media (prefers-reduced-motion: reduce) { .pd-top .pd-medal { animation: none; } }
 .fx-conf.fx-emoji { background: transparent !important; font-size: 15px; line-height: 1; }
 .wt-cup.full { animation: cupPop 0.35s var(--bl-ease-spring); }
 @keyframes cupPop { 50% { transform: scale(1.18) rotate(-6deg); } }

@@ -37,8 +37,12 @@
   function сложи() {
     const стая = document.getElementById('roRoom');
     if (!стая) return;
-    const к = персонаж();
+    let к = персонаж();
     const стар = стая.querySelector(':scope > .pl-rhero');
+    // 22.12 (план 32 · Б6 / Г6 поправка 7): на пауза след загуба банерът на Бременност казваше
+    //   „С всяка седмица по-близо ♡“ над бременна жена → на пауза го няма; остават фонът и Мила.
+    //   Надписът не се сменя — само не се показва на пауза. ПЪТ НАЗАД: махни реда отдолу.
+    if (к === 'ro-peach' && window.BL_EXPECT && BL_EXPECT.paused && BL_EXPECT.paused()) к = null;
     if (!к) { if (стар) стар.remove(); return; }
     if (стар && стар.getAttribute('data-p') === к && стая.firstElementChild === стар) return;
     if (стар) стар.remove();

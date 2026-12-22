@@ -1,5 +1,5 @@
 // Baby Land — service worker: кешира приложението за офлайн работа
-const CACHE = 'babyland-v1011';   // 21.10 · достъп: v873 → v874 · ПЪТ НАЗАД: sw.js.PREDI_DOSTAP
+const CACHE = 'babyland-v1013';   // 21.10 · достъп: v873 → v874 · ПЪТ НАЗАД: sw.js.PREDI_DOSTAP
 const ASSETS = [
   '.',
   'index.html',
@@ -125,6 +125,8 @@ const ASSETS = [
   'css/pl-bebe.css',
   'js/pl-bebe.js',
   'css/pl-start.css',   // 21.10 · облакът „Baby Land“ горе на началото (старото + новото)
+  'css/v32d-den.css',  // 22.12 план 32 · дял d
+  'css/v32a.css',  // 22.12 план 32 · дял a
   'css/pl-dostap.css',  // 21.10 · достъп: вратата, „Достъп“, изтекло, админ — офлайн също · ПЪТ НАЗАД: махни двата реда
   'js/pl-dostap.js',    // 21.10 · достъп
   'css/pl-ui.css',
@@ -213,6 +215,9 @@ const ASSETS = [
   'js/nightrecap.js',
   'js/dates2.js',
   'js/askfield.js',
+  'js/v32a-chistene.js',  // 22.12 план 32 Б2
+  'js/v32b-mila.js',  // 22.12 план 32 · Б5
+  'js/v32a-zhivi.js',  // 22.12 план 32 · живите отговори
   'js/secrets.js',
   'js/printbox.js',
   'js/shop.js',

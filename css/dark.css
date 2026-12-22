@@ -328,3 +328,16 @@ html.bl-night { filter: sepia(.12) brightness(.94); }
 [data-theme="dark"] .art-toc-sos:hover { background: #6d2b44; }
 [data-theme="dark"] .art-h-hit { animation: artHhitD 1.2s ease; }
 @keyframes artHhitD { 0%, 100% { background: transparent; } 30% { background: #47406a; } }
+
+/* 32 · 7.Ново1 (22.12): нощем (html.bl-night, night.js) спират всички безкрайни украси — белегът .bl-dvizhi
+   слага plavno.js на всеки елемент с безкрайна анимация. Остават знаците, че нещо тече: пуснат таймер (.running),
+   текущ сън (.is-live и луната в „Сън“), запис на глас (.vc-rec, .nt-mic). Кратките входове не са .bl-dvizhi.
+   🪤 мерено: .sky-layer (skyFade) и .rmx-aurora (rmxAuroraFade) са еднократни ПОЯВИ от opacity 0, но plavno ги белязва —
+   спрени на първия кадър, нощното небе и луната изчезваха (op 0). Те не се спират.
+   ПЪТ НАЗАД: махни блока. */
+html.bl-night .bl-dvizhi:not(.running, .is-live, .vc-rec, .nt-mic, .pl-bb-ico, .sky-layer, .rmx-aurora),
+html.bl-night .bl-dvizhi:not(.running, .is-live, .vc-rec, .nt-mic, .pl-bb-ico, .sky-layer, .rmx-aurora)::before,
+html.bl-night .bl-dvizhi:not(.running, .is-live, .vc-rec, .nt-mic, .pl-bb-ico, .sky-layer, .rmx-aurora)::after,
+html.bl-night .pl-zh-p, html.bl-night .rmx-blob, html.bl-night .pl-bb-st, html.bl-night #roFab {
+  animation-play-state: paused !important;
+}

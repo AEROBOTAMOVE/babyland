@@ -31,7 +31,9 @@
     { id: 'm', н: 'A', px: 17.5 },
     { id: 'l', н: 'A', px: 20 }
   ];
-  function размерът() { const r = raw('bl_art_size'); return РАЗМЕРИ.find(x => x.id === r) || РАЗМЕРИ[0]; }
+  // 22.12 (план 32 · гл.4 Надграждане 13): по подразбиране беше най-малкият (15,5 px) — нощем, с една ръка, изморява.
+  //   Новите започват на средния; избраният (bl_art_size) не се пипа. ПЪТ НАЗАД: върни РАЗМЕРИ[0].
+  function размерът() { const r = raw('bl_art_size'); return РАЗМЕРИ.find(x => x.id === r) || РАЗМЕРИ[1]; }
   function приложиРазмер() {
     const b = $('artBody'); if (!b) return;
     b.style.fontSize = размерът().px + 'px';
@@ -44,6 +46,61 @@
     if (r[id]) return;
     r[id] = Date.now();
     save('bl_art_read', r);
+  }
+
+  // ── 22.12 (план 32 · гл.4 Ново 3): „ПРОДЪЛЖИ ОТТУК“ ──
+  // Четецът се връщаше в началото при всяко отваряне — бебето се събужда по средата на статията и мама
+  // търси мястото отначало. Пазим % на скрола (bl_art_pos, само на телефона), до 60 статии; прочетената
+  // (над 92%) се маха. При ново отваряне на 8–92% горе излиза хапче „Продължи от „…“ · 60%“.
+  // ПЪТ НАЗАД: махни запомниМястото/хапчеПродължи и двата им извиквания.
+  let мястоТаймер = null;
+  function запомниМястото(id, пр) {
+    if (!id) return;
+    clearTimeout(мястоТаймер);
+    мястоТаймер = setTimeout(() => {
+      const м = load('bl_art_pos', {});
+      if (пр > 92 || пр < 5) { if (м[id]) { delete м[id]; save('bl_art_pos', м); } return; }
+      м[id] = { p: пр, t: Date.now() };
+      const ключове = Object.keys(м);
+      if (ключове.length > 60) ключове.sort((a, b) => м[a].t - м[b].t).slice(0, ключове.length - 60).forEach(k => delete м[k]);
+      save('bl_art_pos', м);
+    }, 400);
+  }
+  function заглавиеНа(body, пр) {
+    // най-близкото подзаглавие над мястото — да е ясно докъде е стигнала
+    const ц = (body.scrollHeight - body.clientHeight) * пр / 100;
+    let име = '';
+    body.querySelectorAll('h5').forEach(h => { if (h.offsetTop - body.offsetTop <= ц + 40) име = h.textContent.replace(/[🚨]/g, '').trim(); });
+    return име;
+  }
+  function хапчеПродължи(body, id) {
+    const стар = body.querySelector('.art-cont'); if (стар) стар.remove();
+    const м = load('bl_art_pos', {})[id];
+    if (!м || м.p < 8 || м.p > 92) return;
+    const и = заглавиеНа(body, м.p);
+    const б = el('button', 'art-cont', '↓ Продължи ' + (и ? 'от „' + и.slice(0, 34) + (и.length > 34 ? '…' : '') + '“' : 'оттам, докъдето стигна') + ' · ' + м.p + '%');
+    б.type = 'button';
+    б.addEventListener('click', () => {
+      const макс = body.scrollHeight - body.clientHeight;
+      body.scrollTop = Math.round(макс * м.p / 100);
+      б.remove(); fx().buzz(6);
+    });
+    const ред = body.querySelector('.art-tagrow');
+    if (ред) ред.after(б); else body.prepend(б);
+  }
+
+  // ── 22.12 (план 32 · гл.4 Надграждане 14): свайпът е видим ──
+  // Плъзгането наляво/надясно работеше, но никъде не пишеше. При първото отваряне на статия веднъж излиза
+  // плюшена ръчичка „плъзни за следващата“ (1,5 s, после никога: bl_art_swipe_hint). ПЪТ НАЗАД: махни функцията.
+  function подсказкаПлъзни(body) {
+    if (raw('bl_art_swipe_hint')) return;
+    if (/⏳ Разгръщам/.test(body.textContent || '')) return;   // тялото още не е дошло — чакаме истинското рисуване
+    if (!съседи.prev && !съседи.next) return;
+    try { localStorage.setItem('bl_art_swipe_hint', '1'); } catch (e) {}
+    const п = el('div', 'art-swipe-hint', '<span class="art-swipe-hand" aria-hidden="true">👆</span><span>плъзни за следващата</span>');
+    п.setAttribute('role', 'status');
+    body.appendChild(п);
+    setTimeout(() => { п.classList.add('out'); setTimeout(() => п.remove(), 400); }, 1500);
   }
 
   // ── лентата, шрифтът, споделянето — в главата на четеца ──
@@ -86,6 +143,7 @@
         const f = $('artProgFill'); if (f) f.style.width = пр + '%';
         // 12.2.11: прочетена = стигнала е до дъното
         if (пр > 92 && body.dataset.artId) отбележиПрочетена(body.dataset.artId);
+        if (!body._blТихо || Date.now() - body._blТихо > 900) запомниМястото(body.dataset.artId, пр);
       }, { passive: true });
     }
   }
@@ -99,7 +157,8 @@
     съседи = { prev: null, next: null };
     if (!a) return;
     const данни = window.BL_ARTICLES_DATA || [];
-    const рафт = данни.filter(x => x.room === a.room && (x.cat || '') === (a.cat || ''));
+    const наРафта = BL_ARTICLES.наРафта || (() => true);   // 22.12: без старите вградени (articles.js)
+    const рафт = данни.filter(x => x.room === a.room && (x.cat || '') === (a.cat || '') && наРафта(x));
     const i = рафт.findIndex(x => x.id === a.id);
     if (i < 0) return;
     съседи.prev = i > 0 ? рафт[i - 1] : null;
@@ -108,7 +167,7 @@
   function монтирайСтрелки() {
     const body = $('artBody');
     if (!body) return;
-    const стар = body.querySelector('.art-nav'); if (стар) стар.remove();
+    body.querySelectorAll('.art-nav').forEach(x => x.remove());
     if (!съседи.prev && !съседи.next) return;
     // 15.09 (обход на 9-те стаи: необработен promise „reading 'slice'" в Лабораторията):
     //   съсед без заглавие-низ спираше стрелките — сега е празен низ, не грешка.
@@ -127,14 +186,34 @@
       ред.appendChild(b);
     }
     body.appendChild(ред);
+    // 22.12 (план 32 · гл.4 Надграждане 14): стрелките стоят и горе, под заглавието — долу са след „Виж също“
+    const горе = ред.cloneNode(false); горе.classList.add('art-nav-top');
+    ред.querySelectorAll('.art-navb').forEach((b, i) => {
+      // свой клас (art-navt), не art-navb — pl-statii.js обвива art-navb с икона и пълно заглавие (тук са само стрелки)
+      const к = el('button', 'art-navt pl-soft' + (b.classList.contains('art-navr') ? ' art-navt-r' : ''), b.classList.contains('art-navr') ? '›' : '‹'); к.type = 'button';
+      к.setAttribute('aria-label', (b.classList.contains('art-navr') ? 'Следваща: ' : 'Предишна: ') + b.textContent.replace(/[‹›]/g, '').trim());
+      к.addEventListener('click', () => b.click());
+      горе.appendChild(к);
+    });
+    const заг = body.querySelector('.art-title');
+    if (заг) заг.after(горе);
   }
 
   // ── обвивката ──
   // ⚠️ articles.js вика ВЪТРЕШНИЯ openArticle при свайп и при „свързани
   //    статии“ — тогава BL_ARTICLES.open изобщо не минава. Затова освен
   //    обвивката гледам и самото тяло: щом се смени, надграждам пак.
+  let последноЗаредено = { id: null, t: 0 };
   function следЗареждане(id) {
     if (!id) return;
+    // 22.12: обвивката и наблюдателят викаха това ДВА пъти за едно отваряне — вторият връщаше скрола на 0
+    //   и щеше да изтрие скока до раздела. Едно отваряне = едно надграждане (същото id в рамките на 500 ms).
+    //   Ново рисуване на тялото (дойде отложено) има нов първи елемент → тогава надграждаме пак.
+    const тялоСега = $('artBody');
+    const първи = тялоСега ? тялоСега.firstElementChild : null;
+    if (последноЗаредено.id === id && последноЗаредено.първи === първи && Date.now() - последноЗаредено.t < 500) return;
+    последноЗаредено = { id, t: Date.now(), първи };
+    if (тялоСега) тялоСега._blТихо = Date.now();   // скролът на 0 при отваряне не бива да изтрива запазеното място
     const a = (window.BL_ARTICLES_DATA || []).find(x => x.id === id);
     монтирайЛента();
     приложиРазмер();
@@ -144,6 +223,20 @@
     const body = $('artBody');
     if (body) { body.dataset.artId = id; body.scrollTop = 0; }
     const f = $('artProgFill'); if (f) f.style.width = '0%';
+    // 22.12 (план 32 · гл.4 Надграждане 3): отворена „на раздел“ (BL_ARTICLES.open(id, раздел)) → там, с розово
+    //   светване (art-h-hit); иначе — хапчето „Продължи оттук“, ако е започната.
+    if (body) {
+      const раздел = window._blArtRazdel; window._blArtRazdel = null;
+      const н = s => String(s || '').toLowerCase().replace(/[^а-яa-z0-9]+/gi, ' ').trim();
+      const цел = раздел ? [...body.querySelectorAll('h5')].find(h => н(h.textContent).includes(н(раздел))) : null;
+      if (цел) {
+        setTimeout(() => {
+          body.scrollTop = цел.offsetTop - body.offsetTop - 8;
+          цел.classList.add('art-h-hit'); setTimeout(() => цел.classList.remove('art-h-hit'), 1400);
+        }, 60);
+      } else хапчеПродължи(body, id);
+      подсказкаПлъзни(body);
+    }
 
     // кратките статии не се скролват → маркирай ги прочетени веднага
     setTimeout(() => {
@@ -155,8 +248,11 @@
     const sh = $('artShare');
     if (sh && a) {
       sh.onclick = async () => {
-        const текст = a.emoji + ' ' + a.title + '\n\n' +
-          (a.summary || '').slice(0, 180) + '\n\n(от Помощника на мама 🎈)';
+        // 22.12 (план 32 · гл.4 Надграждане 8): завършваше с „(от Помощника на мама 🎈)“ — друго име и без адрес.
+        //   Публични страници на статиите още няма (блогът е отделна точка) → адресът е самото приложение.
+        const адрес = (location.origin && /^https?:/.test(location.origin)) ? location.origin + '/' : '';
+        const текст = a.emoji + ' ' + a.title + ' — от Бейби Ленд\n\n' +
+          (a.summary || '').slice(0, 180) + (адрес ? '\n\n' + адрес : '');
         if (navigator.share) {
           try { await navigator.share({ text: текст }); return; } catch (e) { if (e.name === 'AbortError') return; }
         }
@@ -170,9 +266,11 @@
   }
 
   const оригОтвори = BL_ARTICLES.open;
-  BL_ARTICLES.open = function (id) {
-    оригОтвори.call(BL_ARTICLES, id);
-    следЗареждане(id);
+  BL_ARTICLES.open = function (id, раздел) {
+    оригОтвори.call(BL_ARTICLES, id, раздел);
+    // 22.12: старото id може да е пренасочено (articles.js ПРЕНАСОЧИ) — надграждаме реално отворената.
+    //   Ако пренасочването чака библиотеката, наблюдателят отдолу ще я хване, щом се смени.
+    if (window._blCurArt) следЗареждане(window._blCurArt);
   };
 
   // свайпът и „свързани статии“ минават покрай обвивката → гледам тялото

@@ -1794,3 +1794,14 @@ html.pl-gl20 main > section.pl-svit.pl-svit-son:not(.pl-svit-on):not(#todaySecti
 /* 20.12 (обиколка G2.21): четвъртият таб (картата на стаята) беше само иконка — сега с надпис „Карта“ като другите */
 html body #roomOverlay .ro-panel #roTabs .st-map { align-content: center; row-gap: 1px; }
 html body #roomOverlay .ro-panel #roTabs .st-map .st-mn { display: block; font-size: 9.5px !important; line-height: 1; letter-spacing: 0 !important; }
+
+/* 32 · 7.Н8 (22.12): плочките на Начало, арките на рафта и арките в стаята натискаха с еднакво scale(.95).
+   Сега плюшът се сплесква меко (1.03 × .94 за 120 ms) и се отпуска с лека пружина за 260 ms. Гел бутоните (pl-ui.css)
+   пазят своето потъване. ПЪТ НАЗАД: махни блока. */
+html body #plHome .pl-day-it, html body #plHome .pl-rooms .pl-arch, html body .pl-bb-a { transition: transform .26s cubic-bezier(.3, 1.6, .5, 1) !important; }
+html body #plHome .pl-day-it:active, html body #plHome .pl-rooms .pl-room:active .pl-arch, html body .pl-bb-a:active {
+  transform: scale(1.03, .94) !important; transition-duration: .12s !important; transition-timing-function: ease-out !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html body #plHome .pl-day-it, html body #plHome .pl-rooms .pl-arch, html body .pl-bb-a { transition: none !important; }
+}

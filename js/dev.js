@@ -91,14 +91,16 @@
     c.appendChild(spin); c.appendChild(out);
 
     function pool() {
-      const am = a ? a.devMonths : 8;
-      let p = D.activities.filter(x => am >= x.a0 && am <= x.a1);
+      // 32 · Б4 (22.12): без дата не гадаем 8 м. — взимаме всички, а подписът отдолу казва, че датата липсва.
+      //   Няма ли игри за възрастта — празно (никога бебешка игра на 4-годишно). ПЪТ НАЗАД: „a ? a.devMonths : 8“ и двата реда „if (!p.length)“.
+      const am = a ? a.devMonths : null;
+      const заВъзр = am == null ? D.activities.slice() : D.activities.filter(x => am >= x.a0 && am <= x.a1);
+      let p = заВъзр.slice();
       if (need !== 'всичко') p = p.filter(x => x.need === need);
       if (mode === 'calm') p = p.filter(x => CALM_RE.test(x.t + ' ' + x.x));
       else if (mode === 'move') p = p.filter(x => MOVE_RE.test(x.t + ' ' + x.x));
       else if (mode === 'quick') p = p.filter(x => QUICK_RE.test(x.x) || x.need === 'нищо');
-      if (!p.length) p = D.activities.filter(x => am >= x.a0 && am <= x.a1);
-      if (!p.length) p = D.activities;
+      if (!p.length) p = заВъзр;
       return p;
     }
     function draw(act) {
@@ -128,8 +130,10 @@
       out.querySelector('[data-a="next"]').addEventListener('click', () => spin.click());
     }
     spin.addEventListener('click', () => {
-      const p = pool().filter(x => !last || x.t !== last.t);
-      const act = (p.length ? p : pool())[Math.floor(Math.random() * (p.length ? p.length : pool().length))];
+      const всички = pool();
+      if (!всички.length) { out.innerHTML = '<p class="jr-privacy">За тази възраст още нямам игри тук — идват.</p>'; return; }   // 32 · Б4
+      const p = всички.filter(x => !last || x.t !== last.t);
+      const act = (p.length ? p : всички)[Math.floor(Math.random() * (p.length ? p.length : всички.length))];
       draw(act); fx().buzz(8);
     });
 
@@ -154,7 +158,8 @@
     // казваше календарната — за недоносено двете се разминават и мама чете, че
     // играта е „за 6 месеца“, докато е за 4. Казваме същото число, по което избираме.
     const пм = a ? (a.corr ? a.corr.ym : a.ym) : 0;
-    c.appendChild(el('p', 'jr-privacy', a ? `Подбрано за ${esc(baby.name) || 'бебето'} на ${пм} ${пм === 1 ? 'месец' : 'месеца'}${a.corr ? ' коригирани' : ''}.` : 'Задай рождена дата в „Моето бебе“ и ще подбирам по възрастта.'));
+    const бр = a ? D.activities.filter(x => a.devMonths >= x.a0 && a.devMonths <= x.a1).length : 0;   // 32 · Б4: подписът не обещава повече, отколкото има
+    c.appendChild(el('p', 'jr-privacy', a && бр < 3 ? `За ${пм} ${пм === 1 ? 'месец' : 'месеца'} имам ${бр} ${бр === 1 ? 'игра' : 'игри'} — още идват.` : a ? `Подбрано за ${esc(baby.name) || 'бебето'} на ${пм} ${пм === 1 ? 'месец' : 'месеца'}${a.corr ? ' коригирани' : ''}.` : 'Задай рождена дата в „Моето бебе“ и ще подбирам по възрастта.'));
     return c;
   }
 

@@ -119,12 +119,34 @@
         <button class="sos-edit no-print" type="button">${editMode ? '✓ Готово' : '✏️ Настрой'}</button>
         <button class="sos-x" type="button" aria-label="Затвори">✕</button></div>
         <div class="sos-list">`;
+      // 📍 32 · 5.Н13: в паника хората забравят собствения си адрес, а теглото диспечерът пита винаги.
+      //    Адресът се пази в СЪЩИЯ bl_sos (поле addr), само на телефона; бебето — от профила и последното мерене.
+      //    ПЪТ НАЗАД: махни блока до „// /5.Н13“, реда с sos-in-addr и реда „s.addr =“ в collect().
+      let адресHtml = '';   // стои ПОД 112 и „Задавя се/Не диша“ — спешното първо
+      {
+        const б = load('bl_baby', {}) || {};
+        const а = (б.birth && window.BL_AGE) ? BL_AGE(б.birth) : null;
+        const р = load('bl_growth', []); const посл = Array.isArray(р) ? [...р].reverse().find(x => x && +x.w > 0) : null;
+        const бебе = [б.name ? esc(б.name) : '', а ? esc(а.text) : '', посл ? String(Math.round(+посл.w * 10) / 10).replace('.', ',') + ' кг' + (посл.d ? ' <small>(мерено ' + esc(посл.d) + ')</small>' : '') : ''].filter(Boolean).join(' · ');
+        if (editMode) {
+          адресHtml = `<label class="v32d-sos-addrl">📍 Нашият адрес <small>(пази се само на този телефон)</small><textarea class="sos-in v32d-sos-in-addr" rows="2" placeholder="ул., №, вход, етаж, апартамент, град…" aria-label="Нашият адрес">${esc(s.addr || '')}</textarea></label>`;
+        } else if (s.addr || бебе) {
+          адресHtml = `<div class="v32d-sos-id" role="note"><p class="v32d-sos-k">Кажи го на диспечера:</p>` +
+            (s.addr ? `<p class="v32d-sos-addr">📍 ${esc(s.addr)}</p>` : `<button class="v32d-sos-addadr" type="button">📍 Добави адреса — пита се първи</button>`) +
+            (бебе ? `<p class="v32d-sos-baby">👶 ${бебе}</p>` : '') + `</div>`;
+        }
+      }
+      // /5.Н13
       // МОЯТ БЪРЗ НОМЕР — най-отгоре, най-голям (ако е настроен)
       if (s.fastPhone && !editMode) {
         html += `<a class="sos-big sos-fast" href="tel:${esc(s.fastPhone)}">⭐ ЗВЪННИ: ${esc(s.fastName) || 'моят номер'}<span>${esc(s.fastPhone)}</span></a>`;
       }
-      FIXED.forEach(f => {
+      FIXED.forEach((f, i) => {
         html += `<a class="sos-big ${f.cls}" href="tel:${f.tel}">${f.e} ${f.n}<span>${f.sub.replace(/ · /g, '\u00a0· ')}</span></a>`;
+        // 🫁 32 · 5.Н14: задавянето е минути — стъпките с ЕДНО докосване, точно под 112 (BL_FIRSTAID, rooms6.js).
+        //    ПЪТ НАЗАД: махни реда и обработчика „data-fa“ по-долу.
+        if (i === 0 && !editMode) html += `<div class="v32d-sos-fa"><button type="button" class="v32d-sos-fab" data-fa="zadavi">🫁 Задавя се<span>стъпките сега</span></button><button type="button" class="v32d-sos-fab" data-fa="reanim">🫀 Не диша<span>реанимацията</span></button></div>`;
+        if (i === 0) html += адресHtml;
       });
       EDITABLE.forEach(([key, e, name, sub]) => {
         const ph = s[key + 'Phone'], nm = s[key + 'Name'];
@@ -166,6 +188,9 @@
       const setup = ov.querySelector('[data-setup]');
       if (setup) setup.onclick = () => { editMode = true; draw(); };
       ov.querySelector('.sos-roomlink').onclick = () => { close(); if (window.MamaHelper) MamaHelper.open('Здраве и SOS'); };
+      ov.querySelectorAll('[data-fa]').forEach(б => { б.onclick = () => { const ид = б.getAttribute('data-fa'); close(); if (window.BL_FIRSTAID && BL_FIRSTAID.open) BL_FIRSTAID.open(ид); else if (window.MamaHelper) MamaHelper.open('Здраве и SOS'); }; });
+      const адр = ov.querySelector('.v32d-sos-in-addr'); if (адр) { адр.addEventListener('input', collect); адр.addEventListener('change', collect); }
+      ov.querySelectorAll('.v32d-sos-addadr').forEach(б => { б.onclick = () => { editMode = true; draw(); }; });
       if (window.BL_FX) BL_FX.buzz(12);
     }
     function collect() {
@@ -174,7 +199,9 @@
         s[k + 'Name'] = r.querySelector('.sos-in-n').value.trim();
         s[k + 'Phone'] = r.querySelector('.sos-in-p').value.trim().replace(/[^\d+]/g, '');
       });
-      save('bl_sos', s);
+      const адр = ov.querySelector('.v32d-sos-in-addr'); if (адр) s.addr = адр.value.trim().slice(0, 200);
+      // read-merge-write: rooms2 „При спешност“ пише същия bl_sos (pedName…) — пазим чуждите полета
+      save('bl_sos', Object.assign(load('bl_sos', {}) || {}, s));
     }
     draw();
   }

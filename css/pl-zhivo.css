@@ -13,7 +13,7 @@ html body #roomOverlay .ro-panel.ro-panel.pl-zh-on { background-image: none !imp
   background: #f6ede3 50% 0 / cover no-repeat;
   transform: translate3d(0, var(--zh-y, 0px), 0); will-change: transform;
 }
-.pl-zh.pl-zh-in .pl-zh-bg { animation: plZhIn 1.3s cubic-bezier(.2, .8, .25, 1) both; }
+.pl-zh.pl-zh-in .pl-zh-bg { animation: plZhIn .6s cubic-bezier(.2, .8, .25, 1) both; }   /* 32 · 7.Подредба1: 1,3 s → 600 ms */
 @keyframes plZhIn { from { opacity: .55; transform: translate3d(0, 0, 0) scale(1.07); } to { opacity: 1; transform: translate3d(0, var(--zh-y, 0px), 0) scale(1); } }
 /* при превъртане сцената изостава нагоре — долният ѝ ръб се разтапя в цвета на килима, без черта */
 .pl-zh-bg::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 20%; background: linear-gradient(180deg, rgba(246, 237, 227, 0), #f6ede3); }
@@ -29,6 +29,10 @@ html[data-theme="dark"] .pl-zh-bg::after { background: linear-gradient(180deg, r
 .pl-zh .pl-zh-pp { bottom: 62%; }
 /* 21.12 (анимации A9): празничните сърчица/искри не плуват в стаята за здраве и спешни случаи */
 html body #roomOverlay .ro-panel.ro-green .pl-zh-pp { display: none; }
+/* 32 · 7.П11 (22.12): в табовете „Мира“ и „Статии“ мама чете — сърчицата встрани теглят окото. Същата кукичка data-tab като anim.css:602.
+   32 · 7.С2: в „Моето бебе“ има свои звездички (pl-bebe.css) — общите частици там са втора украса. ПЪТ НАЗАД: махни двата реда. */
+html body #roomOverlay .ro-panel:not([data-tab="room"]) .pl-zh-pp { display: none; }
+html body #roomOverlay .ro-panel.ro-sky .pl-zh-pp { display: none; }
 .pl-zh-p {
   position: absolute; bottom: -24px; width: var(--s); height: var(--s); display: block;
   animation: plZhUp var(--t) linear var(--d) infinite; will-change: transform, opacity; opacity: 0;
@@ -74,9 +78,11 @@ html[data-theme="dark"] .pl-zh-d { background: radial-gradient(circle, rgba(255,
 /* 🎈 балончето се отдръпва, докато мама превърта стаята (js/pl-zhivo.js: балонътНастрана) */
 /* 🪤 балончето си има собствена анимация (fabBob) — тя бие opacity/transform от CSS правило.
    Затова отдръпването е през filter, който анимацията не пипа (мерено: opacity остава 0.92). */
-html .ro-fab, html #roFab { transition: filter .22s ease; }
+/* 32 · 7.П19 (22.12): fabBob вече го няма (само plFabLeko = transform) → opacity е свободна; filter беше излишен слой.
+   ПЪТ НАЗАД: „transition: filter .22s ease“ и „filter: opacity(0)“ долу. */
+html .ro-fab, html #roFab { transition: opacity .22s ease, visibility .22s; }
 /* 20.12: по средата на стаята е скрито изцяло (на .22 пак лягаше върху текста); връща се най-горе */
-html.pl-fab-away .ro-fab, html.pl-fab-away #roFab { filter: opacity(0); pointer-events: none; }
+html.pl-fab-away .ro-fab, html.pl-fab-away #roFab { opacity: 0; visibility: hidden; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { html .ro-fab, html #roFab { transition: none; } }
 
 /* ═══════════════════════════════════════════════════════════════════════════════
@@ -239,7 +245,8 @@ html[data-theme="dark"] .pl-otk-i.s { background: #f59cbb; filter: none; }
   html[data-theme="dark"] body .bottom-nav .bn-item.bn-active[data-zh2-ot] { animation: plZh2Hapche .38s cubic-bezier(.3, 1.5, .5, 1) both; }
 
   /* 7 · празните състояния — дишат бавно; първият кадър е покоят (замръзне ли — нищо не личи) */
-  html body :is(.pl-br-empty, .pl-in-empty, .pl-sa-empty, .rv-empty, .sos-empty, .bb-empty) { animation: plZh2Dish 5.2s ease-in-out infinite; }
+  /* 32 · 7.П5 (22.12): мащабиран текст на телефон трепти — празните карти стоят неподвижно.
+     ПЪТ НАЗАД: върни „{ animation: plZh2Dish 5.2s ease-in-out infinite; }“ за същия списък и кадрите plZh2Dish. */
 }
 /* 5 · числата: transform не важи за inline елемент — само span-овете с data-cnt в стаята стават inline-block
    (числото не се пречупва, тоест редът не се мести) */
@@ -253,5 +260,4 @@ html[data-theme="dark"] .pl-otk-i.s { background: #f59cbb; filter: none; }
 @keyframes plZh2TochkaL { from { translate: -30px 0; scale: .35 1; } }
 @keyframes plZh2TochkaR { from { translate: 30px 0; scale: .35 1; } }
 @keyframes plZh2Hapche  { 0% { scale: .9; } 60% { scale: 1.06; } 100% { scale: 1; } }
-@keyframes plZh2Dish    { 0%, 100% { scale: 1; translate: 0 0; } 50% { scale: 1.012; translate: 0 -1.5px; } }
 /* край ЖИВОТ 2 */

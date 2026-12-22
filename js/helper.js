@@ -289,7 +289,9 @@
   };
   const отварящ = (стая) => {
     const нейни = P_OPENERS[стая];
-    return (нейни && Math.random() < 0.5) ? безПовтор(нейни, 'отварящ') : безПовтор(OPENERS, 'отварящ');
+    // 22.12 (план 32 · съкращаване 2): общият рафт („О, чудесен въпрос!“) прави помощничките еднакви — остават само личните.
+    //   ПЪТ НАЗАД: върни `(нейни && Math.random() < 0.5) ? безПовтор(нейни, 'отварящ') : безПовтор(OPENERS, 'отварящ')`.
+    return нейни ? безПовтор(нейни, 'отварящ') : '';
   };
 
   // 🔴 04.08 (одит г01): списъкът нямаше НИТО ЕДНА дума за развитие. Затова
@@ -1869,6 +1871,9 @@ function findEntry(text, room, exclude) {
           //   отива при „Ушите“. Мерено с 866-те въпроса (dev/gejt_vazrast.js): 2 смени, и двете към по-добро.
           const отвъд = рано ? (e.от - 1.5) - м : късно ? м - (e.до + 1.5) : 0;
           if (рано || късно) възрастовМножител = отВъпроса ? 0.55 : Math.max(ПРОФИЛ_ВЪН, 1 - 0.03 * отвъд);
+          // 22.12 (план 32 · поправка 7): карта с над 3 месеца ИЗВЪН възрастта (по профила) не бива да печели —
+          //   „какво да купя за 1 рожден ден“ при 9 м. даваше „За първите седмици трябват…“. × 0.4. ПЪТ НАЗАД: махни реда.
+          if (!отВъпроса && отвъд + 1.5 > 3) възрастовМножител = 0.4;
         }
       }
       if (e.room === room) score *= 1.6; // домашната стая има предимство
@@ -4343,10 +4348,11 @@ function findEntry(text, room, exclude) {
         : item.label;
       if (!label) return;
       if (typeof item === 'string' && чипЗаминал(KB.entries.find(e => e.id === item))) return;   // 20.12: G1.13
-      const b = el('button', 'ro-chip' + (item.art ? ' ro-chip-lib' : '') + (item.go ? ' ro-chip-go' : ''), label);
+      const b = el('button', 'ro-chip' + (item.art ? ' ro-chip-lib' : '') + (item.go ? ' ro-chip-go' : '') + (item.fn || item.karta ? ' ro-chip-act' : ''), label);   // 22.12 план 32: действията с плюшен акцент
       b.type = 'button';
       b.addEventListener('click', () => {
         if (item.art && window.BL_ARTICLES) { BL_ARTICLES.open(item.art); return; } // 📚 отваря статия
+        if (item.karta && window.BL_DO_KARTA) { BL_DO_KARTA(item.karta[0], item.karta[1]); return; }   // 22.12 план 32 · ново 5: до картата в стаята
         if (item.fa && window.BL_FIRSTAID) { BL_FIRSTAID.open(item.fa); return; }   // 🚑 стъпките при спешност
         // 🆘 номерата (0800 18 676, 116 111, 112). Ако центърът липсва — водим при
         //    Вита, вместо чипът да се превърне във въпрос към помощничката.
@@ -4363,6 +4369,22 @@ function findEntry(text, room, exclude) {
           return;
         }
         if (item.act === 'dismiss') { setChips([]); return; }
+        // 22.12 (план 32 · помощничките · Ново 1 / Анимация 2): действие направо от разговора.
+        //   item.fn() → {ok, text, undo?}. Чипът се превръща НА МЯСТО в „✔ текст“ (мек пулс, buzz), „Отмени“ стои 10 s.
+        //   ПЪТ НАЗАД: махни този блок — чиповете без fn не го стигат.
+        if (typeof item.fn === 'function') {
+          let р = null; try { р = item.fn(); } catch (e) { р = { ok: false, text: 'Не успях да го запиша. Пробвай от картата.' }; }
+          if (!р) return;
+          b.disabled = true; b.classList.add('ro-chip-done'); b.textContent = (р.ok === false ? '' : '✔ ') + р.text;
+          if (window.BL_FX && BL_FX.buzz) try { BL_FX.buzz(10); } catch (e) {}
+          if (р.ok !== false && typeof р.undo === 'function') {
+            const о = el('button', 'ro-chip ro-chip-undo', 'Отмени'); о.type = 'button';
+            о.addEventListener('click', () => { try { р.undo(); } catch (e) {} b.textContent = 'Отменено'; о.remove(); });
+            b.after(о); setTimeout(() => о.remove(), 10000);
+          }
+          if (р.after) setTimeout(() => addMsg('bot', р.after), 350);
+          return;
+        }
         if (item.act === 'more') {                        // Е1.3: „още за това“ → follow-ът като балон
           b.remove();
           typing(true);
@@ -4700,10 +4722,14 @@ function findEntry(text, room, exclude) {
       // 🤰 спешното при БРЕМЕННАТА — преди бебешките флагове, важи във всяка стая
       if (pregLevel(text, currentRoom)) {
         document.dispatchEvent(new CustomEvent('bl:alarm')); тревогаСега();
+        // 22.12 (план 32 · Б5, js/v32b-mila.js): зацапване без опасна дума до 24-та седмица → „към лекаря още сега“, без 112-бутон
+        //   (112 остава в текста при обилно/болка). ПЪТ НАЗАД: махни двата реда с „ниско“.
+        const ниско = window.BL_V32B_PREG ? (() => { try { return BL_V32B_PREG.отговор(text); } catch (e) { return null; } })() : null;
+        if (ниско) { addMsg('bot', ниско.core); setTimeout(() => { addMsg('bot', ниско.tip); setChips([{ label: '🆘 Спешните номера', act: 'sos' }]); }, 700); return; }
         addMsg('bot', KB.pregFlagAnswer.core);
         setTimeout(() => {
           addMsg('bot', KB.pregFlagAnswer.tip + '<br><br><a class="ro-sos" href="tel:112">📞 Обади се на 112</a>');
-          setChips(roomChips(currentRoom));
+          setChips([{ label: '🆘 Спешните номера', act: 'sos' }]);   // 22.12 план 32: след спешното — без теми за гнезденето. ПЪТ НАЗАД: roomChips(currentRoom)
         }, 700);
         return;
       }
@@ -4862,7 +4888,7 @@ function findEntry(text, room, exclude) {
           addMsg('bot', KB.pregFlagAnswer.core);
           setTimeout(() => {
             addMsg('bot', KB.pregFlagAnswer.tip + '<br><br><a class="ro-sos" href="tel:112">📞 Обади се на 112</a>');
-            setChips(roomChips(currentRoom));
+            setChips([{ label: '🆘 Спешните номера', act: 'sos' }]);   // 22.12 план 32: след спешното — без теми за гнезденето. ПЪТ НАЗАД: roomChips(currentRoom)
           }, 700);
           return;
         }
@@ -4996,6 +5022,8 @@ function findEntry(text, room, exclude) {
         for (const жив of window.BL_ZHIVI_OTGOVORI) {
           let отг = null;
           try { отг = жив(text, currentRoom); } catch (e) { отг = null; }
+          // 22.12 (план 32): живият отговор може да е {html, chips} — с бутони-действия. ПЪТ НАЗАД: върни реда само с низа.
+          if (отг && typeof отг === 'object') { addMsg('bot', отг.html); setChips(отг.chips || roomChips(currentRoom)); if (!отг.пазиТемата) lastEntry = null; return; }
           if (отг) { addMsg('bot', отг); setChips(roomChips(currentRoom)); lastEntry = null; return; }
         }
       }
@@ -5036,7 +5064,17 @@ function findEntry(text, room, exclude) {
 
       // памет за темата: късият последващ въпрос носи контекста на предишния
       let ctxFollow = false;
-      if (!entry && !forcedId && lastEntries.length && normalize(text).split(' ').length <= 6) {
+      // 22.12 (план 32 · поправка 3): контекстът се лепи САМО на истинско продължение — „а/ами/и/ако/при/значи…“,
+      //   възраст/число във въпроса или обща дума с последната тема. „опитахме тиквичка“ вече не става „менюто в градината“.
+      //   ПЪТ НАЗАД: махни „&& продължение()“.
+      const продължение = () => {
+        const qn = normalize(text);
+        if (/^(а|ами|и|ако|при|значи|още|а ако|ами ако)( |$)/.test(qn) || /\d/.test(qn)) return true;
+        if (!lastEntry) return false;
+        const тема = normalize((lastEntry.title || '') + ' ' + (lastEntry.keys || []).join(' '));
+        return qn.split(' ').some(w => w.length >= 4 && !STOP.has(w) && тема.indexOf(w.slice(0, Math.min(5, w.length))) > -1);
+      };
+      if (!entry && !forcedId && lastEntries.length && normalize(text).split(' ').length <= 6 && продължение()) {
         // контекстът носи ключовете на ПОСЛЕДНИТЕ 2 теми (не само една)
         const ctxWords = lastEntries.slice(0, 2).flatMap(le => le.keys).map(k => normalize(k))
           .filter(k => k && !k.includes(' ') && !STOP.has(k)).slice(0, 10).join(' ');
@@ -5054,7 +5092,15 @@ function findEntry(text, room, exclude) {
           return;
         }
         // 📚 преди „не знам“ — търсим в Голямата библиотека (605 статии)
-        const hits = window.BL_LIB ? BL_LIB.search(text, currentRoom, 3) : [];
+        // 22.12 (план 32 · поправка 6): статия само при ≥ 2 общи значещи думи И същата стая. „колко спа днес“ → „Бабинден“,
+        //   „какво трябва да може сега“ → статия за загуба — такова „нещо“ ранява повече от честното „нямам точен отговор“.
+        //   ПЪТ НАЗАД: махни .filter(...).
+        const значещи = normalize(text).split(' ').filter(w => w.length >= 4 && !STOP.has(w)).map(w => w.slice(0, Math.min(5, w.length)));
+        const hits = (window.BL_LIB ? BL_LIB.search(text, currentRoom, 3) : []).filter(h => {
+          const сено = normalize((h.t || '') + ' ' + (h.k || '') + ' ' + (h.g || ''));
+          const общи = значещи.filter(к => new RegExp('(^|[^а-яa-z0-9])' + к).test(сено)).length;
+          return общи >= 2 && (!h.r || h.r === currentRoom);
+        });
         if (hits.length) {
           addMsg('bot', 'За това има статии в библиотеката 📚 — избери:');   // 25.11 одит A-35: по-просто
           // 📏 29.07: заглавието влизаше ЦЯЛО (средно 55 знака, до 117) в чип
@@ -5342,6 +5388,9 @@ function findEntry(text, room, exclude) {
       // 25.11 (одит A-04): „Точно навреме питаш.“ пред въпрос за 38,5° звучи весело не на място.
       //   При здравна тема — без весела реплика (нощният поздрав и грижовната остават).
       if (!caring && !нощ() && (entry.room === 'Здраве и SOS' || /^zd-/.test(entry.id || ''))) opener = '';
+      // 22.12 (план 32 · съкращаване 2): въпрос „какво/кога/колко/как/може ли…“ → направо отговорът, без увод. ПЪТ НАЗАД: махни реда.
+      if (!caring && /^(какво|кога|колко|как|може ли|трябва ли|нормално ли|защо|кое|коя|кой|дали)( |$)/.test(normalize(text))) opener = '';
+      if (opener === ' ') opener = '';
       // 🔴 04.08 (обиколка, стая Бременност): този личен префикс се лепеше и
       //    в стаите, които са за ТЯЛОТО НА МАЙКАТА. Проверено наживо:
       //    „кръстът ме боли“ на 22-та седмица получи „За Дари (на 8 месеца) —
@@ -5352,10 +5401,15 @@ function findEntry(text, room, exclude) {
       // 20.12 (обиколка): „За Алекс (на 9 месеца) — Новороденото спи…“ — префиксът с възрастта пред текст за новородено
       //   си противоречи → без него, щом отговорът започва с „Новород…“ и бебето е над месец.
       const заНоворОдено = /^\s*Новород/.test(String(entry.core || '')) && age && age.ym >= 1;
-      if (!caring && !opener && !ЗА_НЕЯ && !заНоворОдено && baby.name && Math.random() < 0.25) {
-        opener = `За ${esc(baby.name)}${age && age.ym > 0 ? ` (на ${age.ym} ${age.ym === 1 ? 'месец' : 'месеца'})` : ''} — `;
+      // 22.12 (план 32 · надграждане 1): „За Алекс · 9 м.“ — ВИНАГИ при карта, вързана с възраст (от/до), в бебешките стаи;
+      //   при недоносено и възрастта по развитие. Беше жребий 25 %. ПЪТ НАЗАД: върни `&& Math.random() < 0.25` и стария текст.
+      const сВъзраст = entry.от != null || entry.до != null;
+      if (!caring && !ЗА_НЕЯ && !заНоворОдено && baby.name && age && сВъзраст && !(entry.от != null && entry.от < 0)) {
+        const м = age.ym > 0 ? age.ym + ' м.' : age.text;
+        const разв = age.preterm && age.devMonths != null && Math.floor(age.devMonths) !== age.ym ? ' · по развитие ' + Math.floor(age.devMonths) + ' м.' : '';
+        opener = `За ${esc(baby.name)} · ${м}${разв} — `;
       }
-      if (ctxFollow) opener = 'И покрай това — ';
+      // 22.12 (план 32 · поправка 3): без „И покрай това — “ — звучеше като смяна на темата със самочувствие
       firstAnswer = false;
 
       // Е1.2: ЕДИН балон, не три. Съветът и личният факт се сливат в
@@ -5364,7 +5418,7 @@ function findEntry(text, room, exclude) {
       const fact = factForEntry(entry);   // 🧠 лични данни по темата
       // 20.12 (обиколка G1.14): „Малък трик: … звънни веднага в родилното“ омаловажаваше спешното → такъв съвет е „Важно:“
       const спешенСъвет = /(звънни|звъни|обади се)[^.]{0,30}(веднага|още сега|денем и нощем)|^спешно|— 112|на лекар веднага|112 и спешното/i.test(String(entry.tip || ''));
-      const трик = entry.tip ? (спешенСъвет ? '⚠️ <strong>Важно:</strong> ' : '💡 <strong>Малък трик:</strong> ') + entry.tip : '';
+      const трик = entry.tip ? (спешенСъвет ? '⚠️ <strong>Важно:</strong> ' : '💡 <strong>Малък трик:</strong> ') + String(entry.tip).replace(/^\s*💡\s*/, '') : '';   // 22.12 (план 32, поправка 9): без „💡 Малък трик: 💡“
 
       // Е1.1/Е1.6: „пише…“ работи РЕАЛНО преди балона. Външният delay (горе,
       // ~550-1050ms) вече показа първия удар на „пише…“; тук добавяме толкова,
@@ -5376,6 +5430,9 @@ function findEntry(text, room, exclude) {
       typing(true);
       setTimeout(() => {
         typing(false);
+        // 22.12 (план 32 · стероиди 4/6/12): един ред с НЕЙНИТЕ числа ПРЕДИ общия отговор (js/v32a-zhivi.js).
+        //   ПЪТ НАЗАД: махни блока.
+        try { (window.BL_PREDI_OTGOVORA || []).forEach(ф => { const р = ф(text, currentRoom, entry); if (р) addMsg('bot', р); }); } catch (e) {}
 
         // 7.4.5: много дълъг core → хапка + „разкажи ми повече“ чип
         // 🔴 04.08 (обиколка): „💜“ след последната точка ставаше ЧЕТВЪРТО
@@ -5493,6 +5550,14 @@ function findEntry(text, room, exclude) {
           BL_LIB.search(text, currentRoom, 1).forEach(h =>
             chipsList.push({ label: '📚 ' + късо(h.t), art: h.id }));
         }
+        // 22.12 (план 32 · подредба 1): действията (Запиши / Отвори картата / Питам педиатъра) идват ПЪРВИ, общо до 4.
+        //   ПЪТ НАЗАД: махни блока.
+        try {
+          const действия = [];
+          (window.BL_DOP_CHIPOVE || []).forEach(ф => { const р = ф(text, currentRoom, entry); if (Array.isArray(р)) действия.push(...р); });
+          if (действия.length) chipsList.splice(0, 0, ...действия.slice(0, 2));
+          chipsList.splice(4);
+        } catch (e) {}
         setChips(chipsList);
 
         // Е1.7: 👍👎 идва СЛЕД 3 секунди — не те моли за оценка, преди да
@@ -5520,7 +5585,19 @@ function findEntry(text, room, exclude) {
       fb.push({ id: entry.id, v, q: (qtext || '').slice(0, 120), ts: Date.now() });
       lsSet('bl_agent_fb', fb.slice(-120));
       row.classList.add('fb-done', 'bl-rp-in');   // мек вход на потвърждението (anim.css)
-      row.innerHTML = v > 0 ? 'Мерси! 💜' : 'Записах си — ще науча повече по това. 📝';
+      row.innerHTML = v > 0 ? 'Мерси! 💜' : 'Разбрах. Ето друго — или ми го кажи иначе.';
+      // 22.12 (план 32 · поправка 5): 👎 обещаваше „ще науча“, а грешните отговори не стигаха до „Прати ги на екипа“
+      //   (polish.js чете bl_agent_miss). Сега и там, и веднага две други карти + „Кажи го с други думи“.
+      //   ПЪТ НАЗАД: върни стария текст и махни блока долу.
+      if (v < 0) {
+        const miss = lsGet('bl_agent_miss', []);
+        miss.push({ q: ((qtext || '').slice(0, 100) + ' · грешен отговор: ' + (entry.title || entry.id)).slice(0, 160), room: currentRoom, ts: Date.now() });
+        lsSet('bl_agent_miss', miss.slice(-80));
+        const други = [];
+        let изкл = entry;
+        for (let i = 0; i < 2; i++) { const е = findEntry(qtext || '', currentRoom, изкл); if (!е || е === entry || други.indexOf(е) > -1) break; други.push(е); изкл = е; }
+        setChips(други.map(е => е.id).concat([{ label: 'Кажи го с други думи', act: 'rephrase' }]));
+      }
     };
     up.addEventListener('click', () => done(1));
     dn.addEventListener('click', () => done(-1));
@@ -6335,7 +6412,8 @@ function findEntry(text, room, exclude) {
     }
   });
 
-  window.MamaHelper = { open, close, ask, showTab: setTab, persona: (r) => PERSONAS[r] };
+  window.MamaHelper = { open, close, ask, showTab: setTab, persona: (r) => PERSONAS[r],
+    последно: () => lastEntry, стая: () => currentRoom };   // 22.12 (план 32): за живите отговори в js/v32a-zhivi.js
   // 🔎 само за одит-робота и живите проверки: питай матчъра, без да рисуваш
   // мехури и без да чакаш „пише…“. Не се ползва от самото приложение.
   window.BL_MATCH = (текст, стая) => { try { return findEntry(текст, стая) || null; } catch (e) { return null; } };

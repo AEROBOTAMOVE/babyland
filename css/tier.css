@@ -151,3 +151,10 @@ html[data-alarm] .msg-bubble {
 html[data-alarm] {
   --bl-dur-dish: 0s;   /* фонът спира да диша */
 }
+
+/* 32 · 7.П2 (22.12): „паника не се украсява“ и в плюшения вид — 30-те секунди след спешен отговор
+   застиват сърчицата, балончето, аврората, звездите и сцената (мерено: 18 видими безкрайни преди и след).
+   ПЪТ НАЗАД: махни този блок. */
+html[data-alarm] :is(.pl-zh-p, #roFab, .rmx-blob, .pl-rhero img, .pl-bb-st, .pl-bb-eico, .pl-bb-a, .sky *, header.hero .sky-layer *) {
+  animation-play-state: paused !important;
+}

@@ -174,6 +174,14 @@
     if (м >= 13) return { име: 'Искра', стая: 'Развитие и игри', т: 'Игрите и първите думи.' };
     return { име: 'Мира', стая: 'Моето бебе', т: р ? 'Сънят и храненето.' : 'Сънят, храненето и здравето.' };
   }
+  function поЕтапа(б) {
+    const р = (чети('bl_baby', {}) || {}).birth; const м = р ? (Date.now() - new Date(р)) / (30.4375 * 864e5) : NaN;
+    const първи = б.бр ? ['Мила', 'Луна', 'Ния'] : !р ? [] : м < 4.5 ? ['Мира', 'Вита', 'Луна', 'Ния'] : м < 13 ? ['Малина', 'Мира', 'Луна', 'Ния'] : ['Искра', 'Малина', 'Луна', 'Ния'];
+    return ПОМОЩНИЧКИ.map((п, i) => ({ п, i })).sort((а, в) => {
+      const ра = първи.indexOf(а.п.име), рв = първи.indexOf(в.п.име);
+      return (ра < 0 ? 99 + а.i : ра) - (рв < 0 ? 99 + в.i : рв);
+    });
+  }
   function рисувай() {
     const б = бебето();
     const св = б.бр ? седмицата() : null;
@@ -232,7 +240,9 @@
       //    20.10: една лента за плъзгане (беше решетка 9 карти ≈ 1142 px); хорото долу е в „Още за Бейби Ленд“.
       '<div class="pl-pomosht"><div class="pl-panel-h"><h2 class="pl-ph">Помощничките</h2><small aria-hidden="true">плъзни ›</small></div>' +
       '<div class="pl-pers">' +
-        ПОМОЩНИЧКИ.map((п, i) => '<button type="button" class="pl-per" style="--i:' + i + '" data-room="' + esc(п.стая) + '" aria-label="' + esc(п.име + ' — ' + п.роля) + '">' +
+        // 22.12 (план 32 · подредба 2): лентата по ЕТАПА на детето (логиката на доТеб) — първото лице е това, което мама натиска.
+        //   Лицето остава от СВОЯТА клетка (оригиналният индекс). ПЪТ НАЗАД: върни ПОМОЩНИЧКИ.map((п, i) => … без поЕтапа().
+        поЕтапа(б).map(({ п, i }, ред) => '<button type="button" class="pl-per" style="--i:' + ред + '" data-room="' + esc(п.стая) + '" aria-label="' + esc(п.име + ' — ' + п.роля) + '">' +
           '<i aria-hidden="true" style="background-position:' + (i % 3) * 50 + '% ' + Math.floor(i / 3) * 50 + '%"></i>' +
           '<b>' + esc(п.име) + '</b><small>' + esc(п.роля) + '</small></button>').join('') +
       '</div></div>' +
@@ -251,6 +261,9 @@
       const ст = e.target.closest('[data-room]');
       if (ст) {
         отвори(ст.getAttribute('data-room'));
+        // 22.12 (план 32 · поправка 10): лице на помощничка или „Попитай ›“ → направо чатът, с фокус в полето. Плочката на стаята — към „Стаята“.
+        //   ПЪТ НАЗАД: махни следващия ред.
+        if (ст.classList.contains('pl-per') || ст.classList.contains('pl-mira')) setTimeout(() => { try { MamaHelper.showTab('chat'); const и = document.getElementById('roInput'); if (и) и.focus({ preventScroll: true }); } catch (e2) {} }, 450);
         // 20.12 (обиколка G0.18): „Виж всички ›“ в „Нашият ден“ водеше само до върха на стаята — сега до картата с всички записи
         //   (същият път като „Виж всички“ в самата стая: pl-bebe.js иди(…, 'всички')). ПЪТ НАЗАД: махни следващия ред.
         if (ст.classList.contains('pl-all') && ст.getAttribute('data-room') === 'Моето бебе') [900, 1900].forEach(function (мс) { setTimeout(function () { try { var р = document.getElementById('roRoom'); if (р && window.BL_PL_BEBE) BL_PL_BEBE.иди(р, 'всички', true); } catch (x) {} }, мс); });   // втори път: стаята се дорисува и връща нагоре
