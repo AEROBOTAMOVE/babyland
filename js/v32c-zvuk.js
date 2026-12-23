@@ -187,7 +187,16 @@
   const РАМПА = 700;
   const звуци = new Map();                         // audio → { a, о, ниво, рампа, таймер, възел, изт, до, наКрай }
   const МС = ('mediaSession' in navigator) ? navigator.mediaSession : null;
-  let силаСеМени = null, ЗК = null, ЗКсън = 0, медияНа = null;
+  let силаСеМени = null, ЗК = null, ЗКсън = 0, медияНа = null, лентаНа = null;
+  // 23.12 (ББ ЛЕНД): звукът за сън (заСън — в кръг с таймер) продължава и в друга стая; показва го ЛЕНТАТА на session
+  //   (extras.js BL_SOUNDS.vanshen — „🌙 Свири: … ⏹ Спри“), видима, щом бутонът му (о.котва) не е на екрана. Няма ли лентата —
+  //   вън() е false и сайтовете спират звука при излизане както преди (никога звук без видим „Спри“).
+  const вън = () => !!(window.BL_SOUNDS && typeof BL_SOUNDS.vanshen === 'function');
+  function лента(з) {
+    if (!вън()) return;
+    const пауза = !!(з && з.мсПауза);              // пауза от заключения екран → лентата не лъже „Свири“
+    try { BL_SOUNDS.vanshen(з ? { име: (з.о.име || (з.о.медия && з.о.медия.title) || 'Приспивна') + (пауза ? ' · на пауза' : ''), offAt: пауза ? 0 : (з.до || 0), котва: з.о.котва || null, спри: () => сприОтвън(з) } : null); } catch (x) {}
+  }
   function меняСеСилата() {                        // iPhone/iPad: volume е само за четене (винаги 1)
     if (силаСеМени === null) { try { const т = new Audio(); т.volume = 0.5; силаСеМени = Math.abs(т.volume - 0.5) < 0.01; } catch (x) { силаСеМени = false; } }
     return силаСеМени;
@@ -237,13 +246,13 @@
     медияНа = з;
     try { if (window.MediaMetadata) МС.metadata = new MediaMetadata(м); } catch (x) {}
     if (з.о.заСън) {                               // контроли на заключения екран — само за приспиването
-      try { МС.setActionHandler('pause', () => { if (звуци.get(з.a) !== з) return; clearInterval(з.таймер); з.таймер = 0; try { з.a.pause(); МС.playbackState = 'paused'; } catch (x) {} }); } catch (x) {}
+      try { МС.setActionHandler('pause', () => { if (звуци.get(з.a) !== з) return; clearInterval(з.таймер); з.таймер = 0; try { з.a.pause(); МС.playbackState = 'paused'; } catch (x) {} з.мсПауза = true; if (лентаНа === з) лента(з); }); } catch (x) {}
       try {
         МС.setActionHandler('play', () => {        // мама натисна „пусни“ на заключения екран → пак меко
           if (звуци.get(з.a) !== з) return;
           з.рампа = 0; приложи(з);
           let п; try { п = з.a.play(); } catch (x) { п = Promise.reject(x); }
-          Promise.resolve(п).then(() => { if (звуци.get(з.a) === з) подеми(з); try { МС.playbackState = 'playing'; } catch (x) {} }, () => {});
+          Promise.resolve(п).then(() => { if (звуци.get(з.a) === з) { з.мсПауза = false; подеми(з); if (лентаНа === з) лента(з); } try { МС.playbackState = 'playing'; } catch (x) {} }, () => {});
         });
       } catch (x) {}
       try { МС.setActionHandler('stop', () => сприОтвън(з)); } catch (x) {}
@@ -256,6 +265,10 @@
     if (з.възел) { try { з.изт.disconnect(); з.възел.disconnect(); } catch (x) {} }
     if (звуци.get(з.a) === з) звуци.delete(з.a);
     if (медияНа === з) пустиМедия();
+    if (лентаНа === з) { лентаНа = null; лента(null); }
+    clearTimeout(з.крайТ);
+    const доп = з.доп; з.доп = null;                 // картите, които са поели звука (котва()), връщат бутона си на „▶“
+    if (доп) доп.forEach(ф => { try { ф(); } catch (x) {} });
     if (з.възел) зкЗаспи();
   }
   function спри(a) {                               // 3) веднага
@@ -287,6 +300,9 @@
     if (!з) return;
     з.до = +краят || 0; з.наКрай = наКрай || null;
     if (з.до) часът(з);
+    clearTimeout(з.крайТ); з.крайТ = 0;
+    if (з.до) з.крайТ = setTimeout(() => { if (звуци.get(a) === з) часът(з); }, Math.max(0, з.до - Date.now()) + 80);   // краят и при пауза от заключения екран
+    if (лентаНа === з) лента(з);                   // новото „затихва след N мин“
   }
   function пусни(a, о) {
     о = о || {};
@@ -309,12 +325,31 @@
     if (з.възел) зк();
     з.рампа = 0; приложи(з);                        // силата е 0, преди да тръгне
     медия(з);
+    if (о.заСън) { лентаНа = з; лента(з); }
     let п; try { п = a.play(); } catch (x) { п = Promise.reject(x); }
     return Promise.resolve(п).then(() => { if (звуци.get(a) === з && !a.paused) подеми(з); }, е => { if (звуци.get(a) === з) чисти(з); throw е; });
   }
   // 23.12: за звуците за сън от extras.js (бял шум, дъжд, сърце — WebAudio, минават покрай play()): един звук наведнъж и в обратната посока
   const сприВсички = () => { [...звуци.values()].forEach(сприОтвън); };
-  window.BL_SVIRI = { пусни, спри, сила, до, сприВсички, _брой: () => звуци.size, _силаСеМени: () => меняСеСилата() };
+  // един звук наведнъж, и за звуци извън BL_SVIRI (реката, писмото, филмчето…): друг play() спира звука за сън — както в extras.js
+  try {
+    const плей = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      try { if (!(this instanceof HTMLVideoElement) && !звуци.has(this)) [...звуци.values()].forEach(з => { if (з.о.заСън) сприОтвън(з); }); } catch (x) {}
+      return плей.apply(this, arguments);
+    };
+  } catch (x) {}
+  // родният плейър (<audio controls>, напр. „Звукови мигове“) не минава през play() на страницата → и събитието „play“ (capture)
+  document.addEventListener('play', е => { const а = е.target; if (!(а instanceof HTMLAudioElement) || звуци.has(а)) return; [...звуци.values()].forEach(з => { if (з.о.заСън) сприОтвън(з); }); }, true);
+  // връщане в стаята: новата карта намира своя звук за сън (о.ключ) и го поема — бутонът ⏹, таймерът, лентата се крие
+  function сън(ключ) { for (const з of звуци.values()) if (з.о.заСън && (!ключ || з.о.ключ === ключ)) return { a: з.a, до: з.до }; return null; }
+  function котва(a, бут, наСп) { const з = a ? звуци.get(a) : null; if (!з) return false; з.о.котва = бут || null; if (наСп) (з.доп = з.доп || []).push(наСп); if (лентаНа === з) лента(з); return true; }
+  // преглед 23.12: запис с микрофона, докато свири песен за сън → микрофонът хваща песента. Всеки запис (всички стаи) минава оттук.
+  try {
+    const md = navigator.mediaDevices;
+    if (md && md.getUserMedia) { const гум = md.getUserMedia.bind(md); md.getUserMedia = function (о) { try { if (о && о.audio) сприВсички(); } catch (x) {} return гум(о); }; }
+  } catch (x) {}
+  window.BL_SVIRI = { пусни, спри, сила, до, сприВсички, вън, сън, котва, _брой: () => звуци.size, _силаСеМени: () => меняСеСилата() };
 
   // ЕДИН слушател за скрития таб: броячът на лентата (Ново 7) + 4) строгият звук
   document.addEventListener('visibilitychange', () => {

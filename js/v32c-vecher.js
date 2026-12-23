@@ -45,7 +45,7 @@
     let отворен = true;
     function затвори() {
       if (!отворен) return; отворен = false;
-      if (ов._спри) try { ов._спри(); } catch (e) {}
+      if (ов._спри && !(ов._оставиЗвука && ов._оставиЗвука())) try { ов._спри(); } catch (e) {}
       if (window.BL_НАЗАД) BL_НАЗАД.затворен(име);
       if (тихо()) { ов.remove(); return; }
       ов.classList.add('v32v-vliza'); setTimeout(() => ов.remove(), 200);
@@ -56,7 +56,7 @@
     if (!тихо()) ов.classList.add('v32v-vliza');
     document.body.appendChild(ов);
     if (!тихо()) requestAnimationFrame(() => requestAnimationFrame(() => ов.classList.remove('v32v-vliza')));
-    if (window.BL_НАЗАД) BL_НАЗАД.отвори(име, () => { отворен = false; if (ов._спри) try { ов._спри(); } catch (e) {} ов.remove(); });
+    if (window.BL_НАЗАД) BL_НАЗАД.отвори(име, () => { отворен = false; if (ов._спри && !(ов._оставиЗвука && ов._оставиЗвука())) try { ов._спри(); } catch (e) {} ов.remove(); });
     setTimeout(() => х.focus(), 50);
     return ов;
   }
@@ -114,6 +114,7 @@
     const нощ = el('div', 'v32v-nosht'); ов.insertBefore(нощ, ов.firstChild);
     const сцена = el('div', 'v32v-scena'); ов.appendChild(сцена);
     let i = 0, аудио = null;
+    ов._оставиЗвука = () => !!(аудио && window.BL_SVIRI && BL_SVIRI.вън && BL_SVIRI.вън());   // 23.12 (ББ ЛЕНД): песента за сън продължава след затварянето; лентата „🌙 Свири“ я показва
     ов._спри = () => { if (аудио) { const ау = аудио; аудио = null; if (window.BL_SVIRI) BL_SVIRI.спри(ау); else try { ау.pause(); ау.currentTime = 0; } catch (e) {} } };
     function покажи() {
       нощ.style.opacity = Math.min(.85, i / с.length * .85).toFixed(2);
@@ -137,16 +138,21 @@
         '<h2 class="v32v-t">Лека нощ' + (б.име ? ', ' + esc(б.име) : '') + '</h2>' +
         (имеП ? '<button type="button" class="v32v-ok v32v-pesen">▶ Нашата песен</button>' : '<p class="v32v-br">Тихо. Лампата угасва.</p>');
       const п = сцена.querySelector('.v32v-pesen');
+      {   // преглед 23.12: песента още свири (ритуалът е отворен пак) → бутонът я поема: ⏹, лентата се крие
+        const жив = п && window.BL_SVIRI && BL_SVIRI.сън ? BL_SVIRI.сън('ритуал') : null;
+        if (жив) { аудио = жив.a; п.textContent = '⏹ Спри песента'; BL_SVIRI.котва(жив.a, п, () => { if (аудио === жив.a) { аудио = null; п.textContent = '▶ Нашата песен'; } }); }
+      }
       if (п) п.addEventListener('click', () => {
         if (аудио) { ов._спри(); п.textContent = '▶ Нашата песен'; return; }
         аудио = new Audio(записи[имеП]); аудио.loop = true;
         const край20 = Date.now() + 20 * 60000;
         {   // 23.12 звук строго: тихо начало, за сън в кръг до 20 мин. (продължава при заключен екран), контроли на заключения екран
           const ау = аудио, св = window.BL_SVIRI, свърши = () => { if (аудио === ау) { ов._спри(); п.textContent = '▶ Нашата песен'; } };
-          if (св) { св.пусни(ау, { заСън: true, медия: { title: 'Нашата песен', artist: 'Помощникът на мама', album: 'Вечерният ритуал' }, наСпиране: свърши }).catch(свърши); св.до(ау, край20, свърши); }
+          if (св) { св.пусни(ау, { заСън: true, ключ: 'ритуал', котва: п, име: 'Нашата песен', медия: { title: 'Нашата песен', artist: 'Помощникът на мама', album: 'Вечерният ритуал' }, наСпиране: свърши }).catch(свърши); св.до(ау, край20, свърши); }
           else ау.play().catch(() => {});
         }
         п.textContent = '⏹ Спри песента';              // като 3.Н7: до 20 мин., последната минута утихва
+        if (window.BL_SVIRI) return;                    // таймерът и утихването ги държи BL_SVIRI.до (по-горе); долното е резервен път
         const т = setInterval(() => {
           if (!аудио) { clearInterval(т); return; }
           const о = край20 - Date.now();

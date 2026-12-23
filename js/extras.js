@@ -244,17 +244,34 @@
   //   лентата „🌙 Свири: … ⏹ Спри“. Спира само при „спри“, таймера (плавно) или нов звук. ПЪТ НАЗАД: scratchpad p32/extras_predi_v22.js
   const ВХОД_S = 3, ПАД_МАКС = 60000;
   const ИМЕ_ЗВ = { white: 'Бял шум', rain: 'Дъжд', heart: 'Сърце', glas: 'Моят глас' };
+  // 23.12 (искане bl-ekrani, решение ББ ЛЕНД): външен звук за сън (песничка в кръг, песента от ритуала, „в кръг“ от Гласовете вкъщи)
+  //   ползва СЪЩАТА лента: BL_SOUNDS.vanshen({ име, offAt, котва, спри }) при пускане/смяна на таймера, vanshen(null) при спиране.
+  //   Нашият звук за сън има предимство; външният се вижда, когато котвата му не е на екрана.
+  let ВЪН = null;
+  function vanshen(о) {
+    ВЪН = о && typeof о.спри === 'function' ? { име: String(о.име || 'песен'), offAt: +о.offAt || 0, котва: о.котва || null, спри: о.спри } : null;
+    if (ВЪН) пазиЛента();
+    else if (!SND.type && SND.страж) { SND.страж.disconnect(); SND.страж = null; }
+    лента();
+  }
   function лента() {
     let л = document.getElementById('v32dSndPill');
-    const види = SND.type && !document.querySelector('#roomOverlay:not([hidden]) .snd-btn');
-    if (!види) { if (л) л.hidden = true; return; }
+    const мой = !!SND.type && !document.querySelector('#roomOverlay:not([hidden]) .snd-btn');
+    const к = ВЪН && ВЪН.котва;
+    const негов = !SND.type && !!ВЪН && (!к || !к.isConnected || !!к.closest('[hidden]'));
+    if (!мой && !негов) { if (л) л.hidden = true; return; }
     if (!л) {
       л = el('div', 'v32d-snd-pill'); л.id = 'v32dSndPill'; л.setAttribute('role', 'status');
       л.innerHTML = '<span class="v32d-snd-pill-t"></span><button type="button" class="jr-chip v32d-snd-pill-s" aria-label="Спри звука за сън">⏹ Спри</button>';
-      л.querySelector('button').addEventListener('click', () => sndStop());
+      л.querySelector('button').addEventListener('click', () => {
+        if (SND.type) { sndStop(); return; }
+        const в = ВЪН; ВЪН = null; if (в) try { в.спри(); } catch (e) {}
+        vanshen(null);
+      });
       document.body.appendChild(л);
     }
-    л.querySelector('.v32d-snd-pill-t').textContent = '🌙 Свири: ' + (ИМЕ_ЗВ[SND.type] || SND.type) + (SND.offAt ? ' · затихва след ' + Math.max(1, Math.round((SND.offAt - Date.now()) / 60000)) + ' мин' : '');
+    const име = мой ? (ИМЕ_ЗВ[SND.type] || SND.type) : ВЪН.име, до = мой ? SND.offAt : ВЪН.offAt;
+    л.querySelector('.v32d-snd-pill-t').textContent = '🌙 Свири: ' + име + (до ? ' · затихва след ' + Math.max(1, Math.round((до - Date.now()) / 60000)) + ' мин' : '');
     л.hidden = false;
   }
   function пазиЛента() {
@@ -308,9 +325,9 @@
     if (SND.hb) { clearInterval(SND.hb); SND.hb = null; }
     if (SND.offTimer) { clearTimeout(SND.offTimer); SND.offTimer = null; }
     if (SND.auT) { clearInterval(SND.auT); SND.auT = null; }
-    if (SND.страж) { SND.страж.disconnect(); SND.страж = null; }
-    { const л = document.getElementById('v32dSndPill'); if (л) л.hidden = true; }
+    if (SND.страж && !ВЪН) { SND.страж.disconnect(); SND.страж = null; }
     SND.type = null; SND.master = null; SND.au = null; SND.offAt = 0;
+    лента();   // скрива лентата, освен ако външен звук за сън още свири
     document.querySelectorAll('.snd-state').forEach(p => { p.textContent = 'Сега е тихо.'; });
     document.querySelectorAll('.snd-btn.on').forEach(b => b.classList.remove('on'));
   }
@@ -371,7 +388,7 @@
       } catch (e) {}
     }
   }
-  window.BL_SOUNDS = { start: sndStart, stop: sndStop, timer: sndTimer, playing: () => SND.type, offAt: () => (SND.type && SND.offAt) || 0, kratak };
+  window.BL_SOUNDS = { start: sndStart, stop: sndStop, timer: sndTimer, playing: () => SND.type, offAt: () => (SND.type && SND.offAt) || 0, kratak, vanshen };
 
   const ИМЕНА = { white: 'Бял шум', rain: 'Дъжд', heart: 'Сърце' };
 
