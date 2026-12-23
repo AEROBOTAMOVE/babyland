@@ -627,3 +627,7 @@ html body .v32d-kk-list .v32d-kk { width: 85mm; height: 55mm; max-width: none; m
 html body .v32d-kk-list .v32d-kk-h { font-size: 11pt; }
 /* 5.Нг1 · коя гърда е наред на плочката „Хранене“ */
 html body #plHome .pl-day-it .v32d-gr { display: block; font-style: normal; font-size: 11px; font-weight: 700; line-height: 1.2; opacity: .85; white-space: nowrap; }
+
+/* 23.12 · план 32 · гл.6 Надгр.12 — „5 минути за мен ›“ в съвета на тежкия ден (rooms2.js) + бутонът към статията (rooms.js). ПЪТ НАЗАД: махни блока. */
+.td-tip .v32d-kaksi-za { min-height: 44px; margin: 8px 0 0; display: inline-flex; align-items: center; }
+.v32d-lekar { margin-top: 8px; }

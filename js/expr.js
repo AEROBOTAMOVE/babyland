@@ -485,7 +485,7 @@
     { key: 'bl_voice_rod', цел: 'родът' }
   ];
   // песните по име: 7 от games2.js (BL_GAMES2.ПЕСНИ) + 3 от extras2.js:388-392 (SONGS не е изнесен)
-  const ПЕСНИ_EXTRAS2 = ['Зайченцето бяло 🐰', 'Пляс-пляс ръчички 👏', 'Люлка люлчица 🌙'];
+  const ПЕСНИ_EXTRAS2 = ['Зайче на полянка 🐰', 'Пляс-пляс ръчички 👏', 'Люлка люлчица 🌙'];   // 23.12 18т: новото име (games2.js ПРЕИМЕНУВАНИ)
   const коремСпрян = () => { try { return !!(window.BL_EXPECT && BL_EXPECT.paused && BL_EXPECT.paused()); } catch (e) { return false; } };
   const НА_СТРАНИЦА = 10;   // всеки ред носи dataURL в DOM — стари телефони
 

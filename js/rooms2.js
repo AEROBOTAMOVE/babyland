@@ -3249,9 +3249,20 @@
     //   ПЪТ НАЗАД: върни 'Добро утро' : 'Здравей' : 'Добър вечер'.
     const hello = h < 5 ? 'Будна в малките часове…' : 'Днес';
     const nm = baby.name || 'Бебето';
-    const пулСъвети = DAY_TIPS.filter(x => !a || (a.devMonths >= x.a0 && a.devMonths <= x.a1));
-    const съвети = пулСъвети.length ? пулСъвети : DAY_TIPS;
-    const tip = съвети[(new Date().getDate() + new Date().getMonth()) % съвети.length].t;
+    // 23.12 (план 32 · гл.6 Надгр.12): „…не те прави лоша майка“ само в ден, в който мама е казала „тежко“ (чекин m<=1) —
+    //   тогава е НЕГОВИЯТ ден и стои първи; иначе излиза от пула. ПЪТ НАЗАД: върни трите стари реда (rooms2_predi_v19.js).
+    const ckДнес = (load('bl_checkins', {}) || {})[today()];
+    // „🫂 на ръба“ от „Как си днес?“ (firstday.js, bl_day_tone {d, v}) също е тежък ден — като v32b-chetivo.js тихо()
+    const тонДнес = load('bl_day_tone', {}) || {};
+    const тонеДнес = тонДнес.d === today();
+    const тежъкДен = !!(ckДнес && typeof ckДнес.m === 'number' && ckДнес.m <= 1) || (тонеДнес && /ръб/.test(String(тонДнес.v || '')));
+    const ЛОША = /лоша майка/;
+    const пулСъвети = DAY_TIPS.filter(x => (!a || (a.devMonths >= x.a0 && a.devMonths <= x.a1)) && !ЛОША.test(x.t));
+    const съвети = пулСъвети.length ? пулСъвети : DAY_TIPS.filter(x => !ЛОША.test(x.t));
+    const tip = тежъкДен ? DAY_TIPS.find(x => ЛОША.test(x.t)).t : съвети[(new Date().getDate() + new Date().getMonth()) % съвети.length].t;
+    // гл.6 Надгр.12: личицата „А ти как си?“ НЕ се рисуват — мерено (a158 + преглед): в „За теб, мамо“ винаги има
+    //   „Малката разходка“ с „Минутка „как си““ (daily.js .wk-card) и „Как си днес?“ (.fd-tone) — трети въпрос би дублирал.
+    //   Тежкият ден получава бутон „🌸 5 минути за мен ›“ към „Жената в мен“ в самия съвет.
 
     let chips = '';
     const f = load('bl_feed', null);
@@ -3306,11 +3317,14 @@
           <div><div class="td-hello">${hello} 🌸</div></div>
         </div>
         ${banner}
-        <div class="td-tip">💡 ${tip}</div>
+        <div class="td-tip">💡 ${tip}${тежъкДен ? ' <button type="button" class="jr-chip v32d-kaksi-za">🌸 5 минути за мен ›</button>' : ''}</div>
         <div class="td-chips">${chips}</div>
       </div>`;
     // 32 · 5.Нг8: data-karta → право до картата (BL_DO_KARTA, search.js), не до върха на стаята. ПЪТ НАЗАД: само MamaHelper.open.
     container.querySelectorAll('.td-chip[data-room]').forEach(b => b.addEventListener('click', () => { if (b.dataset.karta && window.BL_DO_KARTA) { BL_DO_KARTA(b.dataset.room, new RegExp(b.dataset.karta)); return; } if (window.MamaHelper) MamaHelper.open(b.dataset.room); }));
+    // гл.6 Надгр.12: „5 минути за мен“ в съвета на тежкия ден
+    const заМен = container.querySelector('.v32d-kaksi-za');
+    if (заМен) заМен.addEventListener('click', () => { if (window.BL_DO_KARTA) { BL_DO_KARTA('Жената в мен', /5-те минути/); return; } if (window.MamaHelper) MamaHelper.open('Жената в мен'); });   // право до „💋 5-те минути“
     if (window.BL_TODAY_BIND) BL_TODAY_BIND(container, baby, a);
     return true;
   }

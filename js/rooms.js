@@ -147,6 +147,15 @@
         } else if (++празни > 3) break;               // дълга дупка — не гадаем
         c.setDate(c.getDate() - 1);
       }
+      // 23.12 (план 32 · гл.6 Поправка 3, кръпка на bl-info): депресията има и по-светли дни — броим тежките сред
+      //   последните 14 чекина (днешният m влиза), не само поредните. Стои ПРЕДИ „вчера“, за да не го скрие
+      //   „Вчера слънце, днес облак“. ПЪТ НАЗАД: махни блока (rooms_predi_v19.js).
+      if (m <= 1) {
+        let тежки = 1; const д14 = new Date();
+        for (let i = 1; i < 14; i++) { д14.setDate(д14.getDate() - 1); const з = checkins[localDate(д14)]; if (з && typeof з.m === 'number' && з.m <= 1) тежки++; }
+        if (тежки >= 10) return 'Виждам, че ' + тежки + ' от последните 14 дни ти е тежко. Това вече не е „лош период“ — ' +
+          'толкова дълга тежест се показва на лекар. Не защото си слаба, а защото има помощ. 🤍';
+      }
       if (вчера && typeof вчера.m === 'number') {
         if (m >= 3 && вчера.m <= 1) return 'След вчерашния тежък ден — днес грееш. Толкова се радвам. 🌈';
         if (m <= 1 && вчера.m >= 3) return 'Вчера слънце, днес облак — и това е майчинството. Тук съм. 🤍';
@@ -204,6 +213,11 @@
     c1.appendChild(arc);
     const reply = el('p', 'jr-reply', checkins[t] ? живДума(checkins[t].m, checkins) : '&nbsp;');
     c1.appendChild(reply);
+    // 23.12 (гл.6 Поправка 3): когато отговорът казва „показва на лекар“ — един бутон към статията за знаците
+    const лекарБ = el('button', 'jr-chip v32d-lekar', '💜 Следродилна депресия: знаците ›'); лекарБ.type = 'button'; лекарБ.style.minHeight = '44px';
+    лекарБ.addEventListener('click', () => { if (window.BL_ARTICLES && BL_ARTICLES.open) BL_ARTICLES.open('lib-3ad31147'); });
+    const лекарЧип = () => { лекарБ.hidden = !/показва на лекар/.test(reply.textContent); };
+    c1.appendChild(лекарБ); лекарЧип();
 
     let текущ = checkins[t] ? checkins[t].m : -1;
     function светниОрб(i, следвай) {
@@ -219,6 +233,7 @@
       c1._mood = i;                                            // записът чете същото поле
       reply.classList.remove('bl-rp-in'); void reply.offsetWidth;
       reply.textContent = живДума(i, checkins);                // CK2: отговор от някой, който помни
+      лекарЧип();
       reply.classList.add('bl-rp-in');
       if (window.BL_FX) BL_FX.buzz(6);
     }
