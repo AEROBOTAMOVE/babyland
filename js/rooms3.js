@@ -1241,6 +1241,22 @@
       picker.appendChild(inpRow);
     }
     c.appendChild(grid); c.appendChild(picker); c.appendChild(подсказка);
+    // 32 · 5.Н12 (одит): „желязо: N от 7 дни“ — от 6 м. запасите свършват (ESPGHAN 2017, Fewtrell et al.): месо, риба,
+    //   яйце, бобови, обогатени зърнени. Броят се дните от тази седмица, в които планираното съдържа такава храна.
+    //   Само факт, без оценка. Следи клетките живо (MutationObserver). ПЪТ НАЗАД: махни блока до „/5.Н12“.
+    const ЖЕЛЯЗО = /пиле|пилеш|пуйк|пуешк|телеш|говежд|заеш|агнеш|свинск|кайма|кюфт|месо|черен дроб|дробче|риба|рибк|сьомга|пъстърва|хек|яйц|яйчн|омлет|леща|грах|боб|нахут|обогатен/i;
+    const жРед = el('p', 'v32d-zhelyazo'); жРед.setAttribute('aria-live', 'polite');
+    const жБрой = () => {
+      const m = load('bl_menu', {}) || {};
+      let n = 0;
+      for (let i = 0; i < 7; i++) { const d = new Date(mon); d.setDate(d.getDate() + i); if (ЖЕЛЯЗО.test(String(m[localDate(d)] || ''))) n++; }
+      const има = Object.keys(m).length > 0;
+      жРед.hidden = !има;
+      жРед.innerHTML = '<span class="v32d-zh-ico" aria-hidden="true">💪</span> Желязо: <strong>' + n + ' от 7 дни</strong> тази седмица <span class="jr-sub">месо, риба, яйце, бобови</span>';
+    };
+    жБрой(); c.appendChild(жРед);
+    try { new MutationObserver(жБрой).observe(grid, { childList: true, characterData: true, subtree: true }); } catch (e) {}
+    // /5.Н12
     подсказка.hidden = опции().length > 0;
     return c;
   }

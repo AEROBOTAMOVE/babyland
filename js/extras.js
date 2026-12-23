@@ -1040,7 +1040,9 @@
 
   async function setPin(pin) {
     const salt = b64(crypto.getRandomValues(new Uint8Array(16)));
-    save('bl_pin_h', { s: salt, h: await hashPin(pin, salt) });
+    // 32 · 8.12: изборът „и Жената в мен“ живее в същия запис (bl_pin_h не влиза в копието — като самия ПИН)
+    const стар = load('bl_pin_h', null);
+    save('bl_pin_h', Object.assign({ s: salt, h: await hashPin(pin, salt) }, стар && стар.wm === false ? { wm: false } : {}));
     localStorage.removeItem('bl_pin');           // старият чист текст си отива
   }
 
@@ -1174,12 +1176,20 @@
     };
     return true;
   }
-  function pinGate(room, onOk) {
-    if (room !== 'Дневник на мама') return false;
+  // 32 · 8.12 (одит): новите записи в „Жената в мен“ (bl_wm_*: отговори, писма, комплименти, списъци) стоят в
+  //   стая без ключалка. При сложен ПИН и тя е зад него — по подразбиране да, мама може да го махне в картата.
+  //   ПЪТ НАЗАД: заключенаЛи → само `стая === 'Дневник на мама'` (копие extras_predi_v28.js).
+  function wmЗаключва() { const r = load('bl_pin_h', null); return !(r && r.wm === false); }
+  function заключенаЛи(стая) {
     if (!hasPin() || pinOkThisSession) return false;
-    return pinAsk('🔒 Дневникът е заключен', onOk);
+    return стая === 'Дневник на мама' || (стая === 'Жената в мен' && wmЗаключва());
   }
-  window.BL_PIN = { gate: pinGate, ask: pinAsk, has: hasPin, unlocked: () => pinOkThisSession };
+  function pinGate(room, onOk) {
+    if (!заключенаЛи(room)) return false;
+    return pinAsk(room === 'Дневник на мама' ? '🔒 Дневникът е заключен' : '🔒 „Жената в мен“ е заключена', onOk);
+  }
+  window.BL_PIN = { gate: pinGate, ask: pinAsk, has: hasPin, unlocked: () => pinOkThisSession,
+    стая: заключенаЛи, тайно: () => hasPin() && !pinOkThisSession };
 
   function pinCard() {
     const c = card('Ключалка на дневника 🔒 <span class="jr-sub">4 цифри — за любопитни очи</span>');
@@ -1218,6 +1228,19 @@
       b.textContent = 'Смени / махни ключалката'; inp.value = '';
     });
     c.appendChild(inp); c.appendChild(b); c.appendChild(st);
+    // 32 · 8.12: и „Жената в мен“ зад същия ПИН (по подразбиране да)
+    const wmР = el('label', 'v32d-pin-wm');
+    const wmК = el('input'); wmК.type = 'checkbox'; wmК.checked = wmЗаключва();
+    wmР.appendChild(wmК); wmР.appendChild(el('span', '', '🌷 Заключвай и „Жената в мен“ — писмата, списъците и отговорите ти там'));
+    const wmПокажи = () => { wmР.hidden = !hasPin(); };
+    wmК.addEventListener('change', () => {
+      const r = load('bl_pin_h', null); if (!r) return;
+      if (wmК.checked) delete r.wm; else r.wm = false;
+      save('bl_pin_h', r);
+      st.textContent = wmК.checked ? 'И „Жената в мен“ е зад ключалката. ✔' : 'Само Дневникът е заключен. ✔';
+    });
+    new MutationObserver(wmПокажи).observe(st, { childList: true, characterData: true, subtree: true });   // ПИН сложен/махнат → редът се показва/скрива
+    wmПокажи(); c.appendChild(wmР);
     // Честно за границите — вместо обещание, което не можем да удържим
     c.appendChild(el('p', 'jr-privacy',
       'Ключалката е <strong>перде, не сейф</strong>: спира любопитен поглед, но не пази от човек, който наистина се е захванал с телефона ти. Самият ПИН не се пази никъде — от него остава само отпечатък. И той <strong>не влиза</strong> в резервното копие.'));

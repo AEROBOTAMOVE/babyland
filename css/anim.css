@@ -912,5 +912,9 @@ html[data-motion="reduce"] body #plHome .pl-day-it.t-sleep.v32d-kimni.v32d-kimni
 @media (prefers-reduced-motion: reduce) { html body #plHome .pl-day-it.t-sleep.v32d-kimni.v32d-kimni[aria-label^="спи сега"] i.pl-art { animation: none; } }
 @keyframes v32SanDisheT { 0%, 100% { transform: none; opacity: .9; } 50% { transform: translateY(-1.5px) scale(1.08); opacity: 1; } }   /* бялото кръгче в тъмно (premium.css:127) — по-малко прозрачност */
 html[data-motion="reduce"] body #plHome .pl-day-it.t-sleep i.pl-art { animation: none !important; }
+/* 32 · ПР37 ml-slance (bl-ekrani, 23.12): слънцето над облака (pl-start.css „plSlanceDishe“ 7 s, безкрайно, !important) спираше само
+   при prefers-reduced-motion — при „Спокоен екран“ (html[data-motion=reduce]) дишаше: общата мрежа на tier.css е с по-ниска тежест.
+   Мерено: animationDuration 7s / infinite при data-motion=reduce. Тук е същото „none“ с по-голяма тежест. ПЪТ НАЗАД: махни реда. */
+html[data-motion="reduce"].pl-on header.hero .sky-layer .sk-sun.pl-pl, html[data-motion="reduce"].pl-on header.hero .sky-layer .sk-sun.dawn.pl-pl { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { html body #plHome .pl-day-it.t-sleep i.pl-art { animation: none !important; } }
 /* край 32 · 7.Надгр.7 */

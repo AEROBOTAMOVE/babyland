@@ -109,6 +109,30 @@
       });
       c.appendChild(r);
     });
+    // 📅 32 · 5.Н17 (session, взет блок): „В календара на телефона“ — следващите 3 неотметнати прегледа с напомняне
+    //   ден преди (BL_ICS в rooms2.js). Дата = рождената + месеца „от“. ПЪТ НАЗАД: махни блока до „/5.Н17“.
+    try {
+      const рожд = (JSON.parse(localStorage.getItem('bl_baby') || '{}') || {}).birth;
+      if (рожд && window.BL_ICS && window.BL_DATE && BL_DATE.addMonths) {
+        const иБ = el('button', 'jr-chip v32d-ics', '📅 В календара на телефона'); иБ.type = 'button';
+        const иК = el('p', 'jr-hint'); иК.hidden = true; иК.setAttribute('aria-live', 'polite');   // 8.13
+        иБ.addEventListener('click', () => {
+          const б = load('bl_baby_checkups', {}) || {};
+          const нула = д => { const x = new Date(д); x.setHours(0, 0, 0, 0); return x; };
+          const днес = нула(new Date());
+          const име = (JSON.parse(localStorage.getItem('bl_baby') || '{}') || {}).name || '';
+          const сл = ПРЕГЛЕДИ.map(([от, , е, ии], i) => ({ i, е, ии, д: BL_DATE.addMonths(нула(рожд), от) }))
+            .filter(x => !б[x.i] && x.д >= днес).sort((x, y) => x.д - y.д).slice(0, 3);
+          if (!сл.length) { иК.textContent = 'Няма предстоящи неотметнати прегледи.'; иК.hidden = false; return; }
+          const n = BL_ICS(сл.map(x => ({ uid: 'bl-chk-' + x.i, д: x.д, заглавие: '🩺 ' + (име ? име + ' · ' : '') + 'преглед: ' + x.ии,
+            описание: 'Ориентир (≈). Точния ден казва личният лекар.', напомни: 'Утре: преглед — ' + x.ии })), 'pregledi-babyland.ics', 'Прегледите');
+          иК.textContent = 'Готово: ' + n + (n === 1 ? ' дата' : ' дати') + ' с напомняне ден преди. Отвори файла и избери „Добави в календара“.';
+          иК.hidden = false;
+        });
+        c.appendChild(иБ); c.appendChild(иК);
+      }
+    } catch (e) {}
+    // /5.Н17
     c.appendChild(el('p', 'jr-privacy', 'Месеците са „обикновено около“ — точния график и ваксините ги води твоят личен лекар. Отметни ✔ където сте били.'));
     root.appendChild(c);
   }

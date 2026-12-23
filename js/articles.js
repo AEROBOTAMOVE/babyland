@@ -267,6 +267,19 @@ window.BL_ARTICLES_DATA = [
   //   към оцелялата статия (kb.js и записаните любими не се чупят). ПЪТ НАЗАД: махни реда; телата са в scratch v32_predi/slivane2.
   Object.assign(ПРЕНАСОЧИ, {'lib-6d23a29d':'lib-a1d555a7', 'lib-83d9159e':'lib-a1d555a7', 'lib-mod-0002':'lib-a1d555a7', 'lib-9c461b83':'lib-bc5752a0', 'lib-mod-0001':'lib-bc5752a0', 'lib-igr-ekrani-kolko':'lib-bc5752a0', 'lib-19a29f30':'lib-bc5752a0', 'lib-ek-spirane':'lib-9d184146', 'lib-c2e6e1d8':'lib-0527249f', 'lib-2618e509':'lib-0527249f', 'lib-bcaa91af':'lib-549d24f2', 'lib-40c6f961':'lib-95d743fb', 'lib-3ac43514':'lib-nov-zapek', 'lib-9240a474':'lib-d9f4a3e0', 'lib-28bfb74d':'lib-00c2d3ea', 'lib-17d668b3':'lib-00c2d3ea', 'lib-mod-0012':'lib-00c2d3ea', 'lib-49f40663':'lib-0b5755f3', 'lib-4d2b5aca':'lib-737ddf66', 'lib-ff807855':'lib-9a19ed4b', 'lib-83cdb215':'lib-45b7f5ea', 'lib-c38aede3':'lib-45b7f5ea'});
   window.BL_LIB_PRENASOCHI = ПРЕНАСОЧИ;   // за BL_LIB.поId в lib.js (helper.js избира статия по kb lib: списъци)
+  // 23.12 (план 32 · одит 8.17): любимите и прочетените на пренасочено id минават на живата статия (иначе „Моите статии“
+  //   и „Днешното четиво“ ги губят). Прочетена: по-късното време. bl_art_pos и bl_art_chk на старото id се махат — сочат
+  //   място/отметки в ДРУГ текст. Върви при всяко зареждане, но пише само ако има какво. ПЪТ НАЗАД: махни блока.
+  (function пренесиЗаписите() {
+    const чети = к => { try { const v = JSON.parse(localStorage.getItem(к)); return v && typeof v === 'object' && !Array.isArray(v) ? v : null; } catch (e) { return null; } };
+    const цел = id => { let ц = id, н = 0; while (ПРЕНАСОЧИ[ц] && н++ < 5) ц = ПРЕНАСОЧИ[ц]; return ц; };
+    [['bl_art_favs', (о, с, н) => { о[н] = о[н] || о[с]; }], ['bl_art_read', (о, с, н) => { о[н] = Math.max(+о[н] || 0, +о[с] || 0) || о[с]; }],
+     ['bl_art_pos', () => {}], ['bl_art_chk', () => {}]].forEach(([к, слей]) => {
+      const о = чети(к); if (!о) return; let пипнато = false;
+      Object.keys(о).forEach(с => { if (!ПРЕНАСОЧИ[с]) return; const н = цел(с); if (н !== с) { слей(о, с, н); delete о[с]; пипнато = true; } });
+      if (пипнато) try { localStorage.setItem(к, JSON.stringify(о)); } catch (e) {}
+    });
+  })();
   const СТАРИ = /^a-(pr|mb|zh|zd|dn|rz|ch)-\d$/;
   const наРафта = a => !СТАРИ.test(a.id);
   // 22.12 (план 32 · гл.4 Подредба 1): „Започни оттук“ — 5 ключови статии на стая, подбрани на ръка
@@ -923,6 +936,22 @@ window.BL_ARTICLES_DATA = [
       else if (curCat) shown = shown.filter(a => (a.room === room && a.cat === curCat) || (втори(a) && втори(a)[0] === room && втори(a)[1] === curCat));
       // любимите изплуват най-отгоре
       shown = shown.slice().sort((a, b) => (fv[b.id] ? 1 : 0) - (fv[a.id] ? 1 : 0));
+      // 📅 23.12 (план 32 · одит гл.4 Подредба 5): „Месец по месец“ върви по реда на веригата МЕСЕЦИ и картата за
+      //   месеца на бебето носи етикет „сега“ (обхватът a съдържа месеца, най-близък център; без a → резерва по-долу);
+      //   рафтът се превърта до нея. ПЪТ НАЗАД: махни блока и „сегаId“ в сложиКарта.
+      let сегаId = null;
+      if (!nq && curCat === '📅 Месец по месец') {
+        const ред = id => { const и = МЕСЕЦИ.indexOf(id); return и < 0 ? 999 : и; };
+        shown = shown.slice().sort((a, b) => ред(a.id) - ред(b.id));
+        const ym = месецНаБебето();
+        if (ym != null) {
+          const РЕЗЕРВА = { 'lib-fe36bde7': [20, 23] };
+          let най = Infinity;   // обхватите са центрирани около месеца от заглавието („Девет месеца“ = [8,10]) → най-близкият център; при равенство — по-късната
+          МЕСЕЦИ.forEach(id => { const в = РЕЗЕРВА[id] || възрастНа({ id, lib: true }); if (!в || ym < в[0] || ym > в[1] || !shown.some(a => a.id === id)) return; const д = Math.abs((в[0] + в[1]) / 2 - ym); if (д <= най) { най = д; сегаId = id; } });
+          // в Моето бебе рафтът е от вградените „Месец N: …“ (wisdom.js) — N-ият месец е ym = N − 1
+          if (!сегаId) { const в = shown.find(a => { const м = /^Месец (\d+):/.exec(a.title || ''); return м && +м[1] === ym + 1; }); if (в) сегаId = в.id; }
+        }
+      }
       // ✨ 22.12 (план 32 · гл.4 Подредба 1): горната част на рафта беше пълнеж — „Бабини деветини, част 1…5“
       //   и „7 трика“ преди библиотеката (редът в масива). Без търсене и на „Всички“: първо „Започни оттук“
       //   (5 ръчно подбрани за стаята), после любимите, после останалото; митовете и триковете — най-долу.
@@ -966,8 +995,11 @@ window.BL_ARTICLES_DATA = [
         const c = mk('button', 'art-card');
         c.type = 'button';
         c.innerHTML = `<span class="art-cemoji">${fv[a.id] ? '⭐' : a.emoji}</span><span class="art-ctitle">${a.title}</span><span class="art-csum">${a.summary}</span>`;
+        if (сегаId === a.id) { c.classList.add('art-card-sega'); c.insertAdjacentHTML('afterbegin', '<span class="art-sega">сега</span>'); }
         c.addEventListener('click', () => openArticle(a.id));
         grid.appendChild(c);
+        // превъртане след украсата на pl-statii.js; второто поправя разместването от content-visibility (височините са приблизителни)
+        if (сегаId === a.id) { const към = () => { try { if (c.isConnected) c.scrollIntoView({ block: 'center' }); } catch (e) {} }; setTimeout(към, 150); setTimeout(към, 600); }
       };
       let до = 0;
       const още = () => {

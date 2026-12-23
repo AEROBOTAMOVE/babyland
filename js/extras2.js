@@ -522,6 +522,7 @@
         data[t] = { v, n: (data[t] && data[t].n) || '' }; save('bl_body', data);
         msg.textContent = отговор(v);
         знак(записано, '✔ Запазено');
+        рисувайГоре();
       });
       row.appendChild(b);
     });
@@ -571,6 +572,37 @@
       });
     }
     рисувайМинали();
+    // 32 · гл.6 Надгр.5: денят след раждането (до ден 84, като „Първите 6 седмици“), 7 точки за седмицата и при
+    //   3 поредни 🥀 — препратка към знаците. Само факти от нейните отметки, без изводи. ПЪТ НАЗАД: махни „горе“.
+    const горе = el('div', 'v32d-body-top');
+    function рисувайГоре() {
+      горе.innerHTML = '';
+      const ден = window.BL_V32B_TYALOTO && BL_V32B_TYALOTO.денСлед ? BL_V32B_TYALOTO.денСлед() : null;
+      const пауза = !!(window.BL_EXPECT && BL_EXPECT.paused && BL_EXPECT.paused());
+      const ранно = ден != null && ден <= 84 && !пауза;
+      if (ранно) горе.appendChild(el('p', 'v32d-body-den', ден === 0 ? 'Днес е денят на раждането' : 'Ден ' + ден + ' след раждането'));
+      const д7 = [];
+      for (let i = 6; i >= 0; i--) { const д = new Date(); д.setDate(д.getDate() - i); д7.push(localDate(д)); }
+      const стойн = д7.map(д => (data[д] && data[д].v) || '');
+      if (стойн.some(Boolean)) {
+        const ред = el('div', 'v32d-body-7');
+        const тежки = стойн.filter(v => v === 'тежко').length, добри = стойн.filter(v => v === 'добре').length;
+        ред.setAttribute('role', 'img');
+        ред.setAttribute('aria-label', 'Последните 7 дни: ' + тежки + ' тежки, ' + добри + ' добри, ' + стойн.filter(v => !v).length + ' без отметка');
+        стойн.forEach((v, i) => ред.appendChild(el('span', 'v32d-b7' + (v ? '' : ' празно') + (i === 6 ? ' днес' : ''), ЛИЦЕ[v] || '·')));
+        горе.appendChild(ред);
+      }
+      // три поредни 🥀, които свършват днес или вчера (днешният ден може още да не е отбелязан)
+      const три = к => стойн.slice(к - 3, к).length === 3 && стойн.slice(к - 3, к).every(v => v === 'тежко');
+      if (три(7) || (!стойн[6] && три(6))) {
+        const б = el('button', 'jr-chip v32d-body-znaci', ранно ? 'Три тежки дни подред · Виж знаците в „Първите 6 седмици“ ›' : 'Три тежки дни подред · Запиши го за прегледа ›');
+        б.type = 'button';
+        б.addEventListener('click', () => { if (window.BL_DO_KARTA) BL_DO_KARTA('Жената в мен', ранно ? /Първите 6 седмици/ : /Моят преглед/); });
+        горе.appendChild(б);
+      }
+    }
+    рисувайГоре();
+    c.appendChild(горе);
     c.appendChild(row); c.appendChild(msg); c.appendChild(note); c.appendChild(записано); c.appendChild(минали);
     return c;
   }
@@ -665,13 +697,19 @@
     //    единият без храненията. Остава по-богатият; sleepClockCard вече не се
     //    закача тук (функцията стои, ако потрябва другаде).
     'Моето бебе': r => { r.appendChild(photoCard()); },
-    'Дневник на мама': r => { r.appendChild(bubbleCard()); r.appendChild(bodyCard()); },
+    // 32 · гл.6 Подредба 1: „Как е тялото днес?“ се мести в „Жената в мен“ → кътчето „🌷 Тялото ми“ (виж долу, BL_WOMEN5.НОВИ)
+    'Дневник на мама': r => { r.appendChild(bubbleCard()); },
     'Развитие и игри': r => сложи(r, lullabyCard()),
     // 'Захранване': старото мостче е МАХНАТО (12.1). То не знаеше нито едно
     // от правилата: показваше се независимо от тревога, нямаше етикет „нашият
     // магазин“, не се изключваше и дублираше новото. Мостчетата вече ги прави
     // js/shop.js — на едно място, с всички забрани.
   };
+  // 32 · гл.6 Подредба 1: women5 (зарежда се след този файл) рисува BL_WOMEN5.НОВИ преди подредбата на polish —
+  //   затова картата влиза в масива, щом всички defer скриптове са заредени. ПЪТ НАЗАД: върни bodyCard в 'Дневник на мама'.
+  document.addEventListener('DOMContentLoaded', () => {
+    if (window.BL_WOMEN5 && Array.isArray(BL_WOMEN5.НОВИ)) BL_WOMEN5.НОВИ.push(() => bodyCard());
+  });
   Object.keys(EXTRAS3).forEach(room => {
     const base = window.ROOM_FEATURES && window.ROOM_FEATURES[room];
     if (base) window.ROOM_FEATURES[room] = root => { base(root); EXTRAS3[room](root); };

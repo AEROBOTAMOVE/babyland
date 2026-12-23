@@ -117,7 +117,10 @@
     ов._оставиЗвука = () => !!(аудио && window.BL_SVIRI && BL_SVIRI.вън && BL_SVIRI.вън());   // 23.12 (ББ ЛЕНД): песента за сън продължава след затварянето; лентата „🌙 Свири“ я показва
     ов._спри = () => { if (аудио) { const ау = аудио; аудио = null; if (window.BL_SVIRI) BL_SVIRI.спри(ау); else try { ау.pause(); ау.currentTime = 0; } catch (e) {} } };
     function покажи() {
-      нощ.style.opacity = Math.min(.85, i / с.length * .85).toFixed(2);
+      // 32 · ПР37 rit-nosht (bl-ekrani, 23.12): равното затъмняване минаваше през средно сиво, където нито тъмният, нито кремавият текст
+      //   стига 4,5:1 („Стъпка 5 от 6“ — 3,9:1 по пиксели). Сега до половината е светло (≤ .30), от половината — веднага тъмно (.65 → .85);
+      //   пак само opacity, при „Спокоен екран“ — без преход. ПЪТ НАЗАД: върни „нощ.style.opacity = Math.min(.85, i / с.length * .85).toFixed(2);“.
+      { const д = i / с.length; нощ.style.opacity = (д < .5 ? д * .6 : Math.min(.85, .65 + (д - .5) * .4)).toFixed(2); }
       ов.classList.toggle('v32v-tamno', i / с.length >= .5);
       if (i >= с.length) { край(); return; }
       const к = с[i];
@@ -195,7 +198,16 @@
     c.appendChild(el('p', 'cs-note', 'Вечерта не е време за нова игра, а за спокоен ред. Оживената игра преди сън разбужда — тихата приспива.'));
     const сп = el('ul', 'v32v-list');
     const м = бебе().м;   // 32 · UX2г S4 (bl-ekrani, 23.12): само редовете за възрастта (вПрозорец). ПЪТ НАЗАД: ТИХИ.map(([, , е, т, к]) без filter.
-    сп.innerHTML = ТИХИ.filter(([от, до]) => вПрозорец(м, от, до)).map(([, , е, т, к]) => '<li><span class="v32v-le">' + е + '</span><span><b>' + esc(т) + '</b><small>' + esc(к) + '</small></span></li>').join('');
+    сп.innerHTML = ТИХИ.filter(([от, до]) => вПрозорец(м, от, до)).map(([от, до, е, т, к], i) => '<li><span class="v32v-le">' + е + '</span><span><b>' + esc(т) + '</b><small>' + esc(к) + '</small></span>' +
+      (window.BL_PL_IGRI && BL_PL_IGRI.отвориЛист ? '<button type="button" class="v32v-tiho-go" data-i="' + ТИХИ.indexOf(ТИХИ.filter(([а, б]) => вПрозорец(м, а, б))[i]) + '" aria-label="' + esc(т) + ': 10 минути с таймер">▶ 10 мин</button>' : '') + '</li>').join('');
+    // 32 · 3.Ново8 (bl-ekrani, 23.12): всяка тиха игра отваря листа на играта с таймер 10 мин (минути() в pl-igri.js чете „10 мин“).
+    //   Листът не свири; „Направихме я“ я пише в дневника на игрите. ПЪТ НАЗАД: махни бутона в map и този слушател.
+    сп.addEventListener('click', e => {
+      const б = e.target.closest('.v32v-tiho-go'); if (!б || !window.BL_PL_IGRI) return;
+      const р = ТИХИ[+б.dataset.i]; if (!р) return;
+      BL_PL_IGRI.отвориЛист({ t: р[3], x: р[4] + ' Играйте 10 мин, без бързане — после лека нощ.', need: 'нищо', a0: р[0], a1: р[1] }, б);
+      const п = document.querySelector('.pl-ig-sheet .pl-ig-hero-t p'); if (п) п.innerHTML = 'Тиха игра преди сън <i aria-hidden="true">🌙</i>';
+    });
     c.appendChild(сп);
     return c;
   }
@@ -231,8 +243,10 @@
     кутия.addEventListener('click', e => {
       const б2 = e.target.closest('[data-g]'); if (!б2) return;
       const д = б2.dataset.g;
-      if (д === 'h') { подск++; рисувай(); }
-      else if (д === 'a') { const о = кутия.querySelector('.v32v-ga'); о.innerHTML = (ГАТАНКИ[i][3] ? '<span class="v32v-gae">' + ГАТАНКИ[i][3] + '</span> ' : '') + esc(ГАТАНКИ[i][1]); о.hidden = false; fx().buzz(8); }
+      // 32 · ПР38 aria (bl-ekrani, 23.12): подсказката и отговорът се появяваха без жив регион — четецът не казваше нищо
+      //   (pr38_js_aria_steps.js t8). Сега и двете минават през BL_FX.say. ПЪТ НАЗАД: махни двата „BL_FX.say“ израза.
+      if (д === 'h') { подск++; рисувай(); if (window.BL_FX && BL_FX.say) BL_FX.say('Подсказка ' + подск + ': ' + ГАТАНКИ[i][2][подск - 1]); }
+      else if (д === 'a') { const о = кутия.querySelector('.v32v-ga'); о.innerHTML = (ГАТАНКИ[i][3] ? '<span class="v32v-gae">' + ГАТАНКИ[i][3] + '</span> ' : '') + esc(ГАТАНКИ[i][1]); о.hidden = false; fx().buzz(8); if (window.BL_FX && BL_FX.say) BL_FX.say('Отговорът: ' + ГАТАНКИ[i][1]); }
       else { i = (i + 1 + Math.floor(Math.random() * (ГАТАНКИ.length - 1))) % ГАТАНКИ.length; подск = 0; рисувай(); }
     });
     рисувай();
@@ -329,6 +343,9 @@
     оцеляхме.addEventListener('click', () => {
       if (window.BL_PLAY_LOG) BL_PLAY_LOG.запиши('Дъждовен ден — оцеляхме');
       fx().confetti(оцеляхме, 12); fx().cheer('Записах го — дъждовният ден е ваш. 💜');
+      // 32 · ПР37 vali-undo (bl-ekrani, 23.12): „✔ Оцеляхме“ пишеше в дневника на игрите (bl_play_done) без „↩ Отмени“ — грешно докосване оставаше завинаги.
+      //   Сега същият ред „Отмени“ за 10 сек. като в „Сам мога“; връща се през BL_PLAY_LOG.отмени (брояч + _log). ПЪТ НАЗАД: махни този ред и коментара.
+      if (window.BL_PLAY_LOG && BL_PLAY_LOG.отмени) отмени(c, 'Записах „Оцеляхме“.', () => { BL_PLAY_LOG.отмени('Дъждовен ден — оцеляхме'); });
     });
     new MutationObserver((_, н) => { if (!document.body.contains(c)) { спри(); н.disconnect(); } }).observe(document.body, { childList: true, subtree: true });
     c.appendChild(пусни); c.appendChild(оцеляхме);
@@ -370,7 +387,11 @@
     const р = el('p', 'v32v-undo', esc(текст) + ' ');
     const б = el('button', 'jr-chip', '↩ Отмени'); б.type = 'button';
     б.addEventListener('click', () => { връщане(); р.remove(); });
-    р.appendChild(б); р.setAttribute('role', 'status'); къде.appendChild(р);
+    // 32 · ПР38 aria (bl-ekrani, 23.12): редът се вмъкваше с role=status И текста наведнъж — четците често го пропускат (pr38_js_aria_steps.js).
+    //   Сега думите отиват в BL_FX.say (жив регион, сложен предварително в горния прозорец); без say — пак role=status.
+    //   ПЪТ НАЗАД: върни „р.setAttribute('role', 'status')“ преди appendChild (scratchpad v32_backup/impl/v32c-vecher.js.pr38.bak).
+    р.appendChild(б); къде.appendChild(р);
+    if (window.BL_FX && BL_FX.say) BL_FX.say(текст); else р.setAttribute('role', 'status');
     setTimeout(() => р.remove(), 10000);
   }
   const днес = () => { const д = new Date(); return д.getFullYear() + '-' + String(д.getMonth() + 1).padStart(2, '0') + '-' + String(д.getDate()).padStart(2, '0'); };
@@ -736,7 +757,10 @@
       const [име, , , е, изработка, обяснение] = н.п;
       c.appendChild(el('p', 'v32v-praz', '<span class="v32v-le">' + е + '</span> ' + (н.дни === 0 ? 'Днес е ' + име + '!' : 'До ' + име + ' ' + (н.дни === 1 ? '1 ден' : н.дни + ' дни'))));
       c.appendChild(el('p', 'cs-note', '<b>Заедно:</b> ' + esc(изработка)));
-      c.appendChild(el('p', 'cs-note', '<b>Как да му го кажеш:</b> „' + esc(обяснение) + '“'));
+      // 32 · ПР38 koleda (bl-ekrani, 23.12): „Как да му го кажеш“ е реплика към дете, което разбира думи — на майка на 1-месечно
+      //   показваше „Събираме се всички на една маса…“. Сега само при неизвестна възраст или ≥ 24 м.
+      //   ПЪТ НАЗАД: махни условието „if (б.м == null || б.м >= 24)“ (scratchpad v32_backup/impl/v32c-vecher.js.pr38.bak).
+      if (б.м == null || б.м >= 24) c.appendChild(el('p', 'cs-note', '<b>Как да му го кажеш:</b> „' + esc(обяснение) + '“'));
     } else {
       const м = new Date().getMonth();
       const [е, т] = м === 11 || м <= 1 ? ['❄️', 'Зимата навън: следи в снега — кой е минал оттук? После топъл чай вкъщи.']

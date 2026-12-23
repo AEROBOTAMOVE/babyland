@@ -25,8 +25,10 @@
 .v32v-list b, .v32v-plan b { font-size: 14.5px; color: var(--ink, #3b2f4a); }
 .v32v-list small, .v32v-plan small { font-size: 13.5px; line-height: 1.45; color: var(--ink-soft, #6b6170); }
 .v32v-plan li.on { background: #fde6ef; box-shadow: inset 0 0 0 2px rgba(229, 109, 153, .45); }
+html:not([data-theme="dark"]) .v32v-plan li.on small { color: #554d63; }   /* 32 · ПР37 vali-on (само светла тема — иначе бие тъмното правило) (bl-ekrani, 23.12): текущият блок на „Вали“ — описанието беше 4,43:1 върху розовото. ПЪТ НАЗАД: махни този ред. */
 .v32v-plan li.done { opacity: .55; }
 .v32v-tm { font-style: normal; font-size: 13px; font-weight: 800; color: #9c2f5e; }
+[data-theme="dark"] .v32v-tm { color: #ffb8d2; }   /* 32 · ПР37 vali-tm (bl-ekrani, 23.12): „остават 18 мин.“ беше 2,07:1 в тъмната тема. ПЪТ НАЗАД: махни този ред. */
 .v32v-need { margin: 6px 0 0; font-size: 13.5px; font-weight: 700; color: #6b4a12; }
 
 /* ── гатанките ── */
@@ -53,6 +55,10 @@
 .v32v-nosht { position: absolute; inset: 0; background: linear-gradient(180deg, #1c1838, #3a2a1e); opacity: 0; transition: opacity .9s ease; pointer-events: none; z-index: 0; }
 .v32v-scena { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 80px 22px 40px; text-align: center; max-width: 520px; }
 .v32v-br { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: .02em; color: #7a5b8f; }
+/* 32 · ПР37 rit-br (bl-ekrani, 23.12): „Стъпка N от M“ в ритуала падаше до ~3:1 върху угасващия фон, а в тъмната тема #7a5b8f върху нощното синьо беше 3,07:1 (мерено по пиксели) → по-тъмен лилав на светло, светъл лилав на тъмно; кремавото на „угасналия“ ритуал (.v32v-tamno) не се пипа.
+   ПЪТ НАЗАД: махни тези 3 реда. */
+.v32v-rit:not(.v32v-tamno) .v32v-br { color: #4a3560; }
+[data-theme="dark"] .v32v-ov:not(.v32v-tamno) .v32v-br { color: #d9c8f0; }
 .v32v-big { font-size: 120px; line-height: 1; }
 .v32v-t { margin: 0; font-family: var(--pl-serif, Georgia, serif); font-size: 34px; line-height: 1.15; color: var(--pl-navy, #1d2a5c); }
 .v32v-k { margin: 0; font-size: 19px; line-height: 1.5; color: #3b2f4a; }
@@ -62,6 +68,8 @@
 .v32v-dots i.tuk { background: #e57ba3; }
 .v32v-ok { min-height: 64px; min-width: 220px; padding: 0 26px; border: none; border-radius: 999px; cursor: pointer;
   background: linear-gradient(180deg, #f08fb4, #c94f82); color: #fff; font: inherit; font-size: 22px; font-weight: 800; box-shadow: 0 6px 16px rgba(160, 40, 90, .3); }
+/* 32 · ПР37 ok-kontrast (bl-ekrani, 23.12): белият „✔ Готово“ / „Следваща ›“ стоеше 2,85–3,65:1 върху светлорозовото (мерено по пиксели) → розовото на главните бутони (.pl-gel), по-плътно. ПЪТ НАЗАД: махни този ред. */
+.v32v-ok { background: linear-gradient(180deg, #d0548a, #a83a6c); }
 /* ритуалът угасва: след половината стъпки текстът става светъл върху тъмното */
 .v32v-rit .v32v-scena { color: inherit; }
 .v32v-rit .v32v-t, .v32v-rit .v32v-br { transition: color .9s ease; }
@@ -89,6 +97,12 @@
 [data-theme="dark"] .v32v-t { color: #fff3e0; }
 [data-theme="dark"] .v32v-k { color: #e8e2f6; }
 [data-theme="dark"] .v32v-need { color: #ffe2a8; }
+/* 32 · ПР38 nosht-v32v (bl-ekrani, 23.12): проба pr38_css_n24d/n51d (тъмна тема + html.bl-night, контраст след филтъра):
+   „0“ на „Първите 50 думи“ (#9c2f5e, 30 px) беше 1,79:1 върху тъмната карта → светлото розово на .v32v-tm (~8:1);
+   ✕ на ритуала и на „Режим път“ беше бяло петно rgba(255,255,255,.9) 48×48 върху нощното синьо → приглушено.
+   В светла тема нищо не се мени. ПЪТ НАЗАД: махни следващите 2 реда. */
+[data-theme="dark"] .v32v-broy strong { color: #ffb8d2; }
+[data-theme="dark"] .v32v-x { background: rgba(255, 255, 255, .14); color: #f1edf9; box-shadow: none; }
 
 /* ── намалено движение: друг кадър — без пулс и без преливане, затъмняването остава ── */
 @media (prefers-reduced-motion: reduce) {
@@ -96,6 +110,7 @@
   .v32v-zvezda { animation: none; opacity: 1; }
 }
 html[data-motion="reduce"] .v32v-ov, html[data-motion="reduce"] .v32v-nosht { transition: none; }
+html[data-motion="reduce"] .v32v-rit .v32v-t, html[data-motion="reduce"] .v32v-rit .v32v-br { transition: none; }   /* 32 · ПР37в: при „Спокоен екран“ и цветът сменя веднага */
 html[data-motion="reduce"] .v32v-zvezda { animation: none; opacity: 1; }
 
 /* ── Ново 9/10/12/13: думи, „Каза днес“, „Сам мога“, празник ── */
@@ -112,6 +127,7 @@ html[data-motion="reduce"] .v32v-zvezda { animation: none; opacity: 1; }
 .v32v-say blockquote small { display: block; margin-top: 4px; font-family: inherit; font-size: 12.5px; color: #6b6170; }
 .v32v-sam { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 6px; }
 .v32v-samh { margin-top: 6px; font-size: 13.5px; font-weight: 800; color: #7a5b8f; }
+[data-theme="dark"] .v32v-samh { color: #d4c2ec; }   /* 32 · ПР37 samh-dark (bl-ekrani, 23.12): „Около 4 години“ беше 2,34:1 в тъмната тема. ПЪТ НАЗАД: махни този ред. */
 .v32v-samb { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; width: 100%; min-height: 48px; padding: 8px 12px; border-radius: 14px; border: 1.5px solid #eadff3; background: #fff; font: inherit; font-size: 15px; font-weight: 700; color: #3b2f4a; text-align: left; cursor: pointer; }
 .v32v-samb small { margin-left: auto; font-size: 12.5px; font-weight: 600; color: #6b6170; }
 .v32v-pech { width: 30px; height: 30px; border-radius: 50%; border: 2px dashed #d7c6e6; display: inline-flex; align-items: center; justify-content: center; font-size: 20px; flex: none; }
@@ -159,3 +175,9 @@ html body #roomOverlay #roRoom .dv-flag.v32r-svetni::after { content: ''; positi
 html[data-theme="dark"] body #roomOverlay #roRoom .dv-flag.v32r-svetni::after { background: rgba(245, 168, 203, .22); }
 html[data-motion="reduce"] body #roomOverlay #roRoom .dv-flag.v32r-svetni::after { animation: none; opacity: 0; }
 @media (prefers-reduced-motion: reduce) { html body #roomOverlay #roRoom .dv-flag.v32r-svetni::after { animation: none; opacity: 0; } }
+
+/* 32 · 3.Ново8 (bl-ekrani, 23.12): „▶ 10 мин“ на тихите игри — 44 px докосване. ПЪТ НАЗАД: махни трите правила. */
+.v32v-list li .v32v-tiho-go { flex: none; align-self: center; margin-left: auto; min-height: 44px; min-width: 44px; padding: 0 12px; border: 1.5px solid #e7b9cf; border-radius: 22px; background: #fff; color: #9c2f5e; font-family: inherit; font-weight: 700; font-size: 13.5px; line-height: 1; cursor: pointer; }
+.v32v-list li > .v32v-le + span { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.v32v-list li .v32v-tiho-go:focus-visible { outline: 3px solid #9c2f5e; outline-offset: 2px; }
+[data-theme="dark"] .v32v-list li .v32v-tiho-go { background: #3a3358; border-color: #7d6aa8; color: #ffb8d2; }

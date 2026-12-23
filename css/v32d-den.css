@@ -545,6 +545,10 @@ html body #plHome .v32d-bz-g { display: flex; gap: 4px; min-width: 0; }
 html body #plHome .v32d-bz-g button { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 4px 2px; border: 0; border-radius: 14px; background: rgba(255, 255, 255, .55); box-shadow: inset 0 0 0 1.5px rgba(160, 120, 190, .25), 0 2px 0 rgba(120, 90, 150, .12); color: inherit; font: inherit; font-size: 14px; font-weight: 700; line-height: 1.1; cursor: pointer; white-space: normal; overflow-wrap: anywhere; transition: transform .12s ease; }
 html body #plHome .v32d-bz-g button:active { transform: scale(.94); }
 html body #plHome .v32d-bz-g button[aria-pressed="true"] { background: rgba(170, 140, 230, .35); }
+/* 32 · 8.13 (bl-ekrani PR37): Л/Д/🍼 по 44 px. В един ред не се побират под ~430 px (групата преливаше върху „Заспа“) —
+   там храненето взима цял ред, „Заспа“ и пелените са под него. ПЪТ НАЗАД: махни тези три реда. */
+@media (max-width: 430px) { html body #plHome .v32d-bz { grid-template-columns: repeat(2, minmax(0, 1fr)); } html body #plHome .v32d-bz-g:first-child { grid-column: 1 / -1; } }
+html body #plHome .v32d-bz-g button { min-width: 44px; }
 html[data-theme="dark"] body #plHome .v32d-bz-g button { background: rgba(255, 255, 255, .09); box-shadow: inset 0 0 0 1.5px rgba(200, 170, 255, .22); }
 html body #plHome .v32d-smyana { display: block; margin: 8px auto 0; min-height: 44px; padding: 6px 16px; border: 0; border-radius: 999px; background: transparent; color: inherit; font: inherit; font-size: 14px; font-weight: 600; text-decoration: underline dotted; text-underline-offset: 4px; cursor: pointer; opacity: .85; }
 html body .v32d-bz-und { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 430; max-width: min(92vw, 440px); display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 16px; border-radius: 22px; background: #2b2442; color: #fff; box-shadow: 0 10px 26px rgba(0, 0, 0, .35); font-size: 14px; }
@@ -648,3 +652,46 @@ html[data-theme="dark"] body .v32d-snd-pill { background: rgba(40,36,54,.96); co
 .dv-firsts[data-pl] .v32d-rani-b { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
 .dv-firsts[data-pl] .v32d-rani-b .dv-firstrow:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .dv-firsts[data-pl] > .dv-firstrow:nth-child(odd):has(+ .v32d-rani) { grid-column: 1 / -1; }
+
+/* 32 · 8.12: „и Жената в мен“ в картата на ключалката */
+.v32d-pin-wm { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 6px 0 2px; font-weight: 600; line-height: 1.35; cursor: pointer; }
+.v32d-pin-wm[hidden] { display: none; }
+.v32d-pin-wm input { width: 22px; height: 22px; flex: 0 0 auto; accent-color: #c2185b; }
+
+/* 32 · гл.6 Надгр.5: „Как е тялото днес?“ — денят и седмицата */
+.v32d-body-top { margin: 2px 0 10px; }
+.v32d-body-den { margin: 0 0 6px; font-weight: 700; color: #8a3a5c; }
+.v32d-body-7 { display: flex; gap: 6px; align-items: center; margin: 0 0 6px; }
+.v32d-b7 { width: 30px; height: 30px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; background: #fff4f7; box-shadow: inset 0 0 0 1px rgba(194, 24, 91, .14); }
+.v32d-b7.празно { color: #b9a3ad; font-size: 18px; }
+.v32d-b7.днес { box-shadow: inset 0 0 0 2px rgba(194, 24, 91, .45); }
+.v32d-body-znaci { min-height: 44px; margin-top: 4px; }
+html[data-theme="dark"] body .v32d-body-den { color: #f3b6cf; }
+html[data-theme="dark"] body .v32d-b7 { background: rgba(255, 255, 255, .06); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); }
+html[data-theme="dark"] body .v32d-b7.днес { box-shadow: inset 0 0 0 2px rgba(243, 182, 207, .6); }
+
+/* 32 · гл.6 Ново 7: „бременна съм след загуба“ */
+.v32d-sled-zag { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 10px 0 0; font-weight: 600; cursor: pointer; }
+.v32d-sled-zag input { width: 22px; height: 22px; flex: 0 0 auto; accent-color: #8e7cc3; }
+.v32d-sled-zag-b { margin-top: 2px; }
+.v32d-sled-zag-k .jr-chip { display: flex; width: 100%; min-height: 44px; margin: 6px 0 0; text-align: left; }
+
+/* 32 · 5.Н12: желязото в „Меню за седмицата“ · 5.Н5 твърдата храна */
+.v32d-zhelyazo { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 10px 0 0; padding: 8px 12px; border-radius: 14px; background: #fff3ec; box-shadow: inset 0 0 0 1px rgba(201, 110, 60, .18); line-height: 1.35; }
+.v32d-zhelyazo[hidden] { display: none; }
+.v32d-zhelyazo .jr-sub { flex-basis: 100%; }
+html[data-theme="dark"] body .v32d-zhelyazo { background: rgba(255, 255, 255, .06); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); }
+.v32d-tvarda-r { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.v32d-tvarda-r .jr-chip { min-height: 44px; }
+/* 32 · 2.Надгр.2: „📱 само за екран“ — по-тихо от „готова за печат“ */
+html body .v32d-pr-ok.v32d-pr-ekran { background: rgba(255, 255, 255, .08); opacity: .85; }
+/* 32 · гл.5 Съкр.8: филтрите в „Дневник на опитаното“ */
+html body .v32d-op-f { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+html body .v32d-op-f .jr-chip { min-height: 44px; }
+html body .v32d-op-f .jr-chip[aria-pressed="true"] { background: rgba(170, 140, 230, .32); box-shadow: inset 0 0 0 2px rgba(140, 100, 210, .55); }
+html[data-theme="dark"] body .v32d-op-f .jr-chip[aria-pressed="true"] { background: rgba(190, 160, 255, .26); box-shadow: inset 0 0 0 2px rgba(210, 185, 255, .5); }
+html body .v32d-op-n { margin: 0 0 6px; }
+html body .v32d-op-z { margin-left: 2px; }
+/* 32 · гл.5 Съкр.12: „📋 Направи го мой списък“ под готовите шаблони */
+html body .v32d-kop-r { display: flex; justify-content: flex-start; margin: 10px 0 2px; }
+html body .v32d-kop-r .jr-chip, html body .v32d-kop-r + .jr-hint .jr-chip { min-height: 44px; }

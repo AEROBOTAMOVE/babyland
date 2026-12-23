@@ -1056,7 +1056,17 @@ html[data-motion="reduce"] body #roomOverlay .jr-card.toc-flash::before, html[da
 .bk-row.bk-past { opacity: .5; }
 .bk-e { font-size: 1.3rem; }
 .bk-t { font-size: .84rem; line-height: 1.45; }
-.bk-t small { opacity: .78; font-size: .74rem; }
+.bk-t small { opacity: 1; font-size: .74rem; }   /* 32 · ПР37 ml-bk (bl-ekrani, 23.12): .78 → 1 — „· 0–4 м.“ мереше 3,93:1 на розовия ред (праг 4,5). ПЪТ НАЗАД: върни opacity: .78 */
+/* 32 · ПР37 ml-rg (bl-ekrani, 23.12): „Кога „обикновено““ — редовете без плюшена рисунка (🪑 Сяда сам, 🐛 Пълзи) бяха с 22px по-тесни
+   и текстът им скачаше наляво. Мястото на знака е 36px за всички (колкото плюшената .rg-e.pl-pl, pl-igri.css). ПЪТ НАЗАД: махни реда. */
+#roRoom .rg-row > .rg-e { min-width: 36px; text-align: center; }
+/* 32 · ПР37 ml-data (bl-ekrani, 23.12): „Първите пъти“ — полето за датата (главното действие на реда) мереше 139×40 (premium.css:968 min-height 40px !important).
+   44 като останалите. ПЪТ НАЗАД: махни реда. */
+#roRoom .dv-firsts[data-pl] input.jr-word { min-height: 44px !important; }
+/* 32 · ПР37 ml-znak (bl-ekrani, 23.12): плюшеният знак в широките бутони на стаята (⭐ Разкажи ми приказка, Смених кутията, Режим път…)
+   стоеше 6–8px под текста (pl-plyush.css:16 vertical-align -.42em при line-height normal). Мерено: център знак 31–33 / текст 25 → 27–30 / 27.
+   Височината на бутона не мърда (55). ПЪТ НАЗАД: махни реда. */
+#roRoom .jr-btn > .pl-em.pl-pl { vertical-align: middle; }
 
 /* 🛍️ Мостчето към магазина (12.1) — тихо, честно, не крещи */
 .shop-bridge {

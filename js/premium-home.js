@@ -82,17 +82,27 @@
     const тс = [...(чети('bl_nursing', []) || []).map(x => x && x.ts), ...(чети('bl_feedlog', []) || []), (чети('bl_feed', null) || {}).t, ((чети('bl_chas', {}) || {}).hrana || {}).t]
       .filter(x => typeof x === 'number' && isFinite(x)).sort((a, b) => a - b)
       .filter((x, i, а) => i === 0 || x - а[i - 1] > 60000);
-    const днешни = тс.filter(x => локалнаДата(new Date(x)) === д);
-    const последно = тс.length ? тс[тс.length - 1] : null;
+    let днешни = тс.filter(x => локалнаДата(new Date(x)) === д);
+    let последно = тс.length ? тс[тс.length - 1] : null;
     const с = чети('bl_sleep', null);
     let сънМин = 0, спи = 0;
     // 20.10 (мерено, gl20_c2): през първата минута сън броячът показваше „+“ — спи = 0 минути е „лъжа“ в условието.
     //   Сега „спи сега“ се решава от отворения брояч, не от минутите. ПЪТ НАЗАД: върни „с && с.open && спи“ на двете места.
-    const спиСега = !!(с && с.open && сега - с.open > 0 && сега - с.open <= 14 * 3600000);
+    let спиСега = !!(с && с.open && сега - с.open > 0 && сега - с.open <= 14 * 3600000);
     if (с && с.d === д && Array.isArray(с.segs)) сънМин = Math.floor(с.segs.reduce((а, x) => а + Math.max(0, (x.e || 0) - (x.s || 0)), 0) / 60000);
     if (с && с.open && сега - с.open > 0 && сега - с.open <= 14 * 3600000) { спи = Math.floor((сега - с.open) / 60000); сънМин += спи; }
     const п = (чети('bl_diapers', {}) || {})[д];
-    const пелени = п ? (+п.wet || 0) + (+п.dirty || 0) : 0;
+    let пелени = п ? (+п.wet || 0) + (+п.dirty || 0) : 0;
+    // 23.12 (одит 1·Подредба 3): числата идват от СЪЩИТЕ функции като живите отговори на помощничките
+    //   (js/v32a-zhivi.js → window.BL_DEN: хранения / сън / пелени). Горната сметка остава резерв, ако файлът липсва
+    //   или падне. ⚠ js/nightrecap.js още има свое копие на рецептата — не е пипнат. ПЪТ НАЗАД: махни този блок.
+    let ДЕН = null;
+    try { const D = window.BL_DEN; if (D && D.хранения && D.сън && D.пелени) ДЕН = { х: D.хранения(), с: D.сън(), п: D.пелени() }; } catch (e) { ДЕН = null; }
+    if (ДЕН && ДЕН.х && Array.isArray(ДЕН.х.днес) && ДЕН.с && ДЕН.п) {
+      днешни = ДЕН.х.днес; последно = ДЕН.х.всички.length ? ДЕН.х.всички[ДЕН.х.всички.length - 1] : null;
+      спиСега = !!ДЕН.с.спиСега; спи = Math.floor(ДЕН.с.спи || 0); сънМин = Math.floor(ДЕН.с.мин || 0) + спи;
+      пелени = +ДЕН.п.общо || 0;
+    }
     return {
       храна: днешни.length ? днешни.length + '× · преди ' + чч(Math.max(0, Math.floor((сега - последно) / 60000))) : '+ запиши',
       сън: спиСега ? 'спи от ' + чч(спи) : сънМин ? чч(сънМин) + ' днес' : '+ запиши',
@@ -332,6 +342,9 @@
     if (ов) new MutationObserver(() => { clearTimeout(сложи.т); сложи.т = setTimeout(броячи, 300); }).observe(ов, { attributes: true, attributeFilter: ['class', 'hidden'] });
     // 23.12 (план 32): + bl_diapers_log и bl_chas — новите извори на „Нашият ден“. ПЪТ НАЗАД: махни „|diapers_log|chas“.
     window.addEventListener('storage', e => { if (e.key && /^bl_(nursing|feed|feedlog|sleep|diapers|diapers_log|chas)$/.test(e.key)) броячи(); });
+    // 23.12 (одит 1·Подредба 3): запис от разговора („🍼 Запиши хранене“, v32a-zhivi.js праща bl:den) → плочките веднага,
+    //   не след 30 s. ПЪТ НАЗАД: махни реда.
+    document.addEventListener('bl:den', () => { try { броячи(); } catch (e) {} });
     setInterval(() => { if (!document.hidden) броячи(); }, 30000);
   }
   function опресни() {

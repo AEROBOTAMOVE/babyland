@@ -257,9 +257,13 @@
         try { ред.focus({ preventScroll: true }); } catch (e) {}
         fx().buzz(6);
       });
-      р.appendChild(б); р.setAttribute('role', 'status');
+      // 32 · ПР38 aria (bl-ekrani, 23.12): редът се вмъкваше с role=status И текста наведнъж — четците често го пропускат (pr38_js_aria_steps.js).
+      //   Сега думите отиват в BL_FX.say (жив регион, сложен предварително в горния прозорец); без say — пак role=status.
+      //   ПЪТ НАЗАД: върни „р.setAttribute('role', 'status')“ преди appendChild (scratchpad v32_backup/impl/dev.js.pr38.bak).
+      р.appendChild(б);
       const редове = box.querySelectorAll('.dv-msrow');
       (редове[редове.length - 1] || ред).after(р);
+      if (window.BL_FX && BL_FX.say) BL_FX.say((отметнато ? 'Отбелязах: „' : 'Махнах отметката: „') + текст + '“.'); else р.setAttribute('role', 'status');
       р._край = setTimeout(() => р.remove(), 10000);
     }
     function renderMs(ms) {
@@ -542,6 +546,32 @@
       try { document.dispatchEvent(new CustomEvent('bl:notes', { detail: { key: 'bl_notes_dev' } })); } catch (e) {}   // 15.09 dete2g-08
       fx().confetti(keep, 14); fx().cheer('Приказката е на рафта „Нашите приказки“ 💜');
       рафт(); рафтК.open = true;
+      // 32 · ПР37 ml-raft (bl-ekrani, 23.12): „Запази я на рафта“ пишеше два записа (bl_tales + ред в bl_notes_dev) без 10 s „↩ Отмени“.
+      //   Сега има — маха точно тези два записа (по дата и текст). Лентата е .v32v-undo (тъмната тема е в v32c-vecher.css).
+      //   ПЪТ НАЗАД: махни този блок (scratchpad/v32_backup/impl/dev.js.pr37.bak).
+      try {
+        const дР = вс[вс.length - 1].d, бел = notes[notes.length - 1];
+        const стар = sc.querySelector('.st-undo'); if (стар) { clearTimeout(стар._край); стар.remove(); }
+        const р = el('p', 'v32v-undo st-undo', 'Сложих я на рафта. ');
+        const б = el('button', 'jr-chip', '↩ Отмени'); б.type = 'button';
+        б.addEventListener('click', () => {
+          const т2 = load('bl_tales', []).filter(x => !(x && x.d === дР && Array.isArray(x.p) && x.p.join(' ') === (абзаци.length ? абзаци : [s]).join(' ')));
+          const н2 = load('bl_notes_dev', []).filter(x => !(x && x.d === бел.d && x.t === бел.t));
+          const ок1 = save('bl_tales', т2), ок2 = save('bl_notes_dev', н2);
+          clearTimeout(р._край); р.remove();
+          if (!ок1 || !ок2) return;
+          try { document.dispatchEvent(new CustomEvent('bl:notes', { detail: { key: 'bl_notes_dev' } })); } catch (e) {}
+          рафт(); try { keep.focus({ preventScroll: true }); } catch (e) {}
+          fx().buzz(6);
+        });
+        // 32 · ПР38 aria (bl-ekrani, 23.12): редът се вмъкваше с role=status И текста наведнъж — четците често го пропускат (pr38_js_aria_steps.js).
+        //   Сега думите отиват в BL_FX.say (жив регион, сложен предварително в горния прозорец); без say — пак role=status.
+        //   ПЪТ НАЗАД: върни „р.setAttribute('role', 'status')“ преди appendChild (scratchpad v32_backup/impl/dev.js.pr38.bak).
+        р.appendChild(б);
+        keep.after(р);
+        if (window.BL_FX && BL_FX.say) BL_FX.say('Сложих я на рафта.'); else р.setAttribute('role', 'status');
+        р._край = setTimeout(() => р.remove(), 10000);
+      } catch (e) {}
     });
     sc.appendChild(keep);
     рафт(); sc.appendChild(рафтК);

@@ -737,7 +737,20 @@
        </div></div>`;
     ov.hidden = false;
     document.body.classList.add('printing-open');
-    ov.querySelector('#prPrint').onclick = () => window.print();
+    // 32 · 8.24 (одит): печатът чака всички снимки да са декодирани (иначе PDF-ът излиза с празни кутии) — с ред „подготвям…“.
+    //   До 8 s; снимка, която не се декодира, не спира печата. ПЪТ НАЗАД: върни „onclick = () => window.print()“.
+    ov.querySelector('#prPrint').onclick = async () => {
+      const б = ov.querySelector('#prPrint'); if (б.disabled) return;
+      const сн = [...ov.querySelectorAll('.pr-sheet img')];
+      const чакат = сн.filter(и => !(и.complete && и.naturalWidth));
+      if (чакат.length) {
+        const стар = б.textContent; б.disabled = true; б.textContent = '⏳ Подготвям снимките… (' + чакат.length + ')';
+        сн.forEach(и => { try { и.loading = 'eager'; } catch (e) {} });
+        await Promise.race([Promise.all(сн.map(и => (и.decode ? и.decode() : Promise.resolve()).catch(() => {}))), new Promise(r => setTimeout(r, 8000))]);
+        б.textContent = стар; б.disabled = false;
+      }
+      window.print();
+    };
     // 32 · 2.П2: „Назад“ затваря само листа за печат — стаята под него остава (BL_НАЗАД, store.js).
     const затвориЛист = () => { ov.hidden = true; document.body.classList.remove('printing-open'); if (window.BL_НАЗАД) BL_НАЗАД.затворен('печат'); };
     if (window.BL_НАЗАД) BL_НАЗАД.отвори('печат', затвориЛист);

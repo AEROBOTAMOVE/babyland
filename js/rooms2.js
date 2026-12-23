@@ -11,6 +11,28 @@
 
   const D = window.BL_DATA;
   const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); if (v == null) return d; if (Array.isArray(d) !== Array.isArray(v)) return d; if (d && typeof d === 'object' && (!v || typeof v !== 'object')) return d; return v; } catch (e) { return d; } };
+  // 32 · гл.6 Ново 7: „бременна съм след загуба“ (отметката в „Кога е терминът?“). Има бременност и не е на пауза — само тогава.
+  // 📅 32 · 5.Н17: общият строител на .ics — ваксините (тук) и „Профилактичните прегледи“ (checkups.js) го ползват.
+  //   събития: [{ uid, д: Date, заглавие, описание, напомни }] — цял ден, напомняне в 09:00 предния ден (TRIGGER -PT15H).
+  //   Файлът се прави на телефона; споделяне, ако може, иначе сваляне. Връща броя събития.
+  window.BL_ICS = function (събития, файлИме, заглавие) {
+    const дд = д => д.getFullYear() + String(д.getMonth() + 1).padStart(2, '0') + String(д.getDate()).padStart(2, '0');
+    const ет = т => String(т).replace(/<[^>]+>/g, ' ').replace(/\\/g, '\\\\').replace(/([,;])/g, '\\$1').replace(/\s+/g, ' ').trim();
+    const штамп = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+    const ред = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Baby Land//BG', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+    (събития || []).forEach(x => {
+      const следв = new Date(x.д); следв.setDate(следв.getDate() + 1);
+      ред.push('BEGIN:VEVENT', 'UID:' + x.uid + '-' + дд(x.д) + '@babyland', 'DTSTAMP:' + штамп, 'DTSTART;VALUE=DATE:' + дд(x.д), 'DTEND;VALUE=DATE:' + дд(следв),
+        'SUMMARY:' + ет(x.заглавие), 'DESCRIPTION:' + ет(x.описание || ''),
+        'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + ет(x.напомни || ('Утре: ' + x.заглавие)), 'TRIGGER:-PT15H', 'END:VALARM', 'END:VEVENT');
+    });
+    ред.push('END:VCALENDAR');
+    const файл = new File([ред.join('\r\n') + '\r\n'], файлИме, { type: 'text/calendar' });
+    const свали = () => { const u = URL.createObjectURL(файл); const a = document.createElement('a'); a.href = u; a.download = файл.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); };
+    try { if (navigator.canShare && navigator.canShare({ files: [файл] })) navigator.share({ files: [файл], title: заглавие || 'Календар' }).catch(() => {}); else свали(); } catch (e) { свали(); }
+    return (събития || []).length;
+  };
+  window.BL_SLED_ZAGUBA = () => load('bl_preg_sled_zaguba', '') === '1' && !!(window.BL_EXPECT ? BL_EXPECT.lmp() : load('bl_lmp', ''));
   // 🔴 25.08 (ИЗМЕРЕНО с dev/interaktivno_stai2.js, 90 случая в 5 стаи):
   //    `catch (e) {}` гълташе QuotaExceededError и връщаше undefined. При пълна
   //    памет мама виждаше „✔ Запазено“, полето ѝ се изчистваше — и написаното
@@ -314,7 +336,31 @@
       нчРед.appendChild(b);
     });
     нчБел.textContent = нчТекст((load('bl_baby', {}) || {}).hranene);
-    c1.appendChild(нчРед); c1.appendChild(нчБел);
+    // 32 · 5.Н5 (одит): четвъртият чип „+ Твърда храна“ — отделно от млякото (може и с кърма, и с шише).
+    //   bl_baby.tvarda = 1 → ред към стаята „Захранване“ с броя опитани храни. ПЪТ НАЗАД: махни блока до „/твърда“.
+    const твБ = el('button', 'bb-sexbtn v32d-tvarda', '🥣 + Твърда храна'); твБ.type = 'button';
+    твБ.style.flex = '1 1 100%'; твБ.style.minHeight = '44px';
+    const твРед = el('p', 'jr-privacy v32d-tvarda-r', '');
+    const твРисувай = () => {
+      const да = !!(load('bl_baby', {}) || {}).tvarda;
+      твБ.classList.toggle('on', да); твБ.setAttribute('aria-pressed', да ? 'true' : 'false');
+      твРед.innerHTML = '';
+      if (!да) return;
+      const n = Object.keys(load('bl_tried', {}) || {}).length;
+      твРед.appendChild(document.createTextNode(n ? 'Опитани храни: ' + n + '. ' : 'Захранването си има своя стая. '));
+      const к = el('button', 'jr-chip', '🥄 Към „Захранване“ ›'); к.type = 'button';
+      к.addEventListener('click', () => { if (window.MamaHelper) { MamaHelper.close(); setTimeout(() => MamaHelper.open('Захранване'), 350); } });
+      твРед.appendChild(к);
+    };
+    твБ.addEventListener('click', () => {
+      const cur = load('bl_baby', {}) || {};
+      if (cur.tvarda) delete cur.tvarda; else cur.tvarda = 1;
+      if (!save('bl_baby', cur)) return;
+      твРисувай(); if (window.BL_FX) BL_FX.buzz(8);
+    });
+    нчРед.appendChild(твБ); твРисувай();
+    // /твърда
+    c1.appendChild(нчРед); c1.appendChild(нчБел); c1.appendChild(твРед);
     // /5.Н5
 
     // ── 32 · 2.Н26: имен ден — ден и месец; празно → от списъка с имена (BL_IMEN_DEN в extras.js); 3 дни по-рано в „Днес“ идва напомняне с картичка.
@@ -1288,6 +1334,30 @@
       if (window.BL_FX) BL_FX.countUp(out); // седмицата и дните отброяват
     }
     lmpI.addEventListener('change', calc); calc();
+    // 32 · гл.6 Ново 7: „бременна съм след загуба“ — по-нежен тон. Отметката е нейна (ключ bl_preg_sled_zaguba = '1');
+    //   при нея горе стоят двете статии за страха да се радваш. Конфетите при записа на датата (preg20) и поздравът на
+    //   Мила питат window.BL_SLED_ZAGUBA(). ПЪТ НАЗАД: махни този блок — ключът остава безвреден.
+    const зРед = el('label', 'v32d-sled-zag');
+    const зК = el('input'); зК.type = 'checkbox'; зК.checked = load('bl_preg_sled_zaguba', '') === '1';
+    зРед.appendChild(зК); зРед.appendChild(el('span', '', '🤍 Бременна съм след загуба'));
+    const зБел = el('p', 'jr-privacy v32d-sled-zag-b', 'Тогава тук е по-тихо: без празнуване, с два текста за страха да се радваш. Махаш отметката, когато поискаш.');
+    c1.appendChild(зРед); c1.appendChild(зБел);
+    const зКарта = card('Бавно и тихо 🤍 <span class="jr-sub">радостта може да идва бавно — и това е нормално</span>');
+    зКарта.classList.add('v32d-sled-zag-k');
+    [['lib-ce74525d', 'Да не смееш да се радваш'], ['lib-1ea0c91d', 'Когато на екрана още няма трепкане']].forEach(([id, т]) => {
+      const б = el('button', 'jr-chip', '📖 ' + т + ' ›'); б.type = 'button';
+      б.addEventListener('click', () => { if (window.BL_ARTICLES && BL_ARTICLES.open) BL_ARTICLES.open(id); });
+      зКарта.appendChild(б);
+    });
+    const зПокажи = () => {
+      if (зК.checked && !наПауза()) { if (!зКарта.isConnected) root.insertBefore(зКарта, root.firstChild); }
+      else зКарта.remove();
+    };
+    зК.addEventListener('change', () => {
+      if (зК.checked) save('bl_preg_sled_zaguba', '1'); else { try { localStorage.removeItem('bl_preg_sled_zaguba'); } catch (e) {} }
+      зПокажи();
+    });
+    зПокажи();
     // Б10.1: на пауза терминът не се показва изобщо — датата ѝ си стои
     // записана, но нищо не брои и нищо не пита. Връщането е в настройките.
     if (!наПауза()) root.appendChild(c1);
@@ -1739,12 +1809,39 @@
 
     // 3. Опитани + алергени
     const c3 = card('Дневник на опитаното 📓 <span class="jr-sub">готов за педиатъра</span>');
+    // 32 · гл.5 Съкр.8: филтри Хареса / Неутрално / Отказа / Реакция + до храната 📸 (гримасата ѝ) и 📝 (бележки с името ѝ).
+    //   ПЪТ НАЗАД: window.BL_V32D_OPIT_FILTRI = false → само пилюлките, както преди.
+    const опФ = el('div', 'v32d-op-f'); опФ.setAttribute('role', 'group'); опФ.setAttribute('aria-label', 'Покажи само'); опФ.hidden = true; c3.appendChild(опФ);
+    const опН = el('p', 'jr-hint v32d-op-n', ''); опН.setAttribute('aria-live', 'polite'); опН.hidden = true; c3.appendChild(опН);
+    let опФилтър = '';
     const triedOut = el('div', 'fd-triedlist'); c3.appendChild(triedOut);
     function drawTried() {
       const keys = Object.keys(load('bl_tried', {}));
       const tr = load('bl_tried', {});
+      const сФ = window.BL_V32D_OPIT_FILTRI !== false && keys.length >= 2;
+      if (опФилтър && !keys.some(k => tr[k] === опФилтър)) опФилтър = '';
+      опФ.hidden = !сФ; опН.hidden = !сФ || !опФилтър; опФ.innerHTML = '';
+      if (сФ) {
+        [''].concat(REACT).forEach(р => {
+          const н = р ? keys.filter(k => tr[k] === р).length : keys.length; if (р && !н) return;
+          const б = el('button', 'jr-chip', esc(р ? р.replace(/^(\S+) (.)/, (м, е, б1) => е + ' ' + б1.toUpperCase()) : 'Всички') + ' · ' + н); б.type = 'button';
+          б.setAttribute('aria-pressed', String(опФилтър === р));
+          б.addEventListener('click', () => { опФилтър = р; drawTried(); });
+          опФ.appendChild(б);
+        });
+      }
+      const ниско = s => String(s || '').trim().toLowerCase();
+      const лица = сФ ? (load('bl_food_faces', []) || []).filter(x => x && x.note) : [];
+      const бел = сФ ? (load('bl_notes_food', []) || []).filter(x => x && x.t) : [];
+      const видими = опФилтър ? keys.filter(k => tr[k] === опФилтър) : keys;
+      if (опФилтър) опН.textContent = 'Показвам ' + видими.length + ' от ' + keys.length + ' храни.';
       triedOut.innerHTML = keys.length
-        ? keys.map(k => `<span class="fd-pill">${esc(k)}: ${esc(tr[k])}</span>`).join('')
+        ? видими.map(k => {
+            const лице = лица.some(x => ниско(x.note).includes(ниско(k)));
+            const бБр = бел.filter(x => ниско(x.t).includes(ниско(k))).length;
+            const доп = (лице ? ' <span class="v32d-op-z" title="Има снимка на гримасата">📸</span>' : '') + (бБр ? ' <span class="v32d-op-z" title="Бележки с тази храна: ' + бБр + '">📝' + (бБр > 1 ? бБр : '') + '</span>' : '');
+            return `<span class="fd-pill">${esc(k)}: ${esc(tr[k])}${доп}</span>`;
+          }).join('')
         : '<p class="jr-privacy">Отбележи храни горе с докосване — реакциите се събират тук.</p>';
     }
     drawTried();
@@ -2431,7 +2528,7 @@
           localStorage.setItem(ключ, localStorage.getItem('bl_chk_' + i));
         }
       } catch (e) {}
-      root.appendChild(checklistCard(name, ключ, D.checklists[name]));
+      root.appendChild(checklistCard(name, ключ, D.checklists[name], { копие: true }));   // 32 · гл.5 Съкр.12
     });
 
     // 4.5 Резервно копие
@@ -2899,28 +2996,15 @@
     //    (09:00). Файлът се прави на телефона, нищо не минава през сървър. ПЪТ НАЗАД: махни блока до „// /5.Н17“.
     if (baby.birth && window.BL_DATE) {
       const icsБ = el('button', 'jr-chip v32d-ics', '📅 В календара на телефона'); icsБ.type = 'button';
-      const icsКаз = el('p', 'jr-hint'); icsКаз.hidden = true;
+      const icsКаз = el('p', 'jr-hint'); icsКаз.hidden = true; icsКаз.setAttribute('aria-live', 'polite');   // 8.13
       icsБ.addEventListener('click', () => {
         const св = load('bl_vax', {}) || {};
         const днесД = денНула(new Date());
         const сл = VACCINES.map((v, i) => ({ v, i, д: BL_DATE.addMonths(денНула(baby.birth), v.m) }))
           .filter(x => x.v.m > 0 && !св[x.i] && x.д >= днесД).sort((a1, b1) => a1.д - b1.д).slice(0, 3);
         if (!сл.length) { icsКаз.textContent = 'Няма предстоящи неотметнати приеми.'; icsКаз.hidden = false; return; }
-        const дд = д => д.getFullYear() + String(д.getMonth() + 1).padStart(2, '0') + String(д.getDate()).padStart(2, '0');
-        const ет = т => String(т).replace(/<[^>]+>/g, ' ').replace(/\\/g, '\\\\').replace(/([,;])/g, '\\$1').replace(/\s+/g, ' ').trim();
-        const штамп = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
-        const ред = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Baby Land//BG', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
-        сл.forEach(x => {
-          const следв = new Date(x.д); следв.setDate(следв.getDate() + 1);
-          ред.push('BEGIN:VEVENT', 'UID:bl-vax-' + x.i + '-' + дд(x.д) + '@babyland', 'DTSTAMP:' + штамп, 'DTSTART;VALUE=DATE:' + дд(x.д), 'DTEND;VALUE=DATE:' + дд(следв),
-            'SUMMARY:' + ет('💉 ' + (baby.name ? baby.name + ' · ' : '') + x.v.n),
-            'DESCRIPTION:' + ет('Ориентир по графика (≈). Точния ден и ваксините казва личният лекар.'),
-            'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + ет('Утре: ' + x.v.n), 'TRIGGER:-PT15H', 'END:VALARM', 'END:VEVENT');
-        });
-        ред.push('END:VCALENDAR');
-        const файл = new File([ред.join('\r\n') + '\r\n'], 'vaksini-babyland.ics', { type: 'text/calendar' });
-        const свали = () => { const u = URL.createObjectURL(файл); const a = document.createElement('a'); a.href = u; a.download = файл.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); };
-        try { if (navigator.canShare && navigator.canShare({ files: [файл] })) navigator.share({ files: [файл], title: 'Ваксините' }).catch(() => {}); else свали(); } catch (e) { свали(); }
+        BL_ICS(сл.map(x => ({ uid: 'bl-vax-' + x.i, д: x.д, заглавие: '💉 ' + (baby.name ? baby.name + ' · ' : '') + x.v.n,
+          описание: 'Ориентир по графика (≈). Точния ден и ваксините казва личният лекар.', напомни: 'Утре: ' + x.v.n })), 'vaksini-babyland.ics', 'Ваксините');
         icsКаз.textContent = 'Готово: ' + сл.length + (сл.length === 1 ? ' дата' : ' дати') + ' с напомняне ден преди. Отвори файла и избери „Добави в календара“.';
         icsКаз.hidden = false;
       });
@@ -3083,7 +3167,7 @@
   }
 
   // ── общ помощник: чеклист карта ──
-  function checklistCard(title, key, items) {
+  function checklistCard(title, key, items, опц) {
     const c = card(title);
     // 🔴 11.08 капанът на снимката: това е общ строител — един и същ ключ може
     //    да е на екрана два пъти (стаята, нарисувана и в скрития панел). Всяка
@@ -3163,6 +3247,32 @@
     function updateCap() { capt.textContent = doneN ? `${doneN} / ${items.length} готови${doneN === items.length ? ' — браво! 🎉' : ''}` : ''; }
     updateCap();
     c.appendChild(capt); c.appendChild(list);
+    // 32 · гл.5 Съкр.12: готовият шаблон става твой списък в „Моите списъци“ — с отметките, които вече имаш; после го пипаш свободно.
+    //   ПЪТ НАЗАД: window.BL_V32D_SPIS_KOPIE = false → без копчето.
+    if (опц && опц.копие && window.BL_V32D_SPIS_KOPIE !== false) {
+      const ред = el('div', 'v32d-kop-r');
+      const кб = el('button', 'jr-chip v32d-kop', '📋 Направи го мой списък'); кб.type = 'button';
+      const кш = el('p', 'jr-hint', ''); кш.setAttribute('aria-live', 'polite'); кш.hidden = true;
+      кб.addEventListener('click', () => {
+        const имеБаза = String(title).replace(/<[^>]*>/g, '').trim();
+        const всички = load('bl_custom_lists', []); const сп = Array.isArray(всички) ? всички : [];
+        let име = имеБаза, н = 2; while (сп.some(x => x && x.name === име)) име = имеБаза + ' ' + (н++);
+        const ст = load(key, {});
+        сп.push({ name: име, items: items.map((it, i) => ({ t: String(it).replace(/<[^>]*>/g, '').trim(), done: !!ст[ключове[i]] })).filter(x => x.t) });
+        if (!save('bl_custom_lists', сп)) { кш.textContent = ПЪЛНА; кш.hidden = false; return; }
+        try { document.dispatchEvent(new CustomEvent('bl:custom-lists')); } catch (e) {}
+        if (window.BL_FX) BL_FX.buzz(10);
+        кш.innerHTML = '✔ Копирах го като „' + esc(име) + '“ в „Моите списъци“ — там добавяш и махаш точки. ';
+        const към = el('button', 'jr-chip', 'Отвори ›'); към.type = 'button';
+        към.addEventListener('click', () => {
+          const м = [...document.querySelectorAll('#roRoom section.jr-card')].find(x => /Моите списъци/.test(x.textContent.slice(0, 40)));
+          if (м) { if (window.BL_SLIV) BL_SLIV.покажи(м); м.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+          else if (window.BL_DO_KARTA) BL_DO_KARTA('Инструменти', /Моите списъци/);
+        });
+        кш.appendChild(към); кш.hidden = false;
+      });
+      ред.appendChild(кб); c.appendChild(ред); c.appendChild(кш);
+    }
     return c;
   }
 
@@ -3480,6 +3590,23 @@
       btn.textContent = '✔ Запазено';
       clearTimeout(btn._t); btn._t = setTimeout(() => { if (btn.isConnected) btn.textContent = 'Запази бележката 📌'; }, 1800);
       if (window.BL_FX) BL_FX.buzz(10);
+      // 32 · 8.13 (bl-ekrani PR37): „↺ Отмени“ 10 s и след бележката — маха точно този запис, текстът се връща в полето.
+      //   ПЪТ НАЗАД: махни блока до „// /8.13 бележка“.
+      { const зап = сега[сега.length - 1];
+        шът.innerHTML = '✔ Запазено. '; шът.hidden = false;
+        const о = el('button', 'jr-chip v32d-nt-und', '↺ Отмени'); о.type = 'button'; о.style.minHeight = '44px';
+        о.addEventListener('click', () => {
+          const пак = load(кЗ, []); const i = пак.findIndex(x => x && x.d === зап.d && x.t === зап.t);
+          if (i > -1) { пак.splice(i, 1); save(кЗ, пак); }
+          if (!ta.value.trim()) { ta.value = зап.t; save('bl_draft_' + кЗ, зап.t); }
+          шът.textContent = 'Отменено — текстът е пак в полето.'; draw();
+          if (кЗ === 'bl_freepage' && window.refreshToday) refreshToday();
+          if (window.BL_BELEZHNIK_EDNO && ЕТИКЕТИ[key]) { try { document.dispatchEvent(new CustomEvent('bl:notes', { detail: { key: кЗ } })); } catch (e) {} }
+          setTimeout(() => { if (шът.textContent.indexOf('Отменено') === 0) шът.hidden = true; }, 4000);
+        });
+        шът.appendChild(о);
+        setTimeout(() => { if (о.isConnected) { о.remove(); if (шът.textContent.trim() === '✔ Запазено.') шът.hidden = true; } }, 10000); }
+      // /8.13 бележка
       if (кЗ === 'bl_freepage' && window.refreshToday) refreshToday(); // разходката брои реда веднага
       // 25.11 (одит G-12): друга карта на същия ключ (напр. „Домашен бележник“ + етикет „дом“
       //   в „Моето бебе“) се пре-рисува — същият знак като dev.js:318. ПЪТ НАЗАД: знаме false.
@@ -3663,6 +3790,9 @@
     //    записите намират своя списък по ИМЕ в пресния масив, а не по номер —
     //    номерът важи за старата снимка.
     let lists = load('bl_custom_lists', []);
+    // 32 · гл.5 Съкр.12: копие от готов шаблон (checklistCard) — пре-рисуваме веднага
+    const наКоп = () => { if (!c.isConnected) { document.removeEventListener('bl:custom-lists', наКоп); return; } drawAll(); };
+    document.addEventListener('bl:custom-lists', наКоп);
     function drawAll() {
       lists = load('bl_custom_lists', []);   // пресен прочит при всяко рисуване
       holder.innerHTML = '';

@@ -76,13 +76,17 @@
     const nm = baby.name || 'Бебето';
 
     // дневникът
-    load('bl_freepage', []).forEach(x => x && x.d && R.push({ ts: x.d, e: '✍️', txt: trim(x.t, 100) }));
+    // 32 · 8.12 (одит): при заключен ПИН написаното в Дневника и в „Жената в мен“ не се чете в Историята —
+    //   остава само, че го има, с 🔒. ПЪТ НАЗАД: тайно = false.
+    const тайно = !!(window.BL_PIN && BL_PIN.тайно && BL_PIN.тайно());
+    const тайноWm = тайно && !!(BL_PIN.стая && BL_PIN.стая('Жената в мен'));
+    load('bl_freepage', []).forEach(x => x && x.d && R.push({ ts: x.d, e: '✍️', txt: тайно ? 'Страница в дневника 🔒' : trim(x.t, 100) }));
     // 🪤 26.08 (ИЗМЕРЕНО, dev/kriv_zapis.js): единственият ред тук БЕЗ `x && x.d`.
     //    При крив запис (напр. масив от числа, внесено копие) в Реката влизаше
     //    лодка „„undefined“ undefined · Invalid Date" — карта, която се строи,
     //    но показва глупост. Съседните редове вече се пазят точно така.
     //    ПЪТ НАЗАД: махаш `x && x.d &&` от началото.
-    load('bl_prompt_log', []).forEach(x => x && x.d && R.push({ ts: x.d, e: '💭', txt: '„' + trim(x.q, 46) + '“ — ' + trim(x.t, 70) }));
+    load('bl_prompt_log', []).forEach(x => x && x.d && R.push({ ts: x.d, e: '💭', txt: '„' + trim(x.q, 46) + '“ — ' + (тайно ? 'отговорих 🔒' : trim(x.t, 70)) }));
     [['bl_notes_baby', '📝'], ['bl_notes_food', '🥄'], ['bl_notes_health', '🩺'], ['bl_notes_dev', '🧸'], ['bl_notes_preg', '🤰'], ['bl_notes_tools', '🛠️']]
       .forEach(([k, e]) => load(k, []).forEach(x => x && x.d && R.push({ ts: x.d, e, txt: trim(x.t, 90) })));
     // проход 4: смехът на деня влиза в Реката — „Всичките са в Реката" вече е истина
@@ -97,26 +101,27 @@
       const хубави = (Array.isArray(arr) ? arr : []).filter(Boolean);
       if (хубави.length) R.push({ ts: new Date(d + 'T12:00').getTime(), e: '🙏', txt: 'Три хубави неща: ' + trim(хубави.join(' · '), 90) });
     });
-    load('bl_letters', []).forEach(x => x && R.push({ ts: x.ts, e: '💌', txt: (x.who === 'мама' ? '🌸 мама' : '🧢 тати') + ' остави писмо: ' + trim(x.t, 60) }));
+    load('bl_letters', []).forEach(x => x && R.push({ ts: x.ts, e: '💌', txt: (x.who === 'мама' ? '🌸 мама' : '🧢 тати') + ' остави писмо' + (тайно ? ' 🔒' : ': ' + trim(x.t, 60)) }));
     const lb = load('bl_letter_baby', null);
     if (lb) R.push({ ts: lb.ts, e: '💌', txt: 'Мама запечата писмо до ' + nm + ' 💜' });
     load('bl_voice', []).forEach(x => x && R.push({ ts: x.ts, au: x.a, e: '🎙️', txt: 'Гласова бележка на мама' }));
     // гласовите складове от rooms15 — иначе записите ѝ не се появяват в лентата
     load('bl_voice_diary', []).forEach(x => x && R.push({ ts: x.ts, au: x.a, e: '🎙️', txt: 'Гласов дневник на мама' + (x.label ? ' · ' + x.label : '') }));
-    load('bl_voice_womb', []).forEach(x => x && R.push({ ts: x.ts, au: x.a, e: '🤰', txt: 'Гласово писмо в корема' + (x.label ? ' · ' + x.label : '') }));
+    // 32 · 8.19 (одит): при пауза (загуба) бременните мигове не изплуват — нито в Историята, нито в „На този ден“ (BL_SPOMEN)
+    if (!(window.BL_EXPECT && BL_EXPECT.paused && BL_EXPECT.paused())) load('bl_voice_womb', []).forEach(x => x && R.push({ ts: x.ts, au: x.a, e: '🤰', txt: 'Гласово писмо в корема' + (x.label ? ' · ' + x.label : '') }));
     load('bl_voice_songs', []).forEach(x => x && R.push({ ts: x.ts, au: x.a, e: '🎵', txt: 'Песничка с гласа на мама' + (x.label ? ' · ' + x.label : '') }));
     load('bl_voice_rod', []).forEach(x => x && R.push({ ts: x.ts, au: x.a, e: '👵', txt: 'Гласът на рода' + (x.label ? ' · ' + x.label : '') }));   // 32 · 2 Ново 8
 
     // 💃 стая 8 — жената, не майката. Тези мигове са нейни, не на бебето.
-    load('bl_wm_firsts', []).forEach(x => x && R.push({ ts: new Date(x.d + 'T12:00').getTime(), e: '🌟', txt: 'Първо за МЕН: ' + trim(x.t, 60), big: true }));
-    load('bl_wm_bucket', []).forEach(x => { if (x.done && x.d) R.push({ ts: new Date(x.d + 'T12:00').getTime(), e: '🔥', txt: 'Отметнах от списъка: ' + trim(x.t, 55), big: true }); });
+    load('bl_wm_firsts', []).forEach(x => x && R.push({ ts: new Date(x.d + 'T12:00').getTime(), e: '🌟', txt: 'Първо за МЕН' + (тайноWm ? ' 🔒' : ': ' + trim(x.t, 60)), big: true }));
+    load('bl_wm_bucket', []).forEach(x => { if (x.done && x.d) R.push({ ts: new Date(x.d + 'T12:00').getTime(), e: '🔥', txt: 'Отметнах от списъка' + (тайноWm ? ' 🔒' : ': ' + trim(x.t, 55)), big: true }); });
     load('bl_wm_letters', []).forEach(x => x && R.push({ ts: new Date(x.d + 'T12:00').getTime(), e: '💌', txt: 'Запечата писмо до себе си след година' }));
-    load('bl_wm_moonwish', []).concat(load('bl_moonwish', [])).forEach(x => x && R.push({ ts: new Date(x.d + 'T12:00').getTime(), e: '🌑', txt: 'Новолуние: „' + trim(x.t, 50) + '“' }));
-    load('bl_wm_compl', []).forEach(x => x && R.push({ ts: new Date(x.d + 'T12:00').getTime(), e: '💌', txt: 'Комплимент от ' + trim(x.w || 'някого', 16) + ': „' + trim(x.t, 44) + '“' }));
+    load('bl_wm_moonwish', []).concat(load('bl_moonwish', [])).forEach(x => x && R.push({ ts: new Date(x.d + 'T12:00').getTime(), e: '🌑', txt: тайноWm ? 'Новолуние: желание 🔒' : 'Новолуние: „' + trim(x.t, 50) + '“' }));
+    load('bl_wm_compl', []).forEach(x => x && R.push({ ts: new Date(x.d + 'T12:00').getTime(), e: '💌', txt: тайноWm ? 'Комплимент 🔒' : 'Комплимент от ' + trim(x.w || 'някого', 16) + ': „' + trim(x.t, 44) + '“' }));
     Object.entries(load('bl_wm_last', {})).forEach(([k, d]) => d && R.push({ ts: new Date(d + 'T12:00').getTime(), e: '💋', txt: 'Отделих си време за: ' + k }));
     // 5.7: по-новите кътчета на стая 8 — реката още не ги знаеше
     load('bl_wm_mirror', []).forEach(x => x && x.d && R.push({ ts: new Date(x.d + 'T12:00').getTime(), e: '🪞', txt: 'Днес се харесах' }));
-    load('bl_wm_places', []).forEach(x => x && x.d && R.push({ ts: new Date(x.d + 'T12:00').getTime(), e: x.k === 'was' ? '📍' : '✨', txt: (x.k === 'was' ? 'Била съм: ' : 'Искам да ида: ') + trim(x.t, 40), big: x.k === 'was' }));
+    load('bl_wm_places', []).forEach(x => x && x.d && R.push({ ts: new Date(x.d + 'T12:00').getTime(), e: x.k === 'was' ? '📍' : '✨', txt: (x.k === 'was' ? 'Била съм' : 'Искам да ида') + (тайноWm ? ' 🔒' : ': ' + trim(x.t, 40)), big: x.k === 'was' }));
 
     // 🔬 стая 9 — какво открих за бебето си сама
     (load('bl_lab', {}).done || []).forEach(x => x && R.push({ ts: new Date(x.d + 'T12:00').getTime(), e: '🔬', txt: 'Открих: ' + trim(x.t, 60), big: true }));
@@ -180,7 +185,9 @@
       R.push({ ts: dd.getTime(), e: '🤰', txt: 'Коремчето на ' + (window.BL_BROI ? BL_BROI(w, 'седмица', 'седмици') : w + ' ' + (w === 1 ? 'седмица' : 'седмици')), img });
     });
     // Б10.4 (план 20): ехо-снимките и наддаването също са част от Историята
-    load('bl_echo', []).forEach(x => {
+    // 32 · 8.19: и ехото е зад паузата, като кантара по-долу
+    const наПауза = !!(window.BL_EXPECT && BL_EXPECT.paused && BL_EXPECT.paused());
+    if (!наПауза) load('bl_echo', []).forEach(x => {
       if (!x) return;
       const ts = x.ts || (lmp && x.w ? new Date(lmp).getTime() + x.w * 604800000 : 0);
       // г07/32: писачът (Ехо-албумът) слага думите на мама в поле `t`, а тук се
@@ -191,7 +198,6 @@
     });
     // г07/341: коремчето се крие при пауза (гейтът `if (lmp)` отгоре), а кантарът
     //   продължаваше да пише седмицата. Един и същи списък, едно и също правило.
-    const наПауза = !!(window.BL_EXPECT && BL_EXPECT.paused && BL_EXPECT.paused());
     if (!наПауза) load('bl_pregw', []).forEach(x => {
       // 🔴 26.08: `x && x.d` пази ДАТАТА, но не и килограмите — запис с
       //    валидна дата и празно тегло даваше „Кантарът: undefined кг".

@@ -94,6 +94,13 @@
       т.appendChild(б);
     }
     document.body.appendChild(т);
+    // 32 · 8.13: живата област стои в страницата ПОСТОЯННО — вмъкнат наготово role=status четецът често го пропуска.
+    //   Текстът влиза след кадър, за да се чуе всеки път (и при същия текст). ПЪТ НАЗАД: махни блока до „// /8.13“.
+    т.removeAttribute('role');
+    { let ж = document.getElementById('v32dBzLive');
+      if (!ж) { ж = el('div', 'v32-sr'); ж.id = 'v32dBzLive'; ж.setAttribute('aria-live', 'polite'); ж.setAttribute('aria-atomic', 'true'); document.body.appendChild(ж); }
+      ж.textContent = ''; setTimeout(() => { ж.textContent = (з.безВръщане ? '' : 'Записах: ') + з.текст + (з.безВръщане || !з.върни ? '' : '. Има копче „Върни“ за 10 секунди.'); }, 60); }
+    // /8.13
     setTimeout(() => { if (т.isConnected) т.remove(); }, з.безВръщане ? 5000 : 10000);
   }
   function направи(ф, ...арг) {

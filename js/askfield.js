@@ -19,7 +19,13 @@
   const el = (t, c, h) => { const n = document.createElement(t); if (c) n.className = c; if (h !== undefined) n.innerHTML = h; return n; };
   const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   // 22.12 (план 32, Б2): тежко ли е изречението (насилие, загуба, майката в беда)? true/false; null = не знаем (знанието не е заредено)
-  const тежко = т => { if (!window.BL_MOTHERFLAG || !window.KB) return null; try { return !!BL_MOTHERFLAG(т); } catch (e) { return null; } };
+  // 23.12 (одит 1·Поправка 1): освен майчиния флаг — и същите червени семейства, с които помощничката вдига тревога:
+  //   BL_REDFLAG (бебето в опасност), BL_PREGFLAG (бременност, по стаята), BL_SHAKEN (разтърсване). Само четене.
+  //   Хване ли някой — въпросът не остава като „↩ Попитай пак“, а старият за стаята се трие. Липсва ли проверката
+  //   (helper.js не е зареден) — „не знаем“ → не пазим. ПЪТ НАЗАД: върни `return !!BL_MOTHERFLAG(т);` без втория аргумент.
+  const тежко = (т, стая) => { if (!window.BL_MOTHERFLAG || !window.KB) return null; try {
+    return !!BL_MOTHERFLAG(т) || !!(window.BL_REDFLAG && BL_REDFLAG(т)) || !!(window.BL_PREGFLAG && BL_PREGFLAG(т, стая)) || !!(window.BL_SHAKEN && BL_SHAKEN(т));
+  } catch (e) { return null; } };
 
   // 22.5: жив подканващ ред + 3 примера — РАЗЛИЧНИ за всяка помощничка
   const ПОКАНИ = {
@@ -129,8 +135,18 @@
     //    ПЪТ НАЗАД: махни ЧЕРНОВА, двата реда под него и `inp.dataset.draft`.
     const ЧЕРНОВА = 'bl_draft_ask_' + стая;
     inp.dataset.draft = ЧЕРНОВА;
-    inp.value = load(ЧЕРНОВА, '') || '';
-    inp.addEventListener('input', () => save(ЧЕРНОВА, inp.value));
+    // 23.12 (одит 1·Поправка 1): тежка чернова (насилие, червен флаг) не остава в полето — който вземе телефона,
+    //   не бива да я види. При влизане се трие, а докато пише — 600 ms след последния знак. Обикновените чернови си
+    //   стоят както досега. ПЪТ НАЗАД: върни `inp.value = load(ЧЕРНОВА, '') || '';` и само `save(ЧЕРНОВА, inp.value)`.
+    const чернова = load(ЧЕРНОВА, '') || '';
+    if (чернова && тежко(чернова, стая) === true) { try { localStorage.removeItem(ЧЕРНОВА); } catch (e) {} inp.value = ''; }
+    else inp.value = чернова;
+    let черноваТ = 0;
+    inp.addEventListener('input', () => {
+      save(ЧЕРНОВА, inp.value);
+      clearTimeout(черноваТ);
+      черноваТ = setTimeout(() => { if (inp.value && тежко(inp.value, стая) === true) { try { localStorage.removeItem(ЧЕРНОВА); } catch (e) {} } }, 600);
+    });
     // 🟠 клавиатурата на телефона покрива долната трета на екрана, а полето е
     //    най-отгоре в стаята — при фокус се издърпва в средата (същият похват
     //    като daily.js:283 и lab.js:583).
@@ -181,7 +197,7 @@
       const посл = load('bl_ask_last', {});
       // 22.12 (план 32, Б2): тежките думи (насилие, загуба, „не издържам“) НЕ остават като бутон в стаята —
       //   който вземе телефона, не бива да ги види. Не знаем ли (знанието не е заредено) — не пазим. ПЪТ НАЗАД: махни `тежко`.
-      if (тежко(v) !== false) delete посл[стая];
+      if (тежко(v, стая) !== false) delete посл[стая];   // 23.12 (одит 1·Поправка 1): и по стаята (BL_PREGFLAG)
       else посл[стая] = { q: v.slice(0, 120), d: new Date().toISOString().slice(0, 10) };
       save('bl_ask_last', посл);
       setTimeout(() => { праща = false; }, 900);
@@ -242,7 +258,7 @@
     const всичкиПосл = load('bl_ask_last', {});
     const посл = всичкиПосл[стая];
     // 22.12 (план 32, Б2): старите тежки следи се чистят при първото влизане
-    const т = посл && посл.q ? тежко(посл.q) : null;
+    const т = посл && посл.q ? тежко(посл.q, стая) : null;   // 23.12 (одит 1·Поправка 1): всички червени семейства
     if (т === true) { delete всичкиПосл[стая]; save('bl_ask_last', всичкиПосл); }
     else if (т === false) {
       const л = el('button', 'ask-last', '↩ Попитай пак: „' + esc(посл.q.slice(0, 46)) + (посл.q.length > 46 ? '…' : '') + '“');
