@@ -19,7 +19,12 @@ const КОРЕН = path.resolve(__dirname, '..', '..');
 const { провериТекст } = require(path.join(КОРЕН, 'dev', 'proba', 'lib_pazach.js'));
 
 const есц = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const редово = s => есц(s).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/(^|[^*])\*([^*\s][^*]*)\*(?!\*)/g, '$1<em>$2</em>');
+// 23.12 (план 32 · блог, проверка 27): _курсив_ с долни черти излизаше суров; „Заглавие“ на статия от библиотеката →
+//   връзка, ако е в блога, или „… (в приложението)“, ако не е (ПРЕПРАТКА се задава в строй()). ПЪТ НАЗАД: върни стария ред.
+let ПРЕПРАТКА = м => м;
+const редово = s => есц(s).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/(^|[^*])\*([^*\s][^*]*)\*(?!\*)/g, '$1<em>$2</em>')
+  .replace(/(^|[\s(>„])_([^_<\n]+?)_(?=$|[\s.,;:!?)<“])/g, '$1<em>$2</em>')
+  .replace(/„([^“„<>]{12,140})“/g, (м, т) => ПРЕПРАТКА(м, т));
 const котва = т => String(т).toLowerCase().replace(/[^a-zа-я0-9ѝ]+/gi, '-').replace(/^-+|-+$/g, '').slice(0, 60);
 
 // markdown на библиотеката → HTML (същите конструкции като fmt() в js/articles.js)
@@ -100,7 +105,10 @@ function страница({ заглавие, описание, канон, ба
     '<style>' + СТИЛ + '</style></head><body><div class="w"><header class="top"><a href="/statii/"><img src="/icons/icon-192.png" alt="" width="36" height="36"> Бейби Ленд · статии</a></header>' +
     тяло + '<footer>Бейби Ленд — приложение за мама. Записите ти стоят на телефона ти.</footer></div></body></html>\n';
 }
-const описаниеОт = т => { т = String(т || '').replace(/\*\*/g, '').replace(/\s+/g, ' ').trim(); return т.length > 158 ? т.slice(0, 155).replace(/\s+\S*$/, '') + '…' : т; };
+// 23.12 (проверка 27): ако 112 остава след разреза, описанието е изречението със 112 — Google да не показва знака без номера
+const описаниеОт = т => { т = String(т || '').replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
+  if (т.length > 158 && т.indexOf('112') > 150) { const с = т.split(/(?<=[.!?])\s+/).find(x => /112/.test(x)); if (с && с.length <= 158) return с; }
+  return т.length > 158 ? т.slice(0, 155).replace(/\s+\S*$/, '') + '…' : т; };
 
 function строй(изход, опции) {
   опции = опции || {};
@@ -115,18 +123,31 @@ function строй(изход, опции) {
   const вБлога = new Map(избор.statii.map(x => [x.id, x]));
   const имена = id => { const i = поИд.get(id); if (!i) return 'Бейби Ленд'; const б = вБлога.get(id); return б ? '<a href="/statii/' + б.slug + '/">' + есц(i.t) + '</a>' : '„' + есц(i.t) + '“ (в приложението)'; };
   const страници = {}, грешки = [], адреси = [база, база + 'statii/'];
+  // 23.12 (проверка 27): точно заглавие или съкратено (заглавието започва с него + „:“); не сочи към себе си
+  const поЗаглавие = new Map(ix.map(i => [i.t, i])); let текущо = null;
+  ПРЕПРАТКА = (м, т) => {
+    const к = т.replace(/&amp;/g, '&').replace(/&quot;/g, '"').trim();
+    const i = поЗаглавие.get(к) || (к.length >= 15 ? ix.find(y => y.t.startsWith(к + ':')) : null);
+    if (!i || i.id === текущо) return м;
+    const б = вБлога.get(i.id);
+    return б ? '<a href="/statii/' + б.slug + '/">' + м + '</a>' : м + ' (в приложението)';
+  };
   for (const x of избор.statii) {
     const i = поИд.get(x.id); const md = тела[x.id];
     if (!i || !md) { грешки.push([x.id, 'няма я в библиотеката']); continue; }
+    текущо = x.id;
     const { html, src } = вHtml(md, имена);
     const накратко = i.o || i.s || '';
+    // 23.12 (проверка 27): „Накратко“, което повтаря първия абзац, не се показва втори път (описанието остава)
+    const първи = (md.replace(/\*\*/g, '').split('\n').find(л => л.trim() && !/^(#|\||\s*[-•]|\d+\.|>)/.test(л)) || '').trim();
+    const кутия = накратко && първи.slice(0, 35) !== накратко.replace(/\*\*/g, '').trim().slice(0, 35);
     const тема = избор.temi[x.tema] || x.tema;
     const канон = база + 'statii/' + x.slug + '/';
     const сродни = избор.statii.filter(y => y.tema === x.tema && y.id !== x.id).slice(0, 5);
     const лд = { '@context': 'https://schema.org', '@type': 'Article', headline: i.t.slice(0, 110), description: описаниеОт(накратко), inLanguage: 'bg', mainEntityOfPage: канон,
       author: { '@type': 'Organization', name: 'Бейби Ленд' }, publisher: { '@type': 'Organization', name: 'Бейби Ленд', logo: { '@type': 'ImageObject', url: база + 'img/logo.png' } }, image: база + 'img/og.jpg' };
     const тяло = '<nav class="bc"><a href="/statii/">Статии</a> › <a href="/statii/' + x.tema + '/">' + есц(тема) + '</a></nav><h1>' + редово(i.t) + '</h1>' +
-      (накратко ? '<div class="kr"><b>Накратко</b>' + редово(накратко) + '</div>' : '') + '<article>' + html +
+      (кутия ? '<div class="kr"><b>Накратко</b>' + редово(накратко) + '</div>' : '') + '<article>' + html +
       (src.length ? '<section class="src" id="iztochnitsi"><h2>Откъде е това</h2><ul>' + src.map(с => '<li>' + с + '</li>').join('') + '</ul></section>' : '') +
       '<p class="vazhno" id="vazhno">' + ВАЖНО + '</p></article>' +
       '<a class="cta" href="' + есц(база + '?statia=' + encodeURIComponent(x.id)) + '">Отвори в Бейби Ленд</a><p class="cta-p">Статиите, дневникът на бебето, сънят и храненето — в едно приложение, на телефона ти.</p>' +

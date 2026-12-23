@@ -68,6 +68,24 @@ export function makeWorker({ now } = {}) {
         }
       }
       if (!env || !env.ASSETS) return new Response("няма ASSETS", { status: 500 });
+      // 23.12 (план 32 · публичният блог): html_handling е "none", затова /statii/<слъг>/ сам НЕ стига до index.html —
+      //   иначе SPA режимът подава приложението. Тук: /statii → /statii/ (301); /statii/…/ → файлът …/index.html;
+      //   ако такава страница няма (SPA върна приложението) → истински 404 с връзка към всички статии.
+      //   ПЪТ НАЗАД: махни блока и "/statii*" от run_worker_first в двата wrangler*.toml.
+      if (url.pathname === "/statii" || url.pathname.startsWith("/statii/")) {
+        if (url.pathname === "/statii") return Response.redirect(url.origin + "/statii/" + url.search, 301);
+        if (!url.pathname.endsWith("/") && !/\.[A-Za-z0-9]{1,12}$/.test(url.pathname)) return Response.redirect(url.origin + url.pathname + "/" + url.search, 301);
+        if (url.pathname.endsWith("/")) {
+          const файл = new URL(url.pathname + "index.html", url.origin);
+          const res = await env.ASSETS.fetch(new Request(файл.toString(), { method: request.method, headers: request.headers }));
+          const текст = res.status === 200 ? await res.text() : "";
+          if (текст.indexOf("Бейби Ленд · статии") > -1) {
+            const h = new Headers(res.headers); h.set("Content-Type", "text/html; charset=utf-8"); h.set("Cache-Control", "public, max-age=3600");
+            return new Response(request.method === "HEAD" ? null : текст, { status: 200, headers: h });
+          }
+          return new Response('<!doctype html><html lang="bg"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Няма такава статия | Бейби Ленд</title><body style="font:17px/1.6 system-ui,sans-serif;max-width:640px;margin:40px auto;padding:0 18px"><h1>Няма такава статия</h1><p><a href="/statii/">Всички статии на Бейби Ленд</a></p></body></html>', { status: 404, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+        }
+      }
       return нищоНеКриеИндекса(url, await env.ASSETS.fetch(request));
     },
   };

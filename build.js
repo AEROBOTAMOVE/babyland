@@ -439,6 +439,17 @@ function главна() {
     const пз = require('child_process').spawnSync(process.execPath, [path.join(КОРЕН, 'dev', 'proba', 'lib_pazach.js')], { cwd: КОРЕН, stdio: 'inherit' });
     if (пз.status !== 0) { console.log('🔴 ПАЗАЧЪТ НА БИБЛИОТЕКАТА спря строежа'); process.exit(1); }
   } // /пазач
+  // 23.12 (план 32 · гл.4 Ново 11, bl-info; собственикът каза „да“): ПУБЛИЧНИЯТ БЛОГ — 120 статии като страници без JS
+  //   в dist/statii/, плюс sitemap.xml и robots.txt. Адресът (canonical) е заковано babyland — og:url в index.html е старият netlify.
+  //   Нарушение на пазача в страница → нищо не се пише и строежът спира. Worker-ът дава /statii/<слъг>/ → index.html (html_handling е "none").
+  //   ПЪТ НАЗАД: махни блока до „/блог“ (и "/statii*" от run_worker_first в двата wrangler*.toml).
+  {
+    const БЛОГ_БАЗА = 'https://babyland.aaeromove.workers.dev/';
+    const къде = САМО_ПРОВЕРКА ? fs.mkdtempSync(path.join(require('os').tmpdir(), 'bl-blog-')) : ИЗХОД;
+    const р = require(path.join(КОРЕН, 'dev', 'blog', 'stroi_blog.js'))(къде, { база: БЛОГ_БАЗА });
+    if (САМО_ПРОВЕРКА) fs.rmSync(къде, { recursive: true, force: true });
+    if (!р || !р.ok) { console.log('🔴 БЛОГЪТ спря строежа'); process.exit(1); }
+  } // /блог
   console.log('✅ пакетът е пълен');
 
   if (!ЗА_ДЖАМП || САМО_ПРОВЕРКА) return;
