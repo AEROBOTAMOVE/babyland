@@ -802,7 +802,9 @@
   // ═══════════ 📖✨ ПРИКАЗКА-ГЕНЕРАТОР ═══════════
 
   function storyCard() {
-    const c = card('Приказка за лека нощ 📖 <span class="jr-sub">с името на твоето бебе — сглобява се сега</span>');
+    // 23.12 (UX преглед 2 г., S12): с името на детето, не „твоето бебе“ (картата стои и на 2–3 г.)
+    const имеП = String((load('bl_baby', {}) || {}).name || '').trim();
+    const c = card('Приказка за лека нощ 📖 <span class="jr-sub">с името на ' + (имеП ? esc(имеП) : 'детето') + ' — сглобява се сега</span>');
     let hero = Object.keys(D.story.heroes)[0], mood = D.story.moods[0];
     const r1 = el('div', 'jr-quick');
     Object.keys(D.story.heroes).forEach((h, i) => {

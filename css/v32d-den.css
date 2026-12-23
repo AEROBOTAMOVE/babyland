@@ -641,3 +641,10 @@ html body #plHome .pl-day-it .v32d-gr { display: block; font-style: normal; font
 .v32d-snd-pill-s { min-height: 44px; margin: 0; flex: none; }
 /* без входна анимация: touch.css:713 (ro-otvorena, <600px) паузира анимациите извън стаята → лентата оставаше с opacity 0 */
 html[data-theme="dark"] body .v32d-snd-pill { background: rgba(40,36,54,.96); color: #f3eef8; }
+
+/* 23.12 · UX 2 г. (P6): свитите „По-ранните първи пъти“ под уместните за възрастта (rooms2.js). ПЪТ НАЗАД: махни блока. */
+.dv-firsts .v32d-rani { grid-column: 1 / -1; margin-top: 4px; }
+.dv-firsts .v32d-rani > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; padding: 0 6px; }
+.dv-firsts[data-pl] .v32d-rani-b { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+.dv-firsts[data-pl] .v32d-rani-b .dv-firstrow:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.dv-firsts[data-pl] > .dv-firstrow:nth-child(odd):has(+ .v32d-rani) { grid-column: 1 / -1; }

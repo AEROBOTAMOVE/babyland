@@ -112,6 +112,7 @@
       if (!groups[id] || !groups[id].length) return;
       const head = el('div', 'sec-head', label + ` <span class="sec-n">${groups[id].length}</span>`);
       head.id = 'sec-' + id;
+      head.setAttribute('role', 'heading'); head.setAttribute('aria-level', '2');   // 23.12 (UX преглед, vid-12): четецът скача по секциите
       root.appendChild(head);
       const chip = el('button', 'sec-chip', label);
       chip.type = 'button';
