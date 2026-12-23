@@ -674,6 +674,8 @@
       });
     }
     // 3. Хранене — кога беше последното
+    // 8.6: картите за следене говорят за АКТИВНОТО дете — име и възраст (прозорците за сън, пелените по възраст)
+    const бТр = второДете() && window.BL_BABY2 && BL_BABY2.get ? Object.assign({}, BL_BABY2.get(), { name: BL_CHAS.имеДете(2) }) : baby;
     const c3 = card('Кога яде за последно? 🍼 <span class="jr-sub">запис с едно докосване · за време има „Кърмене-таймер“</span>');
     if (децаР) c3.appendChild(децаР);   // 8.6
     const feedOut = el('p', 'bb-feed', ''); c3.appendChild(feedOut);
@@ -930,7 +932,7 @@
     const палБел = el('p', 'v32d-stool-warn'); палБел.hidden = true; палБел.setAttribute('role', 'alert');
     let палТ = 0;
     const покажиПалитра = запис => {
-      const ам = ageFromBirth(baby.birth);
+      const ам = ageFromBirth(бТр.birth);
       if (!запис || !ам || ам.totalDays >= 183) return;
       палитра.innerHTML = '';
       палитра.appendChild(el('p', 'v32d-stool-h', 'Какъв цвят? <span class="jr-sub">по желание</span>'));
@@ -1007,7 +1009,7 @@
     // 32 · 5.П3: „6+ мокри = млякото стига“ важи от 5-ия ден до 6-ия месец (NHS). На 9 м. при пълна чиния
     //    числото плашеше майка с 4 отбелязани пелени. Без рождена дата — само честният ред.
     //    ПЪТ НАЗАД: върни голия текст „6+ мокри пелени на ден = млякото стига. Броя само…“.
-    const аПел = ageFromBirth(baby.birth);
+    const аПел = ageFromBirth(бТр.birth);
     const пелШест = !!(аПел && аПел.totalDays >= 5 && аПел.months < 6);
     c4.appendChild(el('p', 'jr-privacy', (пелШест ? '6+ мокри пелени на ден = млякото стига. ' : '') + 'Броя само пелените, които отбележиш. 💪' /* 20.12 (G1.31): иконата в края */));
     root.appendChild(c4);
@@ -1052,7 +1054,7 @@
       const s = sleepData();
       sleepBtn.textContent = s.open ? '🌅 Събуди се' : '😴 Заспа';
       sleepBtn.classList.toggle('running', !!s.open);
-      const am = ageFromBirth(baby.birth);
+      const am = ageFromBirth(бТр.birth);
       // 🤍 нормата се лепеше до нейния сбор винаги. При два натиснати бутона
       //    „2 ч 40 мин · типично ~14–17 ч" изглежда като присъда за бебето,
       //    а е присъда за копчето. Нормата идва чак когато денят е що-годе
@@ -1065,7 +1067,7 @@
       const [lo, hi] = прозорец(am);
       if (s.open) {
         const мин = Math.floor((Date.now() - s.open) / 60000);
-        sleepWin.innerHTML = `🌙 ${esc(baby.name || 'Бебето')} спи вече <strong>${fmtЧ(мин)}</strong> · дрямките обикновено са ~${lo}–${hi} мин`;
+        sleepWin.innerHTML = `🌙 ${esc(бТр.name || 'Бебето')} спи вече <strong>${fmtЧ(мин)}</strong> · дрямките обикновено са ~${lo}–${hi} мин`;
       } else {
         const котва = s.segs.length ? s.segs[s.segs.length - 1].e : null;
         if (!котва) {
@@ -2706,7 +2708,7 @@
           //    ⚠️ Списъкът НЕ е същият като ПРОПУСНИ отдолу: ПРОПУСНИ отговаря на
           //    друг въпрос („има ли ТОЗИ телефон записи, за които да питаме“) и
           //    нарочно съдържа схемни флагове, които тук ТРЯБВА да минат.
-          const НЕ_ВЛИЗА = /^(bl_folds|bl_folddefaults|bl_fskeep_fix|bl_seen_cards|bl_carduse|bl_pins|bl_lib_open|bl_lib_opens|bl_room_asked|bl_room_visited|bl_wm_visits|bl_theme|bl_sounds|bl_font|bl_tz|bl_pin|bl_pin_h|bl_pin_set|bl_backup_last|bl_backup_partial_last|bl_agent_miss|bl_heavy_day)$/;
+          const НЕ_ВЛИЗА = /^(bl_folds|bl_folddefaults|bl_fskeep_fix|bl_seen_cards|bl_carduse|bl_pins|bl_lib_open|bl_lib_opens|bl_room_asked|bl_room_visited|bl_wm_visits|bl_theme|bl_sounds|bl_font|bl_tz|bl_pin|bl_pin_h|bl_pin_set|bl_backup_last|bl_backup_partial_last|bl_agent_miss|bl_heavy_day|bl_backup_ids|bl_kadar_nap|bl_tiho_trevoga)$/;
           const неин = k => k.indexOf('bl_') === 0 && !НЕ_ВЛИЗА.test(k);
           // 🟠 11.08 (обиколка „данните на майката“): чужд JSON (от друго
           //    приложение) минаваше НАПРАВО към червения диалог „Тук вече има
@@ -2731,7 +2733,8 @@
           //    на живо на изтрит телефон, не предположен.
           const ПРОПУСНИ = /^(bl_theme|bl_sounds|bl_onboard|bl_onboarded|bl_font|bl_pin|bl_pin_h|bl_pin_set|bl_pins|bl_seen_cards|bl_carduse|bl_lib_opens|bl_tz|bl_vax_schema|bl_backup_last|bl_backup_partial_last|bl_tour_done|bl_folds|bl_folddefaults|bl_room_asked|bl_room_visited|bl_day1|bl_hero_toured|bl_art_merged|bl_heavy_day|bl_fskeep_fix|bl_rainbow|bl_wm_visits|bl_wm_ritual)$/;
           let същ = 0;
-          for (let i = 0; i < localStorage.length; i++) {
+          // 23.12 (ББ ЛЕНД, проба ost_kopie.js): едно броене с профила — BL_STORE.броиНейни (служебните не са „нейни записи“)
+          if (window.BL_STORE && BL_STORE.броиНейни) същ = BL_STORE.броиНейни(); else for (let i = 0; i < localStorage.length; i++) {
             const k = localStorage.key(i);
             if (k && k.startsWith('bl_') && !ПРОПУСНИ.test(k)) {
               const v = localStorage.getItem(k);

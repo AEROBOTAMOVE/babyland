@@ -267,6 +267,9 @@ window.BL_ARTICLES_DATA = [
   //   към оцелялата статия (kb.js и записаните любими не се чупят). ПЪТ НАЗАД: махни реда; телата са в scratch v32_predi/slivane2.
   Object.assign(ПРЕНАСОЧИ, {'lib-6d23a29d':'lib-a1d555a7', 'lib-83d9159e':'lib-a1d555a7', 'lib-mod-0002':'lib-a1d555a7', 'lib-9c461b83':'lib-bc5752a0', 'lib-mod-0001':'lib-bc5752a0', 'lib-igr-ekrani-kolko':'lib-bc5752a0', 'lib-19a29f30':'lib-bc5752a0', 'lib-ek-spirane':'lib-9d184146', 'lib-c2e6e1d8':'lib-0527249f', 'lib-2618e509':'lib-0527249f', 'lib-bcaa91af':'lib-549d24f2', 'lib-40c6f961':'lib-95d743fb', 'lib-3ac43514':'lib-nov-zapek', 'lib-9240a474':'lib-d9f4a3e0', 'lib-28bfb74d':'lib-00c2d3ea', 'lib-17d668b3':'lib-00c2d3ea', 'lib-mod-0012':'lib-00c2d3ea', 'lib-49f40663':'lib-0b5755f3', 'lib-4d2b5aca':'lib-737ddf66', 'lib-ff807855':'lib-9a19ed4b', 'lib-83cdb215':'lib-45b7f5ea', 'lib-c38aede3':'lib-45b7f5ea'});
   window.BL_LIB_PRENASOCHI = ПРЕНАСОЧИ;   // за BL_LIB.поId в lib.js (helper.js избира статия по kb lib: списъци)
+  // 23.12 (план 32 · гл.4 Съкращаване 1): „Бабини деветини, част 2…5“ и „…трика, част 2…4“ са в първата си част (wisdom.js).
+  ['Бременност', 'Моето бебе', 'Захранване', 'Здраве и SOS', 'Развитие и игри'].forEach(с => { for (let ч = 1; ч < 6; ч++) ПРЕНАСОЧИ['wm-' + с + '-' + ч] = 'wm-' + с + '-0'; });
+  ['😴', '🍼', '🧷', '🚗', '🥄', '📦', '💜', '🧸'].forEach(т => { for (let ч = 1; ч < 4; ч++) ПРЕНАСОЧИ['wt-' + т + '-' + ч] = 'wt-' + т + '-0'; });
   // 23.12 (план 32 · одит 8.17): любимите и прочетените на пренасочено id минават на живата статия (иначе „Моите статии“
   //   и „Днешното четиво“ ги губят). Прочетена: по-късното време. bl_art_pos и bl_art_chk на старото id се махат — сочат
   //   място/отметки в ДРУГ текст. Върви при всяко зареждане, но пише само ако има какво. ПЪТ НАЗАД: махни блока.
@@ -572,7 +575,10 @@ window.BL_ARTICLES_DATA = [
       м.querySelector('.art-sm-next').textContent = и === стъпки.length - 1 ? 'Готово ✓' : 'Следваща ›';
       const к = м.querySelector('.art-sm-card'); к.classList.remove('art-sm-in'); void к.offsetWidth; к.classList.add('art-sm-in');
     };
-    const затвори = () => { м.remove(); document.removeEventListener('keydown', клав, true); if (откъде && откъде.focus) откъде.focus(); };
+    // 23.12 (план 32 · одит 8.22): телефонното „Назад“ затваряше статията под стъпките → затваря само стъпките (BL_НАЗАД,
+    //   store.js). ПЪТ НАЗАД: махни двата реда с „стъпки“.
+    const затвори = () => { if (!м.isConnected) return; м.remove(); document.removeEventListener('keydown', клав, true); if (window.BL_НАЗАД) BL_НАЗАД.затворен('стъпки'); if (откъде && откъде.focus) откъде.focus(); };
+    if (window.BL_НАЗАД) BL_НАЗАД.отвори('стъпки', затвори);
     const клав = e => {
       if (e.key === 'Escape') { e.stopPropagation(); затвори(); }
       else if (e.key === 'ArrowRight' && и < стъпки.length - 1) { и++; покажи(); }
@@ -701,7 +707,7 @@ window.BL_ARTICLES_DATA = [
     $('artBody').innerHTML = `<span class="art-emoji">${a.emoji}</span><h3 class="art-title">${a.title}</h3>` +
       `<div class="art-tagrow">${a.tags.map(t => `<span class="art-tag">#${t}</span>`).join('')}<span class="art-read">⏱️ ${mins} мин четене</span>${възрастНа(a) ? '<span class="art-age">' + етикетВъзраст(възрастНа(a)) + '</span>' : ''}</div>` +
       накратко(a) +
-      съдържание(a.body || '', words) +
+      (a.безСъдържание ? '' : съдържание(a.body || '', words)) +   // 23.12: 30 мита с номера са сами по себе си списък — без втори списък отгоре
       fmt(a.body) + спешноHtml + токсHtml + подробно30(a) + следващаВПътеката(a.id) + месецНав(a.id) + relHtml +
       `<button class="art-ask" type="button" data-room="${a.room}">💬 Питай помощничката за това</button>`;
     $('artBody').querySelectorAll('[data-rel]').forEach(b => b.addEventListener('click', () => openArticle(b.dataset.rel)));

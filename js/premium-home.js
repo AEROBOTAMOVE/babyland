@@ -35,7 +35,11 @@
   ];
   const МЕСЕЦИ = ['януари', 'февруари', 'март', 'април', 'май', 'юни', 'юли', 'август', 'септември', 'октомври', 'ноември', 'декември'];
 
-  const чети = (к, по) => { try { const v = localStorage.getItem(к); return v ? JSON.parse(v) : по; } catch (e) { return по; } };
+  // 23.12 (план 32 · одит 8.6): при второ дете (bl_chas_dete = 2) плочките и лентата на деня са на АКТИВНОТО — същите ключове
+  //   с „@2“, както ги пишат chasovnik.js, rooms2.js и v32d-nachalo.js. ПЪТ НАЗАД: ДЕТСКИ_К = /^$/.
+  const ДЕТСКИ_К = /^bl_(feed|feedlog|sleep|diapers|diapers_log|nursing|breast|chas)$/;
+  const кД = к => { try { return ДЕТСКИ_К.test(к) && window.BL_CHAS && BL_CHAS.има2 && BL_CHAS.има2() && BL_CHAS.дете() === 2 ? к + '@2' : к; } catch (e) { return к; } };
+  const чети = (к, по) => { try { const v = localStorage.getItem(кД(к)); return v ? JSON.parse(v) : по; } catch (e) { return по; } };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, ч => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ч]));
 
   function поздрав() {
@@ -97,7 +101,8 @@
     //   (js/v32a-zhivi.js → window.BL_DEN: хранения / сън / пелени). Горната сметка остава резерв, ако файлът липсва
     //   или падне. ⚠ js/nightrecap.js още има свое копие на рецептата — не е пипнат. ПЪТ НАЗАД: махни този блок.
     let ДЕН = null;
-    try { const D = window.BL_DEN; if (D && D.хранения && D.сън && D.пелени) ДЕН = { х: D.хранения(), с: D.сън(), п: D.пелени() }; } catch (e) { ДЕН = null; }
+    // 23.12 (8.6): BL_DEN брои първото дете → при активно второ остава горната сметка (тя вече чете „@2“)
+    try { const D = кД('bl_feed') === 'bl_feed' ? window.BL_DEN : null; if (D && D.хранения && D.сън && D.пелени) ДЕН = { х: D.хранения(), с: D.сън(), п: D.пелени() }; } catch (e) { ДЕН = null; }
     if (ДЕН && ДЕН.х && Array.isArray(ДЕН.х.днес) && ДЕН.с && ДЕН.п) {
       днешни = ДЕН.х.днес; последно = ДЕН.х.всички.length ? ДЕН.х.всички[ДЕН.х.всички.length - 1] : null;
       спиСега = !!ДЕН.с.спиСега; спи = Math.floor(ДЕН.с.спи || 0); сънМин = Math.floor(ДЕН.с.мин || 0) + спи;
@@ -341,10 +346,11 @@
     const ов = document.getElementById('roomOverlay');
     if (ов) new MutationObserver(() => { clearTimeout(сложи.т); сложи.т = setTimeout(броячи, 300); }).observe(ов, { attributes: true, attributeFilter: ['class', 'hidden'] });
     // 23.12 (план 32): + bl_diapers_log и bl_chas — новите извори на „Нашият ден“. ПЪТ НАЗАД: махни „|diapers_log|chas“.
-    window.addEventListener('storage', e => { if (e.key && /^bl_(nursing|feed|feedlog|sleep|diapers|diapers_log|chas)$/.test(e.key)) броячи(); });
+    window.addEventListener('storage', e => { if (e.key && /^bl_(nursing|feed|feedlog|sleep|diapers|diapers_log|chas)(@2)?$|^bl_chas_dete$/.test(e.key)) броячи(); });
     // 23.12 (одит 1·Подредба 3): запис от разговора („🍼 Запиши хранене“, v32a-zhivi.js праща bl:den) → плочките веднага,
     //   не след 30 s. ПЪТ НАЗАД: махни реда.
     document.addEventListener('bl:den', () => { try { броячи(); } catch (e) {} });
+    document.addEventListener('bl:dete', () => { try { броячи(); } catch (e) {} });   // 23.12 (8.6): смяна на детето → плочките веднага
     setInterval(() => { if (!document.hidden) броячи(); }, 30000);
   }
   function опресни() {

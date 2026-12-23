@@ -291,7 +291,8 @@
         return;
       }
       знак(вест, '✔ Записах. Отварям стаята ти…');
-      fx().confetti(c); fx().buzz(12);
+      // 23.12 (план 32 · гл.6 Ново 7): след загуба новата дата е тих, страшен миг — без конфети. ПЪТ НАЗАД: махни условието.
+      if (!(window.BL_SLED_ZAGUBA && BL_SLED_ZAGUBA())) fx().confetti(c); fx().buzz(12);
       if (window.MamaHelper) { MamaHelper.close(); setTimeout(() => MamaHelper.open('Бременност'), 350); }
     });
     c.appendChild(п); c.appendChild(б); c.appendChild(вест);

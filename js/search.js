@@ -189,13 +189,16 @@
       }
       return false;
     };
+    // 23.12 (tarsachka_pazach): „дадох мед на бебето“ вадеше „Апгар“ и „Сънят на бебето“ — „бебето“ тежеше колкото темата.
+    //   Има ли друга дума в изречението, „бебе…“ носи четвърт (както в lib.js). ПЪТ НАЗАД: имаТема = false.
+    const имаТема = words.some(w => w.length > 1 && !СЛУЖЕБНИ.has(w) && !/^бебе/.test(w));
     const hit = (hay) => {
       const h = norm(hay);
       let sc = words.reduce((s, w) => {
         if (w.length < 2 || СЛУЖЕБНИ.has(w)) return s;
         // късата дума трябва да ЗАПОЧВА дума в сеното; дългата може и насред
         const попада = w.length > 4 ? h.includes(w) : започваДума(h, w);
-        return s + (попада ? (w.length > 3 ? 2 : 1) : 0);
+        return s + (попада ? (имаТема && /^бебе/.test(w) ? 0.25 : w.length > 3 ? 2 : 1) : 0);
       }, 0);
       if (!sc) {
         // чак ако нищо не съвпада точно — думите на сеното една по една
@@ -230,7 +233,26 @@
     // речникът на мама
     (window.BL_DATA && BL_DATA.glossary ? BL_DATA.glossary : []).forEach(g => сложи(hitЗапомни(g.t + ' ' + g.d), { type: 'room', room: 'Инструменти', label: g.t, sub: 'Речник на мама 📖', e: '📖' }));
     // 23.12 (план 32 · Надгр. 5): връща ВСИЧКО подредено; draw() показва първите 18 и „Още N“. ПЪТ НАЗАД: върни „.slice(0, 18)“ тук.
-    return out.filter(r => !(точни.има && r.прилича)).sort((a, b) => b.s - a.s);
+    // 23.12 (план 32 · гл.4 Надгр. 6): речникът на мама (lib.js СИНОНИМИ) работеше само в чата — тук „памперс“ не стигаше до
+    //   „Пелените…“. Намерените точно статии са под 6 → добавяме до 6 от библиотеката със синонимите, ПОД точните;
+    //   има ли такива, „приликата с една буква“ не се показва. ПЪТ НАЗАД: махни блока до „/речник“.
+    let поРечник = [], първоБибл = false;
+    try {
+      const точниСт = out.filter(r => r.type === 'article' && !r.прилича);
+      // Няколко думи = въпрос: библиотеката претегля рядката дума („мед“, „ревнува“) по-добре → нейните първи.
+      първоБибл = words.filter(w => w.length > 2 && !СЛУЖЕБНИ.has(w)).length > 1;
+      if ((първоБибл || точниСт.length < 6) && window.BL_LIB && BL_LIB.search) {
+        const има = new Set(първоБибл ? [] : точниСт.map(r => r.id));
+        поРечник = (BL_LIB.search(q, null, 6) || []).filter(it => it && !има.has(it.id))
+          .map(it => ({ s: 0.5, type: 'article', id: it.id, label: it.t, sub: it.r, e: it.e }));
+      }
+    } catch (e) { поРечник = []; }
+    // /речник
+    const точен = out.filter(r => !((точни.има || поРечник.length) && r.прилича)).sort((a, b) => b.s - a.s);
+    if (!първоБибл || !поРечник.length) return точен.concat(поРечник);
+    const ид = new Set(поРечник.map(r => r.id));
+    const отпред = точен.length && точен[0].type === 'room' && точен[0].s >= 3 ? [точен[0]] : [];   // търсеният инструмент си остава пръв
+    return отпред.concat(поРечник, точен.filter(r => отпред.indexOf(r) < 0 && !(r.id && ид.has(r.id))));
   }
 
   // ═══════════ 💬 ПРИЯТЕЛСКОТО ПОЛЕ — балончето те посреща и отговаря ═══════════
@@ -636,7 +658,7 @@
     const ov = $('searchOverlay'); if (ov) ov.addEventListener('click', e => { if (e.target === ov) close(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && ov && !ov.hidden) close(); });
   });
-  window.BL_SEARCH = { open, close };
+  window.BL_SEARCH = { open, close, търси: search };   // търси: за пазача при строежа (dev/proba/tarsachka_pazach.js)
   // 22.12 (план 32 · ново 5): скокът до карта и от чата на помощничките (js/v32a-zhivi.js). ПЪТ НАЗАД: махни реда.
   window.BL_DO_KARTA = (стая, заглавие) => отидиДоКарта({ room: стая, card: заглавие instanceof RegExp ? заглавие : new RegExp(String(заглавие).replace(/[.*+?^${}()|[\]\\]/g, ч => '\\' + ч)) });
 })();

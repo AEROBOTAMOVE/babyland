@@ -444,6 +444,9 @@ function главна() {
     // 23.12 (план 32 · 8.17): всяко пренасочване и всяко lib- в kb.js сочи съществуваща статия
     const пв = require('child_process').spawnSync(process.execPath, [path.join(КОРЕН, 'dev', 'proba', 'lib_vrazki.js')], { cwd: КОРЕН, stdio: 'inherit' });
     if (пв.status !== 0) { console.log('🔴 СЧУПЕНА ВРЪЗКА КЪМ БИБЛИОТЕКАТА спря строежа'); process.exit(1); }
+    // 23.12 (план 32 · одит 8.16): истинските lib.js + search.js върху целия индекс — изключение, празно или чужда тема спира
+    const пт = require('child_process').spawnSync(process.execPath, [path.join(КОРЕН, 'dev', 'proba', 'tarsachka_pazach.js')], { cwd: КОРЕН, stdio: 'inherit' });
+    if (пт.status !== 0) { console.log('🔴 ТЪРСАЧКАТА спря строежа'); process.exit(1); }
   } // /пазач
   // 23.12 (план 32 · гл.4 Ново 11, bl-info; собственикът каза „да“): ПУБЛИЧНИЯТ БЛОГ — 120 статии като страници без JS
   //   в dist/statii/, плюс sitemap.xml и robots.txt. Адресът (canonical) е заковано babyland — og:url в index.html е старият netlify.
