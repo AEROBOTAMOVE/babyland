@@ -24,3 +24,9 @@ body.dark .v32-chisti, body.dark .v32-chisto, [data-theme="dark"] .v32-chisti, [
 
 /* 22.12 план 32 · раздел 8: скритият говорител на чата (#roLive) — за екранния четец, невидим на екрана */
 .v32-sr { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+/* 23.12 план 32 · 5.Подредба1: след първата седмица „Още за Бейби Ленд“ е един ред (premium-home.js) · ПЪТ НАЗАД: махни блока */
+html.pl-oshte-svito:not(.pl-oshte-otv) body main > .pl-svit { display: none; }
+html.pl-oshte-svito body main > .pl-oshte-h { cursor: pointer; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: .4em; }
+html.pl-oshte-svito body main > .pl-oshte-h::after { content: '▾'; font-size: .8em; opacity: .7; transition: transform .2s; }
+html.pl-oshte-svito.pl-oshte-otv body main > .pl-oshte-h::after { transform: rotate(180deg); }

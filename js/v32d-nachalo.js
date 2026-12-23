@@ -105,7 +105,31 @@
   }
   function опресни() {
     try { if (window.BL_PREMIUM_HOME && BL_PREMIUM_HOME.опресни) BL_PREMIUM_HOME.опресни(); } catch (e) {}
-    рисувайЧипове(); рисувайКонзола();
+    рисувайЧипове(); рисувайКонзола(); рисувайГърда();
+  }
+
+  // ── 5.Нг1: плочката „Хранене“ казва коя гърда е наред — „Л → сега Д“. Същите три следи като стаята
+  //    (rooms2.js гърдаНаРед: bl_feed, bl_nursing, bl_breast). Отделен <em>, за да не се бие с текста, който
+  //    premium-home.js пише в <small>. ПЪТ НАЗАД: махни рисувайГърда() и извикванията му.
+  function гърда() {
+    let най = null;
+    const f = load('bl_feed', null);
+    if (f && f.t && (f.s === 'left' || f.s === 'right')) най = { last: f.s === 'left' ? 'L' : 'R', ts: f.t };
+    else if (f && (f.lr === 'left' || f.lr === 'right') && typeof f.lrT === 'number' && f.lrT > 0) най = { last: f.lr === 'left' ? 'L' : 'R', ts: f.lrT };
+    (load('bl_nursing', []) || []).forEach(x => { if (!x || !x.ts || (x.s !== 'Л' && x.s !== 'Д')) return; if (!най || x.ts > най.ts) най = { last: x.s === 'Л' ? 'L' : 'R', ts: x.ts }; });
+    const st = load('bl_breast', null);
+    if (st && (st.last === 'L' || st.last === 'R') && typeof st.ts === 'number' && st.ts > 0 && (!най || st.ts > най.ts)) най = { last: st.last, ts: st.ts };
+    return най;
+  }
+  function рисувайГърда() {
+    const е = document.getElementById('plDayFeed'); const б = е && е.closest('.pl-day-it'); if (!б) return;
+    let м = б.querySelector('.v32d-gr');
+    const г = window.BL_G07_SLIV === false ? null : гърда();
+    const т = г && Date.now() - г.ts < 12 * 3600000 ? (г.last === 'L' ? 'Л → сега Д' : 'Д → сега Л') : '';
+    if (!т) { if (м) м.remove(); return; }
+    if (!м) { м = document.createElement('em'); м.className = 'v32d-gr'; (е.parentElement || б).appendChild(м); }
+    if (м.textContent !== т) м.textContent = т;
+    const ар = б.getAttribute('aria-label') || ''; if (ар && !ар.includes('сега')) б.setAttribute('aria-label', ар + ' · ' + (г.last === 'L' ? 'сега дясна' : 'сега лява'));
   }
 
   // ── 5.А1: плочката „кимва“, щом числото ѝ се смени (оттук или от стаята) ──
@@ -115,6 +139,7 @@
       const е = document.getElementById(ид); if (!е || е._v32кимва) return;
       е._v32кимва = true; видяно[ид] = е.textContent;
       new MutationObserver(() => {
+        if (ид === 'plDayFeed') рисувайГърда();
         if (е.textContent === видяно[ид]) return;
         видяно[ид] = е.textContent;
         const б = е.closest('.pl-day-it'); if (!б) return;
@@ -241,10 +266,10 @@
     рисувайКонзола();
   }
 
-  function всичко() { монтирай(); нощ(); }
+  function всичко() { монтирай(); нощ(); рисувайГърда(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(всичко, 60)); else setTimeout(всичко, 60);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) всичко(); });
-  window.addEventListener('storage', e => { if (e.key && /^bl_(feed|sleep|diapers)$/.test(e.key)) { рисувайЧипове(); рисувайКонзола(); } });
+  window.addEventListener('storage', e => { if (e.key && /^bl_(feed|sleep|diapers|nursing)$/.test(e.key)) { рисувайЧипове(); рисувайКонзола(); рисувайГърда(); } });
   setInterval(() => { if (!document.hidden) всичко(); }, 30000);
-  window.BL_NACHALO32 = { всичко, смянаТекст, нощЛи, запис: { хранене, сън, пелена }, съобщи };
+  window.BL_NACHALO32 = { всичко, смянаТекст, нощЛи, запис: { хранене, сън, пелена }, съобщи, гърда };
 })();

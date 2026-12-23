@@ -709,4 +709,4 @@ html[data-theme="dark"] .lb-krehka { background: #4a3a1c; color: #ffe2a8; }
 #roRoom .ck-next-t small { display: block; opacity: .72; margin-top: 2px; }
 #roRoom .ck-next-act { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 #roRoom .ck-next-und { margin-top: 6px; }
-html[data-theme="dark"] #roRoom .ck-next-row { background: rgba(53,47,34,.85); border-color: #5f5133; }
+html[data-theme="dark"] #roRoom .ck-next-row { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.16); }

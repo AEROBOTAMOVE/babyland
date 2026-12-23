@@ -719,9 +719,11 @@
 
   // ── 2 · „ДНЕС“ В ТРИ КАРТИ ──
   var ГРУПИ = [
-    { к: 'a', загл: null, видими: ['.td-top', '.big-now', '.td-cheer', '.td-tip'], скрити: ['.td-game', '.td-trick', '.td-myth'], още: 'за бебето' },
+    // 23.12 (план 32 · 5.Подредба2): „🎲 Играта за днес“ е видима в „Днес“; съветът за тежкия ден (.td-tip-mama) отива в „За теб, мамо“.
+    //   ПЪТ НАЗАД: върни '.td-tip' във видимите на a, '.td-game' в скритите и махни '.td-tip-mama' от b.
+    { к: 'a', загл: null, видими: ['.td-top', '.big-now', '.td-cheer', '.td-tip:not(.td-tip-mama)', '.td-game'], скрити: ['.td-trick', '.td-myth'], още: 'за бебето' },
     { к: 'c', загл: ['Под ръка', 'едно докосване — и знаеш'], видими: ['.td-chips', '.ch-card'], скрити: [] },
-    { к: 'b', загл: ['За теб, мамо', 'малки неща само за теб'], видими: ['.wk-card', '.fd-tone'], скрити: ['.brief-card', '.qa-card', '.fd-q30', '.t8-row'], още: 'за теб' }
+    { к: 'b', загл: ['За теб, мамо', 'малки неща само за теб'], видими: ['.wk-card', '.fd-tone', '.td-tip-mama'], скрити: ['.brief-card', '.qa-card', '.fd-q30', '.t8-row'], още: 'за теб' }
   ];
   var отворени = {};
   var подписДн = '';
@@ -731,6 +733,7 @@
     напомняне(ин);
     if (!ин || ин.classList.contains('td-welcome')) return;
     var деца = [].slice.call(ин.children).filter(function (е) { return !мое(е); });
+    деца.forEach(function (е) { if (е.classList.contains('td-tip') && !е.classList.contains('td-tip-mama') && /тежък|тежко|изморена|изтощена/i.test(е.textContent || '')) е.classList.add('td-tip-mama'); });   // 5.Подредба2
     var подпис = деца.map(function (е) { return е.className; }).join('|') + '#' + JSON.stringify(отворени) + (взето ? взето.className : '');
     if (подпис === подписДн && ин.querySelector(':scope > .pl-dg-hh')) return;     // нищо ново
     подписДн = подпис;
@@ -871,6 +874,20 @@
     var заглавие = main.querySelector(':scope > .pl-oshte-h');
     if (!заглавие) { заглавие = document.createElement('h2'); заглавие.className = 'pl-oshte-h'; заглавие.textContent = 'Още за Бейби Ленд'; }
     if (заглавие.nextElementSibling !== редът[0]) main.insertBefore(заглавие, редът[0]);
+    // 23.12 (план 32 · 5.Подредба1): след първата седмица (bl_day1 + 7 дни) „Още за Бейби Ленд“ е един ред — началото свършва
+    //   с „За теб, мамо“, а въпросите, „добави ме на телефона“ и картата на помощничките са на един допир. ПЪТ НАЗАД: махни блока.
+    try {
+      var д1 = JSON.parse(localStorage.getItem('bl_day1') || '""');
+      var свито = !!д1 && (Date.now() - new Date(д1 + 'T00:00:00').getTime() > 7 * 864e5);
+      корен.classList.toggle('pl-oshte-svito', свито);
+      if (свито && !заглавие.__v32) {
+        заглавие.__v32 = true;
+        заглавие.setAttribute('role', 'button'); заглавие.tabIndex = 0; заглавие.setAttribute('aria-expanded', 'false');
+        var обърни = function () { var о = !корен.classList.contains('pl-oshte-otv'); корен.classList.toggle('pl-oshte-otv', о); заглавие.setAttribute('aria-expanded', String(о)); };
+        заглавие.addEventListener('click', обърни);
+        заглавие.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); обърни(); } });
+      }
+    } catch (x) {}
     редът.forEach(function (с, i) { с.classList.toggle('pl-svit-1', i === 0); с.classList.toggle('pl-svit-z', i === редът.length - 1); });
     краищата(редът);   // 20.12 (G0.24)
     return редът.length === СТАРИ.length;

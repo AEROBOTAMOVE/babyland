@@ -560,7 +560,18 @@
     if (hasData && (!last || (Date.now() - new Date(last)) > 30 * 86400000)) {
       // 🔴 05.08 (одит г14, №304): чипът пращаше към карта „Архив на спомените“,
       //    каквато няма. Истинската се казва „Резервно копие 💾“.
-      html += `<button class="td-chip" data-room="Инструменти">💾 Резервно копие — време е</button>`;
+      // 32 · 5.Нг8: с числа — колко дни, колко записа и снимки чакат; чипът води право до картата (data-karta, rooms2.js).
+      //   ПЪТ НАЗАД: върни „💾 Резервно копие — време е“ без data-karta.
+      const отКога = last ? new Date(String(last).slice(0, 10) + 'T00:00').getTime() : 0;
+      const дниК = last ? Math.max(0, Math.floor((Date.now() - отКога) / 86400000)) : null;
+      let записи = 0;
+      try {
+        const сл = (к, п) => { const в = load(к, []); if (Array.isArray(в)) в.forEach(x => { const t = typeof x === 'number' ? x : x && x[п]; if (typeof t === 'number' && t > отКога) записи++; }); };
+        сл('bl_feedlog', 't'); сл('bl_nursing', 'ts'); сл('bl_diapers_log', 't'); сл('bl_temps', 'ts'); сл('bl_notes_health', 't'); сл('bl_reakcii', 't');
+      } catch (e) {}
+      let снимки = 0; try { if (window.BL_ALBUMI && BL_ALBUMI.всички) снимки = BL_ALBUMI.всички().length; } catch (e) {}
+      const числа = [записи ? записи + (записи === 1 ? ' запис' : ' записа') : '', снимки && дниК == null ? снимки + (снимки === 1 ? ' снимка' : ' снимки') : ''].filter(Boolean).join(' и ');
+      html += `<button class="td-chip" data-room="Инструменти" data-karta="Резервно копие">💾 ${дниК == null ? 'Още нямаш копие' : 'Последно копие: преди ' + дниК + ' дни'}${числа ? ' · ' + (дниК == null ? '' : 'от тогава ') + числа : ''} · свали сега</button>`;
     }
     // 32 · 2.С5: на 20-о (и след него), ако този месец мама я няма на снимка в „Влез в кадъра“ — един ред,
     //    само в деня, в който се появи за пръв път (bl_kadar_nap {m, d}). ПЪТ НАЗАД: махни блока.

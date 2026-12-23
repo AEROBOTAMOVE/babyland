@@ -67,7 +67,24 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) refr
   })();
   const dark = stored ? stored === "dark" : ((h >= 21 || h < 7) || СИСТЕМНА_ТЪМНА);
   apply(dark, false);
-  btn.addEventListener('click', () => apply(document.documentElement.getAttribute('data-theme') !== 'dark', true));
+  // 32 · 7.Надгр.3 (bl-ekrani, 23.12): смяната ден/нощ прелива за 280 ms (View Transitions — css/dark.css блок 32 · 7.Надгр.3),
+  //   иконата се завърта веднъж. Без поддръжка, при „по-малко движение“/„Спокоен екран“ (BL_TIER) или скрит таб — мигновено, както досега.
+  //   ПЪТ НАЗАД: върни „btn.addEventListener('click', () => apply(document.documentElement.getAttribute('data-theme') !== 'dark', true));“
+  let темаН = 0;
+  btn.addEventListener('click', () => {
+    const към = document.documentElement.getAttribute('data-theme') !== 'dark';
+    let тихо = reducedMotion;
+    try { if (window.BL_TIER && BL_TIER.reduced) тихо = BL_TIER.reduced(); } catch (e) {}
+    if (document.documentElement.getAttribute('data-motion') === 'reduce') тихо = true;
+    if (тихо || document.hidden || typeof document.startViewTransition !== 'function') { apply(към, true); return; }
+    const к = document.documentElement.classList, н = ++темаН;
+    к.add('v32c-tema');
+    btn.classList.remove('v32c-zavarti'); void btn.offsetWidth; btn.classList.add('v32c-zavarti');
+    setTimeout(() => btn.classList.remove('v32c-zavarti'), 450);
+    const край = () => { if (н === темаН) к.remove('v32c-tema'); };   // двоен допир: вторият преход прескача първия
+    try { document.startViewTransition(() => apply(към, true)).finished.then(край, край); }
+    catch (e) { край(); apply(към, true); }
+  });
   // следва системата НА ЖИВО, но само докато мама не е избрала сама
   try {
     const мq = matchMedia("(prefers-color-scheme: dark)");

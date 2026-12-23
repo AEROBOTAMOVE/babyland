@@ -23,6 +23,19 @@
    екран). Браузър без :has() запазва старото поведение — нищо не се чупи. */
 body:has(#roomOverlay:not([hidden])) .theme-toggle { display: none; }
 
+/* ═══ 32 · 7.Надгр.3 (bl-ekrani, 23.12): смяната ден/нощ без бял удар ═══
+   app.js слага html.v32c-tema само докато трае document.startViewTransition → двете снимки на корена преливат 280 ms (само opacity).
+   Иконата (.v32c-zavarti) се завърта веднъж. „По-малко движение“: JS изобщо не пуска прехода.
+   🪤 plavno.js белязва всяка CSS анимация с .bl-dvizhi, а нощното правило (долу, 32 · 7.Ново1) я спира → id + running !important.
+   ПЪТ НАЗАД: махни блока. */
+html.v32c-tema::view-transition-old(root),
+html.v32c-tema::view-transition-new(root) { animation-duration: .28s; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+@keyframes v32cZavarti { from { transform: rotate(-140deg) scale(.82); opacity: .4; } to { transform: none; opacity: 1; } }
+#themeToggle.v32c-zavarti { animation: v32cZavarti .4s cubic-bezier(.3, 1.3, .5, 1); animation-play-state: running !important; }
+html[data-motion="reduce"] #themeToggle.v32c-zavarti { animation: none; }
+@media (prefers-reduced-motion: reduce) { #themeToggle.v32c-zavarti { animation: none; } }
+/* край 32 · 7.Надгр.3 */
+
 /* 🕳️ 22.07 (жива обиколка): --card и --line НИКОГА не са били дефинирани.
    25 места в CSS пишат `var(--card, #fff)` и всичките падаха на резервното
    бяло — включително в тъмна тема. Затова картата „Как да ме добавиш на
