@@ -11,7 +11,7 @@ let провали = 0; const ок = (да, т) => { if (!да) провали++
 (async () => {
   await require(path.join(ROOT, 'dev/proba/slot.js'))('chrome');
   const ПРОФИЛ = path.join(require('os').tmpdir(), 'chrome_pr_fiz_' + Date.now()); const ПОРТ = 9200 + Math.floor(Math.random() * 700);
-  const ch = spawn('C:/Program Files/Google/Chrome/Application/chrome.exe', ['--headless=new', '--remote-debugging-port=' + ПОРТ, '--user-data-dir=' + ПРОФИЛ, '--no-first-run', '--window-size=390,844', 'about:blank'], { stdio: 'ignore' });
+  const ch = spawn('C:/Program Files/Google/Chrome/Application/chrome.exe', ['--headless=new', '--mute-audio', '--remote-debugging-port=' + ПОРТ, '--user-data-dir=' + ПРОФИЛ, '--no-first-run', '--window-size=390,844', 'about:blank'], { stdio: 'ignore' });
   let цел; for (let i = 0; i < 80 && !цел; i++) { await пауза(300); try { цел = (await (await fetch('http://127.0.0.1:' + ПОРТ + '/json/list')).json()).find(t => t.type === 'page'); } catch (e) {} }
   if (!цел) { console.log('🔴 Chrome не тръгна'); process.exit(3); }
   const ws = new WebSocket(цел.webSocketDebuggerUrl); await new Promise(r => { ws.onopen = r; });

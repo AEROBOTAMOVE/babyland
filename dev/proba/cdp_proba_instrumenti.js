@@ -16,7 +16,7 @@ const КАДРИ = 'new Promise(r => { let k = 0; const f = () => (++k >= 40 ? r
   await require('./slot.js')('chrome');   // 🚦 20.10 опашката (slot.js) — ПЪТ НАЗАД: махни този ред
   let ch, цел;
   for (let опит = 0; опит < 3 && !цел; опит++) {
-    ch = spawn(CHROME, ['--headless=new', '--remote-debugging-port=' + (ПОРТ + опит), '--user-data-dir=' + ПРОФИЛ + опит, '--no-first-run', '--window-size=390,844', 'about:blank'], { stdio: 'ignore' });
+    ch = spawn(CHROME, ['--headless=new', '--mute-audio', '--remote-debugging-port=' + (ПОРТ + опит), '--user-data-dir=' + ПРОФИЛ + опит, '--no-first-run', '--window-size=390,844', 'about:blank'], { stdio: 'ignore' });
     for (let i = 0; i < 100 && !цел; i++) { await пауза(300); try { цел = (await (await fetch('http://127.0.0.1:' + (ПОРТ + опит) + '/json/list')).json()).find(t => t.type === 'page'); } catch (e) {} }
     if (!цел) { try { ch.kill(); } catch (e) {} }
   }

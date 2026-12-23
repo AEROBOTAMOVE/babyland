@@ -33,7 +33,7 @@ const ПОРТ = 9200 + Math.floor(Math.random() * 700);
 const пауза = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   await require('./slot.js')('chrome');   // 🚦 20.10 опашката (slot.js) — ПЪТ НАЗАД: махни този ред
-  const ch = spawn(CHROME, ['--headless=new', '--remote-debugging-port=' + ПОРТ, '--user-data-dir=' + ПРОФИЛ, '--no-first-run', '--window-size=' + (арг.w || 390) + ',' + (арг.h || 844), 'about:blank'], { stdio: 'ignore' });
+  const ch = spawn(CHROME, ['--headless=new', '--mute-audio', '--remote-debugging-port=' + ПОРТ, '--user-data-dir=' + ПРОФИЛ, '--no-first-run', '--window-size=' + (арг.w || 390) + ',' + (арг.h || 844), 'about:blank'], { stdio: 'ignore' });
   let цел; for (let i = 0; i < 80 && !цел; i++) { await пауза(300); try { цел = (await (await fetch('http://127.0.0.1:' + ПОРТ + '/json/list')).json()).find(t => t.type === 'page'); } catch (e) {} }
   if (!цел) throw new Error('Chrome не тръгна');
   const ws = new WebSocket(цел.webSocketDebuggerUrl); await new Promise(r => { ws.onopen = r; });
