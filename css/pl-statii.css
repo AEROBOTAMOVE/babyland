@@ -35,7 +35,7 @@
   position: absolute; left: 0; bottom: 0; max-width: 88%;
   display: grid; grid-template-columns: minmax(0, 1fr) 66px; column-gap: 6px; align-items: center;
   padding: 16px 12px 14px 20px;
-  animation: plRise .5s cubic-bezier(.2, .9, .3, 1) .08s both;       /* ключовите кадри са в pl-ui.css §15 */
+  animation: plRise .5s var(--bl-ease-vhod, cubic-bezier(.2, .9, .3, 1)) .08s both;       /* ключовите кадри са в pl-ui.css §15 */
 }
 #roArticles .pl-sa-plq::before {                                     /* сърчицето над табелката, като на таба „Стаята“ */
   content: '♥'; position: absolute; top: -13px; left: 26px;

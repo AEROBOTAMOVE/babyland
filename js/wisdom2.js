@@ -304,9 +304,9 @@
   const базаРазвитие = window.ROOM_FEATURES && window.ROOM_FEATURES['Развитие и игри'];
   if (базаРазвитие) window.ROOM_FEATURES['Развитие и игри'] = root => {
     базаРазвитие(root);
-    root.appendChild(картаБабаКаза());
+    // 23.12 (план 32 · гл.6 Подредба 5, bl-info): „Баба каза…“ отива в Лабораторията (lab.js/order9.js). ПЪТ НАЗАД: върни реда.
     root.appendChild(картаПечат());
   };
 
-  window.BL_WISDOM2 = { моите, печатай };
+  window.BL_WISDOM2 = { моите, печатай, картаБабаКаза };
 })();

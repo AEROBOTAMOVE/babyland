@@ -42,11 +42,11 @@
     { име: '📊 Записи за бебето (тегло, сън, пелени, хранене)', e: '📊', keys: ['bl_growth', 'bl_growth_len', 'bl_growth_head', 'bl_sleep', 'bl_diapers', 'bl_nursing', 'bl_feedlog', 'bl_pump', 'bl_diapers_log', 'bl_sleep_noshti', 'bl_reakcii', 'bl_allerg_last', 'bl_bottle_prep', 'bl_bolen_den'] },
     { име: '💉 Ваксините (отметки и дати на поставяне)', e: '💉', keys: ['bl_vax', 'bl_vax_d'] },
     { име: '🧸 Игри, развитие и спомени', e: '🧸', keys: ['bl_tales', 'bl_ritual', 'bl_words', 'bl_sayings', 'bl_sam', 'bl_firsts_note', 'bl_firsts_custom', 'bl_spomen_kutiyka', 'bl_rod', 'bl_firsts_skip', 'bl_film_align', 'bl_rotate', 'bl_rotate_kutii'] },
-    { име: '📚 Статиите (отметки, докъде си, любими)', e: '📚', keys: ['bl_art_read', 'bl_art_favs', 'bl_art_pos', 'bl_art_chk', 'bl_art_size'] },
+    { име: '📚 Статиите (отметки, докъде си, любими)', e: '📚', keys: ['bl_art_read', 'bl_art_favs', 'bl_art_pos', 'bl_art_chk', 'bl_art_size', 'bl_chetivo'] },
     { име: '⭐ Запазените отговори от чата', e: '⭐', keys: ['bl_chat_saved'] },
     // 🔴 11.08: bl_wm_inframe (ти в кадър — снимките на самата майка) също не
     //    беше в нито една категория; 20 KB нейни снимки просто ги нямаше тук.
-    { име: '💃 Стаята за теб (тайни, ритуали, места)', e: '💃', keys: ['bl_wm_secret', 'bl_wm_micro', 'bl_wm_bucket', 'bl_wm_compl', 'bl_wm_mirror', 'bl_wm_ritual', 'bl_wm_places', 'bl_cards', 'bl_wm_cv', 'bl_wm_inframe', 'bl_wm_dvizh', 'bl_wm_night_on', 'bl_wm_dvama', 'bl_wm_zv_tab', 'bl_wm_night'] },
+    { име: '💃 Стаята за теб (тайни, ритуали, места)', e: '💃', keys: ['bl_wm_secret', 'bl_wm_micro', 'bl_wm_bucket', 'bl_wm_compl', 'bl_wm_mirror', 'bl_wm_ritual', 'bl_wm_places', 'bl_cards', 'bl_wm_cv', 'bl_wm_inframe', 'bl_wm_dvizh', 'bl_wm_night_on', 'bl_wm_dvama', 'bl_wm_zv_tab', 'bl_wm_night', 'bl_pomosht'] },
     { име: '🔬 Опитите и следите', e: '🔬', keys: ['bl_lab', 'bl_lab_timeline', 'bl_lab_flipped', 'bl_lab_clues', 'bl_sleep_hist'] },
     { име: '🇧🇬 Обичаите на рода', e: '🇧🇬', keys: ['bl_obichai_moi'] },
     // 🔴 19.08 (ИЗМЕРЕНО, пясъчник): 'bl_mama' липсваше от ВСИЧКИ категории —

@@ -678,7 +678,7 @@ html body #roomOverlay .ro-panel.ro-cork #roRoom button.jr-btn { display: flex; 
   content: ''; position: absolute; inset: 0; border-radius: 50%;
   background: radial-gradient(circle at 35% 28%, #ffe6f0 0, #f39bbb 34%, #d95a8e 74%, #b93a6e 100%);
   box-shadow: inset 0 -2px 0 rgba(120, 20, 60, .2);
-  transform-origin: 50% 100%; animation: lbPalni .4s cubic-bezier(.3, 1.1, .5, 1) 1;
+  transform-origin: 50% 100%; animation: lbPalni .4s var(--bl-ease-pruzhina, cubic-bezier(.3, 1.1, .5, 1)) 1;
 }
 @keyframes lbPalni { from { transform: scaleY(.25); } to { transform: none; } }
 .pl-lb-beads i.on:last-child { animation: lbSedmo .6s ease-out .35s 1; }
