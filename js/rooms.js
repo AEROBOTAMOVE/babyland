@@ -770,7 +770,7 @@
       мСт.innerHTML = (медия.img ? '<span class="v32d-cap-th"><img src="' + медия.img + '" alt="Снимката към писмото"><button type="button" class="jr-chip" data-m="img" aria-label="Махни снимката">✕</button></span>' : '')
         + (медия.a ? '<span class="v32d-cap-gl"><button type="button" class="jr-chip" data-m="play">▶ гласът</button><button type="button" class="jr-chip" data-m="a" aria-label="Махни гласа">✕</button></span>' : '');
       мСт.querySelectorAll('[data-m]').forEach(б => б.addEventListener('click', () => {
-        if (б.dataset.m === 'play') { if (мЗвук) { мЗвук.pause(); мЗвук = null; б.textContent = '▶ гласът'; return; } try { мЗвук = new Audio(медия.a); б.textContent = '⏸'; мЗвук.onended = () => { мЗвук = null; б.textContent = '▶ гласът'; }; const п = мЗвук.play(); if (п && п.catch) п.catch(() => {}); } catch (e) {} return; }
+        if (б.dataset.m === 'play') { if (мЗвук) { мЗвук.pause(); мЗвук = null; б.textContent = '▶ гласът'; return; } try { мЗвук = new Audio(медия.a); if (window.BL_SOUNDS && BL_SOUNDS.kratak) BL_SOUNDS.kratak(мЗвук, б); б.textContent = '⏸'; мЗвук.onended = () => { мЗвук = null; б.textContent = '▶ гласът'; }; const п = мЗвук.play(); if (п && п.catch) п.catch(() => {}); } catch (e) {} return; }
         медия[б.dataset.m] = null; мПиши();
       }));
     };
@@ -968,7 +968,7 @@
       let зв = null;
       const спри = () => { if (зв) { зв.pause(); зв = null; } };
       const пл = ов.querySelector('.v32d-cap-pl');
-      if (пл) пл.addEventListener('click', () => { if (зв) { спри(); пл.textContent = '▶ Гласът на мама'; return; } try { зв = new Audio(мм.a); пл.textContent = '⏸ спри'; зв.onended = () => { зв = null; пл.textContent = '▶ Гласът на мама'; }; const п = зв.play(); if (п && п.catch) п.catch(() => {}); } catch (e) {} });
+      if (пл) пл.addEventListener('click', () => { if (зв) { спри(); пл.textContent = '▶ Гласът на мама'; return; } try { зв = new Audio(мм.a); if (window.BL_SOUNDS && BL_SOUNDS.kratak) BL_SOUNDS.kratak(зв); пл.textContent = '⏸ спри'; зв.onended = () => { зв = null; пл.textContent = '▶ Гласът на мама'; }; const п = зв.play(); if (п && п.catch) п.catch(() => {}); } catch (e) {} });
       const затвори = отИст => { спри(); ов.hidden = true; if (!отИст && window.BL_НАЗАД) BL_НАЗАД.затворен('капсула'); };
       ов.querySelector('.v32d-cap-x').addEventListener('click', () => затвори(false));
       ов.hidden = false;

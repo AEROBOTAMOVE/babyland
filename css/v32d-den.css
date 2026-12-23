@@ -631,3 +631,12 @@ html body #plHome .pl-day-it .v32d-gr { display: block; font-style: normal; font
 /* 23.12 · план 32 · гл.6 Надгр.12 — „5 минути за мен ›“ в съвета на тежкия ден (rooms2.js) + бутонът към статията (rooms.js). ПЪТ НАЗАД: махни блока. */
 .td-tip .v32d-kaksi-za { min-height: 44px; margin: 8px 0 0; display: inline-flex; align-items: center; }
 .v32d-lekar { margin-top: 8px; }
+
+/* 23.12 · звуците за сън извън стаята: лентата „🌙 Свири: … ⏹ Спри“ (extras.js лента()). ПЪТ НАЗАД: махни блока. */
+.v32d-snd-pill { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 9200; display: flex; align-items: center; gap: 8px; max-width: calc(100vw - 24px); padding: 6px 6px 6px 14px; border-radius: 999px; background: rgba(255,255,255,.96); box-shadow: 0 6px 18px rgba(90,84,112,.22); font-size: 14px; font-weight: 700; animation: v32dPillIn .25s ease-out; }
+.v32d-snd-pill[hidden] { display: none; }
+.v32d-snd-pill-t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v32d-snd-pill-s { min-height: 44px; margin: 0; flex: none; }
+@keyframes v32dPillIn { from { opacity: 0; transform: translateX(-50%) translateY(8px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+html[data-theme="dark"] body .v32d-snd-pill { background: rgba(40,36,54,.96); color: #f3eef8; }
+@media (prefers-reduced-motion: reduce) { .v32d-snd-pill { animation: none; } }

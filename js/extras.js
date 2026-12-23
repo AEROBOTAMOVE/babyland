@@ -237,14 +237,75 @@
 
   // ═══════════ 🌙 ЗВУЦИ ЗА СЪН (Web Audio, офлайн) ═══════════
 
-  const SND = { ctx: null, nodes: [], hb: null, offAt: 0, offTimer: null, type: null };
+  const SND = { ctx: null, nodes: [], hb: null, offAt: 0, offTimer: null, type: null, master: null, цел: 0, au: null, auT: null, от: 0, пад: 0, страж: null };
+  // 23.12 · звуците строго (правилото на собственика, проба на поведението): тръгва ТИХО и се засилва за 3 s; с „Спри след“
+  //   затихва плавно последната минута (по часовника на звука — върви и при заключен екран) и свири до таймера;
+  //   и с таймер, и на ∞ свири при заключен екран и в друга стая (звукът за сън е пуснат за цялата нощ); извън стаята се вижда
+  //   лентата „🌙 Свири: … ⏹ Спри“. Спира само при „спри“, таймера (плавно) или нов звук. ПЪТ НАЗАД: scratchpad p32/extras_predi_v22.js
+  const ВХОД_S = 3, ПАД_МАКС = 60000;
+  const ИМЕ_ЗВ = { white: 'Бял шум', rain: 'Дъжд', heart: 'Сърце', glas: 'Моят глас' };
+  function лента() {
+    let л = document.getElementById('v32dSndPill');
+    const види = SND.type && !document.querySelector('#roomOverlay:not([hidden]) .snd-btn');
+    if (!види) { if (л) л.hidden = true; return; }
+    if (!л) {
+      л = el('div', 'v32d-snd-pill'); л.id = 'v32dSndPill'; л.setAttribute('role', 'status');
+      л.innerHTML = '<span class="v32d-snd-pill-t"></span><button type="button" class="jr-chip v32d-snd-pill-s" aria-label="Спри звука за сън">⏹ Спри</button>';
+      л.querySelector('button').addEventListener('click', () => sndStop());
+      document.body.appendChild(л);
+    }
+    л.querySelector('.v32d-snd-pill-t').textContent = '🌙 Свири: ' + (ИМЕ_ЗВ[SND.type] || SND.type) + (SND.offAt ? ' · затихва след ' + Math.max(1, Math.round((SND.offAt - Date.now()) / 60000)) + ' мин' : '');
+    л.hidden = false;
+  }
+  function пазиЛента() {
+    if (SND.страж) return;
+    let чака = 0;
+    const пров = () => { чака = 0; лента(); };
+    SND.страж = new MutationObserver(() => { if (!чака) чака = setTimeout(пров, 400); });
+    SND.страж.observe(document.body, { childList: true, subtree: true });
+    const ов = document.getElementById('roomOverlay'); if (ов) SND.страж.observe(ов, { attributes: true, attributeFilter: ['hidden'] });
+  }
+  // кратките гласове (записи от 2 с до 2 мин): спират при скрит таб и щом бутонът им изчезне/стаята се скрие.
+  //   Спирането пуска „ended“, за да върнат бутоните си в „▶“ сами. Песните в кръг с таймер (games2, Гласовете вкъщи) НЕ се пипат.
+  const КРАТКИ = new Map();   // аудио → котва (бутонът му)
+  let кратСтраж = null;
+  function сприКратко(a) { КРАТКИ.delete(a); if (!a.paused) { try { a.pause(); } catch (e) {} try { a.dispatchEvent(new Event('ended')); } catch (e) {} } }
+  function kratak(a, котва) {
+    if (!a) return a;
+    КРАТКИ.set(a, котва || null);
+    a.addEventListener('ended', () => КРАТКИ.delete(a), { once: true });
+    if (!кратСтраж) {
+      let чака = 0;
+      кратСтраж = new MutationObserver(() => { if (чака) return; чака = setTimeout(() => { чака = 0;
+        const ов = document.getElementById('roomOverlay');
+        КРАТКИ.forEach((к, a) => { if (a.paused || (к && (!к.isConnected || (ов && ов.hidden && ов.contains(к))))) сприКратко(a); });
+        if (!КРАТКИ.size && кратСтраж) { кратСтраж.disconnect(); кратСтраж = null; } }, 300); });
+      кратСтраж.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+    }
+    return a;
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) return;
+    КРАТКИ.forEach((к, a) => сприКратко(a));
+    document.querySelectorAll('audio').forEach(a => { if (!a.paused && !a.loop) try { a.pause(); } catch (e) {} });   // записите с плейър (expr.js „Гласът ти“)
+  });
+  // един звук наведнъж: друг звук (песничка, запис, книжка) спира звука за сън — не свирят два едновременно
+  const оригПлей = HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play = function () {
+    try { if (SND.type && this !== SND.au && !(this instanceof HTMLVideoElement)) sndStop(); } catch (e) {}
+    return оригПлей.apply(this, arguments);
+  };
   function sndStop() {
     // изборът „спри след N мин“ се пази в SND.wanted и се прилага пак при нов звук
     SND.nodes.forEach(n => { try { n.stop ? n.stop() : n.disconnect(); } catch (e) {} });
     SND.nodes = [];
     if (SND.hb) { clearInterval(SND.hb); SND.hb = null; }
     if (SND.offTimer) { clearTimeout(SND.offTimer); SND.offTimer = null; }
-    SND.type = null;
+    if (SND.auT) { clearInterval(SND.auT); SND.auT = null; }
+    if (SND.страж) { SND.страж.disconnect(); SND.страж = null; }
+    { const л = document.getElementById('v32dSndPill'); if (л) л.hidden = true; }
+    SND.type = null; SND.master = null; SND.au = null; SND.offAt = 0;
+    document.querySelectorAll('.snd-state').forEach(p => { p.textContent = 'Сега е тихо.'; });
     document.querySelectorAll('.snd-btn.on').forEach(b => b.classList.remove('on'));
   }
   function sndStart(type) {
@@ -253,8 +314,10 @@
     if (желан) setTimeout(() => sndTimer(желан), 0);
     if (!SND.ctx) SND.ctx = new (window.AudioContext || window.webkitAudioContext)();
     const ctx = SND.ctx; ctx.resume();
-    const master = ctx.createGain(); master.gain.value = 0.5; master.connect(ctx.destination);
-    SND.nodes.push(master);
+    const master = ctx.createGain(); master.connect(ctx.destination);
+    SND.цел = type === 'heart' ? 0.9 : 0.5;
+    master.gain.setValueAtTime(0.0001, ctx.currentTime); master.gain.linearRampToValueAtTime(SND.цел, ctx.currentTime + ВХОД_S);
+    SND.nodes.push(master); SND.master = master; SND.от = Date.now();
     if (type === 'white' || type === 'rain') {
       const len = ctx.sampleRate * 2;
       const buf = ctx.createBuffer(1, len, ctx.sampleRate);
@@ -273,7 +336,6 @@
       src.start(); SND.nodes.push(src);
     }
     if (type === 'heart') {
-      master.gain.value = 0.9;
       const thump = (t) => {
         const o = ctx.createOscillator(), g = ctx.createGain();
         o.type = 'sine'; o.frequency.setValueAtTime(58, t);
@@ -286,13 +348,23 @@
       beat(); SND.hb = setInterval(beat, 1000);
     }
     SND.type = type;
+    пазиЛента();
   }
   function sndTimer(min) {
     if (SND.offTimer) clearTimeout(SND.offTimer);
     SND.offAt = min ? Date.now() + min * 60000 : 0;   // 32 · гл.7 Ново7 (искане bl-ekrani): точният край за „колко остава“
     if (min) SND.offTimer = setTimeout(sndStop, min * 60000);
+    // плавното затихване: последната минута (при кратък таймер — втората половина)
+    const мс = min ? min * 60000 : 0; SND.пад = мс ? Math.min(ПАД_МАКС, мс / 2) : 0;
+    if (SND.master && SND.ctx) {
+      const g = SND.master.gain, t0 = SND.ctx.currentTime, вход = Math.max(0, ВХОД_S - (Date.now() - SND.от) / 1000);
+      try {
+        g.cancelScheduledValues(t0); g.setValueAtTime(Math.max(0.0001, g.value), t0); g.linearRampToValueAtTime(SND.цел, t0 + Math.max(0.05, вход));
+        if (мс) { const нач = t0 + Math.max(вход, (мс - SND.пад) / 1000); g.setValueAtTime(SND.цел, нач); g.linearRampToValueAtTime(0.0001, t0 + мс / 1000); }
+      } catch (e) {}
+    }
   }
-  window.BL_SOUNDS = { start: sndStart, stop: sndStop, timer: sndTimer, playing: () => SND.type, offAt: () => (SND.type && SND.offAt) || 0 };
+  window.BL_SOUNDS = { start: sndStart, stop: sndStop, timer: sndTimer, playing: () => SND.type, offAt: () => (SND.type && SND.offAt) || 0, kratak };
 
   const ИМЕНА = { white: 'Бял шум', rain: 'Дъжд', heart: 'Сърце' };
 
@@ -305,7 +377,7 @@
     const състояние = el('p', 'snd-state jr-privacy', '');
     const рисувайСъстояние = () => {
       if (!SND.type) { състояние.textContent = 'Сега е тихо.'; return; }
-      const до = SND.wanted ? ' · спира сам след ' + SND.wanted + ' мин' : ' · свири, докато го спреш';
+      const до = SND.wanted ? ' · затихва сам след ' + SND.wanted + ' мин, и при заключен екран' : ' · свири цяла нощ, докато го спреш';
       състояние.textContent = '▶ Свири: ' + (ИМЕНА[SND.type] || SND.type) + до + '. Натисни пак същия бутон, за да спре.';
     };
     [['white', '🌫️ Бял шум'], ['rain', '🌧️ Дъжд'], ['heart', '💗 Сърце']].forEach(([v, l]) => {
@@ -336,10 +408,17 @@
       const желан = SND.wanted;
       sndStop();
       if (желан) setTimeout(() => sndTimer(желан), 0);
-      const au = new Audio(з.a); au.loop = true; au.volume = 0.85;
+      const au = new Audio(з.a); au.loop = true; au.volume = 0;   // 23.12: тръгва тихо (0 → 0,85 за 3 s), затихва с таймера
       au.play().catch(() => {});
       SND.nodes.push({ stop() { try { au.pause(); au.removeAttribute('src'); au.load(); } catch (e) {} } });
-      SND.type = 'glas';
+      SND.type = 'glas'; SND.au = au; SND.от = Date.now();
+      SND.auT = setInterval(() => {
+        if (SND.au !== au) return;
+        let в = Math.min(1, (Date.now() - SND.от) / (ВХОД_S * 1000));
+        if (SND.offAt && SND.пад) в = Math.min(в, Math.max(0, (SND.offAt - Date.now()) / SND.пад));
+        try { au.volume = +(0.85 * в).toFixed(3); } catch (e) {}
+      }, 100);
+      пазиЛента();
     };
     const глБ = el('button', 'jr-chip snd-btn v32d-glas', '🎙️ Моят глас'); глБ.type = 'button'; глБ.style.minHeight = '44px';
     if (SND.type === 'glas') глБ.classList.add('on');
@@ -454,7 +533,7 @@
     c.appendChild(tr);
     рисувайСъстояние();
     c.appendChild(състояние);
-    c.appendChild(el('p', 'jr-privacy', 'Свири, докато приложението е отворено на екрана. Дръж звука тих, а телефона далеч от креватчето.'));
+    c.appendChild(el('p', 'jr-privacy', 'Свири и при заключен екран, и докато си в други стаи — долу се вижда „🌙 Свири“ със „Спри“. С „Спри след“ накрая затихва плавно. Дръж звука тих, а телефона далеч от креватчето.'));
     return c;
   }
 

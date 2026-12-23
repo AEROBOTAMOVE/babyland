@@ -316,7 +316,7 @@
       if (!x || !x.au) return;
       if (звукБ === b) { сприГлас(); return; }
       сприГлас();
-      try { звук = new Audio(x.au); звукБ = b; b.textContent = '⏸'; b.setAttribute('aria-label', 'Спри записа'); звук.onended = сприГлас; const п = звук.play(); if (п && п.catch) п.catch(сприГлас); } catch (e) { сприГлас(); }
+      try { звук = new Audio(x.au); if (window.BL_SOUNDS && BL_SOUNDS.kratak) BL_SOUNDS.kratak(звук, b); звукБ = b; b.textContent = '⏸'; b.setAttribute('aria-label', 'Спри записа'); звук.onended = сприГлас; const п = звук.play(); if (п && п.catch) п.catch(сприГлас); } catch (e) { сприГлас(); }
     }
     ov._v32спри = сприГлас;
     // 32 · 2.Н22: ръчният миг — поправи текста или „🗑 Махни“ с 10 s връщане

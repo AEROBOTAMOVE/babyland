@@ -2079,7 +2079,7 @@
           const з = гласЗ();
           if (!з || зап) { запиши(); return; }
           if (звук) { звук.pause(); звук = null; обнови(); return; }
-          try { звук = new Audio(з.a); гласБ.textContent = '⏸'; гласБ.setAttribute('aria-label', 'Спри гласа'); звук.onended = () => { звук = null; обнови(); }; const п = звук.play(); if (п && п.catch) п.catch(() => { звук = null; обнови(); }); } catch (e) { звук = null; }
+          try { звук = new Audio(з.a); if (window.BL_SOUNDS && BL_SOUNDS.kratak) BL_SOUNDS.kratak(звук, гласБ); гласБ.textContent = '⏸'; гласБ.setAttribute('aria-label', 'Спри гласа'); звук.onended = () => { звук = null; обнови(); }; const п = звук.play(); if (п && п.catch) п.catch(() => { звук = null; обнови(); }); } catch (e) { звук = null; }
         });
         наново.addEventListener('click', запиши);
       }
