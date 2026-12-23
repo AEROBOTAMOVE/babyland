@@ -731,6 +731,23 @@ html.pl-on .rmx-thread { display: none; }
   #roRoom > .jr-card { will-change: auto !important; --rmx-tz-base: 0px !important; }
   .rmx-aurora { display: none !important; }
 }
+/* 32 · UX2г vid-04 (bl-ekrani, 23.12): същото и при „Спокоен екран“ (bl_spokoen=1 → html[data-motion=reduce], js/tier.js).
+   Дотук важеше само системната настройка: картите влизаха с 340 ms плъзгане, а блясъкът на гел бутона
+   (pl-zhivo.css .pl-glint::before, 1150 ms) течеше — tier.css `*` не хваща ::before. ПЪТ НАЗАД: махни следващите три реда. */
+html[data-motion="reduce"] .jr-card.is-pending { opacity: 1 !important; transform: none !important; transition: none !important; }
+html[data-motion="reduce"] .jr-card.card-in::after { animation: none !important; opacity: 0 !important; }
+html[data-motion="reduce"] .pl-glint { display: none !important; }
+/* 32 · UX2г vid-04: скрол-паралаксът по дълбочина (rmxScrollDepth, view() — горе) е пуснат само при
+   prefers-reduced-motion: no-preference и времето му не се гаси от tier.css. Досега anim.js го спираше
+   „случайно“ (animation:none на скритите карти); щом при Спокоен екран картите не се крият, той наклоняваше
+   всяка карта при скрол (мерено: rmxScrollDepth ×465 в ux2v_kadar_sled b_reduce). Тук — входът като при системната
+   настройка, без скрол-наклона. ПЪТ НАЗАД: махни този @supports блок. */
+@supports (animation-timeline: view()) {
+  html[data-motion="reduce"] #roRoom > .jr-card { animation-name: rmxDepthInL; animation-timeline: auto; }
+  html[data-motion="reduce"] #roRoom > .jr-card:nth-child(even) { animation-name: rmxDepthInR; }
+  html[data-motion="reduce"] #roRoom > .jr-card.rh-hero,
+  html[data-motion="reduce"] #roRoom > .jr-card.pg20-hero { animation-name: rmxHeroDepthIn; animation-timeline: auto; }
+}
 
 /* ═══════════ 🔴 ГЕРОЯТ НЕ ЧАКА 954 KB JavaScript ═══════════
    ОС „инсталация и офлайн“, 11.08 — ИЗМЕРЕНО, не предположено.

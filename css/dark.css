@@ -143,6 +143,14 @@ html[data-motion="reduce"] #themeToggle.v32c-zavarti { animation: none; }
 /* заглавни ленти на стаите/четеца — леко потъмнени */
 [data-theme="dark"] .ro-head,
 [data-theme="dark"] .art-head { filter: brightness(0.62) saturate(1.1); }
+/* 32 · UX2г vid-03 (bl-ekrani, 23.12): филтърът върху ЦЯЛАТА шапка на стаята сивееше белия надпис „SOS“ до
+   rgb(158,158,158) върху rgb(130,31,48) = 3.58:1 (пиксели, ux2v_kadar_predi_d_sos_d) — дете не може да отмени филтъра
+   на родителя. Сега шапката е без филтър, бутоните ←/✕ се потъмняват поотделно, а SOS — само фонът му (същите
+   изгасени червени: #e0485f/#b52a42 × brightness .62 · saturate 1.1); надписът остава бял.
+   ПЪТ НАЗАД: махни следващите три правила. */
+html[data-theme="dark"] #roomOverlay .ro-head { filter: none; }
+html[data-theme="dark"] #roomOverlay .ro-head > :not(#roSos) { filter: brightness(0.62) saturate(1.1); }
+html[data-theme="dark"] body #roomOverlay .ro-panel .ro-head #roSos.ro-sosbtn { background: linear-gradient(180deg, #922b3a, #77182a) !important; border-color: rgba(255, 255, 255, .47) !important; }
 
 /* сцените в картите — мъничко по-тихи */
 [data-theme="dark"] .scene-wrap { filter: brightness(0.86); }

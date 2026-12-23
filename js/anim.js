@@ -17,8 +17,15 @@
   'use strict';
 
   // ── guard №1: движението изключено по избор на системата → лягаме напълно ──
-  var reduce = false;
-  try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  // 32 · UX2г vid-04 (bl-ekrani, 23.12): решавахме САМО по системната настройка, затова „Спокоен екран“
+  //   (bl_spokoen=1 → data-motion=reduce, js/tier.js) пак пускаше 340 ms плъзгане на картите и отклика.
+  //   Сега питаме общия договор BL_TIER.reduced() (системата ИЛИ Спокоен екран) и слушаме 'bl:tier' (преоцени по-долу).
+  //   ПЪТ НАЗАД: върни „var reduce = false; try { reduce = window.matchMedia(…).matches; } catch (e) {}“ и махни преоцени/пусни.
+  function пита() {
+    try { if (window.BL_TIER && BL_TIER.reduced && BL_TIER.reduced()) return true; } catch (e) {}
+    try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
+  }
+  var reduce = пита();
 
   var EASE = 'cubic-bezier(.22,1,.36,1)';   // същият мек вход като cardIn/jrIn
   var CARD = '.jr-card';                     // основната карта на стаята
@@ -70,6 +77,7 @@
 
   // Делегиран listener: passive, не вика preventDefault → click-ът минава свободно
   function onDown(e) {
+    if (reduce) return;   // 32 · UX2г vid-04: Спокоен екран, включен без презареждане
     try {
       var t = (e.target && e.target.closest) ? e.target.closest(TAP) : null;
       if (!t) return;
@@ -222,11 +230,41 @@
   }
 
   // ═══════════ СТАРТ ═══════════
-  function init() {
-    if (reduce) return;   // мигновено: без слой, без наблюдатели, без отклик
+  // 32 · UX2г vid-04: пусни() е старото тяло на init() — веднъж; преоцени() следи 'bl:tier' (tier.js го вдига при смяна
+  //   на системната настройка и на „Спокоен екран“). Влезе ли reduce — скритите карти застават веднага, без преход.
+  var пуснато = false;
+  function пусни() {
+    if (пуснато) return;
+    пуснато = true;
     injectCSS();
     try { document.addEventListener('pointerdown', onDown, { passive: true }); } catch (e) {}
     watch();
+  }
+  function успокой() {
+    try { if (io) io.disconnect(); } catch (e) {}
+    io = null;
+    var чакащи = document.querySelectorAll(CARD + '.is-pending');
+    for (var i = 0; i < чакащи.length; i++) {
+      var c = чакащи[i];
+      c.style.transition = 'none';
+      c.style.opacity = '';
+      c.style.transform = '';
+      c.classList.remove('is-pending');
+      c.classList.add('is-in');
+    }
+    if (чакащи.length) requestAnimationFrame(function () { for (var j = 0; j < чакащи.length; j++) чакащи[j].style.transition = ''; });
+  }
+  function преоцени() {
+    var беше = reduce;
+    reduce = пита();
+    if (reduce && !беше) успокой();
+    else if (!reduce && беше) пусни();
+  }
+
+  function init() {
+    try { document.addEventListener('bl:tier', преоцени); } catch (e) {}
+    if (reduce) return;   // мигновено: без слой, без наблюдатели, без отклик
+    пусни();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

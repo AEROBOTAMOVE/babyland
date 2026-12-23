@@ -8,6 +8,9 @@
 .v32v-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 12px; }
 .v32v-st { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px; border-radius: 16px; background: #fdf6ff; text-align: center; }
 .v32v-ste { font-size: 34px; line-height: 1; }
+/* 32 · UX2г vid-07 (bl-ekrani, 23.12): плюшената картинка (53×53) стоеше в гнездо 45×47 и застъпваше надписа с 6–7 px →
+   гнездото се оразмерява по картинката (флекс), с под 56 px. ПЪТ НАЗАД: махни този ред. */
+.v32v-ste { display: flex; align-items: center; justify-content: center; min-width: 56px; min-height: 56px; }
 .v32v-st small { font-size: 12.5px; font-weight: 700; color: var(--ink, #3b2f4a); line-height: 1.25; }
 .v32v-go { width: 100%; margin: 4px 0 8px; }
 .v32v-edit { margin-top: 10px; }

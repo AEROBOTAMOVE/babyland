@@ -340,6 +340,16 @@ html:has(.bl-lamp:not([hidden])) body > :not(.bl-lamp) *::after { animation-play
 
 /* ── 🧱 Д1: лениво рендиране — стаите се отварят мигновено ── */
 .ro-room .jr-card { content-visibility: auto; contain-intrinsic-size: auto 220px; }
+/* 32 · UX2г vid-02 (bl-ekrani, 23.12): #roRoom е flex колона с фиксирана височина и скролва сам → спящите карти
+   (content-visibility:auto) се СВИВАХА до 36–41 px (flex-shrink), а 220 px не важеше изобщо. Мерено (ux2v_kadar_diag2):
+   спяща карта 41 px и при contain-intrinsic-size 220px, видима 484 px; scrollHeight скачаше 3 940 → 7 122 → 5 093 при
+   истинска 13 553. Без свиване спящата карта държи заместителя си, а „auto“ помни истинската височина (затоплянето
+   на js/pl-topla.js вече има смисъл). Видимите карти не се свиват и без това (min-height:auto) — пипа само спящите.
+   ПЪТ НАЗАД: махни следващия ред. */
+.ro-room > .jr-card { flex-shrink: 0; }
+/* 32 · UX2г vid-02: сгънатата карта е само заглавие (мерено 93–109 px) — заместител 220 px я надценяваше и стаята
+   „изтъняваше“ с ~150 px при всяка (ux2v_kadar_sled02: 6 спада, общо 1 100 px). ПЪТ НАЗАД: махни следващия ред. */
+.ro-room > .jr-card.folded { contain-intrinsic-size: auto 60px; }
 
 /* ═══════════ 💬 ПРИЯТЕЛСКОТО ПОЛЕ (търсачката) ═══════════ */
 

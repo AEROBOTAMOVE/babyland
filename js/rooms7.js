@@ -289,13 +289,27 @@
   //   праг (3 м.) картата не се рисува. Заглавието е същото, така че ключът за 📌/сгъване (polish.js cardKey) не мърда.
   //   Подзаглавието НЕ съдържа „Какво умее сега“, защото dev.js skillsPicker търси картата по h4.
   //   ПЪТ НАЗАД: scratchpad/v32_backup/impl/rooms7.js.3.Подредба4.bak (СИГНАЛИ + старото тяло) и root.appendChild(signalsCard()).
-  function signalsCard() {
+  // 32 · UX2г S5 (bl-ekrani, 23.12): лентата е само изречение + бутон към „Какво умее сега“, а там е СЪЩИЯТ сигнал (dev.js
+  //   skillsPicker: флагСега по същите прагове на milestoneFlags) с „📝 Запиши го като въпрос за лекаря“. Щом тази карта е в стаята —
+  //   лентата не се рисува. Остава за недоносено (тя казва „по коригираната възраст“, а „Какво умее сега“ — не).
+  //   ПЪТ НАЗАД: махни реда „if (!a.preterm && root …) return null;“ и аргумента root (scratchpad/v32_backup/impl/rooms7.js.ux.bak).
+  // 32 · UX2г S5 (преглед 23.12): мама сгънала ли е „Какво умее сега“ (bl_folds, polish.js cardKey = стая|заглавие),
+  //   флагът е скрит в сгънатото тяло — тогава лентата „Кога да се допитам“ остава. ПЪТ НАЗАД: махни функцията и && !умееСгъната(root).
+  function умееСгъната(root) {
+    try {
+      const ф = JSON.parse(localStorage.getItem('bl_folds') || '{}');
+      if (root && root.querySelector(':scope > .jr-card.folded h4') && [...root.querySelectorAll(':scope > .jr-card.folded h4')].some(h => /Какво умее сега/.test(h.textContent))) return true;
+      return Object.keys(ф).some(к => ф[к] && /\|[^|]*Какво умее сега/.test(к));
+    } catch (e) { return false; }
+  }
+  function signalsCard(root) {
     const a = age();
     const D = window.BL_DATA;
     if (!a || !D || !D.milestoneFlags) return null;
     const м = Math.floor(a.devMonths);
     const прагове = Object.keys(D.milestoneFlags).map(Number).filter(x => x <= м).sort((x, y) => x - y);
     if (!прагове.length) return null;
+    if (!a.preterm && root && [...root.querySelectorAll(':scope > .jr-card h4')].some(h => /Какво умее сега/.test(h.textContent)) && !умееСгъната(root)) return null;   // 32 · UX2г S5 (сгъната ли е от мама — лентата остава като указател)
     const праг = прагове[прагове.length - 1];
     const на = праг >= 36 && праг % 12 === 0 ? (праг / 12) + ' г.' : праг + ' м.';
     const c = card('Кога да се допитам 🩺 ' + sub('сигнали, не присъди'));
@@ -503,7 +517,7 @@
       // 32 · гл.3 Подредба 1 (23.12): „Играта за 5 минути“ отпада — игрите ѝ са в общата банка, „⚡ 5 минутки“ е чип в листа „Игра за днес“. ПЪТ НАЗАД: върни root.appendChild(game5Card());
       root.appendChild(homeStuffCard());
       root.appendChild(grannyGamesCard());
-      const сиг = signalsCard(); if (сиг) root.appendChild(сиг);   // 32 · 3.Подредба 4
+      const сиг = signalsCard(root); if (сиг) root.appendChild(сиг);   // 32 · 3.Подредба 4 · 32 · UX2г S5: root — за проверката „Какво умее сега“
     },
     'Инструменти': root => {
       root.appendChild(carSeatCard());

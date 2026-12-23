@@ -218,18 +218,20 @@
   }
   function подеми(з) {                             // 2) тихото начало — пуска се, щом звукът наистина тръгне
     clearInterval(з.таймер); з.таймер = 0;
+    // 23.12 (ББ ЛЕНД): о.рампа (ms) — кратките думи/звуци (~1 s) с 30–80 ms само против пукане; 700 ms изяждаше първата половина
+    const РМ = з.о.рампа > 0 ? Math.min(РАМПА, +з.о.рампа) : РАМПА;
     if (з.възел) {
-      try { const t = ЗК.currentTime, g = з.възел.gain; g.cancelScheduledValues(t); g.setValueAtTime(0, t); g.linearRampToValueAtTime(з.ниво, t + РАМПА / 1000); } catch (x) {}
+      try { const t = ЗК.currentTime, g = з.възел.gain; g.cancelScheduledValues(t); g.setValueAtTime(0, t); g.linearRampToValueAtTime(з.ниво, t + РМ / 1000); } catch (x) {}
       з.рампа = 1; return;
     }
     if (!меняСеСилата()) { з.рампа = 1; return; }  // iPhone, „в кръг“: силата не се мени от страница → направо
     const от = performance.now();
     з.рампа = 0; приложи(з);
     з.таймер = setInterval(() => {
-      const к = Math.min(1, (performance.now() - от) / РАМПА);
+      const к = Math.min(1, (performance.now() - от) / РМ);
       з.рампа = к; приложи(з);
       if (к >= 1) { clearInterval(з.таймер); з.таймер = 0; }
-    }, 25);
+    }, РМ < 100 ? 10 : 25);
   }
   function пустиМедия() {
     if (!МС) return;

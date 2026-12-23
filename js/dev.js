@@ -18,14 +18,17 @@
   // ═══════════ 🗂️ 32 · 3.Подредба 6 (23.12): стаята по възрастта ═══════════
   //   Стаята е за 0–6 г. Карта, чийто етап е минал, слиза в последното кътче „🗂️ Отминали етапи“ и идва сгъната
   //   (само заглавието; докосването я отваря чрез ▾ на polish.js). Горната граница е тази на съдържанието на картата:
-  //   „Три неща за бебето“ до 18 м. (3.П6, games2.js) · „Кога „обикновено““ — ДИАПАЗОНИ до 24 м. (rooms17.js) +6 м.
+  //   „Три неща за бебето“ до 18 м. (3.П6, games2.js) · „Кога „обикновено““ — ДИАПАЗОНИ до 24 м. (rooms17.js): от 24 м. слиза (до = 23, сравнение м > до; UX2г S2)
   //   „Първите книжки“ вече няма: „Книжките 📚“ (rooms10.js, 3.Подредба 3) стига до 6 г.
   //   Без рождена дата нищо не слиза. Закачената 📌 карта остава горе разгъната. Нов ключ няма.
   //   Без ^ в шаблоните: плюшът може да сложи иконка пред заглавието.
   //   ПЪТ НАЗАД: махни ['dx', …] от SECTIONS, минала() от match, отминали(root) от свързването и BL_ОТМИНАЛИ.
   const ДО_МЕСЕЦ = [
     [/Три неща за бебето/, 18],
-    [/Кога „обикновено“/, 24 + 6]
+    // 32 · UX2г S2/vid-06 (bl-ekrani, 23.12): последната лента („Свързва 2 думи“, rooms17.js ДИАПАЗОНИ) свършва на 24 м. —
+    //   от 24 м. всички ленти са минали и картата слиза сгъната в „Отминали етапи“. Сравнението е „м > до“, затова 24 − 1:
+    //   на 24 м. слиза, на 20 м. стои на мястото си. ПЪТ НАЗАД: върни „24 + 6“.
+    [/Кога „обикновено“/, 24 - 1]
   ];
   const месециСега = () => { const b = getBaby(); const a = b && b.birth && window.BL_AGE ? BL_AGE(b.birth) : null; return a && a.devMonths != null && isFinite(a.devMonths) ? Math.floor(a.devMonths) : null; };
   const минала = (заглавие, м) => м != null && ДО_МЕСЕЦ.some(([re, до]) => re.test(String(заглавие || '')) && м > до);
@@ -234,6 +237,31 @@
     const box = el('div', 'dv-ms2');
     pick.appendChild(box);
 
+    // 32 · UX2г P1 (bl-ekrani, 23.12): и отметката, и махането ѝ казват какво стана и дават 10 s „↩ Отмени“ (като v32c-vecher.js отмени()).
+    //   Отмяната връща ТОЧНОТО предишно състояние — и датата в bl_ms_d: махната по грешка отметка не губи деня, в който е сложена.
+    //   Редът стои под четирите умения (не между тях), за да не мести следващото докосване. Без анимация; тъмната тема е в v32c-vecher.css (.v32v-undo).
+    //   ПЪТ НАЗАД: махни отменаМс() и реда „отменаМс(r, …)“ + „бешеО/бешеД“ в обработчика (scratchpad/v32_backup/impl/dev.js.ux.bak).
+    function отменаМс(ред, текст, отметнато, id, бешеО, бешеД) {
+      const стар = box.querySelector('.dv-ms-undo'); if (стар) { clearTimeout(стар._край); стар.remove(); }
+      const р = el('p', 'v32v-undo dv-ms-undo', esc((отметнато ? 'Отбелязах: „' : 'Махнах отметката: „') + текст + '“.') + ' ');
+      const б = el('button', 'jr-chip', '↩ Отмени'); б.type = 'button';
+      б.addEventListener('click', () => {
+        const d2 = load('bl_ms_done', {}), md2 = load('bl_ms_d', {});
+        if (бешеО === undefined) delete d2[id]; else d2[id] = бешеО;
+        if (бешеД === undefined) delete md2[id]; else md2[id] = бешеД;
+        const ок1 = save('bl_ms_done', d2), ок2 = save('bl_ms_d', md2);
+        clearTimeout(р._край); р.remove();
+        if (!ок1 || !ок2) return;
+        const вкл = !!d2[id];
+        ред.classList.toggle('done', вкл); ред.querySelector('.jr-check').textContent = вкл ? '✔' : '';
+        try { ред.focus({ preventScroll: true }); } catch (e) {}
+        fx().buzz(6);
+      });
+      р.appendChild(б); р.setAttribute('role', 'status');
+      const редове = box.querySelectorAll('.dv-msrow');
+      (редове[редове.length - 1] || ред).after(р);
+      р._край = setTimeout(() => р.remove(), 10000);
+    }
     function renderMs(ms) {
       const done = load('bl_ms_done', {});
       const rows = [['motor', '🤸 Едро моторно'], ['fine', '✋ Фино моторно'], ['speech', '🗣️ Говор'], ['social', '💛 Социално']];
@@ -251,8 +279,12 @@
         r.innerHTML = `<span class="jr-check">${done[id] ? '✔' : ''}</span><span class="dv-mslbl">${lbl}</span><span class="dv-mstxt">${ms[k]}</span>`;
         r.addEventListener('click', () => {
           const d = load('bl_ms_done', {});
+          // 32 · UX2г P1 (bl-ekrani, 23.12): точното състояние ПРЕДИ докосването (и датата в bl_ms_d) — „↩ Отмени“ го връща.
+          const има = (о, к) => Object.prototype.hasOwnProperty.call(о, к);
+          const бешеО = има(d, id) ? d[id] : undefined;
           d[id] = !d[id];
           const md = load('bl_ms_d', {});
+          const бешеД = има(md, id) ? md[id] : undefined;
           // 🔴 г07/59: махнеш ли отметката, датата в bl_ms_d оставаше — Дървото
           //    забравяше умението, а Витрината и хапчето на банера продължаваха
           //    да го броят. Изключването чисти и датата.
@@ -267,6 +299,7 @@
           if (!окОтметка || !окДата) return;
           r.classList.toggle('done'); r.querySelector('.jr-check').textContent = d[id] ? '✔' : '';
           if (d[id]) { fx().confetti(r, 14); fx().cheer('Ново умение! Дървото цъфна 🌳'); }
+          отменаМс(r, ms[k], !!d[id], id, бешеО, бешеД);   // 32 · UX2г P1
         });
         box.appendChild(r);
       });
