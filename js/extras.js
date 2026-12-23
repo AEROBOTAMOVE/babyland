@@ -262,7 +262,7 @@
     if (!мой && !негов) { if (л) л.hidden = true; return; }
     if (!л) {
       л = el('div', 'v32d-snd-pill'); л.id = 'v32dSndPill'; л.setAttribute('role', 'status');
-      л.innerHTML = '<span class="v32d-snd-pill-t"></span><button type="button" class="jr-chip v32d-snd-pill-s" aria-label="Спри звука за сън">⏹ Спри</button>';
+      л.innerHTML = '<span class="v32d-snd-pill-t"><b class="v32d-snd-pill-n"></b><small class="v32d-snd-pill-d"></small></span><button type="button" class="jr-chip v32d-snd-pill-s" aria-label="Спри звука за сън">⏹ Спри</button>';
       л.querySelector('button').addEventListener('click', () => {
         if (SND.type) { sndStop(); return; }
         const в = ВЪН; ВЪН = null; if (в) try { в.спри(); } catch (e) {}
@@ -271,7 +271,10 @@
       document.body.appendChild(л);
     }
     const име = мой ? (ИМЕ_ЗВ[SND.type] || SND.type) : ВЪН.име, до = мой ? SND.offAt : ВЪН.offAt;
-    л.querySelector('.v32d-snd-pill-t').textContent = '🌙 Свири: ' + име + (до ? ' · затихва след ' + Math.max(1, Math.round((до - Date.now()) / 60000)) + ' мин' : '');
+    // 23.12 (ББ ЛЕНД, снимка 390 px): един ред режеше „затих…“ → два реда: името горе, колко остава отдолу
+    л.querySelector('.v32d-snd-pill-n').textContent = '🌙 Свири: ' + име;
+    const д = л.querySelector('.v32d-snd-pill-d');
+    д.textContent = до ? 'затихва след ' + Math.max(1, Math.round((до - Date.now()) / 60000)) + ' мин' : 'докато го спреш';
     л.hidden = false;
   }
   function пазиЛента() {
@@ -372,7 +375,7 @@
       beat(); SND.hb = setInterval(beat, 1000);
     }
     SND.type = type;
-    пазиЛента();
+    пазиЛента(); лента();   // лентата веднага, не чак при следваща промяна в страницата
   }
   function sndTimer(min) {
     if (SND.offTimer) clearTimeout(SND.offTimer);
@@ -387,6 +390,7 @@
         if (мс) { const нач = t0 + Math.max(вход, (мс - SND.пад) / 1000); g.setValueAtTime(SND.цел, нач); g.linearRampToValueAtTime(0.0001, t0 + мс / 1000); }
       } catch (e) {}
     }
+    if (SND.type) лента();   // „затихва след N мин“ в лентата веднага
   }
   window.BL_SOUNDS = { start: sndStart, stop: sndStop, timer: sndTimer, playing: () => SND.type, offAt: () => (SND.type && SND.offAt) || 0, kratak, vanshen };
 
