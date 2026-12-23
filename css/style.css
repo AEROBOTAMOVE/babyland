@@ -238,7 +238,7 @@ h1, h2, h3 { font-family: 'Comfortaa', 'Comfortaa-fallback', 'Nunito', sans-seri
   text-decoration: none;
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
-.btn:hover  { transform: translateY(-4px); }
+/* 32 · 7.П6 */ @media (hover: hover) and (pointer: fine) { .btn:hover { transform: translateY(-4px); } }
 /* проход 4: истинско „натискане навътре" (беше -1px = още нагоре, усещаше се обратно) */
 .btn:active { transform: scale(.97); }
 .btn-shine {
@@ -376,7 +376,8 @@ h1, h2, h3 { font-family: 'Comfortaa', 'Comfortaa-fallback', 'Nunito', sans-seri
 /* стая 9 — лабораторията: корк и червен конец */
 .rc-cork::before   { background: linear-gradient(90deg, var(--sun), var(--pink-deep)); }
 
-.room-card:hover, .room-card:focus-visible { --ty: -10px; }
+.room-card:focus-visible { --ty: -10px; }
+/* 32 · 7.П6 */ @media (hover: hover) and (pointer: fine) { .room-card:hover { --ty: -10px; } }
 .room-card:active { --ty: -4px; }
 /* картите имат собствен вход + 3D наклон (надделява над .reveal.shown) */
 .room-card.reveal { opacity: .4; transform: perspective(1000px) translateY(36px) rotate(-1.2deg); }   /* 27.10: от .4 (скрит таб) */
@@ -384,15 +385,15 @@ h1, h2, h3 { font-family: 'Comfortaa', 'Comfortaa-fallback', 'Nunito', sans-seri
   opacity: 1;
   transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--ty, 0px));
 }
-.rc-rose:hover   { box-shadow: 0 26px 52px rgba(209, 72, 127, 0.38); }
-.rc-cork:hover   { box-shadow: 0 26px 52px rgba(183, 138, 82, 0.42); }
-.rc-peach:hover  { box-shadow: 0 26px 52px rgba(247, 185, 141, 0.45); }
-.rc-sky:hover    { box-shadow: 0 26px 52px rgba(106, 168, 216, 0.42); }
-.rc-carrot:hover { box-shadow: 0 26px 52px rgba(240, 163, 94, 0.42); }
-.rc-green:hover  { box-shadow: 0 26px 52px rgba(159, 216, 198, 0.5); }
-.rc-lav:hover    { box-shadow: 0 26px 52px rgba(185, 167, 224, 0.48); }
-.rc-sun:hover    { box-shadow: 0 26px 52px rgba(245, 212, 126, 0.5); }
-.rc-mint:hover   { box-shadow: 0 26px 52px rgba(159, 216, 198, 0.48); }
+/* 32 · 7.П6 */ @media (hover: hover) and (pointer: fine) { .rc-rose:hover { box-shadow: 0 26px 52px rgba(209, 72, 127, 0.38); } }
+/* 32 · 7.П6 */ @media (hover: hover) and (pointer: fine) { .rc-cork:hover { box-shadow: 0 26px 52px rgba(183, 138, 82, 0.42); } }
+/* 32 · 7.П6 */ @media (hover: hover) and (pointer: fine) { .rc-peach:hover { box-shadow: 0 26px 52px rgba(247, 185, 141, 0.45); } }
+/* 32 · 7.П6 */ @media (hover: hover) and (pointer: fine) { .rc-sky:hover { box-shadow: 0 26px 52px rgba(106, 168, 216, 0.42); } }
+/* 32 · 7.П6 */ @media (hover: hover) and (pointer: fine) { .rc-carrot:hover { box-shadow: 0 26px 52px rgba(240, 163, 94, 0.42); } }
+/* 32 · 7.П6 */ @media (hover: hover) and (pointer: fine) { .rc-green:hover { box-shadow: 0 26px 52px rgba(159, 216, 198, 0.5); } }
+/* 32 · 7.П6 */ @media (hover: hover) and (pointer: fine) { .rc-lav:hover { box-shadow: 0 26px 52px rgba(185, 167, 224, 0.48); } }
+/* 32 · 7.П6 */ @media (hover: hover) and (pointer: fine) { .rc-sun:hover { box-shadow: 0 26px 52px rgba(245, 212, 126, 0.5); } }
+/* 32 · 7.П6 */ @media (hover: hover) and (pointer: fine) { .rc-mint:hover { box-shadow: 0 26px 52px rgba(159, 216, 198, 0.48); } }
 
 .room-card h3 {
   font-size: 20px;
@@ -592,7 +593,7 @@ h1, h2, h3 { font-family: 'Comfortaa', 'Comfortaa-fallback', 'Nunito', sans-seri
   transition: transform 0.25s var(--bl-ease-spring);
   line-height: 1;
 }
-.mood:hover { transform: translateY(-8px) scale(1.12); }
+/* 32 · 7.П6 */ @media (hover: hover) and (pointer: fine) { .mood:hover { transform: translateY(-8px) scale(1.12); } }
 .mood.picked {
   transform: scale(1.18);
   box-shadow: 0 0 0 5px var(--pink-soft), 0 14px 30px rgba(229, 107, 164, 0.35);
@@ -963,7 +964,7 @@ h1, h2, h3 { font-family: 'Comfortaa', 'Comfortaa-fallback', 'Nunito', sans-seri
   overflow: hidden;
   transition: transform 0.2s ease;
 }
-.mdot:hover { transform: scale(1.15); }
+/* 32 · 7.П6 */ @media (hover: hover) and (pointer: fine) { .mdot:hover { transform: scale(1.15); } }
 .mdot::after {
   content: '';
   position: absolute;
@@ -1059,7 +1060,7 @@ h1, h2, h3 { font-family: 'Comfortaa', 'Comfortaa-fallback', 'Nunito', sans-seri
    излизаше наполовина извън екран от 320 px. */
 .ro-panel { min-width: 0; }
 .ro-inputbar input { min-width: 0; }
-.bn-item:hover { transform: translateY(-3px); }
+/* 32 · 7.П6 */ @media (hover: hover) and (pointer: fine) { .bn-item:hover { transform: translateY(-3px); } }
 .bn-item.bn-active, .bn-item:hover {
   background: var(--pink-soft);
   /* --pink-deep върху --pink-soft дава контраст 2.3 при 11px — не се чете.
@@ -1186,7 +1187,7 @@ h1, h2, h3 { font-family: 'Comfortaa', 'Comfortaa-fallback', 'Nunito', sans-seri
   cursor: pointer; flex: none;
   transition: transform 0.2s ease;
 }
-.ro-nav:hover { transform: scale(1.1); }
+/* 32 · 7.П6 */ @media (hover: hover) and (pointer: fine) { .ro-nav:hover { transform: scale(1.1); } }
 /* проход 3 T5: 🆘 в главата на всяка стая — СОС на едно докосване (задържане→112).
    Леко розово-червен фон за разпознаваемост; без анимация (статичен).
    ro-who се разтяга (flex), затова 🆘 и ✕ сядат заедно вдясно. */
@@ -1342,7 +1343,7 @@ h1, h2, h3 { font-family: 'Comfortaa', 'Comfortaa-fallback', 'Nunito', sans-seri
   box-shadow: 0 6px 14px rgba(229, 107, 164, 0.35);
   transition: transform 0.2s ease;
 }
-.ro-inputbar button:hover { transform: scale(1.08); }
+/* 32 · 7.П6 */ @media (hover: hover) and (pointer: fine) { .ro-inputbar button:hover { transform: scale(1.08); } }
 .ro-disc {
   font-size: 10.5px; font-weight: 700;
   color: var(--ink-soft);
@@ -1387,7 +1388,7 @@ h1, h2, h3 { font-family: 'Comfortaa', 'Comfortaa-fallback', 'Nunito', sans-seri
   font-family: inherit; font-size: 12.5px; font-weight: 800; color: var(--ink);
   padding: 9px 15px; border-radius: 999px; transition: transform 0.2s ease, background 0.2s ease;
 }
-.td-chip:hover { transform: translateY(-2px); background: var(--pink-soft); }
+/* 32 · 7.П6 */ @media (hover: hover) and (pointer: fine) { .td-chip:hover { transform: translateY(-2px); background: var(--pink-soft); } }
 .td-accent { background: linear-gradient(135deg, #f7a8cb, var(--pink-deep)); color: #fff; border-color: transparent; }
 
 /* ═══════════════ СЕСИЯ 1: баджове „готова“, приветствие, onboarding ═══════════════ */
@@ -1399,7 +1400,8 @@ h1, h2, h3 { font-family: 'Comfortaa', 'Comfortaa-fallback', 'Nunito', sans-seri
   color: var(--ink-soft);
 }
 .rr-go { color: var(--pink-deep); font-weight: 800; transition: transform 0.28s var(--bl-ease-spring); }
-.room-card:hover .rr-go, .room-card:focus-visible .rr-go { transform: translateX(5px); }
+.room-card:focus-visible .rr-go { transform: translateX(5px); }
+/* 32 · 7.П6 */ @media (hover: hover) and (pointer: fine) { .room-card:hover .rr-go { transform: translateX(5px); } }
 
 /* CTA в демо-дневника */
 .journal-open { margin: 6px auto 4px; }
@@ -1504,7 +1506,7 @@ html[data-theme="dark"] body .td-cheer { color: #ffb3cf; }
   text-align: left; padding: 14px 20px; border-radius: 999px;
   box-shadow: 0 6px 20px rgba(150,130,180,0.12); transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
-.search-trigger:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(150,130,180,0.2); }
+/* 32 · 7.П6 */ @media (hover: hover) and (pointer: fine) { .search-trigger:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(150,130,180,0.2); } }
 
 .search-overlay[hidden] { display: none; }
 .search-overlay {

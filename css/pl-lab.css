@@ -334,7 +334,7 @@ html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-card.lb-card {
   box-shadow: inset 0 1px 0 #fff, 0 1.5px 0 rgba(203, 176, 150, .45), 0 5px 12px rgba(110, 76, 52, .07) !important;
   min-height: 60px; padding: 10px 14px 10px 10px; gap: 12px; color: var(--pl-ink, #3b3f5c);
 }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-card.lb-card:hover { box-shadow: inset 0 1px 0 #fff, 0 1.5px 0 rgba(203, 176, 150, .45), 0 8px 16px rgba(110, 76, 52, .12) !important; }
+@media (hover: hover) and (pointer: fine) { html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-card.lb-card:hover { box-shadow: inset 0 1px 0 #fff, 0 1.5px 0 rgba(203, 176, 150, .45), 0 8px 16px rgba(110, 76, 52, .12) !important; } }   /* 23.12 (bl-ekrani 7.П6): без залепнал hover на телефон */
 html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-card strong { font-size: 15px; font-weight: 800; line-height: 1.3; color: var(--pl-navy, #1d2a5c); }
 html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-card small { font-size: 13px; font-weight: 600; line-height: 1.4; color: var(--pl-ink-soft, #6a6682); margin-top: 3px; }
 html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-ready { gap: 10px; }
@@ -443,7 +443,7 @@ html[data-theme="dark"] body #roomOverlay .ro-panel.ro-cork #roRoom :is(.lb-card
   background-color: #2a3670 !important; border-color: rgba(255, 255, 255, .14) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 2px 0 #18214a, 0 5px 12px rgba(0, 0, 0, .22) !important;
 }
-html[data-theme="dark"] body #roomOverlay .ro-panel.ro-cork #roRoom .lb-card.lb-card:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 2px 0 #18214a, 0 8px 16px rgba(0, 0, 0, .3) !important; }
+@media (hover: hover) and (pointer: fine) { html[data-theme="dark"] body #roomOverlay .ro-panel.ro-cork #roRoom .lb-card.lb-card:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 2px 0 #18214a, 0 8px 16px rgba(0, 0, 0, .3) !important; } }   /* 23.12 (bl-ekrani 7.П6): без залепнал hover на телефон */
 html[data-theme="dark"] body #roomOverlay .ro-panel.ro-cork #roRoom :is(.lb-card strong, .we-t, .lb-q, .lb-intro strong, .lb-myth p, .lb-done strong, .lb-verdict strong, .lb-note strong, .ob-row summary, .ob-row p strong, .nm-n, .tl-txt) { color: #fff; }
 html[data-theme="dark"] body #roomOverlay .ro-panel.ro-cork #roRoom :is(.lb-card small, .we-q, .lb-kind, .lb-step, .lb-done small, .lb-num, .lb-note small, .cl-rd, .nm-l, .ab-verd, .tl-date, .lb-crosswhy) { color: #c9cbe3; }
 html[data-theme="dark"] body #roomOverlay .ro-panel.ro-cork #roRoom :is(.lb-intro, .lb-prog, .lb-done, .lb-verdict, .lb-warn, .lb-warn2, .nm-honest, .ob-row p, .ob-mytxt) { color: #e8e9f5; }

@@ -29,7 +29,7 @@
 .prof-hero { text-align: center; padding: 12px 6px 14px; }
 .prof-big { font-size: 54px; line-height: 1; display: inline-block; border: 0; background: none; }
 .prof-avbtn { cursor: pointer; transition: transform .15s; }
-.prof-avbtn:hover { transform: scale(1.12) rotate(-6deg); }
+/* 32 · 7.П6 */ @media (hover: hover) and (pointer: fine) { .prof-avbtn:hover { transform: scale(1.12) rotate(-6deg); } }
 .prof-hero h3, .prof-name { margin: 8px 0 2px; font-size: 22px; }
 .prof-sub { margin: 0; font-size: 13.5px; color: var(--ink-soft); }
 /* 🔴 18.08 (жива обиколка на таба „Вход/Профил“, ИЗМЕРЕНО в тъмна тема):

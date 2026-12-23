@@ -180,7 +180,7 @@ header.hero.sky-night .tagline em { color: #f7a8cb; }
   box-shadow: 0 8px 20px rgba(150, 100, 170, 0.3);
   transition: transform 0.2s ease;
 }
-.d24-go:hover { transform: translateY(-2px); }
+/* 32 · 7.П6 */ @media (hover: hover) and (pointer: fine) { .d24-go:hover { transform: translateY(-2px); } }
 [data-theme="dark"] .d24-card { background: linear-gradient(160deg, #2a2640, #241f38); border-color: rgba(195, 177, 234, 0.16); }
 [data-theme="dark"] .d24-bg { fill: #2a2542; }
 [data-theme="dark"] .d24-lbl { fill: #8a80a0; }
@@ -196,7 +196,8 @@ header.hero.sky-night .tagline em { color: #f7a8cb; }
   transition: transform 0.25s var(--bl-ease-spring), background 0.2s ease;
   animation: meetBob 3.6s ease-in-out infinite;
 }
-.meet-b:hover, .meet-b.on { transform: translateY(-6px) scale(1.08); background: rgba(255, 255, 255, 0.65); }
+.meet-b.on { transform: translateY(-6px) scale(1.08); background: rgba(255, 255, 255, 0.65); }
+/* 32 · 7.П6 */ @media (hover: hover) and (pointer: fine) { .meet-b:hover { transform: translateY(-6px) scale(1.08); background: rgba(255, 255, 255, 0.65); } }
 @keyframes meetBob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
 .meet-balloon { position: relative; width: 44px; }
 .meet-balloon svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 6px 10px rgba(90, 60, 120, 0.25)); }
@@ -356,7 +357,7 @@ html.pl-on .scrollfly { display: none; }
   animation: cardIn 0.35s ease backwards; animation-delay: var(--d);
   transition: transform 0.18s ease, background 0.18s ease;
 }
-.net-chip:hover { transform: translateY(-2px); background: #faf6ff; }
+/* 32 · 7.П6 */ @media (hover: hover) and (pointer: fine) { .net-chip:hover { transform: translateY(-2px); background: #faf6ff; } }
 .net-chip-x { background: linear-gradient(90deg, #fdeef6, #f6effc); border-color: #e0d3f2; cursor: default; }
 .net-go {
   width: 100%; margin-top: 8px; border: none; cursor: pointer; font-family: inherit;
@@ -392,7 +393,7 @@ html.pl-on .scrollfly { display: none; }
   border-radius: 999px; padding: 7px 13px;
   transition: transform 0.2s ease, background 0.2s ease;
 }
-.askme-chip:hover { transform: translateY(-2px); background: #fff; }
+/* 32 · 7.П6 */ @media (hover: hover) and (pointer: fine) { .askme-chip:hover { transform: translateY(-2px); background: #fff; } }
 .askme-form { display: flex; gap: 7px; }
 .askme-form input {
   flex: 1; min-width: 0; border: 1.5px solid rgba(195, 177, 234, 0.5);
@@ -478,7 +479,7 @@ html.pl-on .scrollfly { display: none; }
   border-radius: 12px; padding: 9px 12px;
   transition: transform 0.2s ease;
 }
-.art-relb:hover { transform: translateX(4px); }
+/* 32 · 7.П6 */ @media (hover: hover) and (pointer: fine) { .art-relb:hover { transform: translateX(4px); } }
 
 /* ── 🎪 посрещащият тур ── */
 .tour-ov {
@@ -543,7 +544,8 @@ html.pl-on .scrollfly { display: none; }
   font: inherit; text-align: left; cursor: pointer;
   transition: transform .18s ease, box-shadow .18s ease;
 }
-.big-now:hover, .big-now:focus-visible { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(185,167,224,.22); }
+.big-now:focus-visible { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(185,167,224,.22); }
+/* 32 · 7.П6 */ @media (hover: hover) and (pointer: fine) { .big-now:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(185,167,224,.22); } }
 .big-now.big-hot { border-color: #f7a8cb; background: linear-gradient(100deg, rgba(247,168,203,.14), rgba(185,167,224,.12)); }
 .bn-e { font-size: 1.9rem; line-height: 1; }
 .bn-txt { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
@@ -617,7 +619,8 @@ html.pl-on .scrollfly { display: none; }
 .horo-ce { font-size: 26px; }
 .horo-say { font-size: 12.5px; font-weight: 700; color: var(--pink-deep); line-height: 1.45; }
 .horo-say.pop { animation: jrIn 0.4s var(--bl-ease-spring); }
-.horo-b:hover .horo-ball, .horo-b:focus-visible .horo-ball { scale: 1.12; }
+.horo-b:focus-visible .horo-ball { scale: 1.12; }
+/* 32 · 7.П6 */ @media (hover: hover) and (pointer: fine) { .horo-b:hover .horo-ball { scale: 1.12; } }
 .horo-b:focus-visible .horo-ball svg { filter: drop-shadow(0 0 8px var(--pink-deep)); }
 .horo.спряно .horo-ring, .horo.спряно .horo-anti { animation-play-state: paused; }
 .horo.спряно .horo-b:not(.on) { opacity: 0.4; }

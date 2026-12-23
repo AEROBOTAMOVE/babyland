@@ -96,6 +96,22 @@
       b.addEventListener('click', () => отидиИПечатай(п));
       g.appendChild(b);
     });
+    // 23.12 · план 32, 3.Ново 2: „Вечерният ритуал“ за хладилника. Печатът живее в js/v32c-vecher.js
+    //   (window.BL_VECHER.печатайРитуала — същият лист като бутона „🖨️ Печатай ритуала“ в картата), затова тук
+    //   плочката печата направо, без да води до стаята. Показва се в прозореца на картата (18–72 м.; без дата — да).
+    //   ПЪТ НАЗАД: махни този блок до „/3.Ново 2“.
+    const ритуалМес = (() => { try {
+      const б = JSON.parse(localStorage.getItem('bl_baby') || 'null') || {};
+      const а = б.birth && window.BL_AGE ? window.BL_AGE(б.birth) : null;
+      return а && а.devMonths != null ? Math.floor(а.devMonths) : null;
+    } catch (e) { return null; } })();
+    if (window.BL_VECHER && typeof BL_VECHER.печатайРитуала === 'function' && (ритуалМес == null || (ритуалМес >= 18 && ритуалМес <= 72))) {
+      const b = el('button', 'pb-item pb-ritual', '<span class="pb-e">🌙</span><span class="pb-l">Вечерният ритуал</span><span class="pb-r">лента за хладилника</span>');
+      b.type = 'button';
+      b.addEventListener('click', () => { try { BL_VECHER.печатайРитуала(); } catch (e) { if (window.BL_FX && BL_FX.cheer) BL_FX.cheer('Печатът не тръгна — пробвай пак 💜'); } });
+      g.appendChild(b);
+    }
+    // /3.Ново 2
     c.appendChild(g);
     return c;
   }

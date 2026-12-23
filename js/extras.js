@@ -295,6 +295,12 @@
     try { if (SND.type && this !== SND.au && !(this instanceof HTMLVideoElement)) sndStop(); } catch (e) {}
     return оригПлей.apply(this, arguments);
   };
+  // един звук наведнъж и в обратната посока (искане bl-ekrani 23.12): звукът за сън спира приспивните/книжките на BL_SVIRI
+  //   (v32c-zvuk.js — бутоните им се връщат на ▶) и кратките гласове (kratak). Вика се преди новия звук за сън.
+  function сприДругите() {
+    try { if (window.BL_SVIRI && BL_SVIRI.сприВсички) BL_SVIRI.сприВсички(); } catch (e) {}
+    try { КРАТКИ.forEach((к, a) => сприКратко(a)); } catch (e) {}
+  }
   function sndStop() {
     // изборът „спри след N мин“ се пази в SND.wanted и се прилага пак при нов звук
     SND.nodes.forEach(n => { try { n.stop ? n.stop() : n.disconnect(); } catch (e) {} });
@@ -311,6 +317,7 @@
   function sndStart(type) {
     const желан = SND.wanted;          // изборът на мама надживява смяната на звука
     sndStop();
+    сприДругите();
     if (желан) setTimeout(() => sndTimer(желан), 0);
     if (!SND.ctx) SND.ctx = new (window.AudioContext || window.webkitAudioContext)();
     const ctx = SND.ctx; ctx.resume();
@@ -407,6 +414,7 @@
     const пусниГлас = з => {
       const желан = SND.wanted;
       sndStop();
+      сприДругите();
       if (желан) setTimeout(() => sndTimer(желан), 0);
       const au = new Audio(з.a); au.loop = true; au.volume = 0;   // 23.12: тръгва тихо (0 → 0,85 за 3 s), затихва с таймера
       au.play().catch(() => {});

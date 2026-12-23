@@ -81,17 +81,20 @@
     if (AC && AC.state === 'suspended') AC.resume().catch(() => {});
     return AC;
   }
+  // 23.12 строгият звук: в скрит таб — тишина; начало ~10 ms от нула към vol (без щракване), не направо с пълна сила
   function blip(f0, f1, dur, vol, type) {
+    if (document.hidden) return;
     const a = ac(); if (!a) return;
     try {
-      const o = a.createOscillator(), g = a.createGain();
+      const o = a.createOscillator(), g = a.createGain(), t = a.currentTime;
       o.type = type || 'sine';
-      o.frequency.setValueAtTime(f0, a.currentTime);
-      o.frequency.exponentialRampToValueAtTime(Math.max(1, f1), a.currentTime + dur);
-      g.gain.setValueAtTime(vol, a.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + dur);
+      o.frequency.setValueAtTime(f0, t);
+      o.frequency.exponentialRampToValueAtTime(Math.max(1, f1), t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(vol, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
       o.connect(g); g.connect(a.destination);
-      o.start(); o.stop(a.currentTime + dur + 0.03);
+      o.start(t); o.stop(t + dur + 0.03);
     } catch (e) {}
   }
   function pop(force) { if (force || soundsOn()) blip(420, 170, 0.09, 0.1); }        // мек „пльок“

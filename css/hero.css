@@ -190,7 +190,7 @@ header.hero.sky-night .ld-hn { background: rgba(45, 38, 70, 0.85); color: #ece8f
 .land { --h0: #f7b0cd; --h1: #9fc8ef; --h2: #f6b56b; --h3: #8fd0ba; --h4: #f5d47e;
         --h5: #9fd8c6; --h6: #c3b1ea; --h7: #d1487f; --h8: #e0a838; }
 .ld-house:hover { filter: brightness(1.06); }
-.ld-house:hover .ld-hb { filter: drop-shadow(0 16px 26px rgba(150, 90, 170, 0.45)); }
+/* 32 · 7.П6 */ @media (hover: hover) and (pointer: fine) { .ld-house:hover .ld-hb { filter: drop-shadow(0 16px 26px rgba(150, 90, 170, 0.45)); } }
 .ld-house:hover { animation-play-state: paused; }
 /* шепотът при hover (десктоп) */
 .ld-tip {
@@ -241,7 +241,7 @@ header.hero.sky-night .ld-hn { background: rgba(45, 38, 70, 0.85); color: #ece8f
      всеки кадър, завинаги. Това е класическият убиец на скрола.
      Сиянието сега е отделен слой, който мига по opacity. */
 }
-.cta-main:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 20px 44px rgba(190, 100, 160, 0.6); }
+/* 32 · 7.П6 */ @media (hover: hover) and (pointer: fine) { .cta-main:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 20px 44px rgba(190, 100, 160, 0.6); } }
 /* Сиянието е МАХНАТО, не преместено. Два довода:
    1) .cta-main е `overflow: hidden` (заради .btn-shine), тоест външна
       сянка от псевдо-елемент така или иначе щеше да се отреже;
@@ -255,14 +255,14 @@ header.hero.sky-night .ld-hn { background: rgba(45, 38, 70, 0.85); color: #ece8f
   border-radius: 999px; padding: 10px 18px;
   transition: transform 0.2s ease;
 }
-.cta-mini:hover { transform: translateY(-2px); }
+/* 32 · 7.П6 */ @media (hover: hover) and (pointer: fine) { .cta-mini:hover { transform: translateY(-2px); } }
 .cta-sos {
   border: 1.5px solid rgba(232, 87, 79, 0.45); cursor: pointer; font-family: inherit;
   font-size: 13px; font-weight: 800; color: #c73e4a;
   background: rgba(255, 255, 255, 0.8); border-radius: 999px; padding: 10px 16px;
   transition: transform 0.2s ease;
 }
-.cta-sos:hover { transform: translateY(-2px); background: #fff0f0; }
+/* 32 · 7.П6 */ @media (hover: hover) and (pointer: fine) { .cta-sos:hover { transform: translateY(-2px); background: #fff0f0; } }
 .cta-truth { font-size: 11.5px; font-weight: 700; color: var(--ink-soft); line-height: 1.6; max-width: 400px; text-align: center; }
 header.hero.sky-night .cta-mini { background: rgba(50, 42, 75, 0.7); color: #ece8f5; }
 header.hero.sky-night .cta-sos { background: rgba(60, 40, 60, 0.6); }
@@ -347,7 +347,7 @@ header.hero.sky-night .ld-banner.ld-note,
 }
 .ld-d1 .ld-hb { rotate: calc(var(--lean, 0deg) * 1.35); }  /* предните люлеят повече */
 .ld-d3 .ld-hb { rotate: calc(var(--lean, 0deg) * 0.7); }   /* задните — по-лениво */
-.ld-house:hover .ld-hb { scale: 1.06; }                    /* пружинно придърпване */
+/* 32 · 7.П6 */ @media (hover: hover) and (pointer: fine) { .ld-house:hover .ld-hb { scale: 1.06; } }                    /* пружинно придърпване */
 
 /* нощем прозорчето трепти като свещ */
 .ld-night .ld-hb rect[fill="#b98d5f"] { animation: ldWinFlick 5s ease-in-out infinite; }

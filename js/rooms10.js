@@ -783,15 +783,19 @@
         п.addEventListener('click', () => {
           if (кнТекущ && кнТекущ.б === п) { кнСпри(); return; }
           кнСпри();
-          const a = new Audio(з.a);
+          const a = new Audio(з.a); if (window.BL_SOUNDS && BL_SOUNDS.kratak) BL_SOUNDS.kratak(a, п);
           let наб = null;
           const край = () => { if (наб) наб.disconnect(); п.innerHTML = надпис; п.setAttribute('aria-pressed', 'false'); };
-          const спри = () => { try { a.pause(); a.currentTime = 0; } catch (e) {} край(); };
+          // 23.12 строгият звук през window.BL_SVIRI (v32c-zvuk.js, зарежда след rooms10.js → вика се при клика):
+          //   тихо начало 700 ms · „спри“ веднага · скрит таб → спира и не тръгва само · картичката на системата се маха при спиране.
+          const спри = () => { if (window.BL_SVIRI) BL_SVIRI.спри(a); else try { a.pause(); a.currentTime = 0; } catch (e) {} край(); };
           кнТекущ = { б: п, спри };
           a.addEventListener('ended', () => { if (кнТекущ && кнТекущ.б === п) кнТекущ = null; край(); });
-          a.play().catch(() => { if (кнТекущ && кнТекущ.б === п) кнТекущ = null; край(); бел.textContent = 'Телефонът не пусна звука. Натисни пак.'; });
+          const неТръгна = () => { if (кнТекущ && кнТекущ.б === п) кнТекущ = null; край(); бел.textContent = 'Телефонът не пусна звука. Натисни пак.'; };
+          const св = window.BL_SVIRI;
+          if (св) св.пусни(a, { медия: { title: 'Книжка: ' + кн.t, artist: 'Гласът на ' + чий }, наСпиране: () => { if (кнТекущ && кнТекущ.б === п) кнСпри(); } }).catch(неТръгна);
+          else a.play().catch(неТръгна);
           п.textContent = '⏯️ Спри'; п.setAttribute('aria-pressed', 'true');   // ⏯️ има плюшена рисунка (pl-plyush.js), ⏸ — не
-          if ('mediaSession' in navigator && window.MediaMetadata) try { navigator.mediaSession.metadata = new MediaMetadata({ title: 'Книжка: ' + кн.t, artist: 'Гласът на ' + чий }); } catch (e) {}
           // мама излезе от стаята → гласът не остава да чете в празното
           наб = new MutationObserver(() => { const ов = document.getElementById('roomOverlay'); if ((!п.isConnected || (ов && ов.hidden && ов.contains(п))) && кнТекущ && кнТекущ.б === п) кнСпри(); });
           наб.observe(document.body, { childList: true, subtree: true });

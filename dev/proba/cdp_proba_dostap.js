@@ -40,7 +40,8 @@ const пауза = ms => new Promise(r => setTimeout(r, ms));
   let n = 0; const ч = new Map(); const грешки = []; const конзола = [];
   ws.onmessage = e => { const м = JSON.parse(e.data); if (м.id && ч.has(м.id)) { ч.get(м.id)(м); ч.delete(м.id); } if (м.method === 'Runtime.exceptionThrown') грешки.push((м.params.exceptionDetails.exception && м.params.exceptionDetails.exception.description || м.params.exceptionDetails.text || '').slice(0, 200)); };
   const send = (m, p) => new Promise(r => { const i = ++n; ч.set(i, r); ws.send(JSON.stringify({ id: i, method: m, params: p || {} })); });
-  const изрази = async x => { const р = await send('Runtime.evaluate', { expression: x, awaitPromise: true, returnByValue: true }); return р.result.exceptionDetails ? { ГРЕШКА: (р.result.exceptionDetails.exception || {}).description || р.result.exceptionDetails.text } : р.result.result.value; };
+  // 23.12 ББ ЛЕНД: --zhest → изразът тръгва С ЖЕСТ (userGesture), иначе autoplay спира всеки play() и пробата на звука лъже. Без флага — както преди.
+  const изрази = async x => { const р = await send('Runtime.evaluate', { expression: x, awaitPromise: true, returnByValue: true, userGesture: process.argv.includes('--zhest') }); return р.result.exceptionDetails ? { ГРЕШКА: (р.result.exceptionDetails.exception || {}).description || р.result.exceptionDetails.text } : р.result.result.value; };
   const зареди = async () => { for (let i = 0; i < 120; i++) { await пауза(300); if (await изрази("document.readyState === 'complete' && !!window.MamaHelper") === true) break; } await пауза(2000); };
   await send('Page.enable'); await send('Runtime.enable');
   // gl20: тежест — дълги задачи и „готово“ от самото начало на всяко зареждане

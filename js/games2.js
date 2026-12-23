@@ -193,7 +193,8 @@
         if (и && и.a) { const м = el('i', 'bg-koy pl-em', лице(и.кой || 'мама')); м.setAttribute('aria-hidden', 'true'); б.appendChild(м); }
       });
     }
-    function сприЗвук() { if (свири) { try { свири.pause(); } catch (e) {} свири = null; } }
+    // 23.12 строгият звук: спиране веднага (pause + currentTime 0, рампата се прекъсва) през window.BL_SVIRI (v32c-zvuk.js)
+    function сприЗвук() { if (свири) { const а = свири; свири = null; if (window.BL_SVIRI) BL_SVIRI.спри(а); else try { а.pause(); а.currentTime = 0; } catch (e) {} } }
     function сприЗапис() {
       отказ = true; clearInterval(тик); тик = null;
       try { if (зап && зап.state !== 'inactive') зап.stop(); } catch (e) {}
@@ -297,7 +298,12 @@
       e.stopPropagation();
       кажи(з + '!');
       б.classList.remove('pop'); void б.offsetWidth; б.classList.add('pop'); clearTimeout(б._поп); б._поп = setTimeout(() => б.classList.remove('pop'), 620);
-      сприЗвук(); свири = new Audio(и.a); свири.play().catch(() => {});
+      сприЗвук(); свири = new Audio(и.a); if (window.BL_SOUNDS && BL_SOUNDS.kratak) BL_SOUNDS.kratak(свири, б);
+      {   // 23.12: тихо начало 700 ms, спира при скрит таб (без само връщане); BL_SVIRI зарежда след games2.js → вика се тук, при клика
+        const а = свири, св = window.BL_SVIRI;
+        if (св) св.пусни(а, { наСпиране: () => { if (свири === а) сприЗвук(); } }).catch(() => { if (свири === а) свири = null; });
+        else а.play().catch(() => {});
+      }
       fx().buzz(8);
     }, true);
     ов._спри = () => { clearTimeout(задТ); clearTimeout(върниТ); сприЗапис(); сприЗвук(); };
@@ -349,51 +355,61 @@
         const надписТаймер = () => { таймер.textContent = '⏲️ спира след ' + минути + ' мин'; };
         надписТаймер();
         таймер.addEventListener('click', () => { минути = минути === 10 ? 20 : минути === 20 ? 30 : 10; надписТаймер(); if (текущо) пускайЧасовник(текущо); });
+        // 23.12 строгият звук (window.BL_SVIRI, v32c-zvuk.js — зарежда след games2.js, затова се вика при клика):
+        //   тихо начало 700 ms · „спри“ веднага · таймерът се пази и при заключен екран (timeupdate) · стаята
+        //   затворена (MamaHelper.close само крие #roomOverlay) → спира · контролите на заключения екран се махат при спиране.
+        const сила = (a, v) => { if (window.BL_SVIRI) BL_SVIRI.сила(a, v); else try { a.volume = Math.max(0, Math.min(1, v)); } catch (e) {} };
+        let стражи = null;
         function пускайЧасовник(a) {
           if (часовникГлас) clearInterval(часовникГлас);
           const край = Date.now() + минути * 60000;
-          a.volume = 1;
+          сила(a, 1);
+          if (window.BL_SVIRI) BL_SVIRI.до(a, край, () => { if (текущо === a) сприВсичко(); });
           часовникГлас = setInterval(() => {
             const остава = край - Date.now();
             if (остава <= 0) { сприВсичко(); return; }
-            if (остава < 60000) { try { a.volume = Math.max(0, Math.min(1, остава / 60000)); } catch (e) {} }
+            if (остава < 60000) сила(a, остава / 60000);
           }, 1000);
         }
         const сприВсичко = () => {
           if (часовникГлас) { clearInterval(часовникГлас); часовникГлас = null; }
-          if (текущо) { try { текущо.pause(); текущо.currentTime = 0; текущо.volume = 1; } catch (e) {} текущо = null; }
+          if (стражи) { стражи.forEach(н => н.disconnect()); стражи = null; }
+          if (текущо) {
+            const а = текущо; текущо = null;
+            if (window.BL_SVIRI) BL_SVIRI.спри(а); else try { а.pause(); а.currentTime = 0; } catch (e) {}
+            try { а.volume = 1; } catch (e) {}
+          }
           пусни.textContent = пусниТекст();
         };
         пусни.addEventListener('click', () => {
           if (текущо) { сприВсичко(); return; }        // второ докосване = стоп
           const a = new Audio(записите()[име]);
           текущо = a;
-          a.loop = true;                          // приспивната се върти, докато бебето заспи — но до таймера (3.Н7)
-          a.play().catch(() => {});
-          пускайЧасовник(a);
-          // 10.4.4: заключеният екран. Обикновено аудиото спира, щом мама
-          // заключи телефона и го сложи до бебето. Media Session казва на
-          // системата „това е свирене“ — така продължава и се появяват
-          // контроли на заключения екран (пауза/спри), без да будиш никого.
-          if ('mediaSession' in navigator) {
-            try {
-              navigator.mediaSession.metadata = new MediaMetadata({
-                title: кой === 'детето' ? име : кой === 'друг' ? 'Приспивна' : 'Приспивна с гласа на ' + кой,   // 32 · 3.Н8
-                artist: 'Помощникът на мама', album: име
-              });
-              navigator.mediaSession.setActionHandler('pause', () => { a.pause(); navigator.mediaSession.playbackState = 'paused'; });
-              navigator.mediaSession.setActionHandler('play', () => { a.play().catch(() => {}); navigator.mediaSession.playbackState = 'playing'; });
-              navigator.mediaSession.setActionHandler('stop', () => { сприВсичко(); });
-              navigator.mediaSession.playbackState = 'playing';
-            } catch (e) {}
-          }
+          const заСън = !/^🧩|^👵/u.test(име);   // 23.12 звук строго: гатанка (🧩) и игра на баба (👵) са кратки — без кръг, спират при скрит таб
+          a.loop = заСън;                          // приспивната се върти, докато бебето заспи — но до таймера (3.Н7)
+          // 10.4.4: заключеният екран — Media Session (контроли пауза/пусни/спри) поставя BL_SVIRI; „в кръг“ с таймер
+          //   (заСън) е единственото, което продължава при заключен екран, и то до таймера.
+          const св = window.BL_SVIRI;
+          if (св) св.пусни(a, {
+            заСън,
+            медия: { title: кой === 'детето' ? име : кой === 'друг' ? 'Приспивна' : 'Приспивна с гласа на ' + кой, artist: 'Помощникът на мама', album: име },   // 32 · 3.Н8
+            наСпиране: () => { if (текущо === a) сприВсичко(); }
+          }).catch(() => { if (текущо === a) сприВсичко(); });
+          else a.play().catch(() => {});
+          if (заСън) пускайЧасовник(a); else if (window.BL_SOUNDS && BL_SOUNDS.kratak) BL_SOUNDS.kratak(a, пусни);   // общият пазач на кратките (extras.js)
           // спиране с второ докосване — през единствения слушател отгоре
           пусни.textContent = '⏹️ Спри';
           a.addEventListener('ended', сприВсичко);      // ако loop-ът бъде махнат отвън
-          // и ако мама излезе от стаята, гласът не остава да свири в празното
-          new MutationObserver((_, наб) => {
-            if (!document.body.contains(пусни)) { сприВсичко(); наб.disconnect(); }
-          }).observe(document.body, { childList: true, subtree: true });
+          // и ако мама излезе от стаята, гласът не остава да свири в празното: картата махната ИЛИ стаята скрита
+          const ов = document.getElementById('roomOverlay');
+          const н1 = new MutationObserver(() => { if (!document.body.contains(пусни)) сприВсичко(); });
+          н1.observe(document.body, { childList: true, subtree: true });
+          стражи = [н1];
+          if (ов) {
+            const н2 = new MutationObserver(() => { if (ов.hidden && ов.contains(пусни)) сприВсичко(); });
+            н2.observe(ов, { attributes: true, attributeFilter: ['hidden'] });
+            стражи.push(н2);
+          }
         });
         // 🔴 25.08 (обход „Игри и Лаборатория"): ЕДНО докосване триеше гласа на
         //    мама — записан веднъж, докато е имала сили да пее — без въпрос и
@@ -427,7 +443,7 @@
           const з = записите(); delete з[име]; save(ЗАПИСИ, з); запомниКой(име, 'мама'); fx().buzz(6); рисувай();
           if (наИзход) наИзход();          // чипът на песничката губи своето 🎤
         });
-        кутия.appendChild(пусни); кутия.appendChild(трий);
+        кутия.appendChild(пусни); if (!/^🧩|^👵/u.test(име)) кутия.appendChild(таймер); кутия.appendChild(трий);   // 23.12: бутонът 10/20/30 мин. най-сетне е на екрана (беше създаден, но не закачен)
         бел.textContent = 'Записът е тук, на телефона ти. Никъде другаде.';
       } else if (!тече) {
         // 32 · 18т (т.14): от 24 м. (първото дете, Math.floor(devMonths)) не е „бебето“ — казваме името му

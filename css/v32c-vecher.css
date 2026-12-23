@@ -122,6 +122,31 @@ html[data-motion="reduce"] .v32v-zvezda { animation: none; opacity: 1; }
 [data-theme="dark"] .v32v-samb.on { background: #233a33; }
 @media (prefers-reduced-motion: reduce) { .v32v-samb.on .v32v-pech { animation: none; } }
 html[data-motion="reduce"] .v32v-samb.on .v32v-pech { animation: none; }
+
+/* ── 3.Ново 9 (довършено 23.12): думите като бутони + панелът за гласа (само ако bl_words_glas е медия в store.js) ──
+   Точката „слушам“ пулсира само с opacity и само докато микрофонът е отворен (скрит раздел → записът спира и точката изчезва). */
+.v32v-words.v32v-wg p { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.v32v-wd { min-height: 44px; padding: 6px 12px; border-radius: 999px; border: 1.5px solid #eadff3; background: #fff; font: inherit; font-size: 15px; font-weight: 700; color: #3b2f4a; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+.v32v-wd.ima { background: #fdf0f6; border-color: #f2c2d6; }
+.v32v-wd[aria-expanded="true"] { box-shadow: 0 0 0 3px rgba(229, 123, 163, .35); }
+.v32v-wi { font-size: 14px; }
+.v32v-wpan { margin: 4px 0 10px; padding: 10px 12px; border-radius: 16px; background: linear-gradient(135deg, #fbf7ff, #fdf3f9); }
+.v32v-wt { margin: 0 0 6px; font-family: var(--pl-serif, Georgia, serif); font-size: 19px; color: var(--pl-navy, #1d2a5c); }
+.v32v-wt small { font-family: Nunito, sans-serif; font-size: 13px; font-weight: 700; color: #6b6170; }
+.v32v-wnote { margin: 6px 0 0; font-size: 13.5px; line-height: 1.45; color: #6b6170; }
+.v32v-wnote:empty { display: none; }
+.v32v-wdot { width: 14px; height: 14px; border-radius: 50%; background: #c8324f; flex: none; align-self: center; animation: v32vWdot 1.2s ease-in-out infinite; }
+@keyframes v32vWdot { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+.v32v-whint[hidden] { display: none; }
+/* ── 3.Ново 10 (довършено 23.12): „📤 Картичка“ под всеки цитат ── */
+.v32v-say blockquote .v32v-kart { margin-top: 8px; font-family: Nunito, sans-serif; font-size: 14px; }
+[data-theme="dark"] .v32v-wd { background: #2a2540; color: #f1edf9; border-color: #4a4068; }
+[data-theme="dark"] .v32v-wd.ima { background: #3a2a45; border-color: #7a4d6c; }
+[data-theme="dark"] .v32v-wpan { background: #241f38; }
+[data-theme="dark"] .v32v-wt { color: #f6f2ff; }
+[data-theme="dark"] .v32v-wt small, [data-theme="dark"] .v32v-wnote, [data-theme="dark"] .v32v-say blockquote small { color: #cfc6e6; }
+@media (prefers-reduced-motion: reduce) { .v32v-wdot { animation: none; opacity: 1; } }
+html[data-motion="reduce"] .v32v-wdot { animation: none; opacity: 1; }
 /* 32 · 3.Подредба 4: лентата „Кога да се допитам“ + еднократният проблясък на сигнала (само opacity; v32Prob е в anim.css) */
 html body #roomOverlay #roRoom .jr-card.sg-strip .sg-strip-t { margin: 4px 0 10px; font-weight: 700; display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: 10px; align-items: start; }
 html body #roomOverlay #roRoom .jr-card.sg-strip .sg-strip-t > .pl-em { width: 32px; height: 32px; margin: 0; }

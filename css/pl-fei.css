@@ -66,10 +66,16 @@ html.pl-on #plHome .pl-pers .pl-per[data-pl-fei] > i {
   75%  { transform: translateY(-9px) rotate(-1.6deg); }
   100% { transform: translateY(0) rotate(0deg); }
 }
-html.pl-on #plHome .pl-pers .pl-per[data-pl-fei]:hover,
 html.pl-on #plHome .pl-pers .pl-per[data-pl-fei]:focus-visible {
   transform: translateY(-5px);
   box-shadow: 0 18px 32px rgba(120, 88, 70, .2), inset 0 1px 0 rgba(255, 255, 255, .9);
+}
+/* 32 · 7.П6: само за мишка, на телефон не залепва */
+@media (hover: hover) and (pointer: fine) {
+html.pl-on #plHome .pl-pers .pl-per[data-pl-fei]:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 18px 32px rgba(120, 88, 70, .2), inset 0 1px 0 rgba(255, 255, 255, .9);
+}
 }
 html.pl-on #plHome .pl-pers .pl-per[data-pl-fei]:hover > i { animation-duration: 2.6s; }
 

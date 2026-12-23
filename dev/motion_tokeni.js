@@ -37,15 +37,21 @@ process.chdir(КОРЕН);
 const ПИШИ = process.argv.includes('--pishi');
 
 // само кривите с 5+ употреби — еднократните са нарочен избор на дизайнера
+// 23.12 (32 · 7.Подредба2): новите 4 токена, само ТОЧНИ стойности (старите spring/out/in-out са псевдоними в tier.css;
+//   in-out вече е дишането .37,0,.63,1 — затова .4,0,.3,1 НЕ се мапва повече)
 const ТОКЕНИ = [
-  ['--bl-ease-spring', '0.34,1.56,0.64,1'],
-  ['--bl-ease-out', '0.22,1,0.36,1'],
-  ['--bl-ease-in-out', '0.4,0,0.3,1'],
+  ['--bl-ease-pruzhina', '0.34,1.56,0.64,1'],
+  ['--bl-ease-vhod', '0.22,1,0.36,1'],
+  ['--bl-ease-izhod', '0.4,0,1,1'],
+  ['--bl-ease-dishane', '0.37,0,0.63,1'],
 ];
 
 const свий = s => s.replace(/\s+/g, '').replace(/(^|[^0-9])0\./g, '$1.');
 
-const файлове = fs.readdirSync('css').filter(f => /\.css$/.test(f));
+// tier.css ДЕФИНИРА токените — заменен там, токенът става var() на себе си и цялото движение изчезва.
+// pl-statii*/pl-zamama*/pl-lab.css са на bl-info — не се пипат. Резервите във var(--x, cubic-bezier(...)) остават.
+const ВЪН = /^(tier\.css|pl-statii.*|pl-zamama.*|pl-lab\.css)$/;
+const файлове = fs.readdirSync('css').filter(f => /\.css$/.test(f) && !ВЪН.test(f));
 let общо = 0;
 const промени = [];
 
@@ -54,7 +60,8 @@ for (const ф of файлове) {
   let s = fs.readFileSync(п, 'utf8');
   const беше = s;
   let вФайла = 0;
-  s = s.replace(/cubic-bezier\(([^)]*)\)/g, (цяло, вътре) => {
+  s = s.replace(/(var\(--[\w-]+,\s*)?cubic-bezier\(([^)]*)\)/g, (цяло, резерва, вътре) => {
+    if (резерва) return цяло;
     const ключ = свий(вътре);
     for (const [име, стойност] of ТОКЕНИ) {
       if (ключ === свий(стойност)) { вФайла++; общо++; return 'var(' + име + ')'; }

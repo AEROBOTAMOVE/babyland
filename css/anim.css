@@ -805,6 +805,7 @@ html.pl-on .rmx-thread { display: none; }
    Заглавието на раздела (plSecFlash), редът в реката (rvFlash) и заглавието в статията (artHhit) прерисуваха
    фона на всеки кадър точно при скок/превъртане. Видът е същият цвят. Оставени (псевдоелементите им са заети
    или са поле за писане): tocFlash (.jr-card има ::before/::after на 29 места), plDvHi, blNuzhno (input).
+   23.12 (bl-ekrani): и трите са преобразувани на място — tocFlash (mega.css, ::before), plDvHi/plDvHiT (pl-dobavi.css), blNuzhno (touch.css, transform).
    ПЪТ НАЗАД: махни блока. */
 html body #roomOverlay #roRoom > .sec-head.bl-sec-flash, html body .rv-flash, html body .art-h-hit { animation: none !important; position: relative; isolation: isolate; }
 html body #roomOverlay #roRoom > .sec-head.bl-sec-flash::before, html body .rv-flash::before, html body .art-h-hit::before {
@@ -875,3 +876,24 @@ html.v32c-arka .rmx-veil { display: none !important; }
 html[data-motion="reduce"] .v32c-gost { display: none; }
 @media (prefers-reduced-motion: reduce) { .v32c-gost { display: none; } }
 /* край 32 · 7.Ново2 */
+
+/* ═══ 32 · 7.Надгр.7 (bl-ekrani, 23.12): плочката „Сън“ в „Нашият ден“ диша, САМО докато сънят тече ═══
+   Луната в арката вече го прави (pl-bebe.css:410, .pl-bb-row.is-live). На Начало знакът е aria-label „спи сега: …“ —
+   premium-home.js броячи() го пише само при отворен брояч (bl_sleep.open, до 14 ч); иначе е „Сън днес: …“ / „Сън — запиши“.
+   Без JS клас. Диша ИКОНАТА, не бутонът (transform на бутона е натискането, premium.css:1801-1802). Бавно, 6 s, само transform/opacity.
+   Скрит таб: plavno.js слага html.bl-tiho — тук и изрично, защото белегът .bl-dvizhi може да дойде чак при следващия оглед.
+   Нощем (html.bl-night, dark.css 7.Ново1) диша като луната — знак, че нещо тече; прозорците отгоре (touch.css:769) пак я спират.
+   ПЪТ НАЗАД: махни блока. */
+@keyframes v32SanDishe { 0%, 100% { transform: none; opacity: .84; } 50% { transform: translateY(-1.5px) scale(1.08); opacity: 1; } }
+html body #plHome .pl-day-it.t-sleep[aria-label^="спи сега"] i.pl-art { animation: v32SanDishe 6s ease-in-out infinite; }
+html.bl-night:not(.bl-tiho) body #plHome .pl-day-it.t-sleep[aria-label^="спи сега"] i.pl-art { animation-play-state: running !important; }
+html.bl-tiho body #plHome .pl-day-it.t-sleep[aria-label^="спи сега"] i.pl-art { animation-play-state: paused !important; }
+html[data-theme="dark"] body #plHome .pl-day-it.t-sleep[aria-label^="спи сега"] i.pl-art { animation-name: v32SanDisheT; }
+/* преглед 23.12: кимването при начало/смяна на съня (v32d-den.css 5.А1) да не се губи под дишането */
+html body #plHome .pl-day-it.t-sleep.v32d-kimni.v32d-kimni[aria-label^="спи сега"] i.pl-art { animation: v32dKimni .5s ease; }
+html[data-motion="reduce"] body #plHome .pl-day-it.t-sleep.v32d-kimni.v32d-kimni[aria-label^="спи сега"] i.pl-art { animation: none; }
+@media (prefers-reduced-motion: reduce) { html body #plHome .pl-day-it.t-sleep.v32d-kimni.v32d-kimni[aria-label^="спи сега"] i.pl-art { animation: none; } }
+@keyframes v32SanDisheT { 0%, 100% { transform: none; opacity: .9; } 50% { transform: translateY(-1.5px) scale(1.08); opacity: 1; } }   /* бялото кръгче в тъмно (premium.css:127) — по-малко прозрачност */
+html[data-motion="reduce"] body #plHome .pl-day-it.t-sleep i.pl-art { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { html body #plHome .pl-day-it.t-sleep i.pl-art { animation: none !important; } }
+/* край 32 · 7.Надгр.7 */

@@ -88,7 +88,7 @@
   //   тихата миграция в init (MEDIA_KEYS.forEach долу) — нищо не се губи; getItem ги дава от кеша.
   //   ПЪТ НАЗАД: махни трите ключа от реда (каквото вече е в IndexedDB, се чете само докато са в списъка —
   //   затова при връщане първо свали копие и го качи наново: вносът ги пише обратно в localStorage).
-  const MEDIA_KEYS = ['bl_photos', 'bl_dayphoto', 'bl_bump', 'bl_voice', 'bl_baby_sounds', 'bl_art', 'bl_rash', 'bl_food_faces', 'bl_lull_rec', 'bl_voice_diary', 'bl_voice_womb', 'bl_voice_songs', 'bl_art_months', 'bl_wm_inframe', 'bl_echo', 'bl_voice_shh', 'bl_firsts_img', 'bl_capsule_media', 'bl_otpechatak', 'bl_voice_rod', 'bl_zvuci_glas', 'bl_book_rec', 'bl_rotate_foto'];   // 23.12 (план 32 · гл.2 вълни 9–11): медията на капсулите, отпечатъците, гласовете на рода
+  const MEDIA_KEYS = ['bl_photos', 'bl_dayphoto', 'bl_bump', 'bl_voice', 'bl_baby_sounds', 'bl_art', 'bl_rash', 'bl_food_faces', 'bl_lull_rec', 'bl_voice_diary', 'bl_voice_womb', 'bl_voice_songs', 'bl_art_months', 'bl_wm_inframe', 'bl_echo', 'bl_voice_shh', 'bl_firsts_img', 'bl_capsule_media', 'bl_otpechatak', 'bl_voice_rod', 'bl_zvuci_glas', 'bl_book_rec', 'bl_rotate_foto', 'bl_words_glas'];   /* 23.12 bl-ekrani 3.Ново9: думата с гласа на детето */   // 23.12 (план 32 · гл.2 вълни 9–11): медията на капсулите, отпечатъците, гласовете на рода
   const cache = {};          // ключ → JSON низ (в паметта, винаги синхронно четим)
   let db = null, ready = false;
 

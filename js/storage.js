@@ -32,7 +32,7 @@
     //   + bl_bottle_prep („Приготвих шише“, rooms4.js:201 — добавен там от друг чат малко преди проверката) в записите.
     //   ПЪТ НАЗАД: върни редовете от scratchpad/predi_plan32/storage.js (само имена — данните не се пипат).
     { име: '📸 Снимки и рисунки', e: '📸', keys: ['bl_photos', 'bl_dayphoto', 'bl_bump', 'bl_art', 'bl_art_months', 'bl_food_faces', 'bl_rash', 'bl_alb_meta', 'bl_echo', 'bl_firsts_img', 'bl_otpechatak', 'bl_rotate_foto'] },
-    { име: '🎙️ Гласови и звукови', e: '🎙️', keys: ['bl_voice', 'bl_voice_diary', 'bl_voice_womb', 'bl_voice_songs', 'bl_lull_rec', 'bl_baby_sounds', 'bl_voice_shh', 'bl_voice_rod', 'bl_zvuci_glas', 'bl_glas_koy', 'bl_book_rec'] },
+    { име: '🎙️ Гласови и звукови', e: '🎙️', keys: ['bl_voice', 'bl_voice_diary', 'bl_voice_womb', 'bl_voice_songs', 'bl_lull_rec', 'bl_baby_sounds', 'bl_voice_shh', 'bl_voice_rod', 'bl_zvuci_glas', 'bl_glas_koy', 'bl_book_rec', 'bl_words_glas'] },   // 23.12: + гласът на първите думи (bl-ekrani 3.Ново9)
     { име: '💌 Писма и капсули', e: '💌', keys: ['bl_capsules', 'bl_letters', 'bl_wm_letters', 'bl_moonwish', 'bl_capsule_media'] },
     // 🔴 г13/16: bl_pump (помпенето) и bl_feedlog (храненията) не бяха в НИТО ЕДНА
     //   категория — в „Какво пазя“ помпенето изобщо не се споменаваше, значи мама

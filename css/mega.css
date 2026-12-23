@@ -52,7 +52,7 @@
   border-radius: 16px; padding: 10px 13px; font-family: inherit; text-align: left;
   transition: transform 0.2s ease;
 }
-.tm-card:hover { transform: translateY(-2px); }
+/* 32 · 7.П6 */ @media (hover: hover) and (pointer: fine) { .tm-card:hover { transform: translateY(-2px); } }
 .tm-tag { font-size: 11px; font-weight: 800; color: #7a5fb0; white-space: nowrap; }
 .tm-e { font-size: 20px; }
 .tm-img { width: 40px; height: 40px; object-fit: cover; border-radius: 10px; }
@@ -350,7 +350,7 @@ html:has(.bl-lamp:not([hidden])) body > :not(.bl-lamp) *::after { animation-play
   border: 1.5px dashed #c3b1ea !important;
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
-.search-trigger:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(150, 130, 180, 0.25); }
+/* 32 · 7.П6 */ @media (hover: hover) and (pointer: fine) { .search-trigger:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(150, 130, 180, 0.25); } }
 [data-theme="dark"] .search-trigger { background: linear-gradient(100deg, #3a2b3a, #2f2a48) !important; border-color: #574d80 !important; }
 
 /* полето */
@@ -377,7 +377,7 @@ html:has(.bl-lamp:not([hidden])) body > :not(.bl-lamp) *::after { animation-play
   border-radius: 999px; padding: 8px 13px;
   transition: transform 0.2s ease, background 0.2s ease;
 }
-.sf-idea:hover { transform: translateY(-2px); background: #faf6ff; }
+/* 32 · 7.П6 */ @media (hover: hover) and (pointer: fine) { .sf-idea:hover { transform: translateY(-2px); background: #faf6ff; } }
 
 /* отговорът */
 .sf-answer { display: flex; gap: 9px; align-items: flex-start; margin-bottom: 12px; }
@@ -394,7 +394,7 @@ html:has(.bl-lamp:not([hidden])) body > :not(.bl-lamp) *::after { animation-play
   box-shadow: 0 6px 16px rgba(150, 100, 170, 0.3);
   transition: transform 0.2s ease;
 }
-.sf-more:hover { transform: translateY(-2px); }
+/* 32 · 7.П6 */ @media (hover: hover) and (pointer: fine) { .sf-more:hover { transform: translateY(-2px); } }
 .sf-found { font-size: 12px; font-weight: 800; color: var(--ink-soft); margin: 4px 2px 8px; }
 
 [data-theme="dark"] .sf-bub { background: #2a2542; }
@@ -616,12 +616,26 @@ html:has(.bl-lamp:not([hidden])) body > :not(.bl-lamp) *::after { animation-play
   border-radius: 999px; padding: 6px 11px;
   transition: transform 0.18s ease, background 0.18s ease;
 }
-.toc-b:hover { transform: translateY(-2px); background: #faf6ff; }
-.jr-card.toc-flash { animation: tocFlash 1.1s ease; }
-@keyframes tocFlash {
-  0%, 100% { box-shadow: 0 6px 18px rgba(150, 130, 180, 0.14); }
-  30% { box-shadow: 0 0 0 3px #f0a8d0, 0 10px 30px rgba(240, 168, 208, 0.5); }
+/* 32 · 7.П6 */ @media (hover: hover) and (pointer: fine) { .toc-b:hover { transform: translateY(-2px); background: #faf6ff; } }
+/* 32 · 7.П9 (bl-ekrani, 23.12): проблясъкът вече е СТАТИЧЕН пръстен на ::before, който мени само opacity (беше box-shadow на картата
+   на всеки кадър). 🪤 мерено (ost_dbg, „Моето бебе“): `#roRoom > .jr-card` (anim.css, с id) биеше `.jr-card.toc-flash` → картата
+   изобщо не святкаше; на ::before съперник няма. ::before на .jr-card в плюшения вид е празната цветна черта (premium.css:603, 998 —
+   background none) → свободен. Класът остава на картата след скока, затова в покой opacity е 0.
+   ПЪТ НАЗАД: върни `.jr-card.toc-flash { animation: tocFlash 1.1s ease; }` и keyframes с box-shadow (0%,100% 0 6px 18px rgba(150,130,180,.14); 30% 0 0 0 3px #f0a8d0, 0 10px 30px rgba(240,168,208,.5)). */
+html body #roomOverlay .jr-card.toc-flash::before, html body .jr-card.toc-flash::before {   /* с #roomOverlay — бие тъмното (1,2,2) */
+  content: ''; position: absolute; inset: 0; width: auto; height: auto; border-radius: inherit; pointer-events: none;
+  background: none !important; box-shadow: 0 0 0 3px #f0a8d0, 0 10px 30px rgba(240, 168, 208, 0.5) !important;
+  opacity: 0; animation: tocFlash 1.1s ease both;
 }
+@keyframes tocFlash { 0%, 100% { opacity: 0; } 30% { opacity: 1; } }
+/* еднократен е: нощното спиране (dark.css 7.Ново1, белегът .bl-dvizhi от входа на картата) го държеше на кадър 0 = невидим */
+html body #roomOverlay .jr-card.toc-flash.toc-flash::before, html body .jr-card.toc-flash.toc-flash::before { animation-play-state: running !important; }
+/* 🪤 мерено (ost_sled_toc): пръстенът е ИЗВЪН кутията, а .ro-room .jr-card { content-visibility: auto } (горе, ред 342) носи paint
+   containment → изрязваше го (op 0.99, нищо на кадъра). Само за картата, до която е скочено — тя и без това е на екрана
+   (същото като .bl-topla, pl-start.css:332). */
+html body .jr-card.toc-flash { content-visibility: visible; }
+html[data-motion="reduce"] body #roomOverlay .jr-card.toc-flash::before, html[data-motion="reduce"] body .jr-card.toc-flash::before { animation: none; opacity: 0; }
+@media (prefers-reduced-motion: reduce) { html body #roomOverlay .jr-card.toc-flash::before, html body .jr-card.toc-flash::before { animation: none; opacity: 0; } }
 [data-theme="dark"] .toc-card { background: linear-gradient(160deg, #2a2542, #3a2b3a) !important; }
 [data-theme="dark"] .toc-b { background: #241f38; border-color: #4a4270; color: #ece8f5; }
 [data-theme="dark"] .sec-n { background: #3a3355; }
@@ -797,7 +811,8 @@ html:has(.bl-lamp:not([hidden])) body > :not(.bl-lamp) *::after { animation-play
   font-size: .74rem; line-height: 1.2; text-align: center; cursor: pointer;
   transition: transform .15s ease, border-color .15s ease;
 }
-.fa-chip:hover, .fa-chip:focus-visible { transform: translateY(-2px); border-color: #f7a8cb; }
+.fa-chip:focus-visible { transform: translateY(-2px); border-color: #f7a8cb; }
+/* 32 · 7.П6 */ @media (hover: hover) and (pointer: fine) { .fa-chip:hover { transform: translateY(-2px); border-color: #f7a8cb; } }
 .fa-e { font-size: 1.5rem; }
 .fa-box { max-width: 460px; text-align: left; }
 .fa-title { font-size: 1.15rem; font-weight: 700; margin: 0 0 8px; }

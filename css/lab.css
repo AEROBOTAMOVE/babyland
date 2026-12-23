@@ -82,7 +82,7 @@
   color: inherit;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
-.lb-card:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(183, 138, 82, 0.28); }
+/* 32 · 7.П6 */ @media (hover: hover) and (pointer: fine) { .lb-card:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(183, 138, 82, 0.28); } }
 [data-theme="dark"] .lb-card { background: #3d3722; border-color: #6b5a2f; }
 .lb-e { font-size: 24px; flex: none; }
 .lb-card strong { display: block; font-size: 14px; line-height: 1.4; }

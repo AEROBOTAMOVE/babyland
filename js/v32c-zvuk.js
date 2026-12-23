@@ -170,8 +170,161 @@
       пускайТик();
     }, 30);
   }
+  // ═══ 23.12 · СТРОГИЯТ ЗВУК — правилото на собственика: „внимавай … много със звуците … прави хубавото и стриктно“ ═══
+  //   window.BL_SVIRI (не BL_ZVUK — това име е на звуците на животните в glas.js):
+  //     пусни(audio, { заСън, медия, наСпиране }) → Promise · спри(audio) · сила(audio, 0..1) · до(audio, краятMs, наКрай)
+  //   1) тръгва само от бутон (викат го слушателите на клик; тук нищо не тръгва само; в скрит таб пусни() отказва)
+  //   2) тихо начало: силата 0 → 1 за 700 ms. iPhone държи audio.volume = 1 (само за четене) → кратките записи
+  //      минават през Web Audio (GainNode, linearRamp); записите „в кръг“ на iPhone тръгват направо, защото
+  //      Web Audio заглъхва при заключен екран, а те трябва да вървят до таймера.
+  //   3) спри = веднага: pause + currentTime 0, рампата се прекъсва, контролите на заключения екран се махат.
+  //   4) скрит таб: всичко управлявано спира (наСпиране → бутонът се връща на „▶“) и НЕ тръгва само наново.
+  //      Изключение: заСън — запис „в кръг“ с активен таймер (до()); той върви до таймера, с пауза/пусни/спри на заключения екран.
+  //      Таймерът се следи и по timeupdate на самото аудио: setInterval в скрит таб се забавя до веднъж в минута.
+  //   5) машинен глас тук няма (speechSynthesis не се вика).
+  //   Сайтовете зареждат преди този файл → викат window.BL_SVIRI в момента на клика, с резервен път a.play().
+  //   ПЪТ НАЗАД: копието v32c-zvuk.js.zvuk.bak; сайтовете минават на резервния път сами, щом BL_SVIRI го няма.
+  const РАМПА = 700;
+  const звуци = new Map();                         // audio → { a, о, ниво, рампа, таймер, възел, изт, до, наКрай }
+  const МС = ('mediaSession' in navigator) ? navigator.mediaSession : null;
+  let силаСеМени = null, ЗК = null, ЗКсън = 0, медияНа = null;
+  function меняСеСилата() {                        // iPhone/iPad: volume е само за четене (винаги 1)
+    if (силаСеМени === null) { try { const т = new Audio(); т.volume = 0.5; силаСеМени = Math.abs(т.volume - 0.5) < 0.01; } catch (x) { силаСеМени = false; } }
+    return силаСеМени;
+  }
+  function зк() {                                  // отделен контекст за свиренето (АК горе заспива без запис)
+    try { if (!ЗК) ЗК = new (window.AudioContext || window.webkitAudioContext)(); } catch (x) { ЗК = null; }
+    if (ЗК && ЗК.state === 'suspended') ЗК.resume().catch(() => {});
+    clearTimeout(ЗКсън);
+    return ЗК;
+  }
+  function зкЗаспи() {
+    clearTimeout(ЗКсън);
+    ЗКсън = setTimeout(() => { if (ЗК && ЗК.state === 'running' && ![...звуци.values()].some(з => з.възел)) ЗК.suspend().catch(() => {}); }, 30000);
+  }
+  function приложи(з) {
+    const v = Math.max(0, Math.min(1, з.рампа * з.ниво));
+    if (з.възел) { try { const t = ЗК.currentTime, g = з.възел.gain; g.cancelScheduledValues(t); g.setValueAtTime(v, t); } catch (x) {} }
+    else try { з.a.volume = v; } catch (x) {}
+  }
+  function подеми(з) {                             // 2) тихото начало — пуска се, щом звукът наистина тръгне
+    clearInterval(з.таймер); з.таймер = 0;
+    if (з.възел) {
+      try { const t = ЗК.currentTime, g = з.възел.gain; g.cancelScheduledValues(t); g.setValueAtTime(0, t); g.linearRampToValueAtTime(з.ниво, t + РАМПА / 1000); } catch (x) {}
+      з.рампа = 1; return;
+    }
+    if (!меняСеСилата()) { з.рампа = 1; return; }  // iPhone, „в кръг“: силата не се мени от страница → направо
+    const от = performance.now();
+    з.рампа = 0; приложи(з);
+    з.таймер = setInterval(() => {
+      const к = Math.min(1, (performance.now() - от) / РАМПА);
+      з.рампа = к; приложи(з);
+      if (к >= 1) { clearInterval(з.таймер); з.таймер = 0; }
+    }, 25);
+  }
+  function пустиМедия() {
+    if (!МС) return;
+    ['play', 'pause', 'stop'].forEach(д => { try { МС.setActionHandler(д, null); } catch (x) {} });
+    try { МС.metadata = null; } catch (x) {}
+    try { МС.playbackState = 'none'; } catch (x) {}
+    медияНа = null;
+  }
+  function медия(з) {
+    if (!МС) return;
+    пустиМедия();                                  // стари контроли (друг звук) не бива да пускат нищо
+    const м = з.о.медия;
+    if (!м) return;
+    медияНа = з;
+    try { if (window.MediaMetadata) МС.metadata = new MediaMetadata(м); } catch (x) {}
+    if (з.о.заСън) {                               // контроли на заключения екран — само за приспиването
+      try { МС.setActionHandler('pause', () => { if (звуци.get(з.a) !== з) return; clearInterval(з.таймер); з.таймер = 0; try { з.a.pause(); МС.playbackState = 'paused'; } catch (x) {} }); } catch (x) {}
+      try {
+        МС.setActionHandler('play', () => {        // мама натисна „пусни“ на заключения екран → пак меко
+          if (звуци.get(з.a) !== з) return;
+          з.рампа = 0; приложи(з);
+          let п; try { п = з.a.play(); } catch (x) { п = Promise.reject(x); }
+          Promise.resolve(п).then(() => { if (звуци.get(з.a) === з) подеми(з); try { МС.playbackState = 'playing'; } catch (x) {} }, () => {});
+        });
+      } catch (x) {}
+      try { МС.setActionHandler('stop', () => сприОтвън(з)); } catch (x) {}
+    }
+    try { МС.playbackState = 'playing'; } catch (x) {}
+  }
+  function чисти(з) {
+    clearInterval(з.таймер); з.таймер = 0;
+    try { з.a.removeEventListener('ended', з.край); з.a.removeEventListener('timeupdate', з.часът); } catch (x) {}
+    if (з.възел) { try { з.изт.disconnect(); з.възел.disconnect(); } catch (x) {} }
+    if (звуци.get(з.a) === з) звуци.delete(з.a);
+    if (медияНа === з) пустиМедия();
+    if (з.възел) зкЗаспи();
+  }
+  function спри(a) {                               // 3) веднага
+    if (!a) return;
+    const з = звуци.get(a);
+    try { a.pause(); a.currentTime = 0; } catch (x) {}
+    if (з) чисти(з);
+  }
+  function сприОтвън(з) {                          // спира и казва на сайта (бутонът се връща на „▶“)
+    const н = з.о.наСпиране;
+    if (н) try { н(); } catch (x) {}
+    if (звуци.get(з.a) === з) спри(з.a);
+  }
+  function сила(a, v) {                            // утихването в последната минута на таймера
+    v = Math.max(0, Math.min(1, +v || 0));
+    const з = a ? звуци.get(a) : null;
+    if (!з) { try { if (a) a.volume = v; } catch (x) {} return; }
+    з.ниво = v;
+    if (!з.таймер) приложи(з);                      // рампата в ход сама стига новото ниво
+  }
+  function часът(з) {                              // таймерът и при скрит таб: timeupdate идва, докато аудиото свири
+    if (!з.до) return;
+    const ост = з.до - Date.now();
+    if (ост <= 0) { const н = з.наКрай; з.до = 0; з.наКрай = null; if (н) try { н(); } catch (x) {} if (звуци.get(з.a) === з) спри(з.a); return; }
+    if (ост < 60000) сила(з.a, ост / 60000);
+  }
+  function до(a, краят, наКрай) {
+    const з = a ? звуци.get(a) : null;
+    if (!з) return;
+    з.до = +краят || 0; з.наКрай = наКрай || null;
+    if (з.до) часът(з);
+  }
+  function пусни(a, о) {
+    о = о || {};
+    if (!a) return Promise.reject(new Error('няма звук'));
+    if (document.hidden) return Promise.reject(new Error('скрит екран'));   // 4) в скрит таб нищо не тръгва
+    let з = звуци.get(a);
+    if (!з) {
+      з = { a, о, ниво: 1, рампа: 0, таймер: 0, възел: null, изт: null, до: 0, наКрай: null };
+      з.край = () => { if (!a.loop) чисти(з); };
+      з.часът = () => часът(з);
+      a.addEventListener('ended', з.край);
+      a.addEventListener('timeupdate', з.часът);
+      звуци.set(a, з);
+    } else з.о = о;
+    [...звуци.values()].forEach(д => { if (д.a !== a) сприОтвън(д); });   // преглед 23.12: един звук наведнъж — другият спира и бутонът му се връща
+    if (!a.loop && !меняСеСилата() && !з.възел) {   // iPhone, кратък запис → през GainNode
+      const к = зк();
+      if (к) try { const изт = к.createMediaElementSource(a), г = к.createGain(); г.gain.value = 0; изт.connect(г); г.connect(к.destination); з.изт = изт; з.възел = г; } catch (x) { з.изт = null; з.възел = null; }
+    }
+    if (з.възел) зк();
+    з.рампа = 0; приложи(з);                        // силата е 0, преди да тръгне
+    медия(з);
+    let п; try { п = a.play(); } catch (x) { п = Promise.reject(x); }
+    return Promise.resolve(п).then(() => { if (звуци.get(a) === з && !a.paused) подеми(з); }, е => { if (звуци.get(a) === з) чисти(з); throw е; });
+  }
+  // 23.12: за звуците за сън от extras.js (бял шум, дъжд, сърце — WebAudio, минават покрай play()): един звук наведнъж и в обратната посока
+  const сприВсички = () => { [...звуци.values()].forEach(сприОтвън); };
+  window.BL_SVIRI = { пусни, спри, сила, до, сприВсички, _брой: () => звуци.size, _силаСеМени: () => меняСеСилата() };
+
+  // ЕДИН слушател за скрития таб: броячът на лентата (Ново 7) + 4) строгият звук
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { clearInterval(снТик); снТик = 0; } else if (сн) пускайТик();
+    if (document.hidden) {
+      clearInterval(снТик); снТик = 0;
+      [...звуци.values()].forEach(з => {
+        if (з.о.заСън && з.a.loop && з.до > Date.now()) return;   // изключението: „в кръг“ с активен таймер
+        сприОтвън(з);                                              // всичко друго спира и НЕ се връща само
+      });
+    } else if (сн) пускайТик();
   });
 
   window.BL_V32C_ZVUK = {

@@ -39,40 +39,45 @@
     const н = П.наСпри; П.наСпри = null;
     пустиСтражите();
     if (П.часовник) { clearInterval(П.часовник); П.часовник = null; }
-    if (П.a) { П.a.onended = null; try { П.a.pause(); П.a.currentTime = 0; П.a.volume = 1; } catch (e) {} П.a = null; }
+    // 23.12 строгият звук: спирането, тихото начало, скритият таб и заключеният екран минават през window.BL_SVIRI
+    //   (v32c-zvuk.js, зарежда се след този файл → вика се в момента на клика; няма ли го — обикновено play/pause).
+    if (П.a) {
+      const а = П.a; а.onended = null; П.a = null;
+      if (window.BL_SVIRI) BL_SVIRI.спри(а); else try { а.pause(); а.currentTime = 0; } catch (e) {}
+      try { а.volume = 1; } catch (e) {}
+    }
     if (П.бут) { П.бут.classList.remove('on'); П.бут.setAttribute('aria-pressed', 'false'); П.бут = null; }
-    if ('mediaSession' in navigator) try { navigator.mediaSession.playbackState = 'none'; } catch (e) {}
     if (н) try { н(); } catch (e) {}
   }
+  const сила = (a, v) => { if (window.BL_SVIRI) BL_SVIRI.сила(a, v); else try { a.volume = Math.max(0, Math.min(1, v)); } catch (e) {} };
   function часовник(a) {
     if (П.часовник) clearInterval(П.часовник);
     const край = Date.now() + П.минути * 60000;
-    try { a.volume = 1; } catch (e) {}
+    сила(a, 1);
+    if (window.BL_SVIRI) BL_SVIRI.до(a, край, () => { if (П.a === a) спри(); });   // таймерът и при заключен екран
     П.часовник = setInterval(() => {
       const ост = край - Date.now();
       if (ост <= 0) { спри(); return; }
-      if (ост < 60000) try { a.volume = Math.max(0, Math.min(1, ост / 60000)); } catch (e) {}
+      if (ост < 60000) сила(a, ост / 60000);
     }, 1000);
   }
   function пусни(з, бут, вКръг, наКрай) {
     спри();
     const a = new Audio(з.a); a.loop = !!вКръг;
+    if (!вКръг) if (window.BL_SOUNDS && BL_SOUNDS.kratak) BL_SOUNDS.kratak(a, бут);
     П.a = a; П.бут = бут || null;
     if (бут) { бут.classList.add('on'); бут.setAttribute('aria-pressed', 'true'); пазиСе(); }
     // при поредица (Ново 15) краят на един запис не бива да „спира поредицата“ — затова наСпри се отвързва
-    const край = () => { if (П.a !== a) return; if (наКрай) П.наСпри = null; спри(); if (наКрай) наКрай(); };
+    const край = () => { if (П.a !== a) return; const нататък = наКрай && !document.hidden; if (нататък) П.наСпри = null; спри(); if (нататък) наКрай(); };   // преглед 23.12: „ended“ при скрит таб (пазачът kratak) = спиране, не край → поредицата не тръгва сама
     a.onended = край;
-    a.play().catch(край);
+    const св = window.BL_SVIRI;
+    if (св) св.пусни(a, {
+      заСън: !!вКръг,          // „в кръг“ с таймер може да върви при заключен екран до таймера; всичко друго спира при скрит таб
+      медия: { title: з.име, artist: з.кой === 'друг' ? 'Семеен запис' : 'Гласът на ' + з.кой, album: з.албум || 'Гласовете вкъщи' },
+      наСпиране: () => { if (П.a === a) спри(); }   // скрит таб / „спри“ на заключения екран → и поредицата спира (П.наСпри)
+    }).catch(край);
+    else a.play().catch(край);
     if (вКръг) часовник(a);
-    if ('mediaSession' in navigator) {
-      try {
-        navigator.mediaSession.metadata = new MediaMetadata({ title: з.име, artist: з.кой === 'друг' ? 'Семеен запис' : 'Гласът на ' + з.кой, album: з.албум || 'Гласовете вкъщи' });
-        navigator.mediaSession.setActionHandler('pause', () => { a.pause(); try { navigator.mediaSession.playbackState = 'paused'; } catch (e) {} });
-        navigator.mediaSession.setActionHandler('play', () => { a.play().catch(() => {}); try { navigator.mediaSession.playbackState = 'playing'; } catch (e) {} });
-        navigator.mediaSession.setActionHandler('stop', спри);
-        navigator.mediaSession.playbackState = 'playing';
-      } catch (e) {}
-    }
   }
   // мама излезе от стаята → гласът не остава да свири в празното. Стражите живеят само докато свири:
   //   картата е махната от DOM (нова стая) ИЛИ стаята е скрита (helper.js скрийНаистина: roomOverlay.hidden = true, DOM-ът остава).
@@ -199,7 +204,7 @@
     function следващ(i) {
       if (!тече) return;
       const ов = document.getElementById('roomOverlay');   // 32 преглед: стаята се затвори в паузата между два записа
-      if (i >= текущи.length || !c.isConnected || (ов && ов.hidden && ов.contains(c))) { редСпри(); return; }
+      if (i >= текущи.length || !c.isConnected || (ов && ов.hidden && ов.contains(c)) || document.hidden) { редСпри(); return; }   // 23.12: скрит таб в паузата → поредицата спира, не продължава сама
       const x = текущи[i];
       if (лента && x._б) { const li = x._б.closest('li'); if (li) try { лента.scrollTo({ left: li.offsetLeft - 12, behavior: тихо() ? 'auto' : 'smooth' }); } catch (e) {} }
       П.наСпри = null;

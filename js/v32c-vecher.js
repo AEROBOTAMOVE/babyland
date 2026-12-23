@@ -114,7 +114,7 @@
     const нощ = el('div', 'v32v-nosht'); ов.insertBefore(нощ, ов.firstChild);
     const сцена = el('div', 'v32v-scena'); ов.appendChild(сцена);
     let i = 0, аудио = null;
-    ов._спри = () => { if (аудио) { try { аудио.pause(); } catch (e) {} аудио = null; } };
+    ов._спри = () => { if (аудио) { const ау = аудио; аудио = null; if (window.BL_SVIRI) BL_SVIRI.спри(ау); else try { ау.pause(); ау.currentTime = 0; } catch (e) {} } };
     function покажи() {
       нощ.style.opacity = Math.min(.85, i / с.length * .85).toFixed(2);
       ов.classList.toggle('v32v-tamno', i / с.length >= .5);
@@ -139,14 +139,19 @@
       const п = сцена.querySelector('.v32v-pesen');
       if (п) п.addEventListener('click', () => {
         if (аудио) { ов._спри(); п.textContent = '▶ Нашата песен'; return; }
-        аудио = new Audio(записи[имеП]); аудио.loop = true; аудио.play().catch(() => {});
-        п.textContent = '⏹ Спри песента';
-        const край20 = Date.now() + 20 * 60000;              // като 3.Н7: до 20 мин., последната минута утихва
+        аудио = new Audio(записи[имеП]); аудио.loop = true;
+        const край20 = Date.now() + 20 * 60000;
+        {   // 23.12 звук строго: тихо начало, за сън в кръг до 20 мин. (продължава при заключен екран), контроли на заключения екран
+          const ау = аудио, св = window.BL_SVIRI, свърши = () => { if (аудио === ау) { ов._спри(); п.textContent = '▶ Нашата песен'; } };
+          if (св) { св.пусни(ау, { заСън: true, медия: { title: 'Нашата песен', artist: 'Помощникът на мама', album: 'Вечерният ритуал' }, наСпиране: свърши }).catch(свърши); св.до(ау, край20, свърши); }
+          else ау.play().catch(() => {});
+        }
+        п.textContent = '⏹ Спри песента';              // като 3.Н7: до 20 мин., последната минута утихва
         const т = setInterval(() => {
           if (!аудио) { clearInterval(т); return; }
           const о = край20 - Date.now();
-          if (о <= 0) { ов._спри(); clearInterval(т); return; }
-          if (о < 60000) try { аудио.volume = Math.max(0, о / 60000); } catch (e) {}
+          if (о <= 0) { ов._спри(); п.textContent = '▶ Нашата песен'; clearInterval(т); return; }   // преглед 23.12: надписът се връща и тук
+          if (о < 60000) { if (window.BL_SVIRI) BL_SVIRI.сила(аудио, о / 60000); else try { аудио.volume = Math.max(0, о / 60000); } catch (e) {} }
         }, 1000);
       });
     }
@@ -161,7 +166,7 @@
     if (window.BL_EXPR && BL_EXPR.printOverlay) BL_EXPR.printOverlay('Вечерният ритуал' + (б.име ? ' на ' + esc(б.име) : ''), html);
     else fx().cheer('Печатът не е зареден — пробвай след малко.');
   }
-  window.BL_VECHER = { печатайРитуала };   // и за „Печатаемата кутия“ (printbox.js)
+  window.BL_VECHER = { печатайРитуала, платноКаза };   // печатайРитуала — и за „Печатаемата кутия“ (printbox.js) · платноКаза — 3.Ново 10 (картичката)
 
   // ═══════════ 🌙 НОВО 8 · ТИХИ ИГРИ ПРЕДИ СЪН (12–72 м.) ═══════════
   // KB zn4b-tihi-igri-vecher: тиха рутина; оживената игра преди сън възбужда.
@@ -360,6 +365,198 @@
   const кратко = д => { const [г, м, дн] = String(д).split('-'); return +дн + ' ' + МЕС[+м - 1] + ' ' + г; };
   function възрастТекст(м) { if (м == null) return ''; if (м < 24) return м + ' м.'; const г = Math.floor(м / 12), о = м % 12; return г + ' г.' + (о ? ' ' + о + ' м.' : ''); }
 
+  // ═══════════ 🎤 3.Ново 9 (довършено 23.12) · ДУМАТА С ГЛАСА НА ДЕТЕТО (до 20 сек.) ═══════════
+  // Записът е медия (dataURL) → показва се САМО ако store.js пази КЛ_ДГ в IndexedDB (BL_STORE.MEDIA_KEYS) —
+  // същата порта като rooms10.js гласВБазата(). Дотогава бутоните ги няма и нищо не се пише.
+  // Ключ: bl_words_glas = { 'мляко': { w: 'мляко', a: dataURL, d: 'ГГГГ-ММ-ДД', s: секунди } } (ключът е думата с малки букви).
+  // ПЪТ НАЗАД: махни този блок до „/3.Ново 9 глас“ и редовете с „гл“/„панел“/„отв“ в картаДуми.
+  const КЛ_ДГ = 'bl_words_glas', ДГ_МАКС = 20;
+  const гласДуми = () => !!(window.BL_STORE && Array.isArray(BL_STORE.MEDIA_KEYS) && BL_STORE.MEDIA_KEYS.indexOf(КЛ_ДГ) > -1);
+  const можеЗапис = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+  const мсс = с => Math.floor(с / 60) + ':' + String(с % 60).padStart(2, '0');
+  const ключДума = w => String(w).toLowerCase();
+  let текущГлас = null;                                         // само един жив панел: звук или микрофон
+  document.addEventListener('visibilitychange', () => { if (document.hidden && текущГлас) текущГлас.спри(); });
+  function панелДума(c, панел, дума, наново, затвори) {
+    const к = ключДума(дума);
+    let аудио = null, мр = null, записва = false, наб = null;
+    const сприЗвук = () => { if (аудио) { const ау = аудио; аудио = null; if (window.BL_SVIRI) BL_SVIRI.спри(ау); else try { ау.pause(); ау.currentTime = 0; } catch (e) {} } };
+    const бут = (т, клас, етикет) => { const б = el('button', 'jr-chip' + (клас ? ' ' + клас : ''), т); б.type = 'button'; if (етикет) б.setAttribute('aria-label', етикет); return б; };
+    const бел = el('p', 'v32v-wnote', '');
+    function рисувай() {
+      if (записва || текущГлас !== ж) return;                  // стар панел (друга дума) не пише в общия панел
+      сприЗвук();
+      const з = load(КЛ_ДГ, {})[к];
+      const има = !!(з && typeof з.a === 'string' && з.a);
+      панел.innerHTML = '';
+      панел.appendChild(el('p', 'v32v-wt', '„' + esc(дума) + '“' + (има ? ' <small>· ' + мсс(з.s || 0) + ' · ' + кратко(з.d) + '</small>' : '')));
+      const ред = el('div', 'jr-quick');
+      if (има) {
+        const п = бут('▶️ Пусни', 'v32v-wplay', 'Пусни как казва „' + дума + '“');
+        п.addEventListener('click', () => {
+          if (аудио) { сприЗвук(); п.textContent = '▶️ Пусни'; return; }
+          аудио = new Audio(з.a); const ау = аудио;   // 23.12 звук строго: кратък запис — тихо начало, спира при скрит таб/изчезнал бутон
+          аудио.addEventListener('ended', () => { if (аудио === ау) аудио = null; п.textContent = '▶️ Пусни'; });
+          if (window.BL_SOUNDS && BL_SOUNDS.kratak) BL_SOUNDS.kratak(ау, п);
+          const неПусна = () => { if (аудио === ау) аудио = null; п.textContent = '▶️ Пусни'; бел.textContent = 'Телефонът не пусна звука. Натисни пак.'; };
+          if (window.BL_SVIRI) BL_SVIRI.пусни(ау, { наСпиране: () => { if (аудио === ау) аудио = null; п.textContent = '▶️ Пусни'; } }).catch(неПусна); else ау.play().catch(неПусна);
+          п.textContent = '⏯️ Спри';
+        });
+        ред.appendChild(п);
+        if (можеЗапис()) { const н = бут('🎤 Наново', '', 'Запиши „' + дума + '“ наново'); н.addEventListener('click', () => запиши(з)); ред.appendChild(н); }
+        const тр = бут('🗑️', '', 'Изтрий гласа на „' + дума + '“');
+        тр.addEventListener('click', () => {
+          const в = load(КЛ_ДГ, {}); const старо = в[к]; delete в[к];
+          if (!save(КЛ_ДГ, в)) return;
+          fx().buzz(6); наново();
+          отмени(c, 'Изтрих гласа на „' + дума + '“.', () => { const в2 = load(КЛ_ДГ, {}); в2[к] = старо; save(КЛ_ДГ, в2); наново(); });
+        });
+        ред.appendChild(тр);
+      } else if (можеЗапис()) {
+        const з2 = бут('🎤 Запиши как го казва', 'v32v-wrec', 'Запиши как детето казва „' + дума + '“ — до 20 секунди');
+        з2.addEventListener('click', () => запиши(null));
+        ред.appendChild(з2);
+        if (!бел.textContent) бел.textContent = 'До 20 секунди. Записът стои само на този телефон.';
+      } else бел.textContent = 'Този телефон не позволява запис оттук.';
+      const х = бут('✕', 'v32v-wx', 'Затвори'); х.addEventListener('click', () => затвори());
+      ред.appendChild(х);
+      панел.appendChild(ред); панел.appendChild(бел);
+    }
+    async function запиши(старо) {
+      сприЗвук();
+      let поток;
+      try { поток = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+      catch (e) { бел.textContent = 'Микрофонът не е позволен. Ако размислиш — от настройките на браузъра.'; return; }
+      let р;
+      try { р = new MediaRecorder(поток, { audioBitsPerSecond: 32000 }); } catch (e) { try { р = new MediaRecorder(поток); } catch (e2) { поток.getTracks().forEach(t => t.stop()); бел.textContent = 'Този телефон не позволява запис оттук.'; return; } }
+      мр = р;
+      const парчета = []; let сек = 0, отказ = false, тик = null;
+      записва = true;
+      панел.innerHTML = '';
+      панел.appendChild(el('p', 'v32v-wt', '„' + esc(дума) + '“'));
+      const ред = el('div', 'jr-quick');
+      const гот = бут('', 'v32v-wstop', 'Спри и запази записа');
+      const отк = бут('Откажи', '', 'Откажи записа, без да го пазиш');
+      const надпис = () => { гот.textContent = 'Готово · ' + мсс(сек) + ' от ' + мсс(ДГ_МАКС); };
+      надпис();
+      ред.appendChild(el('span', 'v32v-wdot', '')); ред.appendChild(гот); ред.appendChild(отк);
+      панел.appendChild(ред);
+      бел.textContent = 'Слушам… Записът спира сам след 20 секунди.';
+      панел.appendChild(бел);
+      const край = () => { if (р.state !== 'inactive') try { р.stop(); } catch (e) {} };
+      гот.addEventListener('click', край);
+      отк.addEventListener('click', () => { отказ = true; край(); });
+      р.ondataavailable = e => { if (e.data && e.data.size) парчета.push(e.data); };
+      р.onstop = () => {
+        clearInterval(тик); поток.getTracks().forEach(t => t.stop()); записва = false; if (мр === р) мр = null;
+        if (отказ) { бел.textContent = ''; рисувай(); return; }
+        const блоб = new Blob(парчета, { type: р.mimeType || 'audio/webm' });
+        if (сек < 1 || !блоб.size) { бел.textContent = 'Записът е твърде кратък — пробвай пак.'; рисувай(); return; }
+        const чт = new FileReader();
+        чт.onload = () => {
+          const в = load(КЛ_ДГ, {});
+          в[к] = { w: дума, a: чт.result, d: днес(), s: сек };
+          if (!save(КЛ_ДГ, в)) { бел.textContent = 'Паметта е пълна — записът не се запази.'; рисувай(); return; }
+          fx().buzz(10); бел.textContent = ''; наново();
+          отмени(c, 'Записах как казва „' + дума + '“. Стои само на този телефон.', () => { const в2 = load(КЛ_ДГ, {}); if (старо) в2[к] = старо; else delete в2[к]; save(КЛ_ДГ, в2); наново(); });
+        };
+        чт.onerror = () => { бел.textContent = 'Записът не можа да се прочете. Пробвай пак.'; рисувай(); };
+        чт.readAsDataURL(блоб);
+      };
+      try { р.start(500); } catch (e) { поток.getTracks().forEach(t => t.stop()); записва = false; мр = null; бел.textContent = 'Микрофонът не тръгна. Пробвай пак след малко.'; рисувай(); return; }
+      тик = setInterval(() => { сек++; надпис(); if (сек >= ДГ_МАКС) край(); }, 1000);
+    }
+    // спри = звукът спира, микрофонът се затваря, а казаното се пази (както книжките в rooms10.js)
+    function спри() { сприЗвук(); if (мр && мр.state !== 'inactive') try { мр.stop(); } catch (e) {} }
+    function махни() { спри(); if (наб) { наб.disconnect(); наб = null; } if (текущГлас === ж) текущГлас = null; }
+    // излизане от стаята (overlay-ът само се крие) или махната карта → затваря микрофона
+    наб = new MutationObserver(() => { const ов = document.getElementById('roomOverlay'); if (!c.isConnected || (ов && ов.hidden && ов.contains(c))) спри(); });
+    наб.observe(document.body, { childList: true, subtree: true });
+    { const ов = document.getElementById('roomOverlay'); if (ов) наб.observe(ов, { attributes: true, attributeFilter: ['hidden'] }); }
+    const ж = { спри, рисувай, махни };
+    if (текущГлас && текущГлас !== ж) текущГлас.махни();
+    текущГлас = ж;
+    рисувай();
+    return ж;
+  }
+  // /3.Ново 9 глас
+
+  // ═══════════ 📤 3.Ново 10 (довършено 23.12) · „СПОДЕЛИ КАТО КАРТИЧКА“ ═══════════
+  // Картичката носи САМО написаното от мама + датата и възрастта от същия запис — без име, без снимка, без рождена дата.
+  // Рисува се на <canvas> 1080×1080 → navigator.share с файл; не може ли — сваля се PNG (като BL_SHARE.shareCard, extras.js).
+  // ПЪТ НАЗАД: махни този блок до „/3.Ново 10 картичка“ и бутона „📤 Картичка“ в картаКаза.
+  function редовеЗа(x, текст, макс) {
+    const редове = []; let ред = '';
+    String(текст).split(/\s+/).filter(Boolean).forEach(дума => {
+      let w = дума;
+      while (x.measureText(w).width > макс) {                   // дълга дума без интервали се реже насила
+        if (ред) { редове.push(ред); ред = ''; }
+        let i = 1; while (i < w.length && x.measureText(w.slice(0, i + 1)).width <= макс) i++;
+        редове.push(w.slice(0, i)); w = w.slice(i);
+      }
+      if (!w) return;
+      const т = ред ? ред + ' ' + w : w;
+      if (x.measureText(т).width > макс && ред) { редове.push(ред); ред = w; } else ред = т;
+    });
+    if (ред) редове.push(ред);
+    return редове;
+  }
+  function платноКаза(з) {
+    const W = 1080, cv = document.createElement('canvas'); cv.width = W; cv.height = W;
+    const x = cv.getContext('2d');
+    const г = x.createLinearGradient(0, 0, 0, W); г.addColorStop(0, '#fff6fb'); г.addColorStop(1, '#eef0ff');
+    x.fillStyle = г; x.fillRect(0, 0, W, W);
+    x.fillStyle = 'rgba(229, 123, 163, .12)'; x.beginPath(); x.arc(150, 150, 230, 0, 7); x.fill();
+    x.fillStyle = 'rgba(122, 140, 220, .12)'; x.beginPath(); x.arc(W - 130, W - 230, 270, 0, 7); x.fill();
+    x.strokeStyle = 'rgba(201, 79, 130, .35)'; x.lineWidth = 5;
+    x.beginPath(); if (x.roundRect) x.roundRect(48, 48, W - 96, W - 96, 48); else x.rect(48, 48, W - 96, W - 96); x.stroke();
+    x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+    x.fillStyle = '#7a5b8f'; x.font = '800 42px Nunito, "Segoe UI", sans-serif';
+    x.fillText('Какво каза днес', W / 2, 170);
+    x.fillStyle = 'rgba(229, 123, 163, .55)'; x.font = '700 190px Georgia, serif';
+    x.fillText('“', W / 2, 330);
+    // цитатът: шрифтът се свива, докато влезе в 8 реда между 330 и 820
+    const текст = '„' + String(з.t || '').trim() + '“';
+    let s = 72, редове;
+    for (;;) { x.font = 'italic 600 ' + s + 'px Georgia, "Times New Roman", serif'; редове = редовеЗа(x, текст, 860); if ((редове.length * s * 1.3 <= 480 && редове.length <= 8) || s <= 30) break; s -= 3; }
+    if (редове.length > 8) { редове = редове.slice(0, 8); редове[7] = редове[7].replace(/.$/, '…'); }
+    const лх = Math.round(s * 1.3), y0 = 590 - (редове.length - 1) * лх / 2 + s * .35;
+    x.fillStyle = '#1d2a5c';
+    редове.forEach((л, i) => x.fillText(л, W / 2, y0 + i * лх));
+    const под = (з.d ? кратко(з.d) : '') + (з.m != null ? ' · на ' + възрастТекст(з.m) : '');
+    if (под) { x.fillStyle = '#8b84a3'; x.font = '700 36px Nunito, "Segoe UI", sans-serif'; x.fillText(под, W / 2, 890); }
+    x.font = '700 46px Comfortaa, Nunito, sans-serif'; x.textAlign = 'left';
+    const wB = x.measureText('Baby ').width, wL = x.measureText('Land').width, x0 = (W - wB - wL) / 2;
+    x.fillStyle = '#e5559a'; x.fillText('Baby ', x0, 985);
+    x.fillStyle = '#4f8fc4'; x.fillText('Land', x0 + wB, 985);
+    return cv;
+  }
+  async function споделиКаза(з, бутон) {
+    if (бутон.disabled) return '';
+    const стар = бутон.innerHTML; бутон.disabled = true; бутон.textContent = 'Правя картичката…';
+    let какво = '';
+    try {
+      if (document.fonts && document.fonts.ready) await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 800))]);
+      const блоб = await new Promise(r => платноКаза(з).toBlob(r, 'image/png'));
+      if (!блоб) throw new Error('няма картинка');
+      const файл = new File([блоб], 'kakvo-kaza-dnes.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.share && navigator.canShare({ files: [файл] })) {
+        try { await navigator.share({ files: [файл], title: 'Какво каза днес' }); какво = 'споделена'; }
+        catch (e) { if (e && e.name === 'AbortError') какво = 'отказана'; }
+      }
+      if (!какво) {
+        const a = document.createElement('a'); a.href = URL.createObjectURL(блоб); a.download = 'какво-каза-днес.png';
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+        какво = 'свалена';
+      }
+    } catch (e) { какво = 'грешка'; }
+    бутон.disabled = false; бутон.innerHTML = стар;
+    if (какво === 'свалена') fx().cheer('Картичката е свалена при файловете ти 💜');
+    else if (какво === 'грешка') fx().cheer('Картичката не се получи. Пробвай пак 💜');
+    return какво;
+  }
+  // /3.Ново 10 картичка
+
   // ═══════════ 🗣️ НОВО 9 · ПЪРВИТЕ 50 ДУМИ (9–36 м.) ═══════════
   // KB w3-parvo-izrechenie: първите двойки идват, когато детето е събрало достатъчно думи; работата е върху думите.
   function картаДуми() {
@@ -374,8 +571,36 @@
       брой.innerHTML = '<strong>' + д.length + '</strong> ' + (д.length === 1 ? 'дума' : 'думи') + (д.length >= 50 ? ' · 50 и нагоре — речникът расте сам 💜' : '');
       const по = {};
       д.forEach(x => { const к = String(x.d).slice(0, 7); (по[к] = по[к] || []).push(x.w); });
-      спис.innerHTML = Object.keys(по).sort().reverse().map(к => '<p><b>' + МЕС[+к.slice(5) - 1] + ' ' + к.slice(0, 4) + ' · ' + по[к].length + '</b> ' + по[к].map(esc).join(', ') + '</p>').join('');
+      // 3.Ново 9 глас: с портата всяка дума е бутон (▶️ = има запис); без нея — старият списък със запетаи
+      const з = гл ? load(КЛ_ДГ, {}) : null;
+      const дума = w => { if (!гл) return esc(w); const има = !!(з[ключДума(w)] && з[ключДума(w)].a);
+        return '<button type="button" class="v32v-wd' + (има ? ' ima' : '') + '" data-w="' + esc(w) + '" aria-expanded="false" aria-label="„' + esc(w) + '“ — ' + (има ? 'пусни гласа' : 'запиши как го казва') + '">' + esc(w) + (има ? ' <span class="v32v-wi" aria-hidden="true">▶️</span>' : '') + '</button>'; };
+      спис.innerHTML = Object.keys(по).sort().reverse().map(к => '<p><b>' + МЕС[+к.slice(5) - 1] + ' ' + к.slice(0, 4) + ' · ' + по[к].length + '</b> ' + по[к].map(дума).join(гл ? ' ' : ', ') + '</p>').join('');
+      if (гл) подск.hidden = !д.length || (!можеЗапис() && !Object.keys(з).length);
+      if (гл && отв) сложиПанел();                              // нова дума или „Отмени“ не губят отворения панел
     }
+    // 3.Ново 9 глас: панелът стои под реда на месеца; прерисуването на списъка го връща на мястото му
+    const гл = гласДуми(); if (гл) спис.classList.add('v32v-wg');
+    const подск = el('p', 'cs-note v32v-whint', 'Докосни дума — и запиши как я казва ' + (б.име ? esc(б.име) : 'детето') + ' (до 20 сек.).'); подск.hidden = true;
+    const панел = el('div', 'v32v-wpan'); панел.setAttribute('role', 'group'); панел.setAttribute('aria-label', 'Гласът на думата');
+    let отв = null, ж = null;
+    function затвориПанел() { if (ж) ж.махни(); ж = null; отв = null; панел.remove(); спис.querySelectorAll('[data-w]').forEach(x => x.setAttribute('aria-expanded', 'false')); }
+    function сложиПанел() {
+      if (!отв) return;
+      const б2 = [...спис.querySelectorAll('[data-w]')].find(x => ключДума(x.dataset.w) === ключДума(отв));
+      if (!б2) { затвориПанел(); return; }
+      б2.closest('p').after(панел);
+      спис.querySelectorAll('[data-w]').forEach(x => x.setAttribute('aria-expanded', x === б2 ? 'true' : 'false'));
+    }
+    const наново = () => { рисувай(); if (ж) ж.рисувай(); };
+    спис.addEventListener('click', e => {
+      const б2 = e.target.closest('[data-w]'); if (!б2 || !гл) return;
+      const w = б2.dataset.w;
+      if (отв && ключДума(отв) === ключДума(w)) { затвориПанел(); return; }
+      if (ж) ж.махни();
+      отв = w; сложиПанел(); ж = панелДума(c, панел, w, наново, затвориПанел);
+      fx().buzz(6);
+    });
     форма.addEventListener('submit', e => {
       e.preventDefault();
       const w = поле.value.trim().slice(0, 30); if (!w) return;
@@ -395,7 +620,7 @@
       fx().cheer('Чака те при въпросите за педиатъра, в „Моето бебе“ 💜');
     });
     рисувай();
-    c.appendChild(брой); c.appendChild(форма); c.appendChild(лекар); c.appendChild(спис);
+    c.appendChild(брой); c.appendChild(форма); c.appendChild(лекар); c.appendChild(подск); c.appendChild(спис);
     c.appendChild(el('p', 'jr-privacy', 'Разбирането изпреварва говоренето — детето знае повече, отколкото казва. Думите остават само на този телефон.'));
     return c;
   }
@@ -412,10 +637,18 @@
       const д = load('bl_sayings', []);
       if (!д.length) { рафт.innerHTML = '<p class="cs-note">Още празно. Първото „Каза днес…“ ще стои тук с датата и възрастта.</p>'; return; }
       const по = {};
-      д.forEach(x => { const г = x.m == null ? '—' : Math.floor(x.m / 12); (по[г] = по[г] || []).push(x); });
+      д.forEach((x, i) => { x._i = i; const г = x.m == null ? '—' : Math.floor(x.m / 12); (по[г] = по[г] || []).push(x); });
+      // 3.Ново 10 картичка: „📤 Картичка“ на всеки ред (data-i = мястото в bl_sayings; рафтът се прерисува при всеки запис и „Отмени“)
       рафт.innerHTML = Object.keys(по).sort((a, b) => (+b || -1) - (+a || -1)).map(г => '<h5>' + (г === '—' ? 'Без възраст' : 'На ' + г + (г === '1' ? ' година' : ' години')) + '</h5>' +
-        по[г].slice().reverse().map(x => '<blockquote>„' + esc(x.t) + '“<small>' + кратко(x.d) + (x.m != null ? ' · ' + възрастТекст(x.m) : '') + '</small></blockquote>').join('')).join('');
+        по[г].slice().reverse().map(x => '<blockquote>„' + esc(x.t) + '“<small>' + кратко(x.d) + (x.m != null ? ' · ' + възрастТекст(x.m) : '') + '</small>' +
+          '<button type="button" class="jr-chip v32v-kart" data-i="' + x._i + '" aria-label="Сподели „' + esc(String(x.t).slice(0, 40)) + '“ като картичка">📤 Картичка</button></blockquote>').join('')).join('');
     }
+    рафт.addEventListener('click', e => {
+      const б2 = e.target.closest('.v32v-kart'); if (!б2) return;
+      const д = load('bl_sayings', []), з = д[+б2.dataset.i];
+      if (!з || typeof з.t !== 'string') { рисувай(); return; }
+      fx().buzz(8); споделиКаза(з, б2);
+    });
     форма.addEventListener('submit', e => {
       e.preventDefault();
       const т = поле.value.trim().slice(0, 240); if (!т) return;

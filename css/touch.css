@@ -179,14 +179,19 @@
 
 /* 👉 „тук съм“ — полето, което бутонът чака да напълни. Мек пулс, без червено:
    не е грешка на мама, а подсещане. Само transform/box-shadow → без прерисуване. */
+/* 32 · 7.П9 (bl-ekrani, 23.12): полето (input) няма ::before/::after, затова пръстенът е СТАТИЧЕН за 1,4 s на класа
+   (onboard.js:145-146), а пулсът „два пъти“ е мек мащаб — само transform. Беше box-shadow на всеки кадър.
+   ПЪТ НАЗАД: върни keyframes blNuzhno { 0%,100% { box-shadow: 0 0 0 0 rgba(247,168,203,0) } 40% { box-shadow: 0 0 0 4px rgba(247,168,203,.35) } } и махни box-shadow тук. */
 .bl-нужно {
   animation: blNuzhno .55s ease-out 2;
   border-color: var(--pink-soft, #f7a8cb) !important;
+  box-shadow: 0 0 0 4px rgba(247, 168, 203, .35);
 }
 @keyframes blNuzhno {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(247, 168, 203, 0); }
-  40%      { box-shadow: 0 0 0 4px rgba(247, 168, 203, .35); }
+  0%, 100% { transform: none; }
+  40%      { transform: scale(1.02); }
 }
+html[data-motion="reduce"] .bl-нужно { animation: none; box-shadow: 0 0 0 3px rgba(247, 168, 203, .35); }
 @media (prefers-reduced-motion: reduce) {
   .bl-нужно { animation: none; box-shadow: 0 0 0 3px rgba(247, 168, 203, .35); }
 }

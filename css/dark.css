@@ -16,7 +16,7 @@
   box-shadow: 0 6px 16px rgba(150, 130, 180, 0.3);
   transition: transform 0.25s ease;
 }
-.theme-toggle:hover { transform: scale(1.12) rotate(-12deg); }
+/* 32 · 7.П6 */ @media (hover: hover) and (pointer: fine) { .theme-toggle:hover { transform: scale(1.12) rotate(-12deg); } }
 /* 🧭 15.09 (E2E „бременна“, B3, измерено с elementFromPoint): копчето стои fixed горе вдясно
    с z-index 200 ТОЧНО върху ✕ „Затвори“ на стаята — докосването сменяше темата, стаята
    оставаше отворена. Докато стая е отворена, копчето не се показва (темата се сменя от началния

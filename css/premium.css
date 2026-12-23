@@ -1335,7 +1335,7 @@ html.pl-on .faq-item {
   overflow: hidden;
   transition: box-shadow .35s ease, transform .35s var(--bl-ease-vhod);
 }
-html.pl-on .faq-item:hover { transform: translateY(-2px); }
+/* 32 · 7.П6 */ @media (hover: hover) and (pointer: fine) { html.pl-on .faq-item:hover { transform: translateY(-2px); } }
 html.pl-on .faq-item.open {
   box-shadow: 0 12px 26px rgba(120, 88, 70, .16), inset 0 0 0 2px rgba(224, 168, 96, .5);
 }
