@@ -147,6 +147,11 @@
       // 10 · „Термометърът“ → сгъваем ред в ориентира
       вгради(root, /Термометърът/, /Температурен ориентир/, '🌡️ Как се мери правилно ▾');
     },
+    'Дневник на мама': root => {
+      // гл.6 Съкр.2 · „Твоите картини“: 4 изгледа в една карта (Същият ден и Медальончета са в Съкровищницата — journal.js RULES)
+      слей(root, { ид: 'kartini', заглавие: 'Картините ми 🌌', под: 'твоите минутки — като небе, месец, година и думи', табове: [
+        { име: '🌌 Съзвездие', рег: /Съзвездието ти/ }, { име: '📊 Месецът', рег: /Месецът ти в числа/ }, { име: '📅 Годината', рег: /Годината ти в един екран/ }, { име: '☁️ Думите', рег: /Годината ти в думи/ }] });
+    },
     'Инструменти': root => {
       // 11 · „Парите за бебето“
       слей(root, { ид: 'pari', заглавие: 'Парите за бебето 💰', под: 'месецът, целта и историята', табове: [
@@ -170,8 +175,16 @@
     if (!база) return;
     window.ROOM_FEATURES[стая] = root => {
       база(root);
-      setTimeout(() => { try { if (root.isConnected) ПЛАН[стая](root); } catch (e) {} }, 0);
+      setTimeout(() => { try { if (root.isConnected) { ПЛАН[стая](root); брой(root); } } catch (e) {} }, 0);
     };
   });
-  window.BL_SLIV = { покажи, слей, ПЛАН };
+  // броят до заглавието на кътчето (polish.js .sec-n) — след сливането картите са по-малко
+  function брой(root) {
+    root.querySelectorAll(':scope > .sec-head, :scope > details > .sec-head').forEach(г => {
+      const н = г.querySelector('.sec-n'); if (!н) return;
+      let к = 0; for (let е = (г.closest('details.v32d-sec-sgun') ? г.nextElementSibling : г.nextElementSibling); е && !е.classList.contains('sec-head'); е = е.nextElementSibling) if (е.matches('section.jr-card, details.v32d-sliv-sam') && getComputedStyle(е).display !== 'none') к++;
+      н.textContent = к;
+    });
+  }
+  window.BL_SLIV = { покажи, слей, ПЛАН, брой };
 })();

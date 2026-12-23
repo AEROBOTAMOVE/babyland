@@ -699,3 +699,14 @@ html[data-theme="dark"] .lb-krehka { background: #4a3a1c; color: #ffe2a8; }
 .lb-num-row { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
 .lb-num-l { flex: 1; font-weight: 700; font-size: 14px; }
 .lb-num-v { min-width: 34px; text-align: center; font-size: 17px; font-variant-numeric: tabular-nums; }
+
+/* 23.12 (план 32 · Съкр.9): „Следващият преглед 📅“ в „Бележка за прегледа“ (checkups.js). ПЪТ НАЗАД: махни блока. */
+#roRoom .ck-next { margin: 4px 0 10px; }
+#roRoom .ck-next-ev { margin: 4px 0 8px; line-height: 1.45; }
+#roRoom .ck-next-row { display: flex; gap: 10px; align-items: flex-start; padding: 9px 11px; border-radius: 14px; background: rgba(255,255,255,.7); border: 1px solid rgba(214,180,160,.45); }
+#roRoom .ck-next-e { font-size: 22px; line-height: 1; flex: none; }
+#roRoom .ck-next-t { line-height: 1.4; }
+#roRoom .ck-next-t small { display: block; opacity: .72; margin-top: 2px; }
+#roRoom .ck-next-act { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+#roRoom .ck-next-und { margin-top: 6px; }
+html[data-theme="dark"] #roRoom .ck-next-row { background: rgba(53,47,34,.85); border-color: #5f5133; }

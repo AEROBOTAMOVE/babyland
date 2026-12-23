@@ -499,6 +499,8 @@
       //    втора карта със СЪЩИЯ списък в същата стая е дубъл. „Захранване“ остава (решението
       //    „един списък, три врати“ е негово). ПЪТ НАЗАД: window.BL_ZA_PREGLEDA_VKL = false.
       if (стая === 'Здраве и SOS' && слятаБележка()) return;
+      // 23.12 (план 32 · Съкр.9): извън „Здраве“ — само „+ въпрос за педиатъра“. ПЪТ НАЗАД: BL_PREGLED_EDNA_KARTA = false.
+      if (еднаКарта()) { try { бързВъпросКарта(root, пример); } catch (e) {} return; }
       try { въпросиКарта(root, пример); } catch (e) {}
     };
   });
@@ -527,5 +529,175 @@
         o2(root);
       };
     }
+  });
+  // ═══ 23.12 (план 32 · гл.5 Съкр.9, искане на session) ЕДНА карта за прегледа — „Бележка за прегледа 🩺“ в „Здраве и SOS“ ═══
+  //   Бележката (rooms3.js) вече носи въпросите от всички стаи (един ключ bl_doc_questions — пишат го checkups,
+  //   rooms10, dev, articles, Мила, вечерта), числата и „Печат“/„Сподели“. Липсваше СЛЕДВАЩИЯТ ПРЕГЛЕД — слагаме го
+  //   най-горе в нея: (1) записан в „Какво предстои“ (bl_events, бъдеща дата, думите преглед/лекар/ваксина),
+  //   (2) по възраст — първият неотметнат профилактичен преглед от „Профилактичните прегледи“ (същият ключ
+  //   bl_baby_checkups, „✔ Бяхме“ с „Отмени“ 10 s). Прегледите за мама (бременност/акушер) НЕ влизат — това е детската бележка.
+  //   В „Захранване“ пълната карта с въпросите става „+ въпрос за педиатъра“ (същият ключ, „Отмени“ 10 s).
+  //   „Профилактичните прегледи“ остават в „Моето бебе“ — към тях водят pl-zdrave.js и kb, и бутонът „Всички прегледи“.
+  //   Нови ключове: няма. Второ дете: bl_baby_checkups е общ, както в картата на прегледите досега.
+  //   ПЪТ НАЗАД: window.BL_PREGLED_EDNA_KARTA = false — бележката без блока, „Захранване“ с пълната карта.
+  const еднаКарта = () => window.BL_PREGLED_EDNA_KARTA !== false && слятаБележка();
+  const ДНИ_С = ['нед', 'пон', 'вт', 'ср', 'четв', 'пет', 'съб'];
+  const мнМ = н => н === 1 ? 'месец' : 'месеца';
+  function следващПреглед() {
+    const out = { събитие: null, ред: null, m: възрастМесеци() };
+    try {
+      const днес0 = new Date(); днес0.setHours(0, 0, 0, 0);
+      const ев = load('bl_events', []);
+      const сп = ев.filter(x => x && typeof x.d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.d) && !x.otpusk &&
+          /преглед|лекар|педиат|ваксин|контрол|💉|🩺/i.test((x.t || '') + ' ' + (x.e || '')) &&
+          !/бремен|акуш|гинек|ехограф|седмиц|за мен|за мама/i.test(x.t || ''))
+        .map(x => ({ x, дни: Math.round((new Date(x.d + 'T00:00:00') - днес0) / 864e5) }))
+        .filter(о => о.дни >= 0 && о.дни <= 400).sort((a, b) => a.дни - b.дни);
+      if (сп.length) out.събитие = сп[0];
+    } catch (e) {}
+    if (out.m != null) {
+      const бях = load('bl_baby_checkups', {});
+      const i = ПРЕГЛЕДИ.findIndex(([, до], j) => !бях[j] && до >= out.m);
+      if (i >= 0) { const [от, до, е, име, какво] = ПРЕГЛЕДИ[i]; out.ред = { i, от, до, е, име, какво, сега: out.m >= от && out.m <= до, след: Math.max(0, от - out.m) }; }
+    }
+    return out;
+  }
+  // Стаята се досглобява (content-visibility, сгънати кътчета) — един scrollIntoView не стига: целим, докато застане (≤3 s);
+  //   разгъва сгъната карта с нейния бутон ▾; докосне ли мама екрана — спира (както pl-zdrave.js докарай).
+  function докарайК(к) {
+    if (к.classList.contains('folded')) { const fb = к.querySelector('.jr-title .fold-btn'); if (fb) fb.click(); else к.classList.remove('folded'); }
+    let с = к.parentElement;
+    while (с && с !== document.body) { const о = getComputedStyle(с).overflowY; if ((о === 'auto' || о === 'scroll') && с.scrollHeight > с.clientHeight) break; с = с.parentElement; }
+    if (!с || с === document.body) { try { к.scrollIntoView({ block: 'start' }); } catch (e) {} return; }
+    let опит = 0, добри = 0, пипна = false;
+    const пусни = () => { пипна = true; };
+    с.addEventListener('touchstart', пусни, { passive: true, once: true }); с.addEventListener('wheel', пусни, { passive: true, once: true });
+    (function цел() {
+      if (пипна || !к.isConnected) return;
+      const д = Math.round(к.getBoundingClientRect().top - с.getBoundingClientRect().top - 8);
+      if (Math.abs(д) <= 16) добри++; else { добри = 0; с.scrollTop += д; }
+      if (добри < 2 && ++опит < 15) setTimeout(цел, 200);
+    })();
+  }
+  function къмПрофилактичните() {
+    if (!window.MamaHelper || !MamaHelper.open) return;
+    MamaHelper.open('Моето бебе');
+    const от = Date.now(); let опит = 0;
+    const търси = () => {
+      const стая = document.getElementById('roRoom');
+      const к = стая && [...стая.querySelectorAll('.jr-card')].find(x => { const з = x.querySelector('.jr-title'); return з && /Профилактичните прегледи/.test(з.textContent); });
+      if (к && Date.now() - от >= 900 && !стая.querySelector('.ro-skel') && к.offsetParent !== null) {
+        докарайК(к); return;
+      }
+      if (++опит < 40) setTimeout(търси, 150);
+    };
+    setTimeout(търси, 300);
+  }
+  function следващБлок() {
+    const б = el('div', 'ck-next');
+    function рисувай(съобщ) {
+      const с = следващПреглед();
+      б.innerHTML = '';
+      if (!с.събитие && с.m == null) { б.hidden = true; return; }
+      б.hidden = false;
+      б.appendChild(el('h5', 'jr-elabel', 'Следващият преглед 📅'));
+      if (с.събитие) {
+        const д = new Date(с.събитие.x.d + 'T12:00:00'), дн = с.събитие.дни;
+        б.appendChild(el('p', 'ck-next-ev', esc(с.събитие.x.e || '📌') + ' <strong>' + esc(с.събитие.x.t || 'Преглед') + '</strong> — ' +
+          (дн === 0 ? 'днес' : дн === 1 ? 'утре' : 'след ' + дн + ' дни') + ', ' + ДНИ_С[д.getDay()] + ' ' + д.getDate() + '.' + (д.getMonth() + 1) + '.'));
+      }
+      if (с.ред) {
+        const р = с.ред;
+        const кога = р.сега ? 'сега е времето' : 'след около ' + р.след + ' ' + мнМ(р.след);
+        const ред = el('div', 'ck-next-row');
+        ред.innerHTML = '<span class="ck-next-e" aria-hidden="true">' + р.е + '</span><span class="ck-next-t"><strong>' + esc(р.име) + '</strong> · ' + кога +
+          '<small>по възраст · ' + esc(р.какво) + '</small></span>';
+        б.appendChild(ред);
+        const бут = el('div', 'ck-next-act');
+        const бях = el('button', 'jr-chip', '✔ Бяхме'); бях.type = 'button';
+        бях.setAttribute('aria-label', 'Отбележи „' + р.име + '“ като минат');
+        бях.addEventListener('click', () => {
+          const м = load('bl_baby_checkups', {}); const беше = !!м[р.i];
+          м[р.i] = true; if (!save('bl_baby_checkups', м)) return;
+          fx().buzz(6);
+          рисувай({ текст: '✔ „' + р.име + '“ е отметнат.', отмени: () => { const м2 = load('bl_baby_checkups', {}); if (беше) м2[р.i] = true; else delete м2[р.i]; save('bl_baby_checkups', м2); рисувай(); } });
+        });
+        бут.appendChild(бях);
+        бут.appendChild(всички());
+        б.appendChild(бут);
+      } else if (с.m != null) {
+        б.appendChild(el('p', 'jr-hint', с.m > 36 ? 'Профилактичните прегледи по възраст оттук нататък ги планира личният лекар.' : 'Прегледите по възраст до момента са отметнати. 💜'));
+        const бут = el('div', 'ck-next-act'); бут.appendChild(всички()); б.appendChild(бут);
+      }
+      if (съобщ) {
+        const ш = el('p', 'jr-hint ck-next-und', esc(съобщ.текст) + ' ');
+        ш.setAttribute('role', 'status');
+        const о = el('button', 'jr-chip', 'Отмени'); о.type = 'button';
+        const край = setTimeout(() => { if (ш.isConnected) ш.remove(); }, 10000);
+        о.addEventListener('click', () => { clearTimeout(край); ш.remove(); съобщ.отмени(); });
+        ш.appendChild(о); б.appendChild(ш);
+      }
+    }
+    function всички() { const в = el('button', 'jr-chip', 'Всички прегледи →'); в.type = 'button'; в.addEventListener('click', къмПрофилактичните); return в; }
+    рисувай();
+    return б;
+  }
+  window.BL_SLEDVASHT_PREGLED = { данни: следващПреглед, блок: следващБлок };
+
+  // „+ въпрос за педиатъра“ — малката врата в другите стаи. Заглавието носи „питам педиатъра“ (order4.js → „🩺 За лекаря“).
+  function бързВъпросКарта(root, пример) {
+    const c = card('Въпрос за педиатъра 💭 <span class="jr-sub">питам педиатъра — отива в „Бележка за прегледа“</span>');
+    const отвори = el('button', 'jr-chip ck-qq-open', '+ въпрос за педиатъра'); отвори.type = 'button';
+    отвори.setAttribute('aria-expanded', 'false');
+    const ред = el('div', 'jr-addrow'); ред.hidden = true;
+    const inp = el('input'); inp.type = 'text'; inp.maxLength = 200; inp.className = 'jr-word';
+    inp.placeholder = пример || 'напр. „Кога яйце?“'; inp.setAttribute('aria-label', 'Запиши въпрос към педиатъра');
+    const зап = el('button', 'jr-chip', 'Запиши'); зап.type = 'button';
+    ред.appendChild(inp); ред.appendChild(зап);
+    const шушу = el('p', 'jr-hint', ''); шушу.hidden = true; шушу.setAttribute('aria-live', 'polite');
+    const брой = el('p', 'jr-privacy', '');
+    const пиши = () => { const н = load('bl_doc_questions', []).length; брой.textContent = н ? 'В бележката за прегледа (Здраве и SOS): ' + н + (н === 1 ? ' въпрос' : ' въпроса') + '.' : 'Въпросите се събират в „Бележка за прегледа“ в „Здраве и SOS“ — там се и печатат.'; };
+    отвори.addEventListener('click', () => { ред.hidden = !ред.hidden; отвори.setAttribute('aria-expanded', String(!ред.hidden)); if (!ред.hidden) inp.focus(); });
+    let край = null;
+    const запиши = () => {
+      const v = inp.value.trim();
+      if (!v) { шушу.textContent = '💭 Напиши въпроса и натисни „Запиши“.'; шушу.hidden = false; inp.focus(); return; }
+      const преди = load('bl_doc_questions', []);
+      const q = преди.concat([v]).slice(-30);
+      if (!save('bl_doc_questions', q)) { шушу.textContent = '😕 Не можах да го запазя — въпросът ти стои тук.'; шушу.hidden = false; return; }
+      inp.value = ''; fx().buzz(8); пиши();
+      шушу.innerHTML = '✔ Записах го. '; шушу.hidden = false;
+      const о = el('button', 'jr-chip', 'Отмени'); о.type = 'button';
+      о.addEventListener('click', () => {
+        clearTimeout(край);
+        const сега = load('bl_doc_questions', []); const j = сега.lastIndexOf(v);
+        if (j >= 0) { сега.splice(j, 1); save('bl_doc_questions', сега); }
+        шушу.textContent = 'Махнах го.'; пиши();
+      });
+      шушу.appendChild(о);
+      clearTimeout(край); край = setTimeout(() => { if (шушу.isConnected) шушу.hidden = true; }, 10000);
+    };
+    зап.addEventListener('click', запиши);
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); запиши(); } });
+    пиши();
+    c.appendChild(отвори); c.appendChild(ред); c.appendChild(шушу); c.appendChild(брой);
+    root.appendChild(c);
+  }
+
+  // Блокът влиза в бележката ВЪТРЕ (не нова карта): обвиваме „Здраве и SOS“ на DOMContentLoaded — най-отвън,
+  //   след rooms3.js (който рисува бележката) и polish.js (подредбата). Вика ли го rooms3 сам — не дублираме.
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!window.ROOM_FEATURES || !window.ROOM_FEATURES['Здраве и SOS']) return;
+    const о3 = window.ROOM_FEATURES['Здраве и SOS'];
+    window.ROOM_FEATURES['Здраве и SOS'] = function (root) {
+      о3(root);
+      try {
+        if (!еднаКарта() || !root) return;
+        const к = [...root.querySelectorAll('.jr-card')].find(x => { const з = x.querySelector(':scope > .jr-title'); return з && /Бележка за прегледа/.test(з.textContent)   /* пред заглавието стои иконка 🩺 */; });
+        if (!к || к.querySelector('.ck-next')) return;
+        const з = к.querySelector(':scope > .jr-title');
+        з.after(следващБлок());
+      } catch (e) {}
+    };
   });
 })();
