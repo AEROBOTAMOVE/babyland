@@ -152,10 +152,12 @@
     // 32 · 2.Н14: има ли ⭐ „за книгата“ — книгата взима звездните (до 40, по дата); без звезди — както досега. Заключеното с ПИН не влиза.
     //    ПЪТ НАЗАД: върни само реда „const lines = … .concat(писма)“ (yearbook_predi_N14.js).
     const звСвоб = заключено ? [] : load('bl_freepage', []).filter(x => x && x.d && x.кн && x.t != null);
-    const звПодк = load('bl_prompt_log', []).filter(x => x && x.d && x.q && x.кн).map(x => ({ t: '„' + x.q + '“ — ' + x.t, d: x.d }));
+    // 33 · ПИН: отговорите на подканата се пишат в заключения Дневник — при ПИН и те остават вътре, както свободната страница.
+    //   ПЪТ НАЗАД: махни „заключено ? [] :“ от двата реда с bl_prompt_log (yearbook_predi_pin.js).
+    const звПодк = заключено ? [] : load('bl_prompt_log', []).filter(x => x && x.d && x.q && x.кн).map(x => ({ t: '„' + x.q + '“ — ' + x.t, d: x.d }));
     const lines = (звСвоб.length || звПодк.length)
       ? звСвоб.concat(звПодк).sort((a, b) => +new Date(a.d) - +new Date(b.d)).slice(-40).concat(писма)
-      : (заключено ? [] : load('bl_freepage', []).slice(-5)).concat(load('bl_prompt_log', []).filter(x => x && x.d && x.q).slice(-3).map(x => ({ t: '„' + x.q + '“ — ' + x.t, d: x.d }))).concat(писма);
+      : (заключено ? [] : load('bl_freepage', []).slice(-5)).concat((заключено ? [] : load('bl_prompt_log', [])).filter(x => x && x.d && x.q).slice(-3).map(x => ({ t: '„' + x.q + '“ — ' + x.t, d: x.d }))).concat(писма);
 
     // растеж
     const growth = load('bl_growth', []);
@@ -226,7 +228,9 @@
     const ритуалСерия = (load('bl_wm_ritual_streak', { n: 0 }).n) || 0;
     if (ритуалСерия) жСтат.push(['🕯️', ритуалСерия, ритуалСерия === 1 ? 'ден ритуал' : 'дни ритуал подред']);
     const тайни = !!String(load('bl_wm_secret', '') || '').trim();
-    const жКомплимент = load('bl_wm_compl', []).slice(-1)[0];
+    // 33 · ПИН: „Жената в мен“ зад ключалката → в книгата само броят, без самия комплимент и кой го е казал
+    const wmЗакл = заключено && !((load('bl_pin_h', null) || {}).wm === false);
+    const жКомплимент = wmЗакл ? null : load('bl_wm_compl', []).slice(-1)[0];
     if (жСтат.length || тайни || жКомплимент) {
       html += `<div class="yb-page"><h2>🌸 Годината на жената</h2>
         <p class="pr-note">Не мама. Не съпруга. Просто ти — годината, в която не се изгуби напълно.</p>` +

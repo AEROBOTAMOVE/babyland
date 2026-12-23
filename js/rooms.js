@@ -151,9 +151,10 @@
       //   последните 14 чекина (днешният m влиза), не само поредните. Стои ПРЕДИ „вчера“, за да не го скрие
       //   „Вчера слънце, днес облак“. ПЪТ НАЗАД: махни блока (rooms_predi_v19.js).
       if (m <= 1) {
-        let тежки = 1; const д14 = new Date();
-        for (let i = 1; i < 14; i++) { д14.setDate(д14.getDate() - 1); const з = checkins[localDate(д14)]; if (з && typeof з.m === 'number' && з.m <= 1) тежки++; }
-        if (тежки >= 10) return 'Виждам, че ' + тежки + ' от последните 14 дни ти е тежко. Това вече не е „лош период“ — ' +
+        // (сверка 23.12): по плана — последните 14 ЧЕКИНА, не 14 календарни дни; пропуснатите дни не крият тежките
+        let тежки = 1, записи = 1; const д14 = new Date();
+        for (let i = 1; i < 120 && записи < 14; i++) { д14.setDate(д14.getDate() - 1); const з = checkins[localDate(д14)]; if (!з || typeof з.m !== 'number') continue; записи++; if (з.m <= 1) тежки++; }
+        if (тежки >= 10) return 'Виждам, че в ' + тежки + ' от последните ' + записи + ' записа ти е тежко. Това вече не е „лош период“ — ' +
           'толкова дълга тежест се показва на лекар. Не защото си слаба, а защото има помощ. 🤍';
       }
       if (вчера && typeof вчера.m === 'number') {
@@ -529,6 +530,14 @@
     DEFAULT_WINS.forEach(w => list.appendChild(winRow(w, false)));
     customWins.forEach(w => list.appendChild(winRow(w, true)));
     c3.appendChild(list);
+    // 32 · гл.6 Надгр.4: до „🍲 Хапнах седнала“ — чип към статията „Цял ден не си яла нищо“ (lib-mama-hranene).
+    //   Само след 13 ч и само докато не е отметнато — по-малко шум. ПЪТ НАЗАД: махни блока.
+    { const ХР = '🍲 Хапнах седнала';
+      const хЧ = el('button', 'jr-chip v32d-hrana-ch', '🍽️ Цял ден не си яла? Прочети ›'); хЧ.type = 'button';
+      const виж = () => { хЧ.hidden = doneToday.has(ХР) || new Date().getHours() < 13 || !(window.BL_ARTICLES && BL_ARTICLES.open); };
+      хЧ.addEventListener('click', () => { try { BL_ARTICLES.open('lib-mama-hranene'); } catch (e) {} });
+      list.addEventListener('click', () => setTimeout(виж, 0));
+      виж(); c3.appendChild(хЧ); }
 
     const addRow = el('div', 'jr-addrow');
     const addInp = el('input', 'jr-word');

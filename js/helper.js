@@ -637,6 +637,11 @@
     // 14.3.11: фактите съдържат <strong>, но nm/храните са МАМИН текст и
     // влизат в innerHTML на чата — escape на стойностите (не на тага).
     const nm = esc(baby.name) || 'бебето';
+    // 23.12 (v1048): храненето и сънят са на АКТИВНОТО дете (window.BL_DK, store.js); теглото и зъбките се пазят само за първото
+    const дК = k => (window.BL_DK ? BL_DK(k) : k), второА = дК('bl_feed') !== 'bl_feed';
+    let две2 = false; try { две2 = !!(window.BL_CHAS && BL_CHAS.има2 && BL_CHAS.има2()); } catch (e) {}
+    const бебеА = второА && window.BL_BABY2 ? (BL_BABY2.get() || {}) : baby;
+    const nmА = esc(бебеА.name) || (второА ? 'второто дете' : 'бебето'), заКого = две2 ? nmА + ': ' : '';
     try {
       if (room === 'Моето бебе') {
         // 🔴 04.08 (обиколка, стая Моето бебе): към последното мерене се
@@ -657,13 +662,13 @@
           f.push(`Виждам последното мерене: <strong>${g.w} кг</strong> (${g.d}) — ${g.p}-и перцентил.` +
                  (спокойно ? ' Кривата си върви. 📏' : ' Ще я гледаме заедно. 📏'));
         }
-        const feed = lsGet('bl_feed', null);
-        if (feed && daysAgo(feed.t) === 0) { const mm = Math.floor((Date.now() - feed.t) / 60000); f.push(`Последното хранене беше преди ${Math.floor(mm / 60) ? Math.floor(mm / 60) + ' ч ' : ''}${mm % 60} мин — държа сметка вместо теб. 🍼`); }
+        const feed = lsGet(дК('bl_feed'), null);
+        if (feed && daysAgo(feed.t) === 0) { const mm = Math.floor((Date.now() - feed.t) / 60000); f.push(`${заКого}${заКого ? 'последното' : 'Последното'} хранене беше преди ${Math.floor(mm / 60) ? Math.floor(mm / 60) + ' ч ' : ''}${mm % 60} мин — държа сметка вместо теб. 🍼`); }
         const teeth = lsGet('bl_teeth', []).length;
-        if (teeth) f.push(`${teeth} ${teeth === 1 ? 'зъбче' : 'зъбчета'} на борда. 🦷`);   // 22.12 план 32 · съкращаване 3 (беше „— храбро мъниче!“)
+        if (teeth && !второА) f.push(`${teeth} ${teeth === 1 ? 'зъбче' : 'зъбчета'} на борда. 🦷`);   // 22.12 план 32 · съкращаване 3 (беше „— храбро мъниче!“)
         // 🔗 инвентар: помощничката ВИЖДА сън-прозореца (беше сляпа за bl_sleep)
-        const s = lsGet('bl_sleep', null);
-        const am = (baby.birth && window.BL_AGE) ? BL_AGE(baby.birth) : null;
+        const s = lsGet(дК('bl_sleep'), null);
+        const am = (бебеА.birth && window.BL_AGE) ? BL_AGE(бебеА.birth) : null;
         // 🔴 04.08 (одит г01): тук броячът се четеше СУРОВ — без ден и без таван.
         //    Забравено докосване снощи и Мира изричаше „спи вече 26ч“ уверено.
         //    Стаята (rooms2.js) отдавна има и двата пазача; помощничката ги нямаше.
@@ -678,18 +683,18 @@
           const [lo, hi] = d < 3 ? [45, 60] : d < 6 ? [60, 120] : d < 12 ? [120, 180] : [180, 240];
           const fmtЧ = m => (m >= 60 ? Math.floor(m / 60) + 'ч ' : '') + (m % 60) + 'м';
           if (s.open && забравенСън) f.push('Броячът за съня е останал пуснат — спри го, когато ти е удобно. Нищо не се губи. 🌙');
-          else if (s.open) f.push(`Виждам, че ${nm} спи вече <strong>${fmtЧ(Math.floor((Date.now() - s.open) / 60000))}</strong> — държа ти сметка. 🌙`);
+          else if (s.open) f.push(`Виждам, че ${nmА} спи вече <strong>${fmtЧ(Math.floor((Date.now() - s.open) / 60000))}</strong> — държа ти сметка. 🌙`);
           else {
             const котва = s.segs[s.segs.length - 1].e, буден = Math.floor((Date.now() - котва) / 60000);
             if (буден > 5 && буден < hi * 1.6) {
               const около = new Date(котва + (lo + hi) / 2 * 60000);
               const hh = String(около.getHours()).padStart(2, '0') + ':' + String(около.getMinutes()).padStart(2, '0');
-              f.push(`Будно от <strong>${fmtЧ(буден)}</strong> — сънливостта обикновено наближава към <strong>${hh}</strong>. 🌙`);
+              f.push(`${заКого}${заКого ? 'будно' : 'Будно'} от <strong>${fmtЧ(буден)}</strong> — сънливостта обикновено наближава към <strong>${hh}</strong>. 🌙`);
             }
           }
         }
         // 🔗 инвентар: глад-прогноза от НЕЙНИЯ ритъм (bl_feedlog беше само в rooms2)
-        const tf = [...lsGet('bl_nursing', []).map(x => x.ts), ...lsGet('bl_feedlog', []), (lsGet('bl_feed', null) || {}).t].filter(Boolean).sort((a, b) => a - b);
+        const tf = [...lsGet(дК('bl_nursing'), []).map(x => x.ts), ...lsGet(дК('bl_feedlog'), []), (lsGet(дК('bl_feed'), null) || {}).t].filter(Boolean).sort((a, b) => a - b);
         if (tf.length >= 3) {
           const ints = [];
           for (let i = 1; i < tf.length; i++) { const dm = (tf[i] - tf[i - 1]) / 60000; if (dm > 10 && dm < 600) ints.push(dm); }
@@ -698,7 +703,7 @@
             const next = new Date(tf[tf.length - 1] + ints[Math.floor(ints.length / 2)] * 60000);
             if (next > Date.now() && next < Date.now() + 6 * 3600000) {
               const hh = String(next.getHours()).padStart(2, '0') + ':' + String(next.getMinutes()).padStart(2, '0');
-              f.push(`По твоя ритъм следващото хранене обикновено е около <strong>${hh}</strong>. 🍼`);
+              f.push(`${заКого}${заКого ? 'по' : 'По'} твоя ритъм следващото хранене обикновено е около <strong>${hh}</strong>. 🍼`);
             }
           }
         }
@@ -731,9 +736,33 @@
         if (t && daysAgo(t.ts) <= 2) f.push(`Помня: <strong>${t.v}°</strong> ${agoWord(daysAgo(t.ts))}. ${t.v >= 38 ? 'Следим я внимателно — и при съмнение, лекар.' : 'Дано си остане спокойно.'} 🌡️`);
       }
       if (room === 'Дневник на мама') {
+        // 23.12 (одит 6·Стер.6): Луна помни СЕДМИЦАТА ѝ — от bl_checkins {ден: {m: 0..4}} (rooms.js, 0–1 тежък, 3–4 добър)
+        //   и bl_wins {ден: [победи]}. Само факти, без извод за причина. Мълчи без нито един добър ден (тогава броят на
+        //   тежките е само тежест) и под 3 чекина. Старият ред „N дни с мигове“ остава, когато седмичният го няма.
+        //   ПЪТ НАЗАД: махни блока до „седм“ и върни `if (n >= 3)` без `!седм`.
+        let седм = '';
+        if (!(window.BL_EXPECT && BL_EXPECT.paused && BL_EXPECT.paused())) try {   // на пауза мълчи: победата може да е „чухме сърчицето“
+          const чекС = lsGet('bl_checkins', {}) || {}, победи = lsGet('bl_wins', {}) || {};
+          const ДН_П = ['неделя', 'понеделник', 'вторник', 'сряда', 'четвъртък', 'петък', 'събота'];
+          let тежки = 0, добри = 0, най = null;
+          for (let i = 0; i < 7; i++) {
+            const д = new Date(); д.setHours(12, 0, 0, 0); д.setDate(д.getDate() - i);
+            const к = д.toLocaleDateString('sv-SE'), c = чекС[к];
+            if (!c || typeof c.m !== 'number') continue;
+            if (c.m <= 1) тежки++; else if (c.m >= 3) добри++;
+            if (c.m >= 3 && (!най || c.m > най.m)) най = { m: c.m, i, к, д };
+          }
+          if (най && тежки + добри >= 3) {
+            const кога = най.i === 0 ? 'е днес' : най.i === 1 ? 'беше вчера' : 'беше ' + (най.д.getDay() === 2 ? 'във ' : 'в ') + ДН_П[най.д.getDay()];
+            const п = Array.isArray(победи[най.к]) ? победи[най.к][0] : '';
+            седм = (тежки > добри ? 'Последните 7 дни не бяха леки' : 'Последните 7 дни: ' + добри + ' ' + (добри === 1 ? 'добър ден' : 'добри дни') + (тежки ? ' и ' + тежки + ' ' + (тежки === 1 ? 'по-тежък' : 'по-тежки') : '')) +
+              '. Най-светлият ' + кога + (п ? (най.i === 0 ? ' — отбеляза си „' : ' — тогава си отбеляза „') + esc(String(п)) + '“' : '') + '. 🌙';
+          }
+        } catch (e) { седм = ''; }
+        if (седм) f.push(седм);
         const days = lsGet('bl_walk_days', {});
         const n = Object.keys(days).length;
-        if (n >= 3) f.push(`${n} дни с мигове тук — тихичко и постоянно. ✨`);   // 22.12 план 32 · съкращаване 3 (беше „Гордея се с теб.“)
+        if (n >= 3 && !седм) f.push(`${n} дни с мигове тук — тихичко и постоянно. ✨`);   // 22.12 план 32 · съкращаване 3 (беше „Гордея се с теб.“)
         // 🔴 04.08 (одит г01): тук стоеше „Днес още не си си отделила минутка…“ —
         //    изскачаше при ВСЯКО отваряне на стаята, преди мама да е написала
         //    дума, и броеше какво НЕ е направила. Поканата за чекин вече живее
@@ -742,15 +771,16 @@
       }
       if (room === 'Бременност') {
         const lmp = window.BL_EXPECT ? BL_EXPECT.lmp() : lsGet('bl_lmp', '');
+        let следЗ = false; try { следЗ = !!(window.BL_SLED_ZAGUBA && BL_SLED_ZAGUBA()); } catch (e) {}   // бременна след загуба: без седмици и броене на ритания
         if (lmp) {
           const w = (window.BL_PREG ? BL_PREG.седмица(new Date(lmp)) : Math.floor((Date.now() - new Date(lmp)) / 604800000));
-          if (w >= 1 && w <= 45) f.push(`Седмица <strong>${w}</strong> сте — помня и това. 🌸`);
+          if (w >= 1 && w <= 45 && !следЗ) f.push(`Седмица <strong>${w}</strong> сте — помня и това. 🌸`);
         }
         // 🔗 инвентар: ритник-историята (bl_kicks беше сляпа за помощничката)
         // 🤍 но на пауза (загуба) мълчи: „броим заедно 👣“ е последното, което
         //    тази жена бива да прочете. Седмицата вече минава през вратаря.
         const наПауза = window.BL_EXPECT && BL_EXPECT.paused && BL_EXPECT.paused();
-        const дни = наПауза ? [] : lsGet('bl_kicks', []);
+        const дни = наПауза || следЗ ? [] : lsGet('bl_kicks', []);
         if (дни.length >= 3) {
           const m = дни.map(x => x.mins).filter(v => v > 0).sort((a, b) => a - b);
           const med = m[Math.floor(m.length / 2)];
@@ -764,7 +794,19 @@
           const сим = w2 >= 1 && w2 <= 45 ? ((lsGet('bl_pregsym', {}) || {})[w2] || []) : [];
           const въпр = String(lsGet('bl_qdoc_my', '') || '').split('\n').map(x => x.trim()).filter(Boolean).length;
           const симТ = Array.isArray(сим) && сим.length ? 'Тази седмица отбеляза ' + сим.slice(0, 3).map(s => esc(String(s).replace('апетит-чудо', 'силен апетит'))).join(', ') + '.' : '';
-          const въпрТ = въпр ? `За прегледа имаш <strong>${въпр}</strong> ${въпр === 1 ? 'въпрос' : 'въпроса'} в „Прегледът“.` : '';
+          // 23.12 (одит 6·Стер.9): + датата на следващия преглед в бременността от „Какво предстои“ (bl_events {t, d}),
+          //   ако има такъв в следващите 60 дни: „За прегледа на 12.01 имаш 3 въпроса“. Бутоните към картите не са тук —
+          //   personaFacts дава само текст. ПЪТ НАЗАД: върни `За прегледа имаш` без „датаП“.
+          let датаП = '';
+          try {
+            const д0 = new Date(); д0.setHours(0, 0, 0, 0);
+            // само преглед, който със сигурност е на бременността (preg:true от preg20.js) или го казва в името си
+            const сл = (lsGet('bl_events', []) || []).filter(x => x && x.d && (x.preg === true || /(ехограф|акушер|гинеколог|женска консултац|скрининг|морфолог|бременн)/i.test(String(x.t || ''))))
+              .map(x => { const ч = String(x.d).split('-'); return new Date(+ч[0], (+ч[1] || 1) - 1, +ч[2] || 1); })
+              .filter(д => !isNaN(д) && д >= д0 && д - д0 <= 60 * 864e5).sort((a, b) => a - b)[0];
+            if (сл) датаП = ' на ' + String(сл.getDate()).padStart(2, '0') + '.' + String(сл.getMonth() + 1).padStart(2, '0');
+          } catch (e) { датаП = ''; }
+          const въпрТ = въпр ? `За прегледа${датаП} имаш <strong>${въпр}</strong> ${въпр === 1 ? 'въпрос' : 'въпроса'} в „Прегледът“.` : '';
           if (симТ || въпрТ) f.push((симТ + ' ' + въпрТ).trim() + ' 🌸');
         }
       }
@@ -779,17 +821,31 @@
       }
       // 7.4.11: Ния и Ема също ЗНАЯТ — от рождената дата на мама и от опита
       if (room === 'Жената в мен') {
+        // 23.12 (одит 6·Стер.4): първо ТЯ — нощите (bl_wm_night {ден: брой}, „Нощната смяна“ women5.js) и тялото вчера
+        //   (bl_body {ден: {v}}, „Как е тялото днес?“ extras2.js). Зодията и картите — само ако няма нищо от нея.
+        //   ПЪТ НАЗАД: махни блока „лични“ и условието `!лични.length`.
+        const лични = [];
+        try {
+          const нощи = lsGet('bl_wm_night', {}) || {}; let ставания = 0;
+          for (let i = 0; i < 3; i++) { const д = new Date(); д.setHours(12, 0, 0, 0); д.setDate(д.getDate() - i); ставания += Math.max(0, +нощи[д.toLocaleDateString('sv-SE')] || 0); }
+          if (ставания >= 3) лични.push(`Последните 3 нощи си ставала <strong>${ставания}</strong> пъти. 🌙`);
+          const тяло = lsGet('bl_body', {}) || {}; const вч = new Date(); вч.setHours(12, 0, 0, 0); вч.setDate(вч.getDate() - 1);
+          const ТЯЛО_Т = { 'тежко': 'ти беше тежко на тялото. 🥀', 'средно': 'тялото ти беше горе-долу. 🌱', 'добре': 'тялото ти беше добре. 🌸' };
+          const вчТ = тяло[вч.toLocaleDateString('sv-SE')], днТ = тяло[new Date().toLocaleDateString('sv-SE')];
+          if (вчТ && ТЯЛО_Т[вчТ.v] && !(днТ && днТ.v)) лични.push(`Вчера ${ТЯЛО_Т[вчТ.v]} Как си днес?`);
+        } catch (e) {}
+        лични.forEach(x => f.push(x));
         const me = lsGet('bl_me', {});
         const z = me.birth && window.BL_WOMEN_STARS && BL_WOMEN_STARS.zodiacOf ? BL_WOMEN_STARS.zodiacOf(me.birth) : null;
-        if (z) f.push(`Ти си <strong>${z.emoji} ${esc(z.name)}</strong> — виждам го от датата ти. Днешната карта и хороскопчето те чакат горе. 🔮`);
+        if (z && !лични.length) f.push(`Ти си <strong>${z.emoji} ${esc(z.name)}</strong> — виждам го от датата ти. Днешната карта и хороскопчето те чакат горе. 🔮`);
         const карти = (lsGet('bl_cards', { seen: [] }).seen || []).length;
-        if (карти) f.push(`Събрала си вече <strong>${карти}</strong> ${карти === 1 ? 'карта' : 'карти'} . 🃏`);   // 22.12 план 32 · съкращаване 3
+        if (карти && !лични.length) f.push(`Събрала си вече <strong>${карти}</strong> ${карти === 1 ? 'карта' : 'карти'}. 🃏`);   // 22.12 план 32 · съкращаване 3
       }
       if (room === 'Лабораторията') {
         const оп = (lsGet('bl_lab', { list: [] }).list || []).filter(x => !x.closed)[0];
         if (оп) {
           const вечери = Object.keys(оп.log || {}).length;
-          f.push(`Опитът ти „${esc((оп.q || '').slice(0, 40))}“ е на <strong>вечер ${вечери} от ${оп.d || 7}</strong>. Още малко и гледаме какво излезе. 🔬`);
+          f.push(`Опитът ти „${esc((оп.q || '').slice(0, 40))}“ върви: ${вечери ? `имаш <strong>${вечери} от ${оп.d || 7}</strong> отбелязани` : 'още няма отбелязан ден'}. 🔬`);
         }
         const открития = (lsGet('bl_lab', { done: [] }).done || []).length;
         if (открития) f.push(`Досега имаш <strong>${открития}</strong> ${открития === 1 ? 'откритие' : 'открития'} — истински, от твоите вечери. 📓`);
@@ -817,9 +873,9 @@
       //   и ваксините, и прегледите за самата нея. Да замълчи всичко би било
       //   втора щета. Затова паузата гаси само БРЕМЕННИТЕ събития — навсякъде.
       const наПауза = !!(window.BL_EXPECT && BL_EXPECT.paused && BL_EXPECT.paused());
-      const БРЕМЕННО = /(ехограф|седмиц|термин|раждан|акушер|женска консултац|скрининг|фетал|биохим|околоплод|токо|нст|птк)/i;
+      const БРЕМЕННО = /(ехограф|седмиц|термин|раждан|акушер|женска консултац|скрининг|фетал|биохим|околоплод|токо|нст|птк|бременн)/i;
       const ev = lsGet('bl_events', []).filter(x => x && x.d)
-        .filter(x => !(наПауза && БРЕМЕННО.test(String(x.t || ''))))
+        .filter(x => !(наПауза && (x.preg === true || БРЕМЕННО.test(String(x.t || '')))))
         .map(x => ({ t: x.t, e: x.e, dt: локДата(x.d) }))
         .filter(x => !isNaN(x.dt) && x.dt >= днес0).sort((a, b) => a.dt - b.dt)[0];
       if (ev) {
@@ -839,7 +895,9 @@
         if (!активен(к)) к.setTime(к.getTime() - 86400000);      // днес още може да дойде
         let серия = 0;
         while (активен(к) && серия < 400) { серия++; к.setTime(к.getTime() - 86400000); }
-        if (серия >= 3) f.push(`Вече <strong>${серия}</strong> дни подред идваш и за себе си — това е сила. 💜`);
+        // 23.12 (одит 6·Стер.6): седмицата с нейните дни казва повече от серията — серията мълчи, когато седмицата я има
+        //   (иначе торбата на фактите избира между двете на случаен принцип). ПЪТ НАЗАД: махни `&& !f.some(…)`.
+        if (серия >= 3 && !f.some(x => /^Последните 7 дни/.test(x))) f.push(`Вече <strong>${серия}</strong> дни подред идваш и за себе си — това е сила. 💜`);
       }
     } catch (e) {}
     return f;
@@ -847,7 +905,7 @@
   // факт по темата на конкретния отговор
   function factForEntry(entry) {
     const keys = entry.keys.join(' ');
-    const feed = lsGet('bl_feed', null);
+    const feed = lsGet(window.BL_DK ? BL_DK('bl_feed') : 'bl_feed', null);
     if (/мляко|кърмене|хранене/.test(keys) && feed && daysAgo(feed.t) === 0) {
       const mm = Math.floor((Date.now() - feed.t) / 60000);
       return `📎 Между другото: последното хранене беше преди ${Math.floor(mm / 60) ? Math.floor(mm / 60) + ' ч ' : ''}${mm % 60} мин.`;
@@ -4404,15 +4462,21 @@ function findEntry(text, room, exclude) {
         // 🆘 номерата (0800 18 676, 116 111, 112). Ако центърът липсва — водим при
         //    Вита, вместо чипът да се превърне във въпрос към помощничката.
         if (item.act === 'sos') { if (window.BL_SOS_CENTER) BL_SOS_CENTER.open(); else open('Здраве и SOS'); return; }
-        if (item.go) { open(item.go, item.вземи); return; }                         // 🚪 води в друга стая — и НОСИ въпроса
+        if (item.go) { open(item.go, item.вземи, item.вземиКарта); return; }        // 🚪 води в друга стая — и НОСИ въпроса (23.12 одит 1·Н11: и показаната карта)
         if (item.act === 'pauseExpect') {                                           // 🤍 тихо спира броенето
           if (window.BL_EXPECT) BL_EXPECT.pause();
           // стаята под чата е нарисувана ПРЕДИ паузата — ако не я пре-рисуваме,
           // „Изминала си 65%“ си стои, докато мама не рестартира приложението
           const feats = window.ROOM_FEATURES && window.ROOM_FEATURES[currentRoom];
           if (feats) { $('roRoom').innerHTML = ''; feats($('roRoom')); }
-          setChips([]);
-          addMsg('bot', 'Готово. Спряно е. Нищо не съм изтрила — всичко твое си е на мястото. 🤍');
+          // 23.12 (одит 6·Стер.12): казва КАКВО млъква (polish.js „Спира обратното броене, лентата на седмиците и
+          //   месечните писма“ + бременните напомняния от календара — personaFacts БРЕМЕННО) и КАК се връща (същият път като
+          //   v32a-zhivi.js:129). Първият чип е „Тялото след загубата“; „късната“ остава до него. Без въпроси.
+          //   ПЪТ НАЗАД: върни `setChips([])` и стария ред „Готово. Спряно е. Нищо не съм изтрила — всичко твое си е на мястото. 🤍“.
+          addMsg('bot', 'Спряно е. Вече няма да виждаш броенето до термина, седмиците, месечните писма и напомнянията за прегледите в бременността. Нищо не съм изтрила — дневникът и снимките ти са тук. 🤍' +
+            '<br><span style="opacity:.8">Ако някой ден поискаш да го върнеш: „Инструменти“ → картата „Настройки ⚙️“ → „Пусни отново броенето до термина“.</span>');
+          setChips([['lib-f6425e7a', '🩸 Тялото след загубата'], ['lib-nov-kysna', '🕯️ Когато загубата е късна']]
+            .filter(([id]) => !window.BL_ARTICLES_DATA || BL_ARTICLES_DATA.some(a => a.id === id)).map(([id, л]) => ({ label: л, art: id })));
           return;
         }
         if (item.act === 'dismiss') { setChips([]); return; }
@@ -4792,8 +4856,8 @@ function findEntry(text, room, exclude) {
             .map(([id, л]) => ({ label: л, art: id }));
 
           if (бягство) {
-            setChips([{ label: '😮‍💨 Умората', q: 'много съм уморена' }, { label: '🫥 Самотата', q: 'чувствам се сама' },
-                      { label: '⏳ Нямам време за себе си', q: 'нямам време за себе си' }, { label: '🏠 Нещо вкъщи', q: 'скарахме се с мъжа ми' }]);
+            setChips([{ label: '😮‍💨 Умората', q: 'умората' }, { label: '🫥 Самотата', q: 'самотата' },
+                      { label: '⏳ Нямам време за себе си', q: 'нямам време за себе си' }, { label: '🏠 Нещо вкъщи', q: 'нещо вкъщи' }]);
           } else if (lvl === 'loss') {
             setChips([
               { label: '🤍 Спри тихо броенето', act: 'pauseExpect' }
@@ -4829,6 +4893,26 @@ function findEntry(text, room, exclude) {
         //   (112 остава в текста при обилно/болка). ПЪТ НАЗАД: махни двата реда с „ниско“.
         const ниско = window.BL_V32B_PREG ? (() => { try { return BL_V32B_PREG.отговор(text); } catch (e) { return null; } })() : null;
         if (ниско) { addMsg('bot', ниско.core); setTimeout(() => { addMsg('bot', ниско.tip); setChips(бремТревогаЧипове()); }, 700); return; }   // 23.12 (D · Поправка 6)
+        // 23.12 (одит 6·Стер.7): второ ниво „още днес“ САМО за сърбеж по дланите/стъпалата без нито един опасен знак —
+        //   същото, което казва собственият запис br-holestaza (kb.js, follow: „Същия ден при АГ…“). Флагът си гърми
+        //   (тревогата, тишината 30 мин) — сменя се само текстът. Меката версия минава САМО когато всички думи са от
+        //   безобидния списък; всяка друга дума (кръв, течност, болка, движения, световъртеж…) → старият отговор със 112. Движенията НЕ слизат на „днес“: NHS „Your baby's
+        //   movements“ — „call your midwife or maternity unit immediately… Do not wait until the next day“.
+        //   ПЪТ НАЗАД: махни този блок.
+        const _q7 = normalize(String(text || ''));
+        if (/(сърб|чеша)/.test(_q7) && /(длан|стъпал|ходил)/.test(_q7) &&
+            _q7.split(/[^а-яa-z0-9]+/).filter(Boolean).every(д => /^(сърб[а-я]*|чеш[а-я]*|чеса[а-я]*|длан[а-я]*|стъпал[а-я]*|ходил[а-я]*|ръц[а-я]*|крак[а-я]*|много|силн[а-я]*|ужасн[а-я]*|постоянно|нощем|нощес|нощта|нощ|вечер|вечерта|ден|дни|днес|вчера|цял[а-я]*|няколко|седмиц[а-я]*|месец|бременна|съм|имам|ме|ми|се|и|по|от|на|в|през|до|за|с|ли|е|са|това|какво|защо|да|правя|нормално|опасно|така|двете|пак|вече|\d+)$/.test(д))) {
+          addMsg('bot', 'Силният сърбеж по дланите и стъпалата в бременността се проверява <b>още днес</b>. 🩺');
+          setTimeout(() => {
+            let w = 0; try { const б = window.BL_V32A && BL_V32A.бременност(); w = б ? б.w : 0; } catch (e) { w = 0; }
+            addMsg('bot', 'Звънни сега на гинеколога си или в родилното. Не вдигат ли, отиди в родилното още днес. Може да е холестаза на бременността, проверява се с кръвно изследване. Не чакай редовния преглед. Кажи им и ако урината ти е потъмняла, изпражненията са светли или очите ти жълтеят.' +
+              '<br><br>🚨 <b>Веднага — 112 или родилното</b>, ако имаш и силна болка под ребрата вдясно, повръщане, температура или кървене, или ако бебето се движи по-малко от обичайното.');
+            setChips([{ label: '📚 Сърбежът по дланите и стъпалата', art: 'lib-838f809e' }]
+              .filter(ч => !window.BL_ARTICLES_DATA || BL_ARTICLES_DATA.some(a => a.id === ч.art))
+              .concat(w >= 26 ? [{ label: '👣 Отвори брояча на ритания', karta: ['Бременност', /Брояч на ритания/] }] : []));
+          }, 700);
+          return;
+        }
         addMsg('bot', KB.pregFlagAnswer.core);
         setTimeout(() => {
           addMsg('bot', KB.pregFlagAnswer.tip + '<br><br><a class="ro-sos" href="tel:112">📞 Обади се на 112</a>');
@@ -5434,7 +5518,10 @@ function findEntry(text, room, exclude) {
         let действие = [];
         try { (window.BL_DOP_CHIPOVE || []).forEach(ф => { if (действие.length) return; const р = ф(text, entry.room, entry); if (Array.isArray(р) && р.length) действие = [р[0]]; }); } catch (e) { действие = []; }
         setTimeout(() => setChips(действие.concat([
-          { label: `${тя.badge} Заведи ме при ${тя.name}`, go: entry.room, вземи: text }
+          // 23.12 (одит 1·Надгр 11): + вземиКарта — там отговаря СЪЩАТА карта, която мама вече прочете тук (не ново търсене,
+          //   което в чуждата стая може да намери друга или да попита „Хм, не съм сигурна“). Вратите за безопасност
+          //   в respond() вървят преди forcedId. ПЪТ НАЗАД: махни „вземиКарта: entry.id“.
+          { label: `${тя.badge} Заведи ме при ${тя.name}`, go: entry.room, вземи: text, вземиКарта: entry.id }
         ]).concat(четиво.length ? [{ label: (четиво[0].e || '📄') + ' ' + късо(четиво[0].t), art: четиво[0].id, въпрос: text }] : [])
          .concat([{ label: '💬 Друго ще питам', act: 'dismiss' }])), 600);
         lastEntry = null;
@@ -6471,6 +6558,8 @@ function findEntry(text, room, exclude) {
     const p = PERSONAS[room], ov = $('roomOverlay');
     if (!p || !ov || !ov.hidden) return false;
     if (room === 'Дневник на мама' && window.BL_PIN && BL_PIN.has && BL_PIN.has() && !(BL_PIN.unlocked && BL_PIN.unlocked())) return false;
+    // 23.12 (находка на session): и „Жената в мен“, когато е под ПИН — вътрешността ѝ се мяркаше преди ключа. ПЪТ НАЗАД: махни реда.
+    if (window.BL_PIN && BL_PIN.стая && BL_PIN.стая(room) && !(BL_PIN.unlocked && BL_PIN.unlocked())) return false;
     ov.querySelector('.ro-panel').className = 'ro-panel ' + p.cls;
     mountBanner(room); обвитаСтая = room;
     $('roAvatar').innerHTML = avatarSvg(p.badge);
@@ -6500,10 +6589,12 @@ function findEntry(text, room, exclude) {
     requestAnimationFrame(() => setTimeout(() => { бързоЧака = false; MamaHelper.open(стая); }, 0));
   };
 
-  function open(room, пренесен) {
+  // 23.12 (одит 1·Надгр 11): третият аргумент е картата, която мама вече видя в другата стая — тук отговаря тя.
+  //   И ключалката (BL_PIN) вече не губи пренесения въпрос. ПЪТ НАЗАД: махни „пренесенаКарта“ от трите места.
+  function open(room, пренесен, пренесенаКарта) {
     const p = PERSONAS[room];
     if (!p) return;
-    if (!pinPassed && window.BL_PIN && BL_PIN.gate(room, () => { pinPassed = true; open(room); pinPassed = false; })) return;
+    if (!pinPassed && window.BL_PIN && BL_PIN.gate(room, () => { pinPassed = true; open(room, пренесен, пренесенаКарта); pinPassed = false; })) return;
     // Нишката е на СТАЯТА, не на приложението: иначе мама пита Ема за опит,
     // после отива при Ния — и Ния ѝ продължава темата за бабините митове.
     // Чистят се И двете: lastEntry (за „а през нощта?") И lastEntries
@@ -6611,9 +6702,20 @@ function findEntry(text, room, exclude) {
           const днес = д.getFullYear() + '-' + String(д.getMonth() + 1).padStart(2, '0') + '-' + String(д.getDate()).padStart(2, '0');
           return т.d === днес && (т.v === 'на ръба' || т.v === 'ръб'); } catch (e) { return false; }
       })();
+      // 23.12 (одит 6·Стер.1): „✨ Днес мога“ (bl_day_tone v 'мога', women5.js:514) → първият чип е „Искам повече 🚀“ —
+      //   право до картата (women5.js „Искам повече 🚀“). Поздравът си е обичайният. ПЪТ НАЗАД: `const мога = false;`.
+      const мога = room === 'Жената в мен' && !ръб && (() => {
+        try { const т = lsGet('bl_day_tone', {}) || {}; return т.d === new Date().toLocaleDateString('sv-SE') && т.v === 'мога'; } catch (e) { return false; }
+      })();
+      const пред = мога ? [{ label: '🚀 Отвори „Искам повече“', karta: ['Жената в мен', /Искам повече/] }] : [];
+      // 23.12 (одит 6·Ново 7): бременна след загуба (отметката в „Кога е терминът?“, window.BL_SLED_ZAGUBA — rooms2.js:35)
+      //   → Мила почва с въпрос за НЕЯ, не с бебето; под него двете статии за тази бременност вместо темите на стаята.
+      //   Фактът „Седмица N започна“ мълчи в js/v32a-zhivi.js. ПЪТ НАЗАД: `const следЗагуба = false;`.
+      const следЗагуба = room === 'Бременност' && !пауза && (() => { try { return !!(window.BL_SLED_ZAGUBA && BL_SLED_ZAGUBA()); } catch (e) { return false; } })();
       addMsg('bot', пауза
         ? тихо('Тук съм. Нищо няма да броя и нищо няма да питам. Пиши ми каквото ти тежи — за теб съм. 🤍', dayGreet)
         : ръб ? тихо('Тук съм и днес нищо не искам от теб. 🤍', dayGreet)
+        : следЗагуба ? тихо('Как си днес? 🤍 Тук съм и за радостта, и за страха.', dayGreet)
         : тихо(поздравът(room, p), dayGreet));
       // ✨ покана да си говорят за всичко (не само по темата на стаята)
       // 7.4.12: при ПЪРВО влизане — 3 конкретни начални въпроса за стаята,
@@ -6622,11 +6724,15 @@ function findEntry(text, room, exclude) {
       if (пауза || ръб) {
         // никакви въпроси за бебето под балончето — тя пише, ако поиска
         setChips([]);
+      } else if (следЗагуба) {
+        let сЗаг = 0; try { const б = window.BL_V32A && BL_V32A.бременност(); сЗаг = б ? б.w : 0; } catch (e) { сЗаг = 0; }   // „няма трепкане“ е за първите седмици; по-късно само плаши
+        setChips([['lib-ce74525d', '📖 Да не смееш да се радваш']].concat(!сЗаг || сЗаг <= 12 ? [['lib-1ea0c91d', '📖 Когато на екрана още няма трепкане']] : [])
+          .filter(([id]) => !window.BL_ARTICLES_DATA || BL_ARTICLES_DATA.some(a => a.id === id)).map(([id, л]) => ({ label: л, art: id })));
       } else if (!посетени[room] && ПЪРВИ_ВЪПРОСИ[room]) {
         lsSet('bl_room_asked', Object.assign(посетени, { [room]: 1 }));
         // 23.12 (план 32 · B т.1): и Искра подбира по възрастта (искраПърви). ПЪТ НАЗАД: махни клона за 'Развитие и игри'.
-        setChips((room === 'Бременност' ? бремПърви(ПЪРВИ_ВЪПРОСИ[room]) : room === 'Развитие и игри' ? искраПърви(ПЪРВИ_ВЪПРОСИ[room]) : ПЪРВИ_ВЪПРОСИ[room]).map(q => ({ label: q, ask: q }))   // 20.12: G1.13
-          .concat([{ label: '💬 Как си, ' + p.name + '?' }]));
+        setChips(пред.concat((room === 'Бременност' ? бремПърви(ПЪРВИ_ВЪПРОСИ[room]) : room === 'Развитие и игри' ? искраПърви(ПЪРВИ_ВЪПРОСИ[room]) : ПЪРВИ_ВЪПРОСИ[room]).map(q => ({ label: q, ask: q }))   // 20.12: G1.13 · 23.12 (одит 6·Стер.1): + „пред“
+          .concat([{ label: '💬 Как си, ' + p.name + '?' }])));
       } else {
         // Е1.5: при отваряне — 2 чипа, не 5. Мама има поле за писане;
         // не ѝ трябва меню на входа. (Първите 3 въпроса при ПЪРВО влизане
@@ -6643,7 +6749,7 @@ function findEntry(text, room, exclude) {
           if (typeof _м === 'number' && isFinite(_м) && _м >= 0) нощни = (_м < 5 ? ['lb2-noshtni', 'mb-cry'] : ['nm-noshtnite-sabuzhdan', 'zd-temperatura']).concat(['zn1d-dezhuren-kabinet'])
             .filter(id => KB.entries.some(e => e.id === id));
         }
-        setChips((нощни && нощни.length ? нощни : roomChips(room, 1)).concat(влиз[room] <= 3 || ч >= 22 || ч < 6 ? [{ label: '💬 Как си, ' + p.name + '?' }] : []));
+        setChips(пред.concat(нощни && нощни.length ? нощни : roomChips(room, 1)).concat(влиз[room] <= 3 || ч >= 22 || ч < 6 ? [{ label: '💬 Как си, ' + p.name + '?' }] : []));   // 23.12 (одит 6·Стер.1): + „пред“
       }
       // 🧠 личен факт от данните на мама — помощничката ЗНАЕ
       const facts = personaFacts(room);
@@ -6662,11 +6768,15 @@ function findEntry(text, room, exclude) {
       else if (facts.length && !ръб && !мълчиГейт) setTimeout(() => addMsg('bot', кратко(безПовтор(facts, 'факт'))), 900);
       // 🚪 вратата към съдържанието на стаята. При пауза (загуба) — нищо:
       //    на жена, спряла тихо броенето, не се предлагат теми за бебето.
-      if (!пауза && !ръб) предложиТеми(room, facts.length > 0);
+      if (!пауза && !ръб && !следЗагуба) предложиТеми(room, facts.length > 0);   // 23.12 (одит 6·Ново 7): след загуба — само въпросът и двете статии. ПЪТ НАЗАД: махни `&& !следЗагуба`
       // 🚪 и ако сме дошли с въпрос — задаваме го тук, вместо да я караме да
       //   го пише пак. Поздравът остава: тя вижда КОЯ ѝ отговаря, и веднага
       //   след това своя въпрос и отговора му.
-      if (пренесен) setTimeout(() => { try { ask(пренесен); } catch (e) {} }, 1100);
+      if (пренесен) setTimeout(() => { try {
+        // 23.12 (одит 1·Надгр 11): само карта на ТАЗИ стая, която съществува; иначе — както беше, ново търсене
+        const к = пренесенаКарта && window.KB && Array.isArray(KB.entries) ? KB.entries.find(e => e.id === пренесенаКарта && e.room === room) : null;
+        ask(пренесен, к ? к.id : undefined);
+      } catch (e) {} }, 1100);
     }, 800);
   }
 

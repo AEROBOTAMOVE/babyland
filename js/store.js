@@ -352,7 +352,10 @@
   // ПЪТ НАЗАД: махни `СЛУЖЕБНИ`, `броиНейни` и реда в window.BL_STORE; върни
   //   в js/profile.js локалния `ПРОПУСНИ` цикъл от git HEAD.
   // ══════════════════════════════════════════════════════════════
-  const СЛУЖЕБНИ = /^(bl_tiho_trevoga|bl_theme|bl_sounds|bl_onboard|bl_onboarded|bl_font|bl_pin|bl_pin_h|bl_pin_set|bl_seen_cards|bl_carduse|bl_folds|bl_folddefaults|bl_pins|bl_agent_miss|bl_lib_open|bl_lib_opens|bl_tz|bl_vax_schema|bl_backup_last|bl_backup_partial_last|bl_tour_done|bl_room_asked|bl_room_visited|bl_day1|bl_hero_toured|bl_art_merged|bl_heavy_day|bl_fskeep_fix|bl_rainbow|bl_wm_visits|bl_wm_ritual|bl_qped_merged|bl_level_seen|bl_streak_best|bl_demo_keys|bl_blkey_mig_2112|bl_v32x_otvoreni|bl_v32_vazhen)$/;
+  const СЛУЖЕБНИ = /^(bl_tiho_trevoga|bl_theme|bl_sounds|bl_onboard|bl_onboarded|bl_font|bl_pin|bl_pin_h|bl_pin_set|bl_seen_cards|bl_carduse|bl_folds|bl_folddefaults|bl_pins|bl_agent_miss|bl_lib_open|bl_lib_opens|bl_tz|bl_vax_schema|bl_backup_last|bl_backup_partial_last|bl_tour_done|bl_room_asked|bl_room_visited|bl_day1|bl_hero_toured|bl_art_merged|bl_heavy_day|bl_fskeep_fix|bl_rainbow|bl_wm_visits|bl_wm_ritual|bl_qped_merged|bl_level_seen|bl_streak_best|bl_demo_keys|bl_blkey_mig_2112|bl_v32x_otvoreni|bl_v32_vazhen|bl_kadar_nap|bl_backup_ids|bl_temi_vrata|bl_room_visits|bl_nosht_visits|bl_ready_k|bl_bag_hospital_k|bl_chk_.+_k)$/;
+  // 23.12 (v1048): + бройките на влизанията и на темите (helper.js ПОСЕЩ/НОЩ_ПОСЕЩ/ТЕМИ_КЛЮЧ), напомнянето и снимката на
+  //   албумите при копие (polish.js 2.С4/С5) и „<чеклист>_k“ = '1' „преносът е минал“ (rooms2.js checklistCard). Самите отметки
+  //   (bl_chk_<име>, bl_ready) остават нейни. ПЪТ НАЗАД: махни от „|bl_kadar_nap“ до „bl_chk_.+_k“ от израза.
   // 23.12 (одит 8.1): + bl_blkey_mig_2112 (флаг на пренасянето в polish.js:17-26 — пише се при ВСЯКО пускане на празен
   //   телефон), bl_v32x_otvoreni (отворените карти, roomfx.js:218) и bl_v32_vazhen (видените факти, v32a-zhivi.js:774).
   //   МЕРЕНО (dev/proba/v32/ost_kopie.js): след „Изтрий всичко“ + презареждане броиНейни() = 1 само от флага и при
@@ -447,6 +450,13 @@
   // надписът „Влезе“ е лъжа за снимките и гласовите: те са само в паметта и
   // изчезват при презареждането, което самият надпис прави 400 ms по-късно.
   // Ползване: await BL_STORE.flush(); if (!BL_STORE.mediaOK()) …друг надпис…
+  // 23.12 (v1048): ЕДНО правило „чии са записите“ — ключът на активното дете („@2“ за второто). Ползват го helper.js,
+  //   rooms3.js (таймерът за кърмене) и rooms8.js (коя гърда). Без второ дете връща същия ключ.
+  //   ПЪТ НАЗАД: window.BL_DK = k => k;
+  window.BL_DK = function (k, дете) {
+    if (!/^bl_(feed|feedlog|sleep|diapers|diapers_log|nursing|breast|chas)$/.test(k)) return k;
+    try { const Ч = window.BL_CHAS; if (!Ч || !Ч.има2 || !Ч.има2()) return k; return (дете || Ч.дете()) === 2 ? k + '@2' : k; } catch (e) { return k; }
+  };
   window.BL_STORE = {
     init, mediaDump, mediaRestore, usage, wipe, MEDIA_KEYS, броиНейни,
     isReady: () => ready,

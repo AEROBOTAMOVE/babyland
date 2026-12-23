@@ -911,7 +911,7 @@
       b.addEventListener('click', () => {
         if (openS && openS.side === v) { stop(); return; }
         if (openS) stop();
-        openS = { side: v, t0: Date.now() };
+        openS = { side: v, t0: Date.now(), de: window.BL_DK && BL_DK('bl_nursing') !== 'bl_nursing' ? 2 : 1 };   // 23.12 (v1048): таймерът пише при детето, за което е пуснат
         save('bl_nursing_open', openS);
         каз.textContent = 'Тръгна ' + lb.replace(/^\S+\s/, '') + ' — докосни пак за стоп.';
         update();
@@ -928,15 +928,17 @@
     const суровоLS = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
     const върниБ = el('button', 'jr-chip nr-undo', '↺ Върни (махни този запис)'); върниБ.type = 'button'; върниБ.hidden = true;
     let снимка = null, върниТ = null;
+    // 23.12 (v1048): ключът на детето — de 2 → „@2“; стар отворен таймер без de = първото. ПЪТ НАЗАД: const кДе = k => k;
+    const кДе = (k, de) => (de === 2 ? k + '@2' : k), кСега = k => (window.BL_DK ? BL_DK(k) : k);
     върниБ.addEventListener('click', () => {
       const сн = снимка; снимка = null; clearTimeout(върниТ); върниБ.hidden = true;
       if (!сн) return;
-      const items = load('bl_nursing', []);
+      const items = load(кДе('bl_nursing', сн.de), []);
       let i = -1;
       for (let j = items.length - 1; j >= 0; j--) { const x = items[j]; if (x && x.ts === сн.ts && x.s === сн.s && x.dur === сн.dur) { i = j; break; } }
       if (i < 0) { каз.textContent = 'Този запис вече го няма — нищо не пипам.'; drawHist(); return; }
       items.splice(i, 1);
-      if (!save('bl_nursing', items)) {
+      if (!save(кДе('bl_nursing', сн.de), items)) {
         // пътят назад НЕ изчезва при провал — бутонът остава още 10 s
         снимка = сн; върниБ.hidden = false;
         върниТ = setTimeout(() => { върниБ.hidden = true; снимка = null; }, 10000);
@@ -945,8 +947,8 @@
       }
       let бел = '↺ Махнах този запис.';
       if (сн.feedWritten) {
-        if (суровоLS('bl_feed') === сн.feedRaw) {
-          if (!save('bl_feed', сн.feedPrev)) бел += ' (Началният екран може да не се обнови.)';
+        if (суровоLS(кДе('bl_feed', сн.de)) === сн.feedRaw) {
+          if (!save(кДе('bl_feed', сн.de), сн.feedPrev)) бел += ' (Началният екран може да не се обнови.)';
         } else бел += ' Междувременно се записа друго хранене — него не го пипам. 💜';
       }
       fx().buzz(8);
@@ -954,8 +956,8 @@
       update(); drawHist();
     });
     function stop() {
-      const dur = Math.round((Date.now() - openS.t0) / 1000);
-      const items = load('bl_nursing', []);
+      const dur = Math.round((Date.now() - openS.t0) / 1000), de = openS.de;
+      const items = load(кДе('bl_nursing', de), []);
       if (dur > 20) {
         items.push({ s: openS.side, dur, ts: openS.t0 });
         // 🔴 26.08 (dev/lazhliv_uspeh.js): тук се казваше „✔ Записах“, БЕЗ да
@@ -964,7 +966,7 @@
         //    телефон мама вижда потвърждение за хранене, което го няма, и
         //    после дневникът ѝ е с дупки, които не е правила тя.
         //    Времето ОСТАВА на екрана при провал, за да може да си го запише.
-        const записано = save('bl_nursing', items.slice(-60));
+        const записано = save(кДе('bl_nursing', de), items.slice(-60));
         // bl_feed е ОГЛЕДАЛО за началния екран (последното хранене), а не самият
         // дневник. Затова провалът му НЕ обръща съобщението на не-записах — това
         // би било лъжа в обратната посока, щом редът вече е в дневника. Казва се
@@ -972,12 +974,12 @@
         // 25.11 (одит G-07): огледалото пишеше СЛЯПО — таймер 10:00→10:20 затриваше бързото „Ляво“ от 10:05
         //    и „последно хранене“ тръгваше назад. Сега пише само ако в bl_feed няма по-ново хранене.
         //    ПЪТ НАЗАД: window.BL_G07_SLIV = false → пак пише винаги.
-        const предF = load('bl_feed', null);
+        const предF = load(кДе('bl_feed', de), null);
         const поНово = window.BL_G07_SLIV !== false && !!(предF && typeof предF.t === 'number' && предF.t > openS.t0);
-        const огледало = поНово ? true : save('bl_feed', { t: openS.t0, s: openS.side === 'Л' ? 'left' : openS.side === 'Д' ? 'right' : 'bottle' });
+        const огледало = поНово ? true : save(кДе('bl_feed', de), { t: openS.t0, s: openS.side === 'Л' ? 'left' : openS.side === 'Д' ? 'right' : 'bottle' });
         // ↺ 25.11 (одит G-07): снимката за „↺ Върни“ — само при истински запис в дневника
         снимка = (записано && window.BL_G07_SLIV !== false)
-          ? { ts: openS.t0, s: openS.side, dur, feedWritten: !поНово && огледало, feedPrev: предF, feedRaw: суровоLS('bl_feed') }
+          ? { ts: openS.t0, s: openS.side, dur, de, feedWritten: !поНово && огледало, feedPrev: предF, feedRaw: суровоLS(кДе('bl_feed', de)) }
           : null;
         clearTimeout(върниТ); върниБ.hidden = !снимка;
         if (снимка) върниТ = setTimeout(() => { върниБ.hidden = true; снимка = null; }, 10000);
@@ -1055,7 +1057,7 @@
       //    Записът на кърменето е {s, dur, ts} — взимаме само тези, които са
       //    такива. По-добре по-къс списък, отколкото измислени часове.
       //    ПЪТ НАЗАД: махаш .filter(...) — един израз.
-      const items = load('bl_nursing', [])
+      const items = load(кСега('bl_nursing'), [])
         .filter(x => x && typeof x.ts === 'number' && isFinite(x.ts) && typeof x.dur === 'number' && isFinite(x.dur))
         .slice(-5).reverse();
       hist.innerHTML = items.length ? '<p class="jr-weekcap">Последни:</p>' : '';

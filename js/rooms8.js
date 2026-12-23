@@ -254,11 +254,12 @@
     // 🔗 страната се отбелязва още на две места: „Кога яде за последно?“ (bl_feed,
     //    s: left/right) и кърмене-таймерът (bl_nursing, s: Л/Д). Картата обещава да
     //    помни вместо мозъка в 4 сутринта — значи чете и техните следи, не само своята.
+    const кД = k => (window.BL_DK ? BL_DK(k) : k);   // 23.12 (v1048): на активното дете
     const отвън = () => {
       let най = null;
-      const f = load('bl_feed', null);
+      const f = load(кД('bl_feed'), null);
       if (f && f.t && (f.s === 'left' || f.s === 'right')) най = { last: f.s === 'left' ? 'L' : 'R', ts: f.t };
-      const n = load('bl_nursing', []);
+      const n = load(кД('bl_nursing'), []);
       n.forEach(x => {
         if (!x || !x.ts || (x.s !== 'Л' && x.s !== 'Д')) return;
         if (!най || x.ts > най.ts) най = { last: x.s === 'Л' ? 'L' : 'R', ts: x.ts };
@@ -280,7 +281,7 @@
     //    докато картата е на екрана. ПЪТ НАЗАД: махни блока `часовник` по-долу
     //    и върни `const st = load('bl_breast', …)` над `отвън()`.
     const реши = () => {
-      const st = load('bl_breast', { last: '', ts: 0 });   // ПРЯСНО, не снимка
+      const st = load(кД('bl_breast'), { last: '', ts: 0 });   // ПРЯСНО, не снимка
       const в = отвън();
       const т = (в && в.ts > (st.ts || 0)) ? в : st;
       if (!т.last) { out.innerHTML = 'Още не сме почнали. Отбележи първото кърмене.'; return; }
@@ -296,7 +297,7 @@
       const b = el('button', 'jr-btn br-b', име); b.type = 'button';
       пръст(b);
       b.addEventListener('click', () => {
-        save('bl_breast', { last: к, ts: Date.now() });   // ПРЯСНО, не снимка
+        save(кД('bl_breast'), { last: к, ts: Date.now() });   // ПРЯСНО, не снимка
         реши(); fx().buzz(8);
       });
       row.appendChild(b);

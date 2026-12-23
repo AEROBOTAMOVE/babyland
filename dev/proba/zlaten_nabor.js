@@ -2,7 +2,7 @@
 // Пуска 7 профила през истинските помощнички (локален :8920, заглушен браузър), проверява правилата и сравнява със снимката.
 //   node dev/proba/zlaten_nabor.js            → проверка + разлика спрямо zlaten/snimka.json (изход 1 при нарушено правило)
 //   node dev/proba/zlaten_nabor.js --zapishi  → записва текущите отговори като нова снимка (само след преглед!)
-const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
+const fs = require('fs'), path = require('path'), { execFile } = require('child_process');
 const ДН = path.join(__dirname, 'zlaten'); fs.mkdirSync(ДН, { recursive: true });
 const ден = d => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10);
 const мес = m => ден(-Math.round(m * 30.44));
@@ -31,20 +31,24 @@ const ПРАВИЛА = [
   ['вода след 6 м. не е „до 6 не се нуждае“', (о, п) => !/вода/.test(о.въпрос) || !/^m(9|15|51)$/.test(п) || !/^За [^—]*— до 6 месеца бебето не се нуждае/.test(о.отговор)],
   ['при загуба без бодра седмица', (о, п) => !(п === 'zaguba' && /коя седмица/.test(о.въпрос)) || !/(си в|на) \d+(-а|-ата)? седмица/.test(о.отговор)],
 ];
+// 23.12: по ДВА профила наведнъж (двата слота на slot.js) — същите въпроси и правила, половината време
+const пусни = (а) => new Promise(ок => execFile(process.execPath, а, { cwd: __dirname, encoding: 'utf8', timeout: 400000, maxBuffer: 1 << 26 }, (г, о, е) => ок(String(о || '') + (г ? String(е || '') : ''))));
+(async () => {
 const семена = {}, рез = {};
-for (const [п, с] of Object.entries(ПРОФИЛИ)) {
+const опашка = Object.entries(ПРОФИЛИ);
+const работник = async () => { while (опашка.length) { const [п, с] = опашка.shift();
   const ф = path.join(require('os').tmpdir(), 'zn_' + п + '.json');
   const с2 = Object.assign({ zn_profil: п }, с); if (с2.bl_lmp) с2.bl_lmp = JSON.stringify(с2.bl_lmp); fs.writeFileSync(ф, JSON.stringify(с2));
   let изх = '';
   for (let опит = 0; опит < 3; опит++) {   // Chrome понякога не тръгва, докато други проби вървят → до 3 опита
-  try { изх = execFileSync(process.execPath, [path.join(__dirname, 'cdp_proba_dostap.js'), '--out', 'zlaten_' + п, '--port', '8920', '--profile', 'empty', '--seed', ф, '--expr', path.join(__dirname, 'v32', 'zlaten.js')], { cwd: __dirname, encoding: 'utf8', timeout: 300000, maxBuffer: 1e8 }); }
-  catch (e) { изх = String(e.stdout || '') + String(e.stderr || ''); }
+  изх = await пусни([path.join(__dirname, 'cdp_proba_dostap.js'), '--out', 'zlaten_' + п, '--port', '8920', '--profile', 'empty', '--seed', ф, '--expr', path.join(__dirname, 'v32', 'zlaten.js')]);
   if (!/Chrome не тръгна/.test(изх) && изх.indexOf('{') >= 0) break;
   }
   const а = изх.indexOf('{'), б = изх.lastIndexOf('}');
   try { рез[п] = JSON.parse(изх.slice(а, б + 1)); } catch (e) { рез[п] = { грешка: 'не се прочете: ' + изх.slice(0, 300) }; }
   process.stdout.write(п + ' ');
-}
+} };
+await Promise.all([работник(), работник()]);
 console.log();
 let нарушения = 0;
 for (const [п, р] of Object.entries(рез)) {
@@ -62,3 +66,4 @@ else if (fs.existsSync(СН)) {
 fs.writeFileSync(path.join(ДН, 'posleden.json'), JSON.stringify(рез, null, 1));
 console.log((нарушения ? '🔴' : '✅') + ' ЗЛАТЕН НАБОР: ' + Object.keys(рез).length + ' профила · ' + Object.values(рез).reduce((s, р) => s + ((р.отговори || []).length), 0) + ' въпроса · нарушения ' + нарушения);
 process.exit(нарушения ? 1 : 0);
+})();
