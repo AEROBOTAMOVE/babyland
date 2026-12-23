@@ -562,7 +562,8 @@
         root.appendChild(bumpStripCard());
       }
     },
-    'Моето бебе': root => { root.appendChild(scaleCard()); },
+    // 32 · 2 Подредба 4: еталонът е ред във Фото-лентата (extras2.js). ПЪТ НАЗАД: върни „root.appendChild(scaleCard());“.
+    'Моето бебе': root => { if (!window.BL_ETALON_V_LENTATA) root.appendChild(scaleCard()); },
     'Захранване': root => { root.appendChild(hiddenSaltCard()); root.appendChild(blwCard()); root.appendChild(outsideCard()); },
     'Жената в мен': root => { root.appendChild(bathCard()); },
     'Лабораторията': root => { надградиТетрадката(root); }

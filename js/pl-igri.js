@@ -370,7 +370,7 @@
           '<div class="pl-ig-game-t">' +
             '<small class="pl-ig-eyebrow">Игра за днес</small>' +
             '<h3 class="pl-ig-title">' + цифри(игра.t) + '</h3>' +
-            '<p class="pl-ig-meta">' + (игра.двама ? 'За двамата' : 'Заедно') + ' · около ' + н + ' минути</p>' +
+            '<p class="pl-ig-meta' + (игра.двама ? ' is-dv">За двамата' : '">Заедно') + ' · около ' + н + ' минути</p>' +
             (в2 ? '<button type="button" class="pl-ig-dv2' + (заДвама ? ' on' : '') + '" data-ig="dvama" aria-pressed="' + заДвама + '" aria-label="' + esc('Игра за двамата: ' + в2.имеГ + ' и ' + в2.имеМ) + '">' +
               '<i class="pl-ig-i" aria-hidden="true" style="' + ико('ico-k', 3, 2) + '"></i><i class="pl-ig-i" aria-hidden="true" style="' + ико('ico-d', 0, 1) + '"></i><span>за двамата</span></button>' : '') +   // 32 · 3.Ново14 (👧 ico-k 3/2, 👶 ico-d 0/1 — pl-plyush.js)
             '<button type="button" class="pl-ig-play pl-gel" data-ig="play" aria-haspopup="dialog">' + SVG_ИГРАЙ + '<span>Да поиграем</span><em aria-hidden="true">›</em></button>' +

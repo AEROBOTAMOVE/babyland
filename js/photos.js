@@ -117,111 +117,66 @@
     return Math.round(bytes / 1024);
   }
 
+  // 32 · 2 Подредба 3: „Мястото на снимките“ — колко са, колко място, свали в галерията, напомняне за копието и вход
+  //    към Албумите. Решетката с филтри отпада: Албумите показват същите снимки по-добре.
+  //    ПЪТ НАЗАД: старата карта е в photoHubCard_star.js (scratchpad p32) — сложи я на мястото на тази.
   function photoHubCard() {
-    const c = card('Всичките ти снимки 📸 ' + sub('на едно място'));
+    const c = card('Мястото на снимките 📸 ' + sub('колко са и къде стоят'));
     const снимки = събери();
     const kb = размерВПамет();
-
-    // 12.12.2: колко място
     const размер = kb > 1024 ? (kb / 1024).toFixed(1) + ' MB' : kb + ' KB';
     c.appendChild(el('p', 'jr-privacy',
       снимки.length
-        ? `<strong>${снимки.length}</strong> ${window.BL_BROI ? BL_BROI.дума(снимки.length, 'снимка', 'снимки') : (снимки.length === 1 ? 'снимка' : 'снимки')} · ${снимки.length === 1 ? 'заема' : 'заемат'} <strong>${размер}</strong> от паметта на телефона.`
-        : 'Още няма снимки. Като добавиш от галериите в стаите, ще се събират тук.'));
-
-    // 12.12.5: ЖЕЛЯЗНОТО правило — честно, отгоре
+        ? '<strong>' + снимки.length + '</strong> ' + (window.BL_BROI ? BL_BROI.дума(снимки.length, 'снимка', 'снимки') : (снимки.length === 1 ? 'снимка' : 'снимки')) + ' · заемат около <strong>' + размер + '</strong>'
+        : 'Още няма снимки. Като добавиш от стаите, ще се събират тук.'));
     c.appendChild(el('p', 'jr-privacy',
-      '🔒 Тези снимки са <strong>само на този телефон</strong>. Приложението не ги качва никъде и не ги изпраща на никого — затова и никой освен теб не ги вижда. За да не ги загубиш при смяна на телефон: направи си резервно копие (💾 картата е по-горе в това кътче).'));
-
+      '🔒 Тези снимки са <strong>само на този телефон</strong>. Приложението не ги качва никъде и не ги изпраща на никого.'));
     if (!снимки.length) return c;
 
-    // 27.10: същите снимки, подредени в албуми (блокът е по-долу в този файл)
-    const кАлб = el('button', 'jr-btn', '📚 Подреди ги в албуми');
-    кАлб.type = 'button';
-    кАлб.style.minHeight = '44px';
+    // напомнянето за копието — същото броене като чипа на „Днес“ (polish.js 2.С4), само за четене
+    const last = load('bl_backup_last', '');
+    let нови = 0;
+    try { const сн0 = load('bl_backup_ids', null); const има = new Set((сн0 && last && сн0.ids) || []); нови = BL_ALBUMI.всички().map(x => String(x.ид).split('#')[1] || String(x.ид)).filter(и => !има.has(и)).length; } catch (e) {}
+    const дни = last ? Math.floor((Date.now() - new Date(last)) / 86400000) : null;
+    const напомни = el('div', 'v32d-myasto-kop');
+    напомни.innerHTML = '<p>💾 ' + (last
+      ? 'Последното резервно копие е от <strong>' + esc(new Date(last).toLocaleDateString('bg-BG', { day: 'numeric', month: 'long', year: 'numeric' })) + '</strong>' + (нови ? ' · ' + нови + ' ' + (нови === 1 ? 'снимка не е' : 'снимки не са') + ' в него' : ' · всичките са в него')
+      : 'Още нямаш резервно копие. Смениш ли или загубиш телефона, снимките остават само тук.') + '</p>';
+    if (!last || нови || дни > 30) {
+      const кК = el('button', 'jr-chip', '💾 Направи копие'); кК.type = 'button'; кК.style.minHeight = '44px';
+      кК.addEventListener('click', () => {
+        const к = [...document.querySelectorAll('#roRoom section.jr-card')].find(x => /Резервно копие/.test((x.querySelector('.jr-title') || x).textContent.slice(0, 40)));
+        if (!к) return;
+        if (к.classList.contains('folded')) { const ф = к.querySelector('.fold-btn'); if (ф) ф.click(); }
+        к.scrollIntoView({ block: 'start' }); к.classList.add('v32d-flash'); setTimeout(() => к.classList.remove('v32d-flash'), 1700);
+      });
+      напомни.appendChild(кК);
+    }
+    c.appendChild(напомни);
+
+    const ред = el('div', 'jr-quick v32d-myasto-red');
+    const кАлб = el('button', 'jr-btn', '📚 Отвори албумите'); кАлб.type = 'button'; кАлб.style.minHeight = '44px';
     кАлб.addEventListener('click', () => { if (window.BL_ALBUMI) BL_ALBUMI.отвори(кАлб); });
-    c.appendChild(кАлб);
-
-    // 12.12.1: филтър по вид
-    const видове = ['всички'].concat([...new Set(снимки.map(x => x.вид))]);
-    const филтър = el('div', 'jr-quick');
-    let активен = 'всички';
-    const grid = el('div', 'ph-grid');
-    const ПОКАЗВАМ = 60;
-    const бележка = el('p', 'jr-privacy', '');
-    let свали = null;                         // ражда се по-долу; надписът му се води по филтъра
-    const избрани = () => снимки.filter(x => активен === 'всички' || x.вид === активен);
-    const рисувай = () => {
-      grid.innerHTML = '';
-      const дай = избрани();
-      дай.slice(-ПОКАЗВАМ).forEach(x => {
-        const cell = el('div', 'ph-cell');
-        cell.innerHTML = `<img src="${esc(x.img)}" alt="${esc(x.вид)}" loading="lazy" decoding="async" width="120" height="120"><span class="ph-tag">${x.e}</span>`;
-        grid.appendChild(cell);
-      });
-      // 🟡 11.08 (обиколка, ИЗМЕРЕНО: 90 снимки → 60 клетки): картата обявяваше
-      //    „90 снимки", а лентата показваше последните 60 и мълчеше за
-      //    останалите 30. Мама брои и решава, че е загубила снимки.
-      бележка.textContent = дай.length > ПОКАЗВАМ
-        ? 'Показвам последните ' + ПОКАЗВАМ + ' от ' + дай.length + '. Останалите са си на място — свалянето отдолу ги взима всичките.'
-        : '';
-      бележка.hidden = дай.length <= ПОКАЗВАМ;
-      // 🟠 11.08 (обиколка, ИЗМЕРЕНО): бутонът пишеше „Свали ВСИЧКИТЕ снимки
-      //    (16)", а със сложен филтър сваляше само 2. Мама натиска „всичките",
-      //    получава две и мисли, че другите ги няма. Надписът да казва истината.
-      if (свали) свали.textContent = активен === 'всички'
-        ? '⬇️ Свали всичките снимки (' + дай.length + ')'
-        : '⬇️ Свали „' + активен + '“ (' + дай.length + ')';
-    };
-    видове.forEach(в => {
-      // броим какво ИМА, не какво липсва — по-къс път до търсената лента
-      const колко = в === 'всички' ? снимки.length : снимки.filter(x => x.вид === в).length;
-      const b = el('button', 'jr-chip' + (в === 'всички' ? ' on' : ''), в + ' · ' + колко);
-      b.type = 'button';
-      b.style.minHeight = '44px';
-      b.setAttribute('aria-label', в + ', ' + колко + ' снимки');
-      b.addEventListener('click', () => {
-        активен = в;
-        филтър.querySelectorAll('.jr-chip').forEach(x => x.classList.remove('on'));
-        b.classList.add('on'); рисувай();
-      });
-      филтър.appendChild(b);
-    });
-    c.appendChild(филтър); c.appendChild(grid); c.appendChild(бележка);
-
-    // 12.12.3: свали всичките наведнъж — не за архив (той е в копието),
-    // а за да ги пренесеш в галерията на телефона.
-    свали = el('button', 'jr-btn ph-export', '⬇️ Свали всичките снимки (' + снимки.length + ')');
-    свали.type = 'button';
-    свали.style.minHeight = '44px';
+    // 12.12.3: свали всичките наведнъж — за да ги пренесеш в галерията на телефона (архивът е в копието)
+    const свали = el('button', 'jr-btn ph-export', '⬇️ Свали в галерията (' + снимки.length + ')'); свали.type = 'button'; свали.style.minHeight = '44px';
+    const бележка = el('p', 'jr-privacy', ''); бележка.hidden = true;
     свали.addEventListener('click', async () => {
       if (свали.disabled) return;
       свали.disabled = true;
-      const дай = избрани();
       let свалени = 0;
-      for (let i = 0; i < дай.length; i++) {
-        свали.textContent = 'Свалям… ' + (i + 1) + '/' + дай.length;
-        try {
-          const a = document.createElement('a');
-          a.href = дай[i].img;
-          a.download = 'baby-land-' + (дай[i].вид || 'снимка') + '-' + (i + 1) + '.jpg';
-          a.click();
-          свалени++;
-          await new Promise(r => setTimeout(r, 350));       // браузърът не обича залп
-        } catch (e) {}
+      for (let i = 0; i < снимки.length; i++) {
+        свали.textContent = 'Свалям… ' + (i + 1) + '/' + снимки.length;
+        try { const a = document.createElement('a'); a.href = снимки[i].img; a.download = 'baby-land-' + (снимки[i].вид || 'снимка') + '-' + (i + 1) + '.jpg'; a.click(); свалени++; await new Promise(r => setTimeout(r, 350)); } catch (e) {}
       }
       свали.disabled = false;
-      свали.textContent = 'Готово — ' + свалени + ' 💜';
+      свали.textContent = '⬇️ Свали в галерията (' + снимки.length + ')';
       бележка.hidden = false;
       бележка.textContent = свалени
-        ? 'Изпратени са ' + свалени + ' към телефона. Ако той е попитал „да свалиш ли няколко файла“ — трябва да си му отговорила „да“, иначе спира след първата.'
+        ? 'Изпратени са ' + свалени + ' към телефона. Ако той е попитал „да свалиш ли няколко файла“ — трябва да си му отговорила „да“.'
         : 'Нищо не тръгна — този браузър спира свалянето. Снимките си остават тук, при теб.';
-      setTimeout(рисувай, 2600);                            // надписът се връща според филтъра
     });
-    c.appendChild(свали);
-    рисувай();                                              // чак сега — надписът на бутона зависи от филтъра
-    c.appendChild(el('p', 'jr-privacy',
-      'Изтриване на конкретна снимка става от самата галерия, откъдето си я сложила. Тук ги гледаш всичките заедно.'));
+    ред.appendChild(кАлб); ред.appendChild(свали);
+    c.appendChild(ред); c.appendChild(бележка);
     return c;
   }
 
@@ -809,7 +764,14 @@
         if (търсено.trim().length >= 2) търси();
       }
       // /2.Н27
-      const дни = наТозиДен(сн);
+      // 32 · 2 Подредба 5: снимките от деня на ЕДНИЯ спомен за днес (BL_SPOMEN, river.js) — същият като „Днес“ и героя.
+      //    Без river.js — старото правило. ПЪТ НАЗАД: `const дни = наТозиДен(сн);`
+      const дни = (() => {
+        if (!window.BL_SPOMEN) return наТозиДен(сн);
+        const сп = BL_SPOMEN.днес(); if (!сп) return [];
+        const д0 = сп.ден;
+        return сн.filter(с => с.д && !с.сМесец && с.д.getFullYear() === д0.getFullYear() && с.д.getMonth() === д0.getMonth() && с.д.getDate() === д0.getDate()).slice(0, 8).map(с => ({ с, етикет: сп.кога }));
+      })();
       if (дни.length) {
         const к = el('section', 'alb-day');
         к.appendChild(el('h4', '', '🕰️ На този ден'));

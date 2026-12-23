@@ -415,6 +415,10 @@
         const б = el('button', 'wm-thumb', '<img src="' + (/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(String(st[k])) ? st[k] : 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==') + '" alt="аз през ' + esc(k) + '"><small>' + esc(k) + '</small>');
         б.type = 'button'; пръст(б);
         б.addEventListener('click', () => {
+          // 23.12 (план 32 · 2 Подредба 1, искане на session): снимката се отваря в ОБЩИЯ прозорец на Албумите
+          //   (там е и „Махни“ с „↺ Върни“). Няма я там → старото питане за махане.
+          //   ПЪТ НАЗАД: махни този ред и слушателя bl:snimki под „рисувай“.
+          if (window.BL_ALBUMI && BL_ALBUMI.отвориСнимка && BL_ALBUMI.отвориСнимка(st[k])) return;
           const питай = window.BL_UI ? BL_UI.confirm('Да махна ли снимката от ' + k + '?', { title: 'Снимка', emoji: '📷', okText: 'Махни', cancelText: 'Остави', danger: true })
             : Promise.resolve(true);
           Promise.resolve(питай).then(да => {
@@ -425,6 +429,9 @@
         лента.appendChild(б);
       });
     };
+    // 23.12 (план 32): махната/върната в Албумите → лентата се пречертава; картата е извън DOM → слушателят се маха.
+    const приСнимки = () => { if (!c.isConnected) { window.removeEventListener('bl:snimki', приСнимки); return; } рисувай(); };
+    window.addEventListener('bl:snimki', приСнимки);
     слот.addEventListener('click', () => вход.click());
     вход.addEventListener('change', () => {
       const f = вход.files && вход.files[0];

@@ -688,13 +688,15 @@
       b.addEventListener('click', () => { capType.querySelectorAll('.jr-chip').forEach(x => x.classList.remove('on')); b.classList.add('on'); toWhom = v; кога.hidden = v !== 'baby'; });
       capType.appendChild(b);
     });
-    function къмСебеСи() {
-      const текст = (capText && capText.value || '').trim();
+    function къмСебеСи() { отвориКартаВ('Жената в мен', /Писмо до мен след година/, (capText && capText.value || '').trim()); }
+    // 2 Съкращаване 1 + Подредба 2: отваря стая и стига до картата ѝ (разгъва, по желание попълва празното поле, мига)
+    function отвориКартаВ(стая, рег, текст) {
       if (!window.MamaHelper) return;
-      MamaHelper.open('Жената в мен');
+      const тук = c7.isConnected && ((document.getElementById('roTitle') || {}).textContent || '').trim() === стая;
+      if (!тук) MamaHelper.open(стая);   // същата стая → без презареждане, само до картата
       let опит = 0;
       const намери = () => {
-        const к = [...document.querySelectorAll('#roRoom section.jr-card')].find(x => /Писмо до мен след година/.test((x.querySelector('.jr-title') || x).textContent.slice(0, 60)));
+        const к = [...document.querySelectorAll('#roRoom section.jr-card')].find(x => рег.test((x.querySelector('.jr-title') || x).textContent.slice(0, 60)));
         if (!к) { if (++опит < 20) setTimeout(намери, 150); return; }
         if (к.classList.contains('folded')) { const ф = к.querySelector('.fold-btn'); if (ф) ф.click(); }
         const та = к.querySelector('textarea'); if (та && текст && !та.value.trim()) { та.value = текст; та.dispatchEvent(new Event('input', { bubbles: true })); }
@@ -838,7 +840,39 @@
       setTimeout(() => ст.remove(), 1450);
     }
     c7.appendChild(sealBtn); c7.appendChild(capHint); c7.appendChild(capList);
+    // 📬 32 · 2 Подредба 2: всичките писма на един списък — кое, до кого, кога, 🔒/отворено; докосване → картата в нейната
+    //    стая. Ключовете НЕ се местят; заключените не показват текст. ПЪТ НАЗАД: махни „поща“ и рисувайПоща().
+    const поща = el('details', 'v32d-poshta');
+    c7.appendChild(поща);
+    function писмата() {
+      const out = [], днес = t;
+      const дт = x => { const д = typeof x === 'number' ? new Date(x) : new Date(String(x).slice(0, 10) + 'T12:00'); return isNaN(д) ? null : д; };
+      const б = load('bl_baby', {}) || {}, име = (б.name || '').trim(), роден = !!б.birth && б.birth <= днес;
+      (load('bl_capsules', []) || []).forEach((c, i) => c && out.push({ e: c.to === 'baby' ? '👶' : '💜', кое: 'Капсула', до: c.to === 'baby' ? (име ? 'до ' + име : 'до бебето') : 'до себе си', д: дт(c.at || c.sealed), заключ: c.unlock > днес, кога: c.unlock, стая: 'Дневник на мама', рег: /Капсули на времето/, кап: i }));
+      (load('bl_letters', []) || []).forEach(x => x && out.push({ e: '💞', кое: 'Писмо между нас', до: x.who === 'мама' ? 'от мама до тати' : 'от тати до мама', д: дт(x.ts), стая: 'Дневник на мама', рег: /Писма между нас/ }));
+      const лб = load('bl_letter_baby', null); if (лб && лб.t) out.push({ e: '🤰', кое: 'Писмо до бебето', до: 'от бременността', д: дт(лб.ts), заключ: !роден, кога: б.birth || '', стая: 'Бременност', рег: /Писмо до бебето/ });
+      Object.entries(load('bl_month_letters', {}) || {}).forEach(([ym, x]) => { if (!x || !x.t) return; const [г, м] = ym.split('-').map(Number); const мес = new Date(г, (м || 1) - 1, 1).toLocaleDateString('bg-BG', { month: 'long' }); out.push({ e: '🗓️', кое: 'Писмо за месеца · ' + мес + ' ' + г, до: име ? 'до ' + име : 'до бебето', д: дт(x.ts) || new Date(г, (м || 1) - 1, 28), стая: 'Дневник на мама', рег: /Писмо за месеца/ }); });
+      (load('bl_wm_letters', []) || []).forEach(x => { if (!x || typeof x.t !== 'string') return; const д = дт(x.d); const отв = д ? localDate(new Date(+д + 365 * 86400000)) : ''; out.push({ e: '💜', кое: 'Писмо до мен след година', до: 'до себе си', д, заключ: отв > днес, кога: отв, стая: 'Жената в мен', рег: /Писмо до мен след година/ }); });
+      return out.sort((a, b) => (b.д ? +b.д : 0) - (a.д ? +a.д : 0));
+    }
+    function рисувайПоща() {
+      const сп = писмата();
+      поща.hidden = !сп.length;
+      if (!сп.length) { поща.innerHTML = ''; return; }
+      const отв = поща.open;
+      const дата = д => д ? д.toLocaleDateString('bg-BG', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+      const кДата = s => s ? new Date(s + 'T12:00').toLocaleDateString('bg-BG', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+      поща.innerHTML = '<summary class="jr-chip v32d-poshta-s">📬 Всичките писма (' + сп.length + ')</summary><ul class="v32d-poshta-l">'
+        + сп.map((п, i) => '<li><button type="button" class="v32d-poshta-r" data-p="' + i + '"><span class="v32d-poshta-e" aria-hidden="true">' + п.e + '</span><span class="v32d-poshta-t"><b>' + esc(п.кое) + '</b><small>' + esc(п.до) + (п.д ? ' · ' + esc(дата(п.д)) : '') + '</small></span><span class="v32d-poshta-st">' + (п.заключ ? '🔒' + (п.кога ? ' ' + esc(кДата(п.кога)) : '') : 'отворено') + '</span></button></li>').join('') + '</ul>';
+      поща.open = отв;
+      поща.querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => {
+        const п = сп[+b.dataset.p]; if (!п) return;
+        if (п.кап != null) { поща.open = false; capList.scrollIntoView({ block: 'center' }); c7.classList.add('v32d-flash'); setTimeout(() => c7.classList.remove('v32d-flash'), 1700); return; }
+        отвориКартаВ(п.стая, п.рег, '');
+      }));
+    }
     function drawCaps() {
+      try { рисувайПоща(); } catch (e) {}
       capsules = load('bl_capsules', []);   // пресен прочит при всяко рисуване
       if (!capsules.length) { capList.innerHTML = '<p class="jr-privacy">Още няма капсули. Напиши първата — сълзи гарантирани след време. 🥹</p>'; return; }
       // 32 · 2.П16: всяка капсула има „🗑 Махни“ (заключената — с потвърждение, без да показва текста) и 10 s

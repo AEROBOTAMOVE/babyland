@@ -1262,3 +1262,31 @@ html.alb-otvoreni body { overflow: hidden; }
 [data-theme="dark"] .sc-col b { color: #cfc6e6; }
 [data-theme="dark"] .sc-avg { color: #e8e2f6; }
 /* край 32 · 3.Н15 */
+
+/* 32 · гл.3 Подредба 3 + Ново 6 (23.12): „Книжките 📚“ — възрастта горе, нашите книжки и гласът отдолу. Без анимации.
+   ПЪТ НАЗАД: махни блока (класовете ги ползва само rooms10.js книжкитеКарта). */
+.bk-h { margin: 12px 0 6px; font-weight: 800; font-size: .92rem; color: var(--ink, #3b2f4a); }
+.bk-all { margin-top: 8px; }
+.bk-all > summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font-weight: 700; font-size: .86rem; }
+.bk-all > .jr-privacy { margin-top: 8px; }
+.bk-book .nt-meta { gap: 6px; }
+.bk-book .nt-meta .bk-fav { margin-right: auto; }
+.bk-voice { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(124, 92, 170, .25); }
+.bk-voice .jr-chip { min-height: 44px; min-width: 44px; }
+.bk-koi { font-size: 13px; font-weight: 700; color: var(--ink-soft, #6b6584); }
+.bk-g.on { background: #ece4f8; box-shadow: inset 0 0 0 2px #9b7fd0; }
+.bk-glas, .bk-go, .bk-play { font-weight: 800; }
+.bk-stop { font-weight: 800; background: #fde6ef; color: #9c2f5e; }
+.bk-dot { width: 12px; height: 12px; border-radius: 50%; background: #e0457b; flex: 0 0 12px; }
+.bk-vnote { flex-basis: 100%; margin: 2px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--ink-soft, #6b6584); }
+.bk-vnote:empty { display: none; }
+.bk-undo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0; font-size: 14px; font-weight: 700; color: #3b2f4a; }
+.bk-orph { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.bk-orph:empty { display: none; }
+.bk-oh { margin: 4px 0 0; font-size: 12.5px; font-weight: 700; color: var(--ink-soft, #6b6584); }
+.bk-undo[hidden] { display: none; }
+[data-theme="dark"] .bk-h, [data-theme="dark"] .bk-undo, [data-theme="dark"] .bk-all > summary { color: #f1edf9; }
+[data-theme="dark"] .bk-koi, [data-theme="dark"] .bk-vnote, [data-theme="dark"] .bk-oh { color: #c9cbe3; }
+[data-theme="dark"] .bk-g.on { background: #3a2f58; box-shadow: inset 0 0 0 2px #b9a2ea; }
+[data-theme="dark"] .bk-stop { background: #5a2f48; color: #ffd6e6; }
+[data-theme="dark"] .bk-voice { border-top-color: rgba(255, 255, 255, .14); }

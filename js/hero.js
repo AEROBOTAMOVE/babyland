@@ -59,8 +59,9 @@
         return 'Опитът ви: вечер ' + в + ' от ' + общо + ' 🔬';
       }
       if (бебе.birth && window.BL_RIVER) {
-        const мем = BL_RIVER.memoryFor(365) || BL_RIVER.memoryFor(180);
-        if (мем && мем.big) return 'Днес преди време: ' + екр(String(мем.txt).slice(0, 34)) + '… 🔮';
+        // 32 · 2 Подредба 5: същият спомен като картата на „Днес“ (BL_SPOMEN в river.js). ПЪТ НАЗАД: hero_predi_spomen.js
+        const сп = window.BL_SPOMEN ? BL_SPOMEN.днес() : null;
+        if (сп) return 'Днес ' + сп.кога + ': ' + екр(String(сп.мем.txt).slice(0, 34)) + (String(сп.мем.txt).length > 34 ? '…' : '') + ' 🔮';
       }
       const ч = чети('bl_checkins', {});
       const дн = new Date(), кл = дн.getFullYear() + '-' + String(дн.getMonth() + 1).padStart(2, '0') + '-' + String(дн.getDate()).padStart(2, '0');

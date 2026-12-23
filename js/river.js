@@ -554,7 +554,8 @@
     л.querySelector('#rvnGo').addEventListener('click', () => { махни(); openRiver(); });
     setTimeout(() => { if (document.getElementById('rvNote')) махни(); }, 18000);
   }
-  document.addEventListener('DOMContentLoaded', () => setTimeout(изплувайСпомен, 3500));
+  // 32 · 2 Подредба 5: лентата отпада — същият спомен е вече картата на „Днес“ (mountMemory) и героят.
+  //    ПЪТ НАЗАД: върни `document.addEventListener('DOMContentLoaded', () => setTimeout(изплувайСпомен, 3500));`
 
   // ── Картата в Дневника ──
   function riverCard() {
@@ -576,13 +577,35 @@
     const t = (tol || 1.6) * 86400000;
     return R.find(x => Math.abs(x.ts - target) < t && x.e !== '🎂') || null;
   }
+  // 🔮 32 · 2 Подредба 5: „На този ден“ — едно правило, едно място. Избира се веднъж на ден: същата дата преди година →
+  //    преди половин година → преди месец (в същото стъпало — първо мигът със снимка). Картата на „Днес“, героят (hero.js)
+  //    и Албумите (photos.js) питат само BL_SPOMEN.днес(), затова един спомен не излиза три пъти на едно отваряне.
+  //    ПЪТ НАЗАД: mountMemory → `memoryFor(365) || memoryFor(90) || memoryFor(30) || memoryFor(7, 0.6)`, hero.js и photos.js
+  //    — копията *_predi_spomen.js в scratchpad p32.
+  let спомКеш = null;
+  function споменДнес() {
+    const сега = new Date(), д = сега.getFullYear() + '-' + (сега.getMonth() + 1) + '-' + сега.getDate();
+    const R = collect();
+    if (спомКеш && спомКеш.д === д && спомКеш.n === R.length) return спомКеш.р;
+    let р = null;
+    for (const [дни, кога] of [[365, 'преди година'], [182, 'преди половин година'], [30, 'преди месец']]) {
+      const цел = Date.now() - дни * 86400000, доп = 1.6 * 86400000;
+      const к = R.filter(x => x && Math.abs(x.ts - цел) < доп && x.e !== '🎂');
+      if (!к.length) continue;
+      const мем = к.find(x => x.img && /^(data:image\/|blob:)/.test(x.img)) || к[0];
+      р = { мем, кога, ден: new Date(мем.ts) };
+      break;
+    }
+    спомКеш = { д, n: R.length, р };
+    return р;
+  }
+  window.BL_SPOMEN = { днес: споменДнес };
   function mountMemory(container) {
     const inner = container.querySelector('.td-inner');
     if (!inner || inner.classList.contains('td-welcome')) return;
-    let mem = memoryFor(365) || memoryFor(90) || memoryFor(30) || memoryFor(7, 0.6);
-    if (!mem) return;
-    const days = Math.round((Date.now() - mem.ts) / 86400000);
-    const when = days >= 350 ? 'преди година' : days >= 80 ? 'преди 3 месеца' : days >= 25 ? 'преди месец' : 'преди седмица';
+    const сп = споменДнес();
+    if (!сп) return;
+    const mem = сп.мем, when = сп.кога;
     const w = el('button', 'tm-card'); w.type = 'button';
     w.innerHTML = `<span class="tm-tag">🔮 Днес ${when}</span>
       ${mem.img && /^(data:image\/|blob:)/.test(mem.img) ? `<img class="tm-img" src="${esc(mem.img)}" alt="">` : `<span class="tm-e">${esc(mem.e)}</span>`}

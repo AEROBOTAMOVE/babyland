@@ -855,6 +855,11 @@ html[data-theme="dark"] .pl-ig-utre { background: rgba(90, 47, 72, .5); color: #
 .pl-ig-undo { margin: 10px 20px 0; padding: 8px 12px; border-radius: 14px; background: rgba(255, 250, 244, .95); font: 700 14px/1.4 var(--ig-sans); color: #3b3f5c; text-align: center; }
 .pl-ig-undo .pl-ig-chip { margin-left: 6px; vertical-align: middle; }
 .pl-ig-favs[hidden], .pl-ig-undo[hidden] { display: none; }
+.pl-ig-ce { border-radius: 7px; }
+/* 🪤 видяно на кадър l1b_p1_a3/a4: „Друга“/чип сменя „05:00“ до 700 ms след допир → pl-chislo.js слага .pl-chislo-pop,
+   а touch.css:708 спира анимациите в <body> извън #roomOverlay → цифрите замръзваха на първия кадър (blur 2px, opacity .4).
+   В листа подскокът е изключен (той и без това никога не се изиграваше тук). */
+.pl-ig-veil .pl-chislo-pop { animation: none !important; }
 html[data-theme="dark"] .pl-ig-chip { background: rgba(22, 32, 74, .9); border-color: rgba(255, 255, 255, .22); color: #e8e9f5; }
 html[data-theme="dark"] .pl-ig-chip.on { background: #4a2a4f; border-color: #ff9cc2; color: #ffd6e7; }
 html[data-theme="dark"] .pl-ig-favs, html[data-theme="dark"] .pl-ig-undo { background: rgba(22, 32, 74, .9); color: #d6d8ee; }
@@ -864,7 +869,9 @@ html[data-theme="dark"] .pl-ig-favs p { color: #ff9cc2; }
 /* ═══ 32 · 3.Ново14 (bl-ekrani): чипът „за двамата“ на картата + безопасността в листа. Без анимации. ПЪТ НАЗАД: махни блока. ═══ */
 .pl-ig-dv2 { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; padding: 0 12px 0 6px; margin: 0 0 8px;
   border: none; border-radius: 999px; cursor: pointer; font: inherit; font-size: 14px; font-weight: 800; color: #9c2f5e; background: rgba(255, 250, 242, .92); }
-.pl-ig-dv2 .pl-ig-i { width: 26px; height: 26px; }
+.pl-ig-dv2 .pl-ig-i { width: 26px; height: 26px; border-radius: 8px; }
+/* видяно на кадър l1b_n14_n2: „За двамата · около 5 минути“ се чупеше на 2 реда при 64 % → само в този режим хапчето е по-широко */
+.pl-ig-meta.is-dv { max-width: 86%; }
 .pl-ig-dv2.on { background: #fde6ef; box-shadow: inset 0 0 0 2px rgba(229, 109, 153, .6); }
 .pl-ig-dv { margin: 12px 0 0; padding: 10px 12px; border-radius: 14px; background: rgba(223, 234, 251, .7);
   font-size: 14.5px; line-height: 1.45; font-weight: 700; color: #2c3e6b; }

@@ -228,6 +228,7 @@
 
   // ═══════════ 📸 ФОТО-ЛЕНТА НА РАСТЕЖА ═══════════
 
+  window.BL_ETALON_V_LENTATA = true;   // 32 · 2 Подредба 4: rooms18.js scaleCard не се слага отделно
   function photoCard() {
     const c = card('Фото-лента 📸 <span class="jr-sub">по една снимка на месец — виж как расте</span>');
     const baby = getBaby();
@@ -388,6 +389,42 @@
       const стДр = draw; draw = function () { стДр(); обнови(); };
     }
     // /Ново 4
+    // 32 · 2 Подредба 4: играчката-еталон е ред тук, до снимката (досега отделна карта в rooms18.js scaleCard);
+    //    съветите — сгънати под „Как да снимам месечната“. Ключът bl_scale_toy е същият. ПЪТ НАЗАД: махни блока до „/Подредба 4“
+    //    и върни „root.appendChild(scaleCard());“ в rooms18.js.
+    {
+      const ет = el('div', 'v32d-etalon');
+      const рисЕт = () => {
+        const st = load('bl_scale_toy', '');
+        ет.innerHTML = '<span class="v32d-etalon-t">🧸 ' + (st ? 'Еталон: <strong>' + esc(st) + '</strong>' : 'Още нямаш играчка-еталон') + '</span><button type="button" class="jr-chip v32d-etalon-b">' + (st ? 'смени' : 'избери') + '</button>';
+        ет.querySelector('button').addEventListener('click', () => {
+          ет.innerHTML = '';
+          const inp = el('input', 'jr-word'); inp.placeholder = 'Коя играчка? (напр. „кафявото мече“)'; inp.maxLength = 50; inp.value = load('bl_scale_toy', ''); inp.setAttribute('aria-label', 'Коя играчка избра за еталон');
+          const ок = el('button', 'jr-chip', '🧸 Това е'); ок.type = 'button';
+          const пиши = () => {
+            const v = inp.value.trim().slice(0, 50);
+            if (!v) { inp.focus(); inp.placeholder = 'Само името на играчката стига 🧸'; return; }
+            if (!save('bl_scale_toy', v)) return;
+            fx().buzz(8); рисЕт();
+          };
+          ок.addEventListener('click', пиши);
+          inp.addEventListener('keydown', e => { if (e.key === 'Enter') пиши(); });
+          ет.appendChild(inp); ет.appendChild(ок);
+          try { inp.focus(); } catch (e) {}
+        });
+      };
+      рисЕт();
+      c.appendChild(ет);
+      const съв = el('details', 'v32d-etalon-kak');
+      съв.innerHTML = '<summary>📏 Как да снимам месечната</summary>'
+        + '<p>Снимките лъжат — различен ъгъл, различно разстояние, и бебето изглежда еднакво голямо цяла година. Решението е <strong>една и съща играчка</strong> до него на всяка месечна снимка. Тя не расте. То — да.</p>'
+        + '<p>· Играчката винаги <strong>до</strong> бебето, не в ръцете му.</p>'
+        + '<p>· Снимай от еднаква височина — застани права над него.</p>'
+        + '<p>· Едно и също място (леглото, килимчето) — фонът също е мащаб.</p>'
+        + '<p>· Не сменяй играчката. Дори да я намразиш. Тя е линийката.</p>';
+      c.appendChild(съв);
+    }
+    // /Подредба 4
     c.appendChild(el('p', 'jr-privacy', '🔒 Снимките се смаляват и стоят само на телефона ти.'));
     draw();
     { const пр = () => { if (!c.isConnected) { window.removeEventListener('bl:snimki', пр); return; } draw(); }; window.addEventListener('bl:snimki', пр); }   // 2 Подредба 1
