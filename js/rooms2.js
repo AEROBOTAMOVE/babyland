@@ -1277,12 +1277,13 @@
       const tri = week <= 13 ? 'първи' : week <= 27 ? 'втори' : 'трети';
       const fruit = D.pregWeeks[Math.min(42, Math.max(4, week))] || ['—', '·'];
       let noteKey = 4; Object.keys(D.pregNotes).map(Number).forEach(k => { if (k <= week) noteKey = k; });
-      const note = D.pregNotes[noteKey];
+      // 32 · bl-info: бележката по седмицата (preg20.js — 39 текста по NHS). ПЪТ НАЗАД: const note = D.pregNotes[noteKey];
+      const note = window.BL_PREG_BELEZHKA ? BL_PREG_BELEZHKA(week) : D.pregNotes[noteKey];
       out.innerHTML =
         `<div class="pg-hero"><span class="pg-fruit">${fruit[1]}</span><div><div class="pg-week">Седмица <span data-cnt="${week}">${week}</span></div>` +
         `<div class="pg-sub">${tri} триместър · термин&nbsp;${edd.toLocaleDateString('bg-BG').replace(/\s*г\.$/, '\u00a0г.')}</div></div></div>` +
         `<p class="pg-size">Бебето е горе-долу колкото <strong>${fruit[0]}</strong>.</p>` +
-        `<div class="pg-note"><p>👶 <strong>Бебето:</strong> ${note.baby}</p><p>🌸 <strong>Ти:</strong> ${note.mama}</p><p>💡 <strong>Съвет:</strong> ${note.tip}</p></div>` +
+        `<div class="pg-note"><p>👶 <strong>Бебето:</strong> ${note.baby}</p><p>🌸 <strong>Ти:</strong> ${note.mama}</p>${note.tip ? `<p>💡 <strong>Съвет:</strong> ${note.tip}</p>` : ''}</div>` +
         `<p class="pg-left">${left > 0 ? 'Остават около <strong><span data-cnt="' + left + '">' + left + '</span> дни</strong> 🎈' : 'Терминът мина — бебето идва всеки момент! 💜'}</p>`;
       if (window.BL_FX) BL_FX.countUp(out); // седмицата и дните отброяват
     }
@@ -1921,10 +1922,14 @@
     c2.appendChild(spin);
     const actOut = el('div', 'dv-act', ''); c2.appendChild(actOut);
     spin.addEventListener('click', () => {
-      const am = a ? a.devMonths : 8;
-      let pool = D.activities.filter(x => am >= x.a0 && am <= x.a1 && (need === 'всичко' || x.need === need));
-      if (!pool.length) pool = D.activities.filter(x => need === 'всичко' || x.need === need);
-      if (!pool.length) pool = D.activities;
+      // 32 · гл.3 П2 (bl-ekrani, като dev.js:94–104): без дата не гадаем 8 м.; празният басейн НЕ тегли от всички игри —
+      //   никога бебешка игра на 4-годишно. ПЪТ НАЗАД: „a ? a.devMonths : 8“ и двата реда „if (!pool.length)“.
+      if (!a) { actOut.innerHTML = '<p class="jr-hint">Добави рождената дата в Профила — тогава подбирам по възрастта.</p>'; return; }
+      const am = a.devMonths;
+      const заВъзр = D.activities.filter(x => am >= x.a0 && am <= x.a1);
+      let pool = заВъзр.filter(x => need === 'всичко' || x.need === need);
+      if (!pool.length && заВъзр.length) pool = заВъзр;
+      if (!pool.length) { const пм = a.corr ? a.corr.ym : a.ym; actOut.innerHTML = '<p class="jr-hint">За ' + пм + ' ' + (пм === 1 ? 'месец' : 'месеца') + ' още нямам игри тук — още идват.</p>'; return; }
       const act = pool[Math.floor(Math.random() * pool.length)];
       actOut.innerHTML = `<div class="dv-actcard"><h5>${act.t}</h5><p>${act.x}</p></div>`;
       actOut.firstChild.classList.add('pop');
@@ -1932,14 +1937,27 @@
     root.appendChild(c2);
 
     // 3. Първите пъти
-    const firsts = ['😊 Първа усмивка', '🙃 Първо обръщане', '🦷 Първо зъбче', '🪑 Първо сядане', '🚼 Първо пълзене', '🗣️ Първа дума', '👣 Първа стъпка'];
+    // 32 гл.3 Надгр.3 (bl-ekrani): списъкът расте с детето. Числото = от кой месец (devMonths, цяло) се показва редът;
+    //   ред с вече записана дата стои винаги. Източници (kb.js): ясла nr-yaslata-parvite (от: 9) · суха нощ rz-noshtno-suho (от: 18) ·
+    //   колело rz-kolelo-kaska (~2 г.) · изречение zn8b-2-3-godini (от: 24) · човече igr-boichki-draskulki (3–4 г., не по-рано) ·
+    //   гатанка zn6-gatanki · буква zn4b-na-5-godini / zn8b-5-6-godini. Ключът е същият bl_firsts.
+    //   ПЪТ НАЗАД: върни „const firsts = [...7 реда]“ и махни реда с firsts след fdata.
+    const ПЪРВИ_ПО_ВЪЗРАСТ = [
+      ['😊 Първа усмивка', 0], ['🙃 Първо обръщане', 0], ['🦷 Първо зъбче', 0], ['🪑 Първо сядане', 0],
+      ['🚼 Първо пълзене', 0], ['🗣️ Първа дума', 0], ['👣 Първа стъпка', 0],
+      ['🎒 Първи ден в ясла или градина', 9], ['🌙 Първа суха нощ', 18], ['💪 Първо колело', 20],
+      ['💬 Първо изречение', 24], ['🖍️ Първа рисунка на човече', 36], ['❓ Първа своя гатанка', 36],
+      ['✏️ Първа буква от името', 48]
+    ];
+    const мПърви = a && a.devMonths != null ? Math.floor(a.devMonths) : null;   // devMonths е дробно
     // 🔴 11.08 СЪЩИЯТ КАПАН като при картата-бележник: това е СНИМКА на обекта
     //    в мига на рисуване. Стаята може да е нарисувана два пъти (главен
     //    изглед + скрит панел) — тогава втората карта записва своята стара
     //    снимка отгоре и трие първото отбелязано „първо нещо". Долу, при
     //    самия запис, четем ПРЯСНО и пипаме само своя ключ.
     const fdata = load('bl_firsts', {});
-    const c3 = card('Първите пъти 🌟 <span class="jr-sub">усмивка, зъбче, дума, стъпка — с датата</span>');
+    const firsts = ПЪРВИ_ПО_ВЪЗРАСТ.filter(([f, от]) => от === 0 || (мПърви != null && мПърви >= от) || !!fdata[f]).map(([f]) => f);
+    const c3 = card('Първите пъти 🌟 <span class="jr-sub">' + (мПърви != null && мПърви >= 24 ? 'от усмивката до първата буква' : 'усмивка, зъбче, дума, стъпка') + ' — с датата</span>');
     const fBox = el('div', 'dv-firsts');
     // 🔴 11.08 (обиколка по картите, ИЗМЕРЕНО): полето приемаше 2020 г. за
     //    „първа стъпка“ и 2030 г. за „първа усмивка“ — с конфети и вик „Първа
@@ -3332,7 +3350,8 @@
     ta.value = load('bl_draft_' + ключ, '');
     const btn = el('button', 'jr-btn', 'Запази бележката 📌'); btn.type = 'button';
     // 🎤 диктовка направо в полето (за ръце, заети с бебе)
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    // 22.12 план 32 · поправка 11: гласът иначе отива към сървъра на Google, а на екрана пише „само на телефона“. ПЪТ НАЗАД: window.BL_DIKTOVKA = true
+    const SR = window.BL_DIKTOVKA === true ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null;
     if (SR) {
       const mic = el('button', 'nt-mic', '🎤'); mic.type = 'button'; mic.setAttribute('aria-label', 'Издиктувай');
       let rec = null;

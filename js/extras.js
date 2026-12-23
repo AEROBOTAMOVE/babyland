@@ -693,7 +693,7 @@
   // ═══════════ 📖✨ ПРИКАЗКА-ГЕНЕРАТОР ═══════════
 
   function storyCard() {
-    const c = card('Приказка за лека нощ 📖 <span class="jr-sub">с името на твоето бебе — всеки път нова</span>');
+    const c = card('Приказка за лека нощ 📖 <span class="jr-sub">с името на твоето бебе — сглобява се сега</span>');
     let hero = Object.keys(D.story.heroes)[0], mood = D.story.moods[0];
     const r1 = el('div', 'jr-quick');
     Object.keys(D.story.heroes).forEach((h, i) => {
@@ -713,9 +713,6 @@
     const out = el('div', 'st-out');
     let lastTxt = '';
     gen.addEventListener('click', () => {
-      // новата приказка отменя старото четене — иначе гласът разказва едно,
-      // а на екрана пише друго
-      try { speechSynthesis.cancel(); } catch (e) {}
       const nm = getBaby().name || 'слънчице';
       const mids = D.story.mid.slice().sort(() => Math.random() - 0.5).slice(0, 2);
       const parts = [D.story.intro[mood], ...mids, D.story.end[mood]]
@@ -1122,7 +1119,8 @@
   // ═══════════ 🎤 ГЛАСОВ ВХОД в чата ═══════════
 
   function initMic() {
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    // 22.12 план 32 · поправка 11: гласът иначе отива към сървъра на Google, а на екрана пише „само на телефона“. ПЪТ НАЗАД: window.BL_DIKTOVKA = true
+    const SR = window.BL_DIKTOVKA === true ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null;
     const form = document.getElementById('roForm');
     if (!SR || !form || document.getElementById('roMic')) return;
     const mic = el('button', 'ro-mic', '🎤'); mic.type = 'button'; mic.id = 'roMic'; mic.setAttribute('aria-label', 'Говори');

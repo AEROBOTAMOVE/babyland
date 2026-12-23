@@ -489,14 +489,12 @@
     'Люлка люлчица 🌙': 'Люлка, люлчица,\nспинкай, детчица.\nМама е до теб,\nсънчо иде с лек напев.\n\nЗвездичките греят,\nприказки живеят.\nСпинкай, мило, спинкай ти —\nмама тук ще бди. 💜'
   };
   function lullabyCard() {
-    const c = card('Приспивни песнички 🎵 <span class="jr-sub">текстовете, ако си ги забравила</span>');
+    const c = card('Приспивни песнички 🎵 <span class="jr-sub">наши кратки песнички — пей ги на всяка мелодия</span>');
     const row = el('div', 'jr-quick');
     const out = el('div', 'lul-out');
     Object.keys(SONGS).forEach((name, i) => {
       const b = el('button', 'jr-chip' + (i === 0 ? '' : ''), name); b.type = 'button';
       b.addEventListener('click', () => {
-        // смяна на песничка спира предишния глас — иначе двете се застъпват
-        try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
         row.querySelectorAll('.jr-chip').forEach(x => x.classList.remove('on')); b.classList.add('on');
         out.innerHTML = `<div class="lul-text pop">${SONGS[name].split('\n').map(l => l ? `<p>${l}</p>` : '<br>').join('')}</div>`;   // 25.11: без пеене от машината
       });

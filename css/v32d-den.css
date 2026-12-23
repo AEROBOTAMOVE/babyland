@@ -542,7 +542,7 @@ html body .v32d-etalon-kak p { margin: 4px 0; }
 /* 5.Н1 — запис с едно докосване под плочките */
 html body #plHome .v32d-bz { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 8px 0 0; }
 html body #plHome .v32d-bz-g { display: flex; gap: 4px; min-width: 0; }
-html body #plHome .v32d-bz-g button { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 4px 2px; border: 0; border-radius: 14px; background: rgba(255, 255, 255, .55); box-shadow: inset 0 0 0 1.5px rgba(160, 120, 190, .25), 0 2px 0 rgba(120, 90, 150, .12); color: inherit; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: transform .12s ease; }
+html body #plHome .v32d-bz-g button { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 4px 2px; border: 0; border-radius: 14px; background: rgba(255, 255, 255, .55); box-shadow: inset 0 0 0 1.5px rgba(160, 120, 190, .25), 0 2px 0 rgba(120, 90, 150, .12); color: inherit; font: inherit; font-size: 14px; font-weight: 700; line-height: 1.1; cursor: pointer; white-space: normal; overflow-wrap: anywhere; transition: transform .12s ease; }
 html body #plHome .v32d-bz-g button:active { transform: scale(.94); }
 html body #plHome .v32d-bz-g button[aria-pressed="true"] { background: rgba(170, 140, 230, .35); }
 html[data-theme="dark"] body #plHome .v32d-bz-g button { background: rgba(255, 255, 255, .09); box-shadow: inset 0 0 0 1.5px rgba(200, 170, 255, .22); }
@@ -557,11 +557,12 @@ html body #plHome .pl-day-it.v32d-kimni .pl-art { animation: v32dKimni .5s ease;
 html body #plHome .pl-day-it.v32d-kimni .pl-day-t b { display: inline-block; animation: v32dCifra .2s ease-out; }
 @media (prefers-reduced-motion: reduce) { html body #plHome .pl-day-it.v32d-kimni .pl-art, html body #plHome .pl-day-it.v32d-kimni .pl-day-t b { animation: none; } }
 /* 5.Н2 — нощната конзола 23:00–06:00; всичко останало — под „Още ▾“ */
+html.v32d-nosht.pl-on:not(.v32d-nosht-oshte) body header.hero#начало,
 html.v32d-nosht:not(.v32d-nosht-oshte) body header.hero,
 html.v32d-nosht:not(.v32d-nosht-oshte) body main,
 html.v32d-nosht:not(.v32d-nosht-oshte) body footer.footer,
 html.v32d-nosht:not(.v32d-nosht-oshte) body #plHome > :not(.v32d-nk) { display: none !important; }
-html body .v32d-nk { margin: max(16px, env(safe-area-inset-top)) 14px 14px; padding: 14px; border-radius: 28px; background: rgba(43, 36, 66, .92); box-shadow: inset 0 0 0 2px rgba(200, 170, 255, .16), 0 12px 30px rgba(0, 0, 0, .35); color: #f4eefc; }
+html body .v32d-nk { margin: calc(max(16px, env(safe-area-inset-top)) + 54px) 14px 14px; padding: 14px; border-radius: 28px; background: rgba(43, 36, 66, .92); box-shadow: inset 0 0 0 2px rgba(200, 170, 255, .16), 0 12px 30px rgba(0, 0, 0, .35); color: #f4eefc; }
 html body .v32d-nk-g { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 html body .v32d-nk-b { display: flex; gap: 6px; min-height: 96px; }
 html body .v32d-nk button { flex: 1 1 0; min-width: 0; min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 0; border-radius: 20px; background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1.5px rgba(200, 170, 255, .2); color: inherit; font: inherit; cursor: pointer; }
@@ -570,4 +571,41 @@ html body .v32d-nk button span { font-size: 13px; opacity: .85; }
 html body .v32d-nk button[aria-pressed="true"] { background: rgba(170, 140, 230, .28); }
 html body .v32d-nk button:active { transform: scale(.96); }
 html body .v32d-nk-posl { margin: 12px 4px 0; font-size: 14px; opacity: .85; text-align: center; }
-html body .v32d-nk .v32d-nk-oshte { margin: 10px auto 0; min-height: 44px; flex-direction: row; padding: 6px 18px; border-radius: 999px; width: auto; background: transparent; box-shadow: none; font-size: 14px; opacity: .8; }
+html body .v32d-nk .v32d-nk-oshte { margin: 10px auto 0; min-height: 44px; flex-direction: row; padding: 6px 18px; border-radius: 999px; width: fit-content; background: transparent; box-shadow: none; font-size: 14px; opacity: .8; }
+/* 5.Н15 · Болен ден (js/v32d-bolen.js) */
+html body #roomOverlay .v32d-bd-skrita { display: none !important; }
+html body .v32d-bd-red { display: flex; gap: 8px; align-items: center; margin: 8px 0; }
+html body .v32d-bd-red .jr-word { flex: 1 1 auto; min-width: 0; min-height: 48px; font-size: 18px; }
+html body .v32d-bd-red .jr-chip { min-height: 48px; flex-shrink: 0; }
+html body .v32d-bd-blok { margin: 12px 0; padding: 10px 12px; border-radius: 18px; background: rgba(155, 120, 200, .08); }
+html body .v32d-bd-dve { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+html body .v32d-bd-dve > div { min-width: 0; }
+html body .v32d-bd-h { margin: 0 0 6px; font-weight: 700; font-size: 14px; }
+html body .v32d-bd-t { margin: 0 0 6px; font-size: 15px; line-height: 1.45; }
+html body .v32d-bd-chislo { margin: 0 0 6px; font-size: 28px; font-weight: 800; line-height: 1; }
+html body .v32d-bd .jr-chip { min-height: 44px; }
+html body .v32d-bd-lenta { margin-top: 12px; }
+html body .v32d-bd-dolu { margin-top: 12px; flex-wrap: wrap; gap: 8px; }
+html body .v32d-bd-on { min-height: 48px; }
+html[data-theme="dark"] body .v32d-bd-blok { background: rgba(200, 170, 255, .08); }
+/* гл. 5 Съкращаване · сливачът (js/v32d-sliv.js) */
+html body .v32d-sliv-tabs { display: flex; gap: 6px; margin: 4px 0 10px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+html body .v32d-sliv-tabs::-webkit-scrollbar { display: none; }
+html body .v32d-sliv-tab { flex: 0 0 auto; min-height: 44px; padding: 6px 14px; border: 0; border-radius: 999px; background: rgba(155, 120, 200, .10); color: inherit; font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+html body .v32d-sliv-tab[aria-selected="true"] { background: rgba(155, 120, 200, .32); box-shadow: inset 0 0 0 1.5px rgba(130, 90, 180, .35); }
+html[data-theme="dark"] body .v32d-sliv-tab { background: rgba(200, 170, 255, .10); }
+html[data-theme="dark"] body .v32d-sliv-tab[aria-selected="true"] { background: rgba(200, 170, 255, .28); }
+html body #roomOverlay section.jr-card.v32d-sliv-vatr { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+html body #roomOverlay section.jr-card.v32d-sliv-vatr > .jr-title { display: none; }
+html body #roomOverlay section.jr-card.v32d-sliv-vatr > .fold-btn { display: none; }
+html body #roomOverlay section.jr-card.v32d-sliv-chaka { display: none; }
+html body .v32d-sliv-oshte { margin-top: 12px; }
+html body .v32d-sliv-oshte > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; font-size: 14px; opacity: .85; }
+html body .v32d-sliv-sam { margin: 8px 0; padding: 0 12px; border-radius: 18px; background: rgba(155, 120, 200, .06); }
+html body .v32d-sliv-link { padding: 6px 12px; }
+html body .v32d-sliv-linkb { width: 100%; min-height: 48px; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+/* гл. 5 Съкр. 2 · кръгът „Едно денонощие“ — само докато няма профил на бебе (класът идва от js/v32d-nachalo.js) */
+html.v32d-ima-bebe body section.day24 { display: none !important; }
+/* гл. 5 Подредба 3 · кътчето „Съкровища“ — сгънато в един ред */
+html body .v32d-sec-sgun > summary.sec-head { cursor: pointer; list-style: none; }
+html body .v32d-sec-sgun > summary.sec-head::-webkit-details-marker { display: none; }

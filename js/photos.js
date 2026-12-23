@@ -147,6 +147,7 @@
       кК.addEventListener('click', () => {
         const к = [...document.querySelectorAll('#roRoom section.jr-card')].find(x => /Резервно копие/.test((x.querySelector('.jr-title') || x).textContent.slice(0, 40)));
         if (!к) return;
+        if (window.BL_SLIV) BL_SLIV.покажи(к);   // гл.5 Съкр.13: копието е таб в „Моите данни“
         if (к.classList.contains('folded')) { const ф = к.querySelector('.fold-btn'); if (ф) ф.click(); }
         к.scrollIntoView({ block: 'start' }); к.classList.add('v32d-flash'); setTimeout(() => к.classList.remove('v32d-flash'), 1700);
       });
