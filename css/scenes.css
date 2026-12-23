@@ -77,7 +77,7 @@
    Кадрите минават като истинско филмче: 1м → 3м → 6м → 9м.
    Отдолу линията на растежа се чертае сама. Ти пазиш всеки кадър.
    ─────────────────────────────────────────────────────────────── */
-.play .ns2 .n2-strip { animation: n2roll 14s cubic-bezier(.7,0,.3,1) infinite; }
+.play .ns2 .n2-strip { animation: n2roll 14s var(--bl-ease-dishane) infinite; }
 .play .ns2 .n2-holes { animation: n2holes 1.4s linear infinite; }
 .play .ns2 .n2-grow  { animation: n2draw 14s ease-in-out infinite; }
 .play .ns2 .n2-dot   { animation: n2dot 14s ease-in-out infinite; }
@@ -266,7 +266,7 @@
    ─────────────────────────────────────────────────────────────── */
 /* лъчът се върти около самата лампа — затова мери в координатите на viewBox */
 .ns4 .n4-beam { transform-box: view-box; transform-origin: 84px 44px; }
-.play .ns4 .n4-beam  { animation: n4sweep 8s cubic-bezier(.45,0,.55,1) infinite; }
+.play .ns4 .n4-beam  { animation: n4sweep 8s var(--bl-ease-dishane) infinite; }
 .play .ns4 .n4-lamp  { animation: n4lamp 8s ease-in-out infinite; }
 .play .ns4 .n4-heart { animation: n4heart 3.4s ease-in-out infinite; }
 .play .ns4 .n4-boat  { animation: n4boat 8s ease-in-out infinite; }

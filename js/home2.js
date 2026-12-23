@@ -168,12 +168,32 @@
     r.innerHTML = `<span class="bn-e">${x.e}</span>
       <span class="bn-txt"><strong>${x.t}</strong><span class="bn-s">${x.s}</span></span>
       <span class="bn-go">→</span>`;
+    r.__x = x; r.__sig = x.e + '|' + x.t + '|' + x.s + '|' + !!x.важно + '|' + !!x.мес;   // 23.12: BL_HOME2_SEGA сменя съдържанието на място
     r.addEventListener('click', () => {
-      if (x.action) { x.action(); return; }
-      if (window.MamaHelper) MamaHelper.open(x.room);
+      const xx = r.__x || x;
+      if (xx.action) { xx.action(); return; }
+      if (window.MamaHelper) MamaHelper.open(xx.room);
     });
     container.insertBefore(r, container.firstChild);
   }
+  // 23.12 (план 32 · 5.Нг2, остатъкът): след запис от нощната конзола големият ред „Сега“ казваше старата гърда до следващото
+  //   прерисуване на „Днес“. Сега съдържанието се сменя НА МЯСТО (елементът остава — с реда и групата от premium-home.js;
+  //   преглед 23.12: подмяната на възела го оставяше без data-pl-dg над картата), после „Сега“ горе се преписва.
+  //   ПЪТ НАЗАД: махни функцията и извикването ѝ в v32d-nachalo.js опресни().
+  window.BL_HOME2_SEGA = function () {
+    try {
+      const р = document.querySelector('.today .big-now'); if (!р) return;
+      const x = важнотоСега();
+      const сиг = x.e + '|' + x.t + '|' + x.s + '|' + !!x.важно + '|' + !!x.мес;
+      if (р.__sig === сиг) return;
+      const е = р.querySelector('.bn-e'), ст = р.querySelector('.bn-txt strong'), сс = р.querySelector('.bn-s');
+      if (!е || !ст || !сс) return;
+      е.innerHTML = x.e; ст.innerHTML = x.t; сс.innerHTML = x.s;
+      р.classList.toggle('big-hot', !!x.важно); р.classList.toggle('big-mes', !!x.мес);
+      р.__x = x; р.__sig = сиг;
+      if (window.BL_PL_GL20 && BL_PL_GL20.подреди) BL_PL_GL20.подреди();
+    } catch (e) {}
+  };
 
   // ═══════════ 🔎 8.3.2 ТЪРСАЧКАТА НАМИРА И ИНСТРУМЕНТИ ═══════════
 

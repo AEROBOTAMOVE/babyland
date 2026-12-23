@@ -13,7 +13,7 @@ html body #roomOverlay .ro-panel.ro-panel.pl-zh-on { background-image: none !imp
   background: #f6ede3 50% 0 / cover no-repeat;
   transform: translate3d(0, var(--zh-y, 0px), 0); will-change: transform;
 }
-.pl-zh.pl-zh-in .pl-zh-bg { animation: plZhIn .6s cubic-bezier(.2, .8, .25, 1) both; }   /* 32 · 7.Подредба1: 1,3 s → 600 ms */
+.pl-zh.pl-zh-in .pl-zh-bg { animation: plZhIn .6s var(--bl-ease-vhod) both; }   /* 32 · 7.Подредба1: 1,3 s → 600 ms */
 @keyframes plZhIn { from { opacity: .55; transform: translate3d(0, 0, 0) scale(1.07); } to { opacity: 1; transform: translate3d(0, var(--zh-y, 0px), 0) scale(1); } }
 /* при превъртане сцената изостава нагоре — долният ѝ ръб се разтапя в цвета на килима, без черта */
 .pl-zh-bg::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 20%; background: linear-gradient(180deg, rgba(246, 237, 227, 0), #f6ede3); }
@@ -63,7 +63,7 @@ html[data-theme="dark"] .pl-zh-d { background: radial-gradient(circle, rgba(255,
 .pl-glint::before {
   content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 45%;
   background: linear-gradient(105deg, rgba(255, 255, 255, 0) 0, rgba(255, 255, 255, .55) 50%, rgba(255, 255, 255, 0) 100%);
-  transform: skewX(-18deg); animation: plGlint 1.15s cubic-bezier(.3, .6, .3, 1) .15s 1 both;
+  transform: skewX(-18deg); animation: plGlint 1.15s var(--bl-ease-vhod) .15s 1 both;
 }
 @keyframes plGlint { from { transform: translateX(0) skewX(-18deg); } to { transform: translateX(380%) skewX(-18deg); } }
 .pl-glint { animation: plGlintHold 1.4s linear 1 both; }
@@ -151,7 +151,7 @@ html[data-theme="dark"].pl-on #plScene::before { background: linear-gradient(180
      главното и краткото `animation` нулираше delay-а (второто дете влизаше на 0 s). Сега стъпката е
      променлива (--otk-d) вътре в самото `animation` — тежестта няма значение. */
   html body #roRoom > .pl-otk-vliza > :nth-child(-n+8):not([data-pl-hr-spot]) {
-    animation: plOtkVliza .46s cubic-bezier(.22, 1, .36, 1) var(--otk-d, 0ms) backwards;
+    animation: plOtkVliza .46s var(--bl-ease-vhod) var(--otk-d, 0ms) backwards;
   }
   #roRoom > .pl-otk-vliza > :nth-child(2) { --otk-d: 50ms; }
   #roRoom > .pl-otk-vliza > :nth-child(3) { --otk-d: 100ms; }
@@ -164,22 +164,22 @@ html[data-theme="dark"].pl-on #plScene::before { background: linear-gradient(180
   /* ── 2 · мехурчето: помощничката отляво, мама отдясно — всяко расте от своя ъгъл ── */
   html body #roomOverlay #roChat .msg.bot .msg-bubble {
     transform-origin: 0 100%;
-    animation: plOtkMehur .28s cubic-bezier(.34, 1.45, .64, 1) both;
+    animation: plOtkMehur .28s var(--bl-ease-pruzhina) both;
   }
   html body #roomOverlay #roChat .msg.user .msg-bubble {
     transform-origin: 100% 100%;
-    animation: plOtkMehur .22s cubic-bezier(.3, 1.25, .6, 1) both;
+    animation: plOtkMehur .22s var(--bl-ease-pruzhina) both;
   }
 
   /* ── 3 · чиповете под отговора — по ред, като подадени с ръка ── */
-  html body #roomOverlay #roChips .ro-chip { animation: plOtkChip .3s cubic-bezier(.3, 1.35, .6, 1) var(--otk-d, 0ms) both; }
+  html body #roomOverlay #roChips .ro-chip { animation: plOtkChip .3s var(--bl-ease-pruzhina) var(--otk-d, 0ms) both; }
   #roChips .ro-chip:nth-child(2) { --otk-d: 45ms; }
   #roChips .ro-chip:nth-child(3) { --otk-d: 90ms; }
   #roChips .ro-chip:nth-child(4) { --otk-d: 135ms; }
   #roChips .ro-chip:nth-child(n+5) { --otk-d: 180ms; }
 
   /* ── 4 · разгънатото на място („Прочети цялото“ без статия) ── */
-  html body .pl-zn-more:not([hidden]) > * { animation: plOtkVliza .38s cubic-bezier(.22, 1, .36, 1) var(--otk-d, 0ms) backwards; }
+  html body .pl-zn-more:not([hidden]) > * { animation: plOtkVliza .38s var(--bl-ease-vhod) var(--otk-d, 0ms) backwards; }
   .pl-zn-more > :nth-child(2) { --otk-d: 45ms; }
   .pl-zn-more > :nth-child(3) { --otk-d: 90ms; }
   .pl-zn-more > :nth-child(n+4) { --otk-d: 135ms; }
@@ -228,21 +228,21 @@ html[data-theme="dark"] .pl-otk-i.s { background: #f59cbb; filter: none; }
    ═══════════════════════════════════════════════════════════════════════════════ */
 @media (prefers-reduced-motion: no-preference) {
   /* 1 · табовете: js слага data-zh2-pos (r = новият е вдясно) за 600 ms; .ro-anim е класът, който setTab рестартира */
-  html body #roomOverlay .ro-panel[data-zh2-pos="r"] .ro-anim { animation: plZh2OtD .38s cubic-bezier(.3, 1.22, .5, 1) both; }
-  html body #roomOverlay .ro-panel[data-zh2-pos="l"] .ro-anim { animation: plZh2OtL .38s cubic-bezier(.3, 1.22, .5, 1) both; }
+  html body #roomOverlay .ro-panel[data-zh2-pos="r"] .ro-anim { animation: plZh2OtD .38s var(--bl-ease-pruzhina) both; }
+  html body #roomOverlay .ro-panel[data-zh2-pos="l"] .ro-anim { animation: plZh2OtL .38s var(--bl-ease-pruzhina) both; }
 
   /* 2 · профилът и четецът: пердето от .4, листът — подготовка (по-ниско и по-малко) → удар → презасилване */
   html body .prof-overlay { animation: plZh2Perde .24s ease-out both; }
   html body .prof-overlay .prof-box,
-  html body .art-panel { animation: plZh2List .48s cubic-bezier(.3, 1.3, .45, 1) both; }
+  html body .art-panel { animation: plZh2List .48s var(--bl-ease-pruzhina) both; }
 
   /* 4 · пълнежите: класът е от js за 1 s (таймер — крайният кадър е наложен и при спрян таб) */
-  html body .pl-zh2-puln { transform-origin: 0 50%; animation: plZh2Puln .72s cubic-bezier(.2, .9, .25, 1) both; }
+  html body .pl-zh2-puln { transform-origin: 0 50%; animation: plZh2Puln .72s var(--bl-ease-vhod) both; }
 
   /* 6 · долната лента */
-  html:not([data-theme="dark"]) body .bottom-nav .bn-item.bn-active[data-zh2-ot="l"]::after { animation: plZh2TochkaL .4s cubic-bezier(.3, 1.4, .5, 1) both; }
-  html:not([data-theme="dark"]) body .bottom-nav .bn-item.bn-active[data-zh2-ot="r"]::after { animation: plZh2TochkaR .4s cubic-bezier(.3, 1.4, .5, 1) both; }
-  html[data-theme="dark"] body .bottom-nav .bn-item.bn-active[data-zh2-ot] { animation: plZh2Hapche .38s cubic-bezier(.3, 1.5, .5, 1) both; }
+  html:not([data-theme="dark"]) body .bottom-nav .bn-item.bn-active[data-zh2-ot="l"]::after { animation: plZh2TochkaL .4s var(--bl-ease-pruzhina) both; }
+  html:not([data-theme="dark"]) body .bottom-nav .bn-item.bn-active[data-zh2-ot="r"]::after { animation: plZh2TochkaR .4s var(--bl-ease-pruzhina) both; }
+  html[data-theme="dark"] body .bottom-nav .bn-item.bn-active[data-zh2-ot] { animation: plZh2Hapche .38s var(--bl-ease-pruzhina) both; }
 
   /* 7 · празните състояния — дишат бавно; първият кадър е покоят (замръзне ли — нищо не личи) */
   /* 32 · 7.П5 (22.12): мащабиран текст на телефон трепти — празните карти стоят неподвижно.

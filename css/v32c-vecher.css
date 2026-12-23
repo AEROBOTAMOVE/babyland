@@ -113,7 +113,7 @@ html[data-motion="reduce"] .v32v-zvezda { animation: none; opacity: 1; }
 .v32v-samb small { margin-left: auto; font-size: 12.5px; font-weight: 600; color: #6b6170; }
 .v32v-pech { width: 30px; height: 30px; border-radius: 50%; border: 2px dashed #d7c6e6; display: inline-flex; align-items: center; justify-content: center; font-size: 20px; flex: none; }
 .v32v-samb.on { background: #f3fbf7; border-color: #b9e3d2; }
-.v32v-samb.on .v32v-pech { border: none; animation: v32vPech .36s cubic-bezier(.3, 1.4, .5, 1); }
+.v32v-samb.on .v32v-pech { border: none; animation: v32vPech .36s var(--bl-ease-pruzhina); }
 @keyframes v32vPech { from { transform: scale(.4) rotate(-20deg); opacity: 0; } to { transform: none; opacity: 1; } }
 .v32v-praz { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 17px; font-weight: 800; color: var(--ink, #3b2f4a); }
 [data-theme="dark"] .v32v-lbl, [data-theme="dark"] .v32v-broy, [data-theme="dark"] .v32v-words p, [data-theme="dark"] .v32v-undo, [data-theme="dark"] .v32v-praz { color: #f1edf9; }
@@ -122,3 +122,12 @@ html[data-motion="reduce"] .v32v-zvezda { animation: none; opacity: 1; }
 [data-theme="dark"] .v32v-samb.on { background: #233a33; }
 @media (prefers-reduced-motion: reduce) { .v32v-samb.on .v32v-pech { animation: none; } }
 html[data-motion="reduce"] .v32v-samb.on .v32v-pech { animation: none; }
+/* 32 · 3.Подредба 4: лентата „Кога да се допитам“ + еднократният проблясък на сигнала (само opacity; v32Prob е в anim.css) */
+html body #roomOverlay #roRoom .jr-card.sg-strip .sg-strip-t { margin: 4px 0 10px; font-weight: 700; display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: 10px; align-items: start; }
+html body #roomOverlay #roRoom .jr-card.sg-strip .sg-strip-t > .pl-em { width: 32px; height: 32px; margin: 0; }
+html body #roomOverlay #roRoom .v32v-kum { margin-top: 6px; }
+html body #roomOverlay #roRoom .dv-flag.v32r-svetni { position: relative; isolation: isolate; }
+html body #roomOverlay #roRoom .dv-flag.v32r-svetni::after { content: ''; position: absolute; inset: -4px; z-index: -1; pointer-events: none; border-radius: 20px; background: rgba(253, 230, 239, .95); opacity: 0; animation: v32Prob 1.2s ease-out both; }
+html[data-theme="dark"] body #roomOverlay #roRoom .dv-flag.v32r-svetni::after { background: rgba(245, 168, 203, .22); }
+html[data-motion="reduce"] body #roomOverlay #roRoom .dv-flag.v32r-svetni::after { animation: none; opacity: 0; }
+@media (prefers-reduced-motion: reduce) { html body #roomOverlay #roRoom .dv-flag.v32r-svetni::after { animation: none; opacity: 0; } }

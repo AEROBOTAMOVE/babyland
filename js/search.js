@@ -58,7 +58,7 @@
     { kw: 'време за мен таймер почивка', label: 'Време за мен', room: 'Дневник на мама', e: '⏰' },
     { kw: 'скъсай листа яд стрес катарзис', label: 'Скъсай листа', room: 'Дневник на мама', e: '💥' },
     { kw: 'развитие етапи месеци умее', label: 'Етапи на развитие', room: 'Развитие и игри', e: '📈' },
-    { kw: 'игра игри какво да правим занимания', label: 'Какво да правим днес', room: 'Развитие и игри', e: '✨' },
+    { kw: 'игра игри какво да правим занимания 5 минути', label: 'Игра за днес', room: 'Развитие и игри', e: '🎲' },   // 23.12 гл.3 Подредба1 (bl-ekrani)
     { kw: 'първи път усмивка стъпка дума', label: 'Първите пъти', room: 'Развитие и игри', e: '🌟' },
     { kw: 'размер дрешки дрехи номер', label: 'Размер на дрешки', room: 'Инструменти', e: '📐' },
     { kw: 'бюджет пари разходи струва', label: 'Бебешки бюджет', room: 'Инструменти', e: '💰' },
@@ -97,6 +97,19 @@
     if (!r.card) return;
     let опити = 0, намерена = null;
     const намери = () => [...document.querySelectorAll('#roRoom .jr-card:not(.toc-card)')].find(c => { const t = c.querySelector('.jr-title'); return t && r.card.test(t.textContent); });
+    // 23.12: сгънатите карти извън екрана се мерят със „запомнен“ размер (мерено в Инструменти: 41 ↔ 906 px) → целта
+    //   бягаше нагоре/надолу с хиляди px. След скока картите в стаята се рисуват истински (css/v32a.css), докато стаята
+    //   е отворена — пускат се при затваряне или смяна на стаята. Същото като pl-dobavi.js задръжСтаята. ПЪТ НАЗАД: махни блока.
+    const рм = document.getElementById('roRoom');
+    if (рм) {
+      рм.setAttribute('data-bl-karta-go', '');
+      if (рм.__blKg) рм.__blKg.disconnect();
+      const ов = document.getElementById('roomOverlay'), загл = document.getElementById('roTitle'), име = загл ? загл.textContent : '';
+      const н = new MutationObserver(() => { if (!ов || ов.hidden || (загл && загл.textContent !== име)) { н.disconnect(); рм.__blKg = null; рм.removeAttribute('data-bl-karta-go'); } });
+      if (ов) н.observe(ов, { attributes: true, attributeFilter: ['hidden'] });
+      if (загл) н.observe(загл, { childList: true, characterData: true, subtree: true });
+      рм.__blKg = н;
+    }
     const скочи = () => {
       const к = намери(); if (!к) return false; намерена = к;
       if (к.classList.contains('folded')) { const б = к.querySelector('.jr-title .fold-btn'); if (б) б.click(); }
@@ -109,10 +122,13 @@
         const ск = document.getElementById('roRoom'); let пипна = false;
         const спри = () => { пипна = true; };
         if (ск) { ск.addEventListener('touchstart', спри, { once: true, passive: true }); ск.addEventListener('wheel', спри, { once: true, passive: true }); }
-        [250, 600, 1100, 1600].forEach(ms => setTimeout(() => {
+        // 23.12: + скрита карта (височина 0) — сливането (v32d-sliv.js) я мести в таб СЛЕД първия скок; повторният
+        //   scrollIntoView отваря таба ѝ. + 2,3 и 3,2 s: картите над нея се дорисуват по-късно. ПЪТ НАЗАД: старото условие и 4-те срока.
+        [250, 600, 1100, 1600, 2300, 3200].forEach(ms => setTimeout(() => {
           if (пипна || !намерена) return;
-          const t = намерена.getBoundingClientRect().top;
-          if (t < 0 || t > 160) намерена.scrollIntoView({ behavior: 'auto', block: 'start' });
+          if (!намерена.isConnected) { const н = намери(); if (!н) return; намерена = н; }
+          const рк = намерена.getBoundingClientRect(), t = рк.top;
+          if (рк.height === 0 || t < 0 || t > 160) намерена.scrollIntoView({ behavior: 'auto', block: 'start' });
         }, ms));
         setTimeout(() => { if (намерена) { намерена.classList.add('pb-flash'); setTimeout(() => намерена.classList.remove('pb-flash'), 1700); } }, 450);
         return;

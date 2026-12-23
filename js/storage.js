@@ -31,8 +31,8 @@
     //   игри/развитие/спомени · Стаята за теб: bl_wm_dvizh/_night_on/_dvama/_zv_tab · статиите · bl_spokoen · bl_chat_saved.
     //   + bl_bottle_prep („Приготвих шише“, rooms4.js:201 — добавен там от друг чат малко преди проверката) в записите.
     //   ПЪТ НАЗАД: върни редовете от scratchpad/predi_plan32/storage.js (само имена — данните не се пипат).
-    { име: '📸 Снимки и рисунки', e: '📸', keys: ['bl_photos', 'bl_dayphoto', 'bl_bump', 'bl_art', 'bl_art_months', 'bl_food_faces', 'bl_rash', 'bl_alb_meta', 'bl_echo', 'bl_firsts_img', 'bl_otpechatak'] },
-    { име: '🎙️ Гласови и звукови', e: '🎙️', keys: ['bl_voice', 'bl_voice_diary', 'bl_voice_womb', 'bl_voice_songs', 'bl_lull_rec', 'bl_baby_sounds', 'bl_voice_shh', 'bl_voice_rod'] },
+    { име: '📸 Снимки и рисунки', e: '📸', keys: ['bl_photos', 'bl_dayphoto', 'bl_bump', 'bl_art', 'bl_art_months', 'bl_food_faces', 'bl_rash', 'bl_alb_meta', 'bl_echo', 'bl_firsts_img', 'bl_otpechatak', 'bl_rotate_foto'] },
+    { име: '🎙️ Гласови и звукови', e: '🎙️', keys: ['bl_voice', 'bl_voice_diary', 'bl_voice_womb', 'bl_voice_songs', 'bl_lull_rec', 'bl_baby_sounds', 'bl_voice_shh', 'bl_voice_rod', 'bl_zvuci_glas', 'bl_glas_koy', 'bl_book_rec'] },
     { име: '💌 Писма и капсули', e: '💌', keys: ['bl_capsules', 'bl_letters', 'bl_wm_letters', 'bl_moonwish', 'bl_capsule_media'] },
     // 🔴 г13/16: bl_pump (помпенето) и bl_feedlog (храненията) не бяха в НИТО ЕДНА
     //   категория — в „Какво пазя“ помпенето изобщо не се споменаваше, значи мама
@@ -41,7 +41,7 @@
     //   падаше в кофата „Друго“ — мама не можеше да види, че се пази.
     { име: '📊 Записи за бебето (тегло, сън, пелени, хранене)', e: '📊', keys: ['bl_growth', 'bl_growth_len', 'bl_growth_head', 'bl_sleep', 'bl_diapers', 'bl_nursing', 'bl_feedlog', 'bl_pump', 'bl_diapers_log', 'bl_sleep_noshti', 'bl_reakcii', 'bl_allerg_last', 'bl_bottle_prep', 'bl_bolen_den'] },
     { име: '💉 Ваксините (отметки и дати на поставяне)', e: '💉', keys: ['bl_vax', 'bl_vax_d'] },
-    { име: '🧸 Игри, развитие и спомени', e: '🧸', keys: ['bl_tales', 'bl_ritual', 'bl_words', 'bl_sayings', 'bl_sam', 'bl_firsts_note', 'bl_firsts_custom', 'bl_spomen_kutiyka', 'bl_rod', 'bl_firsts_skip', 'bl_film_align'] },
+    { име: '🧸 Игри, развитие и спомени', e: '🧸', keys: ['bl_tales', 'bl_ritual', 'bl_words', 'bl_sayings', 'bl_sam', 'bl_firsts_note', 'bl_firsts_custom', 'bl_spomen_kutiyka', 'bl_rod', 'bl_firsts_skip', 'bl_film_align', 'bl_rotate', 'bl_rotate_kutii'] },
     { име: '📚 Статиите (отметки, докъде си, любими)', e: '📚', keys: ['bl_art_read', 'bl_art_favs', 'bl_art_pos', 'bl_art_chk', 'bl_art_size'] },
     { име: '⭐ Запазените отговори от чата', e: '⭐', keys: ['bl_chat_saved'] },
     // 🔴 11.08: bl_wm_inframe (ти в кадър — снимките на самата майка) също не
@@ -56,7 +56,7 @@
     //    планове, бележки, чернови)“ — под заглавие „честно — всичко е тук“.
     //    Това е ТРЕТИЯТ път със същия шаблон в този файл (bl_rash, bl_wm_inframe).
     //    ПЪТ НАЗАД: махни 'bl_mama' от реда — нищо друго не зависи от него.
-    { име: '⚙️ Настройки и профил', e: '⚙️', keys: ['bl_mama', 'bl_baby', 'bl_theme', 'bl_sounds', 'bl_lmp', 'bl_preterm', 'bl_spokoen', 'bl_kamera_prizrak'] }
+    { име: '⚙️ Настройки и профил', e: '⚙️', keys: ['bl_mama', 'bl_baby', 'bl_theme', 'bl_sounds', 'bl_lmp', 'bl_preterm', 'bl_spokoen', 'bl_kamera_prizrak', 'bl_pers_hint'] }
   ];
 
   // ключ, който завършва на '_', е ПРЕФИКС (bl_draft_ → bl_draft_1723…).

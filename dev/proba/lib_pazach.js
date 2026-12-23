@@ -26,6 +26,19 @@ const СЕСТРА = /(батко|брат|сестр)[^.\n]{0,25}кака|ка�
 const ОТРАВЯНЕ = /отравя|глътна (?:препарат|лекарств|таблет)|погълна|токсиколог/i;
 const ТОКС = /02\s?9154\s?233/;
 
+// 23.12 (блогът): същите правила върху произволен текст — dev/blog/stroi_blog.js ги вика за всяка страница.
+//   Връща масив [име, откъс]; празен = чисто. Пускането като процес (build.js) е непроменено.
+function провериТекст(текст, заглавие) {
+  const г = []; текст = String(текст || '');
+  for (const [име, re] of ПРАВИЛА) {
+    const м = текст.match(re);
+    if (м && име === 'забранена дума' && /^кака$/i.test(м[2]) && СЕСТРА.test(текст.slice(Math.max(0, м.index - 30), м.index + 40))) continue;
+    if (м) г.push([име, текст.slice(Math.max(0, м.index - 30), м.index + м[0].length + 30).replace(/\s+/g, ' ')]);
+  }
+  if (заглавие && ОТРАВЯНЕ.test(заглавие) && !ТОКС.test(текст)) г.push(['отравяне без 02 9154 233', заглавие]);
+  return г;
+}
+
 function main() {
   const само = process.argv.includes('--samo-otchet');
   const ix = JSON.parse(fs.readFileSync(path.join(LIB, 'index.json'), 'utf8'));
@@ -49,4 +62,5 @@ function main() {
   console.log('пазач: ' + ix.items.length + ' статии · нарушения: ' + грешки.length);
   process.exitCode = грешки.length && !само ? 1 : 0;
 }
-main();
+if (require.main === module) main();
+module.exports = { провериТекст };

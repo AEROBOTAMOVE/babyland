@@ -34,7 +34,7 @@ html.pl-on .room-card[data-pl-st] {
   background: var(--pl-felt-bg, #fffaf3);
   box-shadow: 0 14px 30px rgba(120, 88, 70, .13), inset 0 1px 0 rgba(255, 255, 255, .8);
   overflow: hidden;
-  transition: transform .45s cubic-bezier(.22, .9, .3, 1), box-shadow .45s ease;
+  transition: transform .45s var(--bl-ease-vhod), box-shadow .45s ease;
   animation: plStBreath 7.5s ease-in-out infinite;
   animation-delay: calc(var(--st-i, 0) * .45s);
 }
@@ -74,7 +74,7 @@ html.pl-on .room-card[data-pl-st] .pl-st-img {
   background-position: center;
   z-index: 2;
   transform: scale(1.02);
-  transition: transform .6s cubic-bezier(.22, .9, .3, 1);
+  transition: transform .6s var(--bl-ease-vhod);
   -webkit-mask-image: radial-gradient(120% 110% at 50% 45%, #000 68%, transparent 100%);
   mask-image: radial-gradient(120% 110% at 50% 45%, #000 68%, transparent 100%);
 }
@@ -154,7 +154,7 @@ html.bl-night.pl-on .room-card[data-pl-st] .pl-st-img, html[data-theme="dark"].p
 html.pl-on .pl-room .pl-arch { overflow: hidden; }
 html.pl-on .pl-room .pl-arch img {
   transform: scale(1.06);
-  transition: transform .5s cubic-bezier(.22, .9, .3, 1);
+  transition: transform .5s var(--bl-ease-vhod);
 }
 /* 32 · 7.П6: арката оставаше уголемена ×1.14 след връщане от стаята — уголемяването е за мишка и клавиатура */
 @media (hover: hover) and (pointer: fine) { html.pl-on .pl-room:hover .pl-arch img { transform: scale(1.14) translateY(-2px); } }
@@ -231,7 +231,7 @@ html.pl-gl20 #plHome .pl-rooms {
 html.pl-gl20 #plHome .pl-rooms .pl-room {
   min-height: 0; padding: 0; gap: 8px; justify-content: flex-start;
   animation: none !important;
-  transition: opacity .6s cubic-bezier(.25, 1, .5, 1), transform .6s cubic-bezier(.25, 1, .5, 1);
+  transition: opacity .6s var(--bl-ease-vhod), transform .6s var(--bl-ease-vhod);
   transition-delay: calc(var(--i, 0) * 45ms);
 }
 html.pl-gl20 #plHome .pl-rooms .pl-room::after { content: none !important; display: none !important; }   /* лавицата */
@@ -239,9 +239,9 @@ html.pl-gl20 #plHome .pl-rooms .pl-arch {
   width: 100%; height: auto; aspect-ratio: 1 / 1.04; border-radius: 999px 999px 20px 20px;
   animation: none !important;
   box-shadow: 0 0 0 3px #fffaf3, 0 0 0 4.5px rgba(217, 185, 143, .9), 0 6px 12px rgba(110, 76, 52, .16);
-  transition: transform .3s cubic-bezier(.25, 1, .5, 1);
+  transition: transform .3s var(--bl-ease-vhod);
 }
-html.pl-gl20 #plHome .pl-rooms .pl-arch img { transform: scale(1.04); transition: transform .5s cubic-bezier(.25, 1, .5, 1); }
+html.pl-gl20 #plHome .pl-rooms .pl-arch img { transform: scale(1.04); transition: transform .5s var(--bl-ease-vhod); }
 html.pl-gl20 #plHome .pl-rooms .pl-room:active { transform: none; }            /* натискът е на арката — плочката има закъснение за появата */
 html.pl-gl20 #plHome .pl-rooms .pl-room:active .pl-arch { transform: scale(.95); }
 html.pl-gl20 #plHome .pl-rooms .pl-room > span:not(.pl-arch) {
@@ -257,7 +257,7 @@ html.pl-gl20 #plHome .pl-rooms::after {
      ПЪТ НАЗАД: „animation: plGlSjaj 9s cubic-bezier(.45, 0, .25, 1) 2.2s infinite;“ */
   animation: none;
 }
-html.pl-gl20 #plHome .pl-shelf.pl-vh .pl-rooms::after { animation: plGlSjaj 9s cubic-bezier(.45, 0, .25, 1) .6s 1 both; }
+html.pl-gl20 #plHome .pl-shelf.pl-vh .pl-rooms::after { animation: plGlSjaj 9s var(--bl-ease-dishane) .6s 1 both; }
 @keyframes plGlSjaj { 0% { transform: translate3d(-130%, 0, 0) skewX(-12deg); } 22%, 100% { transform: translate3d(340%, 0, 0) skewX(-12deg); } }
 /* поява: арките изплуват веднъж, когато рафтът влезе в кадър (класът .pl-vh — js/premium-home.js) */
 /* 27.10 · ЗАКОНЪТ ЗА СКРИТИЯ ТАБ (комит 25f85ec): арките са навигацията на началото. html.pl-gl20-io се слага ВЕДНАГА

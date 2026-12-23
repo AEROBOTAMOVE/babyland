@@ -1,0 +1,30 @@
+/* 32 · гл.7 (bl-ekrani, 23.12) · Ново 4 и Ново 7 — пише ги js/v32c-zvuk.js. ПЪТ НАЗАД: махни реда в index.html */
+
+/* Ново 4 · живо ниво на гласа: пет плюшени чертички до бутона на записа (само transform, пише ги JS до 30 пъти/s) */
+.v32c-nivo { display: inline-flex; align-items: flex-end; gap: 3px; height: 22px; margin: 6px 10px; vertical-align: middle; flex: 0 0 auto; }
+.v32c-nivo[hidden] { display: none; }
+.v32c-nivo i {
+  display: block; width: 5px; height: 22px; border-radius: 3px;
+  background: linear-gradient(180deg, #f7a9c4 0%, #e56d99 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), 0 1px 0 rgba(185, 58, 110, .25);
+  transform: scaleY(.15); transform-origin: 50% 100%; will-change: transform;
+}
+/* тих режим (prefers-reduced-motion и html[data-motion="reduce"]): нищо не мърда — чертичките светват, когато
+   микрофонът чува (друг кадър, същата вест). JS слага класа .v32c-nivo-t; CSS пази и двата случая и без него. */
+.v32c-nivo-t i { transform: none; opacity: .35; will-change: auto; }
+.v32c-nivo-t.on i { opacity: 1; }
+html[data-motion="reduce"] .v32c-nivo i { will-change: auto; }
+@media (prefers-reduced-motion: reduce) { .v32c-nivo i { will-change: auto; } }
+.v32c-nivo-red { display: block; flex-basis: 100%; width: 100%; margin: 4px 0 0; font-size: 12.5px; font-weight: 700; line-height: 1.4; color: #8a3f64; }
+.v32c-nivo-red[hidden] { display: none; }
+html[data-theme="dark"] .v32c-nivo-red { color: #f5c6d8; }
+html[data-theme="dark"] .v32c-nivo i { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35); }
+
+/* Ново 7 · колко остава: лента в пуснатия звук, 1 → 0 (--v32c-ost се пише на 10 s; без анимация — нощем пести батерията).
+   При ∞ или без таймер променливата я няма → scaleX(0) → лентата не се вижда. */
+.snd-btn.on { position: relative; }
+.snd-btn.on::after {
+  content: ''; position: absolute; left: 12px; right: 12px; bottom: 5px; height: 3px; border-radius: 2px;
+  background: currentColor; opacity: .7; pointer-events: none;
+  transform-origin: 0 50%; transform: scaleX(var(--v32c-ost, 0));
+}

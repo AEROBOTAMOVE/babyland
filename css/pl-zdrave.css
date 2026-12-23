@@ -283,7 +283,7 @@ html[data-theme="dark"] #roRoom .pl-zd button:focus-visible, html[data-theme="da
 }
 #roomOverlay .ro-panel.ro-green #roRoom .fa-grid { gap: 10px; }
 /* всяка плочка сяда с различен ритъм — и спира (без вечни анимации) */
-#roomOverlay .ro-panel.ro-green #roRoom .fa-chip { animation: plZdSyada .46s cubic-bezier(.22, 1, .36, 1) both; }
+#roomOverlay .ro-panel.ro-green #roRoom .fa-chip { animation: plZdSyada .46s var(--bl-ease-vhod) both; }
 #roomOverlay .ro-panel.ro-green #roRoom .fa-chip:nth-child(2) { animation-delay: 60ms; }
 #roomOverlay .ro-panel.ro-green #roRoom .fa-chip:nth-child(3) { animation-delay: 120ms; }
 #roomOverlay .ro-panel.ro-green #roRoom .fa-chip:nth-child(4) { animation-delay: 180ms; }

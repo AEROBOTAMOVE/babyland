@@ -15,13 +15,30 @@
   const fx = () => window.BL_FX || { confetti() {}, cheer() {}, buzz() {} };
   const getBaby = () => load('bl_baby', { name: '', birth: '' });
 
+  // ═══════════ 🗂️ 32 · 3.Подредба 6 (23.12): стаята по възрастта ═══════════
+  //   Стаята е за 0–6 г. Карта, чийто етап е минал, слиза в последното кътче „🗂️ Отминали етапи“ и идва сгъната
+  //   (само заглавието; докосването я отваря чрез ▾ на polish.js). Горната граница е тази на съдържанието на картата:
+  //   „Три неща за бебето“ до 18 м. (3.П6, games2.js) · „Кога „обикновено““ — ДИАПАЗОНИ до 24 м. (rooms17.js) +6 м.
+  //   „Първите книжки“ вече няма: „Книжките 📚“ (rooms10.js, 3.Подредба 3) стига до 6 г.
+  //   Без рождена дата нищо не слиза. Закачената 📌 карта остава горе разгъната. Нов ключ няма.
+  //   Без ^ в шаблоните: плюшът може да сложи иконка пред заглавието.
+  //   ПЪТ НАЗАД: махни ['dx', …] от SECTIONS, минала() от match, отминали(root) от свързването и BL_ОТМИНАЛИ.
+  const ДО_МЕСЕЦ = [
+    [/Три неща за бебето/, 18],
+    [/Кога „обикновено“/, 24 + 6]
+  ];
+  const месециСега = () => { const b = getBaby(); const a = b && b.birth && window.BL_AGE ? BL_AGE(b.birth) : null; return a && a.devMonths != null && isFinite(a.devMonths) ? Math.floor(a.devMonths) : null; };
+  const минала = (заглавие, м) => м != null && ДО_МЕСЕЦ.some(([re, до]) => re.test(String(заглавие || '')) && м > до);
+  window.BL_ОТМИНАЛИ = true;   // games2.js: „Три неща“ се рисува и над 18 м. — тук слиза сгъната
+
   // ── петте кътчета ──
   const SECTIONS = [
     ['dg', '📈 Расте и учи'],
     ['dp', '🎲 Играем заедно'],
     ['df', '🌟 Първите пъти'],
     ['dt', '🎨 Творби и спомени'],
-    ['dm', '🧿 Кътче за мама']
+    ['dm', '🧿 Кътче за мама'],
+    ['dx', '🗂️ Отминали етапи']   // 32 · 3.Подредба 6 — винаги последно; празното кътче polish не рисува
   ];
   // „Играем заедно" (dp, default) беше кофа — сигнали/диапазони/рисунки падаха
   // там. Пращаме ги по места (одит-флот П23): развитие/сигнали → dg; рисунки →
@@ -34,12 +51,14 @@
     // г07/62: „екранн" хващаше и картата с игрите ЗА БЕБЕТО („не са екранно
     // време, а инструмент") и я пращаше в „Кътче за мама". Само заглавието на
     // родителската карта („Екранното време 📺") трябва да пада тук.
-    [/мит или истина|екранното време/i, 'dm']
+    // 32 · 3.Подредба 5 (23.12): „Баба каза“ и „За хладилника“ (wisdom2.js) са за мама, не игри за детето.
+    //   ПЪТ НАЗАД: махни „|баба каза|за хладилника“.
+    [/мит или истина|екранното време|баба каза|за хладилника/i, 'dm']
   ];
   window.BL_ROOM_SECTIONS = window.BL_ROOM_SECTIONS || {};
   window.BL_ROOM_SECTIONS[ROOM] = {
     sections: SECTIONS,
-    match: t => (RULES.find(([re]) => re.test(t)) || [null, 'dp'])[1],
+    match: t => минала(t, месециСега()) ? 'dx' : (RULES.find(([re]) => re.test(t)) || [null, 'dp'])[1],   // 32 · 3.Подредба 6
     keepOrder: true, toc: true
   };
 
@@ -298,6 +317,9 @@
           ? '🔮 Към ' + ms.m + '-ия месец ще гледаме друго: ' + флагНаМесеца
           : '🔮 Към ' + ms.m + '-ия месец се гледа: ' + флагНаМесеца));
       }
+      // 32 · 3.Подредба 4: едно правило важи на всяка възраст (KB rz-parvi-dumi, rz-jestove, rz-gukane, w3-fonova-muzika).
+      //   Флаговете 6 („изчезнали“) и 30 („загубата“) вече го казват — тогава не го повтаряме.
+      if (a && !/губ|изчез/i.test(флагСега)) box.appendChild(el('p', 'dv-flag dv-flag-loss', '👀 Дума, жест или умение, които вече е имало и е изгубило, не се чакат на никаква възраст — кажи на личния педиатър.'));
       box.appendChild(el('p', 'jr-privacy', 'Прозорците са широки. Това са ориентири, не изпит. 💜'));
     }
     // старото тяло си отива, новото поема
@@ -324,7 +346,7 @@
     const имеНа = i => i === 0 ? ((деца[0].name || '').trim() || (деца.length > 1 ? 'първото' : '')) : BL_BABY2.име('второто');
     const сл = { дете: '0', герой: Object.keys(H)[0], място: 'гора', беда: 'мече', днес: '', дълга: '0' };
     const бебе = () => деца[+сл.дете] || {};
-    const месеци = () => { const б = бебе(); const а = б.birth && window.BL_AGE ? window.BL_AGE(б.birth) : null; return а && а.devMonths != null && isFinite(а.devMonths) ? Math.floor(а.devMonths) : null; };   // devMonths е дробно
+    const месеци = () => { const б = бебе(); const а = б.birth && window.BL_AGE ? window.BL_AGE(б.birth) : null; const м = а ? (+сл.дете ? а.months : а.devMonths) : null; return м != null && isFinite(м) ? Math.floor(м) : null; };   // дробно; второто — без корекцията на първото
     const ниво = х => х == null ? 'B' : х < 24 ? 'A' : х < 36 ? 'B' : 'C';
     const вПрозорец = (о, х) => !!о && (х == null || (х >= (о.от || 0) && х <= (о.до == null ? 999 : о.до)));
     const кутия = el('div', 'st32');
@@ -414,6 +436,24 @@
     sc.querySelectorAll(':scope > .jr-quick, :scope > .jr-btn').forEach(n => { if (n !== gen) n.remove(); });
   }
 
+  // 32 · 3.Подредба 4 (23.12): една врата към сигналите. „Кога да се допитам“ (rooms7.js) и „Кога „обикновено““
+  //   (rooms17.js, бутонът се слага от v32c-vecher.js) водят тук. Разгъва „Какво умее сега“ със СЪЩИЯ ▾ на polish.js
+  //   (той пази bl_folds и aria), скача до сигнала и той проблясва веднъж (само opacity). При намалено движение:
+  //   без проблясък и без плавен скрол. ПЪТ НАЗАД: махни тази функция (бутоните без нея не правят нищо).
+  window.BL_КЪМ_УМЕНИЯТА = function (отКъде) {
+    const стая = (отКъде && отКъде.closest && отКъде.closest('#roRoom')) || document.getElementById('roRoom');
+    if (!стая) return false;
+    const к = [...стая.querySelectorAll('.jr-card')].find(c => { const h = c.querySelector('h4'); return h && /Какво умее сега/.test(h.textContent); });   // без ^: плюшът слага иконка пред заглавието
+    if (!к) return false;
+    if (к.classList.contains('folded')) { const ф = к.querySelector('.fold-btn'); if (ф) ф.click(); else к.classList.remove('folded'); }
+    const тихо = document.documentElement.getAttribute('data-motion') === 'reduce' ||
+      (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const цел = к.querySelector('.dv-flag') || к;
+    цел.scrollIntoView({ behavior: тихо ? 'auto' : 'smooth', block: 'center' });
+    if (!тихо && цел !== к) { цел.classList.remove('v32r-svetni'); void цел.offsetWidth; цел.classList.add('v32r-svetni'); setTimeout(() => цел.classList.remove('v32r-svetni'), 1300); }
+    return true;
+  };
+
   // ═══════════ 📖 приказката: дължина + запазване ═══════════
   function storyPlus(root) {
     const sc = [...root.querySelectorAll(':scope > .jr-card')].find(c => /Приказка за лека нощ/.test(c.textContent));
@@ -474,7 +514,7 @@
 
   // ═══════════ 🎵 приспивните: любима песничка ═══════════
   function lullabyPlus(root) {
-    const lc = [...root.querySelectorAll(':scope > .jr-card')].find(c => /Приспивни песнички/.test(c.textContent));
+    const lc = [...root.querySelectorAll(':scope > .jr-card')].find(c => { const з = c.querySelector('h4.jr-title'); return з && /Приспивни песнички|Песнички(?![а-яА-Я])/.test(з.textContent); });
     if (!lc || lc.querySelector('.lul-fav')) return;
     const box = el('div', 'lul-fav');
     // 20.12 (обиколка G3.10): трите песни стояха ДВА пъти в картата (горе и пак със сърца) — изглеждаше като
@@ -538,6 +578,20 @@
     qc.insertBefore(row, qc.children[1] || null);
   }
 
+  // 32 · 3.Подредба 6: отминалата карта идва сгъната (преди organize; polish decorate пази вече сложения 'folded').
+  function отминали(root) {
+    const м = месециСега(); if (м == null) return;
+    const pins = load('bl_pins', {});
+    root.querySelectorAll(':scope > .jr-card').forEach(c => {
+      const т = c.querySelector('.jr-title');
+      if (!т || !минала(т.textContent, м)) return;
+      // същият ключ като polish.js cardKey: закачената карта не се сгъва
+      const ключ = ROOM + '|' + (т.childNodes[0] ? т.childNodes[0].textContent.trim().slice(0, 30) : 'x') + (c.dataset.blkeyExtra ? '|' + c.dataset.blkeyExtra : '');
+      if (pins[ключ]) return;
+      c.classList.add('folded');
+    });
+  }
+
   // ── свързване: подредба + ъпгрейдите ──
   const base = window.ROOM_FEATURES && window.ROOM_FEATURES[ROOM];
   if (base) {
@@ -550,6 +604,7 @@
       storyPlus(root);
       lullabyPlus(root);
       quizTheme(root);
+      отминали(root);   // 32 · 3.Подредба 6 — преди organize (polish обвива тази функция)
     };
   }
 })();

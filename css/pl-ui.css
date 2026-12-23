@@ -459,10 +459,10 @@ html[data-theme="dark"] .pl-em { background: rgba(255, 255, 255, .12); box-shado
    · плюшената иконка подскача при докосване (pl-ui.js слага .pl-hop, маха го на animationend);
    · плочката със заглавието на стаята изплува, сърчицето над нея тупва два пъти. ═══ */
 @keyframes plHop { 0% { transform: none; } 30% { transform: translateY(-5px) rotate(-7deg) scale(1.08); } 60% { transform: translateY(1px) rotate(5deg) scale(.98); } 100% { transform: none; } }
-.pl-hop { animation: plHop .46s cubic-bezier(.3, 1.4, .5, 1) both; }
+.pl-hop { animation: plHop .46s var(--bl-ease-pruzhina) both; }
 @keyframes plRise { from { opacity: .4; transform: translateY(14px); } /* 24.10: от .4 (скрит таб) */ to { opacity: 1; transform: none; } }
 @keyframes plBeat { 0%, 100% { transform: scale(1); } 40% { transform: scale(1.28); } 70% { transform: scale(.94); } }
-.pl-rhero .pl-rhero-t { animation: plRise .5s cubic-bezier(.2, .9, .3, 1) .08s both; }
+.pl-rhero .pl-rhero-t { animation: plRise .5s var(--bl-ease-vhod) .08s both; }
 .pl-rhero .pl-rhero-t::before { animation: plBeat .9s ease .6s 2; transform-origin: 50% 70%; display: inline-block; }
 
 /* движението е по избор — при „по-малко движение“ натисканията не подскачат */

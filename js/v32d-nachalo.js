@@ -106,6 +106,7 @@
   function опресни() {
     try { if (window.BL_PREMIUM_HOME && BL_PREMIUM_HOME.опресни) BL_PREMIUM_HOME.опресни(); } catch (e) {}
     рисувайЧипове(); рисувайКонзола(); рисувайГърда();
+    try { if (window.BL_HOME2_SEGA) BL_HOME2_SEGA(); } catch (e) {}   // 23.12 5.Нг2: и големият ред „Сега“ (home2.js)
   }
 
   // ── 5.Нг1: плочката „Хранене“ казва коя гърда е наред — „Л → сега Д“. Същите три следи като стаята

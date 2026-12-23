@@ -510,9 +510,12 @@
     //   и се връщат с „+ …“. Пуснатото ръчно (bl_chas_vidimi) си стои. ПЪТ НАЗАД: върни ['nurofen','paracet','hrana'] и старото условие.
     const Т72 = 72 * 3600e3, сега = Date.now();
     const скороЛек = id => !!(записи[id] && записи[id].t && сега - записи[id].t < Т72);
-    const треска = (load('bl_temps', []) || []).some(x => x && +x.v >= 38 && x.ts && сега - x.ts < Т72);
+    const треска = (load(ТЕМП(), []) || []).some(x => x && +x.v >= 38 && +x.ts && сега - x.ts < Т72);   // преглед 23.12: ТЕМП() — и второто дете
     const лекНужен = треска || скороЛек('nurofen') || скороЛек('paracet');
-    const пуснати = видими.length ? видими : (лекНужен ? ['nurofen', 'paracet', 'temp', 'hrana'] : ['hrana', 'temp']);
+    //   преглед 23.12: лекНужен стои ОТГОРЕ и на запазения списък (иначе след първото „+“ температурата не вадеше лекарствата)
+    const ЛЕК = ['nurofen', 'paracet'];
+    const основа = видими.length ? видими : ['hrana', 'temp'];
+    const пуснати = лекНужен ? ЛЕК.filter(id => основа.indexOf(id) < 0).concat(основа) : основа;
     const редове = [];
     РЕДОВЕ.forEach(р => {
       const стар = !!записи[р.id] && !(р.id === 'nurofen' || р.id === 'paracet') || скороЛек(р.id) || (лекНужен && !!записи[р.id]);
@@ -526,7 +529,7 @@
       още.forEach(р => {
         const b = el('button', 'ch-add-b', '+ ' + р.emo + ' ' + esc(р.ime)); b.type = 'button';
         b.addEventListener('click', () => {
-          const сп = load(КЛЮЧ_В(), []); const нов = сп.length ? сп.slice() : пуснати.slice();   // 23.12: каквото се вижда сега
+          const сп = load(КЛЮЧ_В(), []); const нов = сп.length ? сп.slice() : основа.slice();   // 23.12: без самите лекарства от температурата — те пак се крият след 72 ч
           if (нов.indexOf(р.id) < 0) нов.push(р.id);
           save(КЛЮЧ_В(), нов);
           b.remove();

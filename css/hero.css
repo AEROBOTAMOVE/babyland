@@ -207,7 +207,7 @@ header.hero.sky-night .ld-hn { background: rgba(45, 38, 70, 0.85); color: #ece8f
 .ld-tip em { display: block; font-style: normal; font-size: 10px; color: #8a5fa8; margin-top: 2px; }
 @media (hover: hover) { .ld-house:hover .ld-tip { opacity: 1; transform: translateX(-50%) translateY(0); } }
 /* излитане при докосване */
-.ld-house.ld-lift { animation: ldLift 0.5s cubic-bezier(0.4, 0, 1, 1) forwards; }
+.ld-house.ld-lift { animation: ldLift 0.5s var(--bl-ease-izhod) forwards; }
 /* проход 3 T31: излитането също на transform (forwards замества base-анимацията) */
 /* П5 H5: излитането е ДЪГА — накланя се, пораства към теб и чезне в небето */
 @keyframes ldLift {
@@ -328,7 +328,7 @@ header.hero.sky-night .ld-banner.ld-note,
   position: fixed; width: 44px; height: 44px; margin: -22px 0 0 -22px;
   border-radius: 50%; z-index: 4000; pointer-events: none;
   transform: scale(0); opacity: 0.97;
-  animation: ldIris 0.6s cubic-bezier(0.55, 0, 0.45, 1) forwards;
+  animation: ldIris 0.6s var(--bl-ease-dishane) forwards;
   transition: opacity 0.55s ease;
 }
 @keyframes ldIris { to { transform: scale(90); } }

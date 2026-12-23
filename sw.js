@@ -1,5 +1,5 @@
 // Baby Land — service worker: кешира приложението за офлайн работа
-const CACHE = 'babyland-v1025';   // 21.10 · достъп: v873 → v874 · ПЪТ НАЗАД: sw.js.PREDI_DOSTAP
+const CACHE = 'babyland-v1026';   // 21.10 · достъп: v873 → v874 · ПЪТ НАЗАД: sw.js.PREDI_DOSTAP
 const ASSETS = [
   '.',
   'index.html',
@@ -224,9 +224,12 @@ const ASSETS = [
   'js/v32b-tyaloto.js',  // 23.12 план 32 · гл.6
   'js/v32c-vecher.js',   // 23.12 план 32 · гл.3
   'css/v32c-vecher.css',  // 22.12 план 32 · Б5
+  'js/v32c-glas.js', 'css/v32c-glas.css', 'js/v32c-risuvane.js', 'css/v32c-risuvane.css',   // 23.12 гл.3/7 (bl-ekrani)
+  'js/v32c-igrachki.js', 'css/v32c-igrachki.css', 'js/v32c-zvuk.js', 'css/v32c-zvuk.css',
   'js/v32a-zhivi.js',  // 22.12 план 32 · живите отговори
   'js/secrets.js',
   'js/printbox.js',
+  'js/v32d-kartichka.js',   // 23.12 5.Н18 (session)
   'js/shop.js',
   'js/night.js',
   'js/home.js',
@@ -611,6 +614,7 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (апиАдрес(req.url)) return;   // 21.10 · достъп: мрежа винаги, без кеш (виж апиАдрес горе)
   if (req.method !== 'GET') return;
+  if (/\/statii\/|\/(sitemap\.xml|robots\.txt)$/.test(new URL(req.url).pathname)) return;   // 23.12 bl-info · блогът: само мрежа, без кеша на приложението
   const навигация = req.mode === 'navigate' || req.destination === 'document';
 
   if (навигация) {

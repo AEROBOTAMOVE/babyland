@@ -566,7 +566,7 @@
       const дниК = last ? Math.max(0, Math.floor((Date.now() - отКога) / 86400000)) : null;
       let записи = 0;
       try {
-        const сл = (к, п) => { const в = load(к, []); if (Array.isArray(в)) в.forEach(x => { const t = typeof x === 'number' ? x : x && x[п]; if (typeof t === 'number' && t > отКога) записи++; }); };
+        const сл = (к, п) => { const в = load(к, []); if (Array.isArray(в)) в.forEach(x => { const t = typeof x === 'number' ? x : x && (typeof x[п] === 'number' ? x[п] : typeof x.d === 'number' ? x.d : x.t); if (typeof t === 'number' && t > отКога) записи++; }); };   // bl_notes_health е и {t:текст,d:час}
         сл('bl_feedlog', 't'); сл('bl_nursing', 'ts'); сл('bl_diapers_log', 't'); сл('bl_temps', 'ts'); сл('bl_notes_health', 't'); сл('bl_reakcii', 't');
       } catch (e) {}
       let снимки = 0; try { if (window.BL_ALBUMI && BL_ALBUMI.всички) снимки = BL_ALBUMI.всички().length; } catch (e) {}

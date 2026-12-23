@@ -42,6 +42,7 @@
   function портал(room) {
     if (тихо()) return;
     if (room === 'Здраве и SOS') return;
+    if (document.documentElement.classList.contains('v32c-arka')) { влизания[room] = 1; return; }   // 32 · 7.Ново2: вход от арка → гостът (home.js), без завеса
     var ov = document.getElementById('roomOverlay');
     var panel = ov && ov.querySelector('.ro-panel');
     if (!panel) return;

@@ -1047,3 +1047,39 @@ window.BL_ARTICLES_DATA = [
 
   window.BL_ARTICLES = { forRoom, renderList, open: openArticle, наРафта, моите };
 })();
+// 23.12 (план 32 · гл.4 Ново 11, bl-info): „Отвори в Бейби Ленд“ от публичния блог → ./?statia=<id> отваря статията.
+//   Адресът се чисти веднага (history.replaceState — без ?statia в историята и в кеша на работника); желаното id чака
+//   в sessionStorage (само за този таб, не е запис на мама), докато приложението стане достъпно: без вратата
+//   (#blDostap), без въвеждането (#onbOverlay), без завеса (.md-veil). После BL_LIB.init() → BL_ARTICLES.open(id).
+//   Чака до 10 минути (регистрацията отнема време), после се отказва тихо.
+//   ПЪТ НАЗАД: махни този блок.
+(function () {
+  'use strict';
+  const КЛЮЧ = 'bl_statia_chaka';
+  try {
+    const п = new URLSearchParams(location.search);
+    const id = п.get('statia');
+    if (id && /^lib-[\w-]{3,80}$/.test(id)) {
+      sessionStorage.setItem(КЛЮЧ, JSON.stringify({ id: id, ts: Date.now() }));
+      п.delete('statia');
+      const q = п.toString();
+      history.replaceState(history.state, '', location.pathname + (q ? '?' + q : '') + location.hash);
+    }
+  } catch (e) {}
+  function чакащо() { try { const в = JSON.parse(sessionStorage.getItem(КЛЮЧ) || 'null'); return в && в.id && Date.now() - в.ts < 600000 ? в : null; } catch (e) { return null; } }
+  function пречи() {
+    const д = document.getElementById('blDostap');
+    if (д && д.isConnected && !д.hidden && д.offsetParent !== null) return true;
+    if (document.querySelector('#onbOverlay:not([hidden]), .md-veil')) return true;
+    return false;
+  }
+  let опит = 0;
+  function опитай() {
+    const в = чакащо(); if (!в) return;
+    if (++опит > 900) { try { sessionStorage.removeItem(КЛЮЧ); } catch (e) {} return; }
+    if (!window.BL_ARTICLES || !window.BL_LIB || !BL_LIB.init || пречи() || document.readyState !== 'complete') { setTimeout(опитай, 700); return; }
+    try { sessionStorage.removeItem(КЛЮЧ); } catch (e) {}
+    Promise.resolve(BL_LIB.init()).then(() => { if (!пречи()) BL_ARTICLES.open(в.id); }).catch(() => {});
+  }
+  if (чакащо()) setTimeout(опитай, 900);
+})();

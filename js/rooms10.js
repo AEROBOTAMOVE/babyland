@@ -776,11 +776,12 @@
           кнТекущ = { б: п, спри };
           a.addEventListener('ended', () => { if (кнТекущ && кнТекущ.б === п) кнТекущ = null; край(); });
           a.play().catch(() => { if (кнТекущ && кнТекущ.б === п) кнТекущ = null; край(); бел.textContent = 'Телефонът не пусна звука. Натисни пак.'; });
-          п.textContent = '⏸ Спри'; п.setAttribute('aria-pressed', 'true');
+          п.textContent = '⏯️ Спри'; п.setAttribute('aria-pressed', 'true');   // ⏯️ има плюшена рисунка (pl-plyush.js), ⏸ — не
           if ('mediaSession' in navigator && window.MediaMetadata) try { navigator.mediaSession.metadata = new MediaMetadata({ title: 'Книжка: ' + кн.t, artist: 'Гласът на ' + чий }); } catch (e) {}
           // мама излезе от стаята → гласът не остава да чете в празното
-          наб = new MutationObserver(() => { if (!п.isConnected && кнТекущ && кнТекущ.б === п) кнСпри(); });
+          наб = new MutationObserver(() => { const ов = document.getElementById('roomOverlay'); if ((!п.isConnected || (ов && ов.hidden && ов.contains(п))) && кнТекущ && кнТекущ.б === п) кнСпри(); });
           наб.observe(document.body, { childList: true, subtree: true });
+          { const ов = document.getElementById('roomOverlay'); if (ов) наб.observe(ов, { attributes: true, attributeFilter: ['hidden'] }); }   // 32 преглед: затварянето на стаята само крие overlay-а
         });
         const н = кнБутон('🎤 Наново', 'Запиши „' + кн.t + '“ наново');
         н.addEventListener('click', () => запиши(з));
@@ -797,7 +798,7 @@
           if (!save(КЛ_КН, в)) return;
           fx().buzz(6);
           връзка.наново();
-          връзка.отмени('Изтрих записа на „' + кн.t + '“.', () => { const в2 = load(КЛ_КН, {}); в2[ид] = старо; save(КЛ_КН, в2); връзка.наново(); });
+          връзка.отмени('Изтрих записа на „' + кн.t + '“.', () => { const в2 = load(КЛ_КН, {}); в2[ид] = старо; save(КЛ_КН, в2); връзка.наново(); }, ид);
         });
         л.appendChild(п); л.appendChild(н); л.appendChild(тр);
       } else if (!отворено) {
@@ -865,7 +866,7 @@
           връзка.наново();
           връзка.отмени((пълно ? 'Паметта на телефона стигна дотук — пазя прочетеното. ' : '') + 'Записах „' + кн.t + '“. Стои само на този телефон.', () => {
             const в2 = load(КЛ_КН, {}); if (старо) в2[ид] = старо; else delete в2[ид]; save(КЛ_КН, в2); връзка.наново();
-          });
+          }, ид);
         };
         чт.onerror = () => { бел.textContent = 'Записът не можа да се прочете. Пробвай пак.'; рисувай(); };
         чт.readAsDataURL(блоб);
@@ -877,8 +878,9 @@
       }
       тик = setInterval(() => { сек++; надпис(); if (сек >= КН_МАКС) край(); }, 1000);
       // излизане от стаята или прерисуван списък → микрофонът се затваря, а прочетеното се пази
-      наб = new MutationObserver(() => { if (!л.isConnected) край(); });
+      наб = new MutationObserver(() => { const ов = document.getElementById('roomOverlay'); if (!л.isConnected || (ов && ов.hidden && ов.contains(л))) край(); });
       наб.observe(document.body, { childList: true, subtree: true });
+      { const ов = document.getElementById('roomOverlay'); if (ов) наб.observe(ов, { attributes: true, attributeFilter: ['hidden'] }); }   // 32 преглед: затворена стая → микрофонът се затваря, прочетеното се пази
     }
     рисувай();
     return л;
@@ -932,14 +934,17 @@
     const връщане = el('p', 'bk-undo'); връщане.hidden = true; връщане.setAttribute('role', 'status');
     const книжки = () => load('bl_books', []).filter(x => x && typeof x.t === 'string');
     const гласове = () => { const з = гласВБазата() ? load(КЛ_КН, {}) : {}; return з && typeof з === 'object' ? з : {}; };
-    function отмени(текст, назад) {
+    // лентата „↩ Отмени“ стои ДО реда, за който е (ts), иначе — точно над списъка; прерисуването я пренася
+    function постави() { const ts = връщане._ts; const р = ts != null ? [...c.querySelectorAll('.bk-book[data-ts]')].find(x => x.dataset.ts === String(ts)) : null; if (р) р.after(връщане); else addRow.after(връщане); }
+    function отмени(текст, назад, ts) {
+      връщане._ts = ts == null ? null : ts;
       връщане.innerHTML = ''; връщане.appendChild(document.createTextNode(текст + ' '));
       const б = кнБутон('↩ Отмени', 'Отмени: ' + текст);
       б.addEventListener('click', () => { clearTimeout(връщане._ч); връщане.hidden = true; връщане.innerHTML = ''; назад(); fx().buzz(6); });
-      връщане.appendChild(б); връщане.hidden = false;
+      връщане.appendChild(б); връщане.hidden = false; постави();
       clearTimeout(връщане._ч); връщане._ч = setTimeout(() => { връщане.hidden = true; връщане.innerHTML = ''; }, 10000);
     }
-    const връзка = { наново: () => рисувай(), отмени };
+    const връзка = { наново: () => рисувай(), отмени };   // лентата на гласа подава ts на книжката
     const добави = () => {
       const v = inp.value.trim();
       if (!v) { каз(addRow, 'Как се казва книжката? 📖', inp); return; }
@@ -952,20 +957,22 @@
     add.addEventListener('click', добави);
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); добави(); } });
     function рисувай() {
+      if (връщане.parentNode) връщане.remove();
       const в = книжки();
       const гл = гласВБазата();
       const з = гласове();                                      // един прочит — аудиото е тежко
       list.innerHTML = в.length ? '' : '<p class="jr-privacy">Първата книжка се помни цял живот. Коя е вашата? 📖</p>';
       в.slice().sort((a, b) => (b.fav ? 1 : 0) - (a.fav ? 1 : 0)).forEach(it => {
-        const р = el('div', 'nt-row bk-book');
+        const р = el('div', 'nt-row bk-book'); р.dataset.ts = String(it.ts);
         р.innerHTML = '<div class="nt-txt">📖 ' + esc(it.t) + '</div><div class="nt-meta">' +
-          '<button class="jr-chip bk-fav" type="button" aria-pressed="' + (it.fav ? 'true' : 'false') + '" aria-label="' + (it.fav ? 'Махни „' + esc(it.t) + '“ от любимите' : 'Направи „' + esc(it.t) + '“ любима') + '">' + (it.fav ? '💜 любима' : '🤍') + '</button>' +
+          '<button class="jr-chip bk-fav" type="button" aria-pressed="' + (it.fav ? 'true' : 'false') + '" aria-label="' + (it.fav ? 'Махни „' + esc(it.t) + '“ от любимите' : 'Направи „' + esc(it.t) + '“ любима') + '">' + (it.fav ? '💜 любима' : '🤍 направи любима') + '</button>' +
           '<button class="nt-del" type="button" aria-label="Махни „' + esc(it.t) + '“ от книжките">🗑️</button></div>';
         р.querySelectorAll('button').forEach(пръст);
         р.querySelector('.bk-fav').addEventListener('click', () => { const в2 = книжки(); const м = в2.find(x => x.t === it.t && x.ts === it.ts); if (м) { м.fav = !м.fav; if (save('bl_books', в2)) fx().buzz(6); } рисувай(); });
         р.querySelector('.nt-del').addEventListener('click', () => {
           const в2 = книжки(); const k = в2.findIndex(x => x.t === it.t && x.ts === it.ts);
           if (k < 0) return;
+          const подр = в2.slice().sort((a, b) => (b.fav ? 1 : 0) - (a.fav ? 1 : 0)); const и = подр.indexOf(в2[k]); const съсед = и > 0 ? подр[и - 1].ts : null;
           const махната = в2.splice(k, 1)[0];
           if (!save('bl_books', в2)) return;
           fx().buzz(6); рисувай();
@@ -973,7 +980,7 @@
           отмени('Махнах „' + махната.t + '“.' + (сГлас ? ' Записът ти остава — долу е.' : ''), () => {
             const в3 = книжки(); if (!в3.some(x => x.t === махната.t && x.ts === махната.ts)) { в3.splice(Math.min(k, в3.length), 0, махната); save('bl_books', в3); }
             рисувай();
-          });
+          }, сГлас ? махната.ts : съсед);
         });
         if (гл) р.appendChild(лентаКнига(it, връзка));
         list.appendChild(реже(р));
@@ -986,10 +993,12 @@
         if (сами.length) сираци.appendChild(el('p', 'bk-oh', 'Записи на книжки, махнати от списъка:'));
         сами.forEach(к => {
           const ред = el('div', 'nt-row bk-book bk-orow', '<div class="nt-txt">📖 ' + esc(з[к].t || 'книжка') + '</div>');
+          ред.dataset.ts = к;
           ред.appendChild(лентаКнига({ t: з[к].t || 'книжка', ts: к }, връзка));
           сираци.appendChild(реже(ред));
         });
       }
+      if (!връщане.hidden) постави();
     }
     c.appendChild(addRow); c.appendChild(връщане); c.appendChild(list); c.appendChild(сираци);
     if (гласВБазата()) c.appendChild(el('p', 'jr-privacy bk-vpriv', '🎤 До 5 минути на книжка. Детето разгръща истинската книжка, докато слуша. Записът стои само на този телефон.'));

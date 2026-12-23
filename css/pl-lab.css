@@ -710,3 +710,12 @@ html[data-theme="dark"] .lb-krehka { background: #4a3a1c; color: #ffe2a8; }
 #roRoom .ck-next-act { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 #roRoom .ck-next-und { margin-top: 6px; }
 html[data-theme="dark"] #roRoom .ck-next-row { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.16); }
+
+/* 23.12 (план 32 · гл.6 Подредба 5, bl-info): „Митът на седмицата“ — „Какво знаем днес“ под мита, прелистване. ПЪТ НАЗАД: махни блока. */
+#roRoom .lb-myth-why { margin: 10px 2px 8px; font-size: 14px; line-height: 1.55; }
+#roRoom .lb-myth-why strong { color: #6b4a8a; }
+#roRoom .lb-myth-st { margin: 6px 2px; font-size: 13px; color: #5d596f; }
+#roRoom .lb-myth-nav { align-items: center; margin-top: 8px; }
+#roRoom .lb-myth-n { font-size: 12px; color: #7a7490; margin-left: auto; }
+html[data-theme="dark"] #roRoom .lb-myth-why strong { color: #d7c2f0; }
+html[data-theme="dark"] #roRoom :is(.lb-myth-st, .lb-myth-n) { color: #c9cbe3; }

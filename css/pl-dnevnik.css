@@ -339,7 +339,7 @@ html body #roomOverlay .ro-lav .jr-wins .jr-win {
   box-shadow: 0 3px 0 rgba(198, 166, 134, .32), inset 0 2px 0 rgba(255, 255, 255, .9) !important;
   color: #3a2f4e !important;
   text-align: left;
-  transition: transform .18s cubic-bezier(.22, .9, .3, 1), box-shadow .18s ease;
+  transition: transform .18s var(--bl-ease-vhod), box-shadow .18s ease;
 }
 html body #roomOverlay .ro-lav .jr-wins .jr-win:active {
   transform: translateY(2px); box-shadow: 0 1px 0 rgba(198, 166, 134, .32) !important;
@@ -370,7 +370,7 @@ html body #roomOverlay .ro-lav .jr-wins .jr-win.done > .jr-check::after {
 /* ── 4 · ДВИЖЕНИЕТО — меко, с РАЗЛИЧЕН ритъм на съседните редове, НУЛА безкрайни ──
    (безкрайна анимация извън екрана яде ток; тук всяка се пуска по веднъж) */
 @keyframes plDnLegna { from { opacity: .4; transform: translateY(9px); } /* 24.10: от .4 (скрит таб) */ to { opacity: 1; transform: none; } }
-html body #roomOverlay .ro-lav .jr-wins .jr-win { animation: plDnLegna .5s cubic-bezier(.22, .9, .3, 1) backwards; }
+html body #roomOverlay .ro-lav .jr-wins .jr-win { animation: plDnLegna .5s var(--bl-ease-vhod) backwards; }
 html body #roomOverlay .ro-lav .jr-wins .jr-win:nth-child(odd) { animation-duration: .58s; animation-delay: .05s; }
 html body #roomOverlay .ro-lav .jr-wins .jr-win:nth-child(even) { animation-duration: .44s; animation-delay: .12s; }
 @keyframes plDnList { from { opacity: .4; transform: translateY(6px) rotate(-.4deg); } /* 24.10: от .4 (скрит таб) */ to { opacity: 1; transform: none; } }
@@ -462,7 +462,7 @@ html body #roomOverlay .ro-lav .sec-nav .sec-chip {
   border: 1px solid rgba(214, 186, 158, .62) !important;
   box-shadow: 0 4px 0 rgba(198, 166, 134, .26), 0 10px 20px rgba(110, 76, 52, .12), inset 0 2px 0 rgba(255, 255, 255, .9) !important;
   color: #23306a !important;
-  transition: transform .18s cubic-bezier(.22, .9, .3, 1), box-shadow .18s ease;
+  transition: transform .18s var(--bl-ease-vhod), box-shadow .18s ease;
 }
 /* пунктирният шев — навътре от ръба, както по картите */
 html body #roomOverlay .ro-lav .sec-nav .sec-chip::after {
@@ -592,13 +592,13 @@ html body #roomOverlay .ro-lav .jr-privacy > .pl-dn-em { width: 1.5em; height: 1
    при избор. Нула безкрайни анимации в тази стая. */
 @keyframes plDnLiceIdva { from { opacity: .4; transform: translateY(7px) scale(.86); } /* 24.10: от .4 (скрит таб) */ 70% { transform: translateY(0) scale(1.05); } to { opacity: 1; transform: none; } }
 @keyframes plDnLicePop  { 0% { transform: scale(1); } 45% { transform: scale(1.14); } 100% { transform: scale(1.06); } }
-html body #roomOverlay .ro-lav .ck-st .ck-e { animation: plDnLiceIdva .5s cubic-bezier(.22, .9, .3, 1) backwards !important; }
+html body #roomOverlay .ro-lav .ck-st .ck-e { animation: plDnLiceIdva .5s var(--bl-ease-vhod) backwards !important; }
 html body #roomOverlay .ro-lav .ck-st:nth-of-type(odd) .ck-e { animation-duration: .58s !important; animation-delay: .04s !important; }
 html body #roomOverlay .ro-lav .ck-st:nth-of-type(even) .ck-e { animation-duration: .44s !important; animation-delay: .13s !important; }
-html body #roomOverlay .ro-lav .ck-st.picked .ck-e { animation: plDnLicePop .42s cubic-bezier(.3, 1.5, .5, 1) forwards !important; }
+html body #roomOverlay .ro-lav .ck-st.picked .ck-e { animation: plDnLicePop .42s var(--bl-ease-pruzhina) forwards !important; }
 /* плочките лягат веднъж, с редуващ се ритъм (не всички наведнъж — така се усеща ръка) */
 @keyframes plDnPlochka { from { opacity: .4; transform: translateY(8px) rotate(-.5deg); } /* 24.10: от .4 (скрит таб) */ to { opacity: 1; transform: none; } }
-html body #roomOverlay .ro-lav .sec-nav .sec-chip { animation: plDnPlochka .5s cubic-bezier(.22, .9, .3, 1) backwards; }
+html body #roomOverlay .ro-lav .sec-nav .sec-chip { animation: plDnPlochka .5s var(--bl-ease-vhod) backwards; }
 html body #roomOverlay .ro-lav .sec-nav .sec-chip:nth-child(3n+1) { animation-delay: .02s; animation-duration: .52s; }
 html body #roomOverlay .ro-lav .sec-nav .sec-chip:nth-child(3n+2) { animation-delay: .09s; animation-duration: .44s; }
 html body #roomOverlay .ro-lav .sec-nav .sec-chip:nth-child(3n)   { animation-delay: .15s; animation-duration: .58s; }
@@ -805,7 +805,7 @@ html body #roomOverlay .ro-lav .jr-week .jr-day:not([class*="ck-d"]) { backgroun
 html body #roomOverlay .ro-lav .jr-week .jr-day.today {
   border-color: rgba(225, 140, 176, .8);
   box-shadow: 0 0 0 2px rgba(246, 194, 214, .9), 0 2px 0 rgba(213, 150, 179, .35);
-  animation: plDnLegna .5s cubic-bezier(.22, .9, .3, 1) .4s backwards;
+  animation: plDnLegna .5s var(--bl-ease-vhod) .4s backwards;
 }
 
 /* ── 32 · ЧАСОВНИКЪТ — тъмносиньо, цифри с еднаква ширина (да не подскачат) ── */

@@ -187,6 +187,18 @@ html body .pl-rz .pl-rz-tab.pl-gel.pl-gel, html body .pl-rz .pl-rz-add.pl-gel.pl
 .pl-rz-pt { fill: #e56d99; stroke: #fff; stroke-width: 2; }
 .pl-rz-pt.last { stroke-width: 3; }
 .pl-rz-halo { fill: #e56d99; opacity: .2; }
+/* 32 · 7.Ново3 (bl-ekrani, 23.12): новото мерене се дочертава — класовете ги слага js/pl-rastezh.js (дочертай) за 1,4 s.
+   Отрязъкът расте от предишната точка (scale, дебелината не се мени), точката .6 → 1, ореолът пулсира веднъж (само transform).
+   „По-малко движение“: JS не слага класовете, а CSS пак е без анимация (друг кадър = готовата графика). ПЪТ НАЗАД: махни блока. */
+.pl-rz-svg .v32c-rz-seg { vector-effect: non-scaling-stroke; transform-box: view-box; animation: v32cRzSeg .6s var(--bl-ease-out, cubic-bezier(.22, 1, .36, 1)) both; }
+.pl-rz-svg .pl-rz-pt.v32c-rz-ny { transform-box: fill-box; transform-origin: center; animation: v32cRzPt .35s var(--bl-ease-spring, cubic-bezier(.34, 1.56, .64, 1)) .45s backwards; }
+.pl-rz-svg .pl-rz-halo.v32c-rz-ny { transform-box: fill-box; transform-origin: center; animation: v32cRzOreol .8s var(--bl-ease-dishane) .6s 1; }
+@keyframes v32cRzSeg { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes v32cRzPt { from { transform: scale(.6); } }
+@keyframes v32cRzOreol { 0%, 100% { transform: scale(1); } 45% { transform: scale(1.45); } }
+@media (prefers-reduced-motion: reduce) { .pl-rz-svg .v32c-rz-seg, .pl-rz-svg .v32c-rz-ny { animation: none; } }
+html[data-motion='reduce'] .pl-rz-svg :is(.v32c-rz-seg, .v32c-rz-ny) { animation: none; }
+/* край 32 · 7.Ново3 */
 .pl-rz-ring { fill: none; stroke: #b33c70; stroke-width: 2; }
 .pl-rz-vl {
   font-size: 11.5px; font-weight: 800; fill: #3b3f5c;

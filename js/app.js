@@ -82,7 +82,8 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) refr
     btn.classList.remove('v32c-zavarti'); void btn.offsetWidth; btn.classList.add('v32c-zavarti');
     setTimeout(() => btn.classList.remove('v32c-zavarti'), 450);
     const край = () => { if (н === темаН) к.remove('v32c-tema'); };   // двоен допир: вторият преход прескача първия
-    try { document.startViewTransition(() => apply(към, true)).finished.then(край, край); }
+    // 🪤 проба l2f_tema: двоен допир прескача първия преход → неговото .ready отхвърля (AbortError) — хваща се тихо
+    try { const vt = document.startViewTransition(() => apply(към, true)); vt.ready.catch(() => {}); vt.finished.then(край, край); }
     catch (e) { край(); apply(към, true); }
   });
   // следва системата НА ЖИВО, но само докато мама не е избрала сама

@@ -31,7 +31,7 @@ html.pl-on .d24-svg text.pl-chas-chast {
 html.pl-on .d24-svg .pl-chas-sek {
   transform-box: view-box;
   transform-origin: 110px 110px;
-  transition: transform .45s cubic-bezier(.3, 1.35, .5, 1);
+  transition: transform .45s var(--bl-ease-pruzhina);
 }
 html.pl-on .d24-svg .pl-chas-sek-t {
   fill: #e48ab0;

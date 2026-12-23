@@ -18,9 +18,25 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 :root {
   /* криви — точно тези, които проектът вече ползваше */
-  --bl-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --bl-ease-out:    cubic-bezier(0.22, 1, 0.36, 1);
-  --bl-ease-in-out: cubic-bezier(0.4, 0, 0.3, 1);
+  /* 32 · 7.Подредба2 (bl-ekrani, 23.12): ЧЕТИРИ криви за цялото приложение. Литералните cubic-bezier в нашите
+     css сочат тук (118 замени по семейство: y>1 пружина · y1=0 и x2≥.8 изход · y1=0 дишане · иначе вход).
+     Старите имена остават като псевдоними. НАРОЧНО остават литерали: home.css .d24-orbit/.d24-orb (1.4s),
+     rooms.css .ro-tabfly и .st-balloon — дълъг път, общата пружина би надскочила с 4–10 px; dark.css
+     view-transition (.4,0,.2,1); резервите вътре във var(…, cubic-bezier) в style.css и pl-rastezh.css.
+     ПЪТ НАЗАД: върни трите стари реда (spring .34,1.56,.64,1 · out .22,1,.36,1 · in-out .4,0,.3,1) и
+     файловете от v32_backup/impl/*.7.Подредба2.bak. */
+  --bl-ease-vhod:     cubic-bezier(.22, 1, .36, 1);     /* спокоен вход: бързо тръгва, меко спира */
+  --bl-ease-pruzhina: cubic-bezier(.34, 1.56, .64, 1);  /* пружина: натиск, избор, изскачане */
+  --bl-ease-izhod:    cubic-bezier(.4, 0, 1, 1);        /* изход: тръгва меко, излиза бързо */
+  --bl-ease-dishane:  cubic-bezier(.37, 0, .63, 1);     /* дишане: синус навътре-навън за живата украса */
+  --bl-ease-spring: var(--bl-ease-pruzhina);
+  --bl-ease-out:    var(--bl-ease-vhod);
+  --bl-ease-in-out: var(--bl-ease-dishane);
+  /* времената в три стъпки (ANIMACII_UMENIYA_20_12.md: 160 / 240 / 500–700 ms) — за новите правила.
+     🪤 НЕ --bl-t-s/m/l: това са размери на шрифта (pl-start.css:144). */
+  --bl-dur-barzo: 160ms;
+  --bl-dur-std:   240ms;
+  --bl-dur-bavno: 600ms;
 
   /* времена — четирите роли на движението в това приложение */
   /* ⚠️ ВРЕМЕНАТА ЗА ИНТЕРФЕЙСА ЖИВЕЯТ В css/anim.css (--bl-t-press/soft/enter)
@@ -49,6 +65,9 @@ html[data-motion='reduce'] {
   --bl-t-soft: 0ms;
   --bl-t-enter: 0ms;
   --bl-dur-otgovor: 0ms;
+  --bl-dur-barzo: 0ms;
+  --bl-dur-std: 0ms;
+  --bl-dur-bavno: 0ms;
   --bl-dur-dish: 0s;
 }
 /* ═══════════════════════════════════════════════════════════════════════════

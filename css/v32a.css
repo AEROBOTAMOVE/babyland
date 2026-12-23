@@ -28,5 +28,8 @@ body.dark .v32-chisti, body.dark .v32-chisto, [data-theme="dark"] .v32-chisti, [
 /* 23.12 план 32 · 5.Подредба1: след първата седмица „Още за Бейби Ленд“ е един ред (premium-home.js) · ПЪТ НАЗАД: махни блока */
 html.pl-oshte-svito:not(.pl-oshte-otv) body main > .pl-svit { display: none; }
 html.pl-oshte-svito body main > .pl-oshte-h { cursor: pointer; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: .4em; }
-html.pl-oshte-svito body main > .pl-oshte-h::after { content: '▾'; font-size: .8em; opacity: .7; transition: transform .2s; }
+html.pl-oshte-svito body main > .pl-oshte-h::after { content: '▾'; font-size: .8em; opacity: .7; transition: transform .2s; width: auto; height: auto; background: none; border-radius: 0; line-height: 1; }
 html.pl-oshte-svito.pl-oshte-otv body main > .pl-oshte-h::after { transform: rotate(180deg); }
+
+/* 23.12 · скокът до карта (search.js отидиДоКарта): 4 s картите в стаята се рисуват истински, за да не бяга целта · ПЪТ НАЗАД: махни реда */
+#roRoom[data-bl-karta-go] section.jr-card { content-visibility: visible !important; }

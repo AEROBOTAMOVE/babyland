@@ -35,7 +35,7 @@ html.pl-on #plHome .pl-pers .pl-per[data-pl-fei] {
   background: var(--pl-felt-bg, #fffaf3);
   box-shadow: 0 10px 22px rgba(120, 88, 70, .12), inset 0 1px 0 rgba(255, 255, 255, .85);
   overflow: visible;
-  transition: transform .4s cubic-bezier(.22, .9, .3, 1), box-shadow .4s ease;
+  transition: transform .4s var(--bl-ease-vhod), box-shadow .4s ease;
 }
 html.pl-on #plHome .pl-pers .pl-per[data-pl-fei]::after {
   content: '';
@@ -188,7 +188,7 @@ html.pl-gl20 #plHome .pl-pers .pl-per[data-pl-fei] {
   flex: 0 0 118px; scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; gap: 1px;
   padding: 10px 8px 12px; border-radius: 22px; border: 1px solid rgba(214, 186, 158, .5);
   background: #fffaf3; box-shadow: 0 6px 14px rgba(110, 76, 52, .12);
-  transition: opacity .55s cubic-bezier(.25, 1, .5, 1), transform .55s cubic-bezier(.25, 1, .5, 1);
+  transition: opacity .55s var(--bl-ease-vhod), transform .55s var(--bl-ease-vhod);
   transition-delay: calc(var(--i, 0) * 50ms);
 }
 html.pl-gl20 #plHome .pl-pers .pl-per[data-pl-fei]::after { content: none; display: none; }      /* шевът — в малка карта е шум */
@@ -196,7 +196,7 @@ html.pl-gl20 #plHome .pl-pers .pl-per[data-pl-fei]:hover, html.pl-gl20 #plHome .
 html.pl-gl20 #plHome .pl-pers .pl-per[data-pl-fei] > i {
   width: 84px !important; height: 84px !important; animation: none !important;
   filter: drop-shadow(0 6px 8px rgba(120, 88, 70, .16));
-  transition: transform .45s cubic-bezier(.3, 1.4, .5, 1);
+  transition: transform .45s var(--bl-ease-pruzhina);
 }
 html.pl-gl20 #plHome .pl-pers .pl-per[data-pl-fei]:active > i { transform: translate3d(0, -5px, 0) rotate(-4deg); transition-duration: .18s; }
 html.pl-gl20 #plHome .pl-pers .pl-per[data-pl-fei] > b { font-size: 15.5px; margin-top: 4px; color: var(--pl-navy); }

@@ -371,25 +371,25 @@
 @keyframes plBbRow    { from { opacity: .4; transform: translateX(-12px); } /* 24.10: от .4 (скрит таб) */ }
 @keyframes plBbTile   { from { opacity: .4; transform: translateY(20px) scale(.97); } /* 24.10: от .4 (скрит таб) */ }
 
-.pl-bb-id     { animation: plBbIn .56s cubic-bezier(.22, 1, .36, 1) both; }
-.pl-bb-shelf  { animation: plBbShelf .68s cubic-bezier(.22, 1, .36, 1) .06s both; }
-.pl-bb-plaque { animation: plBbPlaque .78s cubic-bezier(.3, 1.35, .5, 1) .24s both; }
-.pl-bb-a      { animation: plBbArch .62s cubic-bezier(.22, 1, .36, 1) both; }
+.pl-bb-id     { animation: plBbIn .56s var(--bl-ease-vhod) both; }
+.pl-bb-shelf  { animation: plBbShelf .68s var(--bl-ease-vhod) .06s both; }
+.pl-bb-plaque { animation: plBbPlaque .78s var(--bl-ease-pruzhina) .24s both; }
+.pl-bb-a      { animation: plBbArch .62s var(--bl-ease-vhod) both; }
 .pl-bb-a.t-feed   { animation-delay: .20s; }
 .pl-bb-a.t-sleep  { animation-delay: .28s; }
 .pl-bb-a.t-diaper { animation-delay: .36s; }
-.pl-bb-plus   { animation: plBbPop .52s cubic-bezier(.3, 1.4, .5, 1) both; }
+.pl-bb-plus   { animation: plBbPop .52s var(--bl-ease-pruzhina) both; }
 .pl-bb-a.t-feed   .pl-bb-plus { animation-delay: .46s; }
 .pl-bb-a.t-sleep  .pl-bb-plus { animation-delay: .53s; }
 .pl-bb-a.t-diaper .pl-bb-plus { animation-delay: .60s; }
-.pl-bb-cnt    { animation: plBbUp .5s cubic-bezier(.22, 1, .36, 1) both; }
-.pl-bb-empty  { animation: plBbUp .55s cubic-bezier(.22, 1, .36, 1) both; }
-.pl-bb-logh   { animation: plBbUp .48s cubic-bezier(.22, 1, .36, 1) .1s both; }
-.pl-bb-log li { animation: plBbRow .46s cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(.14s + var(--i, 0) * .055s); }
-.pl-bb-t      { animation: plBbTile .6s cubic-bezier(.22, 1, .36, 1) both; }
+.pl-bb-cnt    { animation: plBbUp .5s var(--bl-ease-vhod) both; }
+.pl-bb-empty  { animation: plBbUp .55s var(--bl-ease-vhod) both; }
+.pl-bb-logh   { animation: plBbUp .48s var(--bl-ease-vhod) .1s both; }
+.pl-bb-log li { animation: plBbRow .46s var(--bl-ease-vhod) both; animation-delay: calc(.14s + var(--i, 0) * .055s); }
+.pl-bb-t      { animation: plBbTile .6s var(--bl-ease-vhod) both; }
 .pl-bb-t.t-grow  { animation-delay: .12s; }
 .pl-bb-t.t-first { animation-delay: .21s; }
-.pl-bb-cta    { animation: plBbPop .5s cubic-bezier(.3, 1.3, .5, 1) .3s both; }
+.pl-bb-cta    { animation: plBbPop .5s var(--bl-ease-pruzhina) .3s both; }
 .pl-bb-mi     { animation: plBbUp .34s ease-out both; }
 .pl-bb-mi:nth-child(2) { animation-delay: .04s; } .pl-bb-mi:nth-child(3) { animation-delay: .08s; }
 .pl-bb-mi:nth-child(4) { animation-delay: .12s; } .pl-bb-mi:nth-child(5) { animation-delay: .16s; } .pl-bb-mi:nth-child(6) { animation-delay: .2s; }
@@ -435,9 +435,9 @@ html body .pl-bb:has(.pl-bb-empty) .pl-bb-ico { animation: none; }
 .pl-bb-cta > * { position: relative; z-index: 1; }
 /* ПОКАНАТА: докато днес няма нито един запис, трите „+“ дишат подред — щом има запис, спират.
    Двете анимации се наслагват със запетая: влизането ОСТАВА (иначе „+“ не изскача). */
-.pl-bb:has(.pl-bb-empty) .pl-bb-a.t-feed   .pl-bb-plus { animation: plBbPop .52s cubic-bezier(.3, 1.4, .5, 1) .46s both, plBbInvite 3.4s ease-out 1.4s infinite; }
-.pl-bb:has(.pl-bb-empty) .pl-bb-a.t-sleep  .pl-bb-plus { animation: plBbPop .52s cubic-bezier(.3, 1.4, .5, 1) .53s both, plBbInvite 3.4s ease-out 2.2s infinite; }
-.pl-bb:has(.pl-bb-empty) .pl-bb-a.t-diaper .pl-bb-plus { animation: plBbPop .52s cubic-bezier(.3, 1.4, .5, 1) .60s both, plBbInvite 3.4s ease-out 3.0s infinite; }
+.pl-bb:has(.pl-bb-empty) .pl-bb-a.t-feed   .pl-bb-plus { animation: plBbPop .52s var(--bl-ease-pruzhina) .46s both, plBbInvite 3.4s ease-out 1.4s infinite; }
+.pl-bb:has(.pl-bb-empty) .pl-bb-a.t-sleep  .pl-bb-plus { animation: plBbPop .52s var(--bl-ease-pruzhina) .53s both, plBbInvite 3.4s ease-out 2.2s infinite; }
+.pl-bb:has(.pl-bb-empty) .pl-bb-a.t-diaper .pl-bb-plus { animation: plBbPop .52s var(--bl-ease-pruzhina) .60s both, plBbInvite 3.4s ease-out 3.0s infinite; }
 
 /* 🪤 ТОКЪТ — този блок е СЛЕД всички съкратени `animation:` записи НАРОЧНО: съкратеният
    запис нулира animation-play-state на „running“, значи гасенето трябва да е последно.
@@ -783,8 +783,8 @@ html[data-theme="dark"] body #roomOverlay .ro-sky #roRoom .bb-histrow { backgrou
 /* 5 · ЖИВОТЪТ ПРИ ЗАПИС (js/pl-bebe.js 20.10): стълбичката е само при първото рисуване; после влиза
    само новият ред, а сменилият се брояч подскача веднъж. Тихият режим ги гаси (блокът по-горе). */
 #roRoom .pl-bb .pl-bb-live.is-settled :is(.pl-bb-cnt, .pl-bb-logh, .pl-bb-log li) { animation: none; }
-#roRoom .pl-bb .pl-bb-live.is-settled .pl-bb-log li.is-new { animation: plBbRow .5s cubic-bezier(.22, 1, .36, 1) .04s both; }
+#roRoom .pl-bb .pl-bb-live.is-settled .pl-bb-log li.is-new { animation: plBbRow .5s var(--bl-ease-vhod) .04s both; }
 @keyframes plBbBump { 0% { transform: scale(1); } 38% { transform: scale(1.24); } 100% { transform: scale(1); } }
-#roRoom .pl-bb .pl-bb-c b.pl-bb-bump { transform-origin: 0 65%; animation: plBbBump .56s cubic-bezier(.3, 1.45, .5, 1) both; }
+#roRoom .pl-bb .pl-bb-c b.pl-bb-bump { transform-origin: 0 65%; animation: plBbBump .56s var(--bl-ease-pruzhina) both; }
 @media (prefers-reduced-motion: reduce) { #roRoom .pl-bb .pl-bb-c b.pl-bb-bump, #roRoom .pl-bb .pl-bb-log li.is-new { animation: none !important; } }
 /* край 20.10 · таблото */

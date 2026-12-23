@@ -48,7 +48,7 @@ html body .md-veil .md-box::before {
   content: ''; position: absolute; left: 50%; top: -62px; width: 92px; height: 92px; margin-left: -46px; border-radius: 50%;
   background: #fff url(../img/art/fig-a.webp) 100% 100% / 400% 200% no-repeat;
   box-shadow: 0 0 0 4px #fde6ef, 0 8px 18px rgba(110, 76, 52, .22);
-  animation: plMdPeek .7s cubic-bezier(.3, 1.4, .5, 1) .15s both;
+  animation: plMdPeek .7s var(--bl-ease-pruzhina) .15s both;
 }
 @keyframes plMdPeek { from { transform: translateY(26px) scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
 html body .md-veil .md-kicker { color: #9e2f5f; letter-spacing: .12em; }

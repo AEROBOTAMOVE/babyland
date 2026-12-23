@@ -771,7 +771,7 @@
 
   // ═══════════ 👵 БАБИНАТА ПРОВЕРКА ═══════════
   function grannyCard() {
-    const c = card('Митът на седмицата 👵' + sub('баба може и да е права · да проверим при нас?'));
+    const c = card('Митът на седмицата 👵' + sub('баба може и да е права · какво знаем днес'));
     const myths = (window.BL_WISDOM && BL_WISDOM.MYTHS) || [];
     // ПРАВИЛО 1: митове за здраве НЕ стават опити — те отиват при Вита.
     // Проверява се и въпросът, и обяснението: „ракията сваля температура“ не
@@ -831,31 +831,61 @@
     (st.done || []).forEach(d => { if (d && d.q) проверени[d.q] = 1; });
     (st.list || []).forEach(d => { if (d && d.q) проверени[d.q] = 1; });
     const нови = safe.filter(m => !проверени[m[0]]);
-    if (!нови.length) {
-      // 20.12: мит, чийто опит още тече (в list, без closed), не е „минат заедно“ — казваме, че се проверява
-      const вХод = (st.list || []).find(d => d && !d.closed && safe.some(m => m[0] === d.q));
-      c.appendChild(el('p', 'jr-privacy', вХод
-        ? 'Тази седмица проверяваме „' + вХод.q + '“. Резултатът идва след 7 вечери в „Табло: къде баба позна“. 👵'
-        : safe.length
-        ? 'Бабините приказки, които стават за седемдневен опит, ги минахме заедно. Останалите не се проверяват с вечери — те са за четене, не за пробване. 👵'
-        : 'Тук влизат само приказките за навици — час, ред, тишина, ритуал. Днес няма нова такава. 👵'));
-      const л = el('div', 'jr-chips');
-      л.appendChild(чипСтатия('lib-267c772b', 'Кое да пробваш първо, като всичко гори'));
-      c.appendChild(л);
-      return c;
-    }
+    // 23.12 (план 32 · гл.6 Подредба 5, bl-info): „Митът на седмицата“ върти ВСИЧКИТЕ митове (130 в wisdom.js + wisdom2.js),
+    //   не само годните за опит (те бяха 1). Под мита — „Какво знаем днес“ (обяснението m[1], вече писано и показвано в
+    //   „Мит или истина?“). „🔬 Да проверим при нас“ стои САМО при мит от safe (същите пазачи горе — нищо не е разхлабено).
+    //   Седмицата избира мита; „Още един ›“ прелиства в паметта (нищо не се записва). При родено бебе бременните митове
+    //   не влизат в седмичния ред (остават за прелистване). ПЪТ НАЗАД: върни блока от „const нови“ до края на функцията
+    //   (копие: scratch v32_predi/lab_predi_mitove.js).
+    const роден = (() => { try { const b = load('bl_baby', {}); return !!(b && b.birth && new Date(b.birth) <= new Date()); } catch (e) { return false; } })();
+    const всички = myths.filter(m => m && m[0] && m[1]);
+    if (!всички.length) return c;
+    const ред = роден ? всички.filter(m => m[2] !== 'Бременност').concat(всички.filter(m => m[2] === 'Бременност')) : всички;
+    const седмични = роден ? всички.length - всички.filter(m => m[2] === 'Бременност').length : всички.length;
     const n = new Date();
     const wk = Math.floor((n - new Date(n.getFullYear(), 0, 0)) / 604800000);
-    const m = нови[wk % нови.length];
-    c.appendChild(el('div', 'lb-myth', '<span>👵</span><p>„' + esc(m[0]) + '“</p>'));
-    const b = el('button', 'jr-chip', '🔬 Да проверим при нас'); b.type = 'button';
-    if (activeExps().length >= 2) { b.disabled = true; b.textContent = '🔬 Първо довърши единия опит'; }
-    b.addEventListener('click', () => {
-      if (activeExps().length >= 2) return;
-      if (!тръгна(startExp({ id: 'myth', e: '👵', a: 'както казва баба', b: 'по нашия начин', d: 7 }, m[0]))) return;
-      fx().buzz(10); rerender();
-    });
-    c.appendChild(b);
+    let и = wk % Math.max(1, седмични);
+    const тяло = el('div', 'lb-myth-box');
+    c.appendChild(тяло);
+    const рисувай = () => {
+      const m = ред[и];
+      тяло.innerHTML = '';
+      тяло.appendChild(el('div', 'lb-myth', '<span>👵</span><p>„' + esc(m[0]) + '“</p>'));
+      тяло.appendChild(el('p', 'lb-myth-why', '<strong>Какво знаем днес:</strong> ' + esc(m[1])));
+      const заОпитТук = нови.some(x => x[0] === m[0]);
+      const вХод = (st.list || []).find(d => d && !d.closed && d.q === m[0]);
+      if (заОпитТук && !вХод) {
+        const b = el('button', 'jr-chip', '🔬 Да проверим при нас'); b.type = 'button';
+        if (activeExps().length >= 2) { b.disabled = true; b.textContent = '🔬 Първо довърши единия опит'; }
+        b.addEventListener('click', () => {
+          if (activeExps().length >= 2) return;
+          if (!тръгна(startExp({ id: 'myth', e: '👵', a: 'както казва баба', b: 'по нашия начин', d: 7 }, m[0]))) return;
+          fx().buzz(10); rerender();
+        });
+        тяло.appendChild(b);
+      } else if (вХод) {
+        тяло.appendChild(el('p', 'lb-myth-st', '🔬 Проверяваме го при нас тези вечери — резултатът идва в „Табло: къде баба позна“.'));
+      } else if (проверени[m[0]]) {
+        тяло.appendChild(el('p', 'lb-myth-st', '✔ Проверихме го при нас — виж в „Какво знам за ' + esc(babyName()) + '“.'));
+      }
+      брой.textContent = (и + 1) + ' от ' + ред.length;
+    };
+    const л = el('div', 'jr-chips lb-myth-nav');
+    const брой = el('span', 'lb-myth-n', '');
+    const още = el('button', 'jr-chip jr-chip-soft', 'Още един ›'); още.type = 'button';
+    още.addEventListener('click', () => { и = (и + 1) % ред.length; рисувай(); });
+    л.appendChild(още);
+    if (нови.length) {
+      const пр = el('button', 'jr-chip jr-chip-soft', '🔬 Мит за проверка'); пр.type = 'button';
+      пр.addEventListener('click', () => {
+        for (let к = 1; к <= ред.length; к++) { const j = (и + к) % ред.length; if (нови.some(x => x[0] === ред[j][0])) { и = j; break; } }
+        рисувай();
+      });
+      л.appendChild(пр);
+    }
+    л.appendChild(брой);
+    c.appendChild(л);
+    рисувай();
     c.appendChild(el('p', 'lb-kind', '💚 Не казваме, че баба греши. Казваме „да видим при нашето дете“.'));
     return c;
   }
@@ -1017,6 +1047,9 @@
     });
     const s = startCard(); if (s) root.appendChild(s);
     root.appendChild(grannyCard());
+    // 23.12 (план 32 · гл.6 Подредба 5, bl-info): „Баба каза…“ (wisdom2.js) идва тук, в „👵 Бабините митове“ — щом wisdom2 я даде
+    //   като BL_WISDOM2.картаБабаКаза (искане към ББ ЛЕНД). Дотогава нищо не се променя. ПЪТ НАЗАД: махни тези 2 реда.
+    try { if (window.BL_WISDOM2 && typeof BL_WISDOM2.картаБабаКаза === "function") root.appendChild(BL_WISDOM2.картаБабаКаза()); } catch (e) {}
     root.appendChild(notebookCard());
     root.appendChild(dossierCard());
   }

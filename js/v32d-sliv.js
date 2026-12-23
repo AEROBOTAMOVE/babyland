@@ -182,7 +182,8 @@
   function брой(root) {
     root.querySelectorAll(':scope > .sec-head, :scope > details > .sec-head').forEach(г => {
       const н = г.querySelector('.sec-n'); if (!н) return;
-      let к = 0; for (let е = (г.closest('details.v32d-sec-sgun') ? г.nextElementSibling : г.nextElementSibling); е && !е.classList.contains('sec-head'); е = е.nextElementSibling) if (е.matches('section.jr-card, details.v32d-sliv-sam') && getComputedStyle(е).display !== 'none') к++;
+      if (г.hidden) return;   // скритото заглавие в сгънатото кътче — броят е в summary
+      let к = 0; for (let е = г.nextElementSibling; е && !(е.classList.contains('sec-head') && !е.hidden); е = е.nextElementSibling) if (!е.hidden) if (е.matches('section.jr-card, details.v32d-sliv-sam') && getComputedStyle(е).display !== 'none') к++;
       н.textContent = к;
     });
   }

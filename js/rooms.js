@@ -719,8 +719,9 @@
     кога.appendChild(el('span', 'jr-elabel', 'Отваря се:'));
     let отключи = слГод(18);
     const кДата = el('input', 'jr-word v32d-cap-d'); кДата.type = 'date'; кДата.min = localDate(new Date(Date.now() + 86400000)); кДата.value = отключи; кДата.setAttribute('aria-label', 'Друга дата за отваряне');
-    [[18, рожд ? 'на 18-ия рожден ден' : 'след 18 години'], [1, рожд ? 'на първия рожден ден' : 'след 1 година']].forEach(([n, л], i) => {
-      const д = слГод(n); if (д <= t) return;
+    // 32 · 2.Н8: + „първия учебен ден“ — 15 септември на годината, в която детето навършва 7 (без рождена дата — след 7 г.)
+    [[18, рожд ? 'на 18-ия рожден ден' : 'след 18 години'], [7, рожд ? 'на първия учебен ден' : 'след 7 години'], [1, рожд ? 'на първия рожден ден' : 'след 1 година']].forEach(([n, л], i) => {
+      const д = n === 7 && рожд ? (рожд.getFullYear() + 7) + '-09-15' : слГод(n); if (д <= t) return;
       const б = el('button', 'jr-chip' + (i === 0 ? ' on' : ''), л); б.type = 'button'; б.style.minHeight = '44px';
       б.addEventListener('click', () => { кога.querySelectorAll('.jr-chip').forEach(x => x.classList.remove('on')); б.classList.add('on'); отключи = д; кДата.value = д; });
       кога.appendChild(б);
@@ -878,13 +879,16 @@
       if (!capsules.length) { capList.innerHTML = '<p class="jr-privacy">Още няма капсули. Напиши първата — сълзи гарантирани след време. 🥹</p>'; return; }
       // 32 · 2.П16: всяка капсула има „🗑 Махни“ (заключената — с потвърждение, без да показва текста) и 10 s
       //    „↺ Върни“; „✏️ Поправи“ само в първите 10 минути след запечатване. ПЪТ НАЗАД: върни стария map.
+      // 32 · 2.Н8: „🔒 До Алекс · отваря се след 17 г. 3 м. · дата“ — колко остава, не само датата
+      const бИме = String((load('bl_baby', {}) || {}).name || '').trim().slice(0, 30);
+      const остава = u => { const д = new Date(u + 'T12:00:00'), с = new Date(); let м = (д.getFullYear() - с.getFullYear()) * 12 + д.getMonth() - с.getMonth(); if (д.getDate() < с.getDate()) м--; if (м < 1) { const с12 = new Date(с); с12.setHours(12, 0, 0, 0); const дн = Math.max(1, Math.round((д - с12) / 86400000)); return 'след ' + дн + (дн === 1 ? ' ден' : ' дни'); } const г = Math.floor(м / 12), мм = м % 12; return 'след ' + (г ? г + ' г.' : '') + (г && мм ? ' ' : '') + (мм ? мм + ' м.' : ''); };
       capList.innerHTML = capsules.slice().reverse().map((c, ri) => {
         const idx = capsules.length - 1 - ri;
         const locked = c.unlock > t;
-        const who = c.to === 'baby' ? '👶 До бебето' : '💜 До себе си';
+        const who = c.to === 'baby' ? '👶 До ' + (бИме ? esc(бИме) : 'бебето') : '💜 До себе си';
         const поправи = typeof c.at === 'number' && Date.now() - c.at < 600000 ? `<button class="jr-chip v32d-cap-fix" type="button" data-fix="${idx}">✏️ Поправи</button>` : '';
         const махни = `<button class="jr-chip v32d-cap-del" type="button" data-del="${idx}"${locked ? ' data-lock="1"' : ''} aria-label="Махни капсулата ${who}">🗑</button>`;
-        if (locked) return `<div class="v32d-caprow"><div class="jr-caprow locked"><span>🔒 ${who}</span><span class="jr-capdate">отваря се на ${new Date(c.unlock).toLocaleDateString('bg-BG')}</span></div>${поправи}<button class="jr-chip v32d-cap-plik" type="button" data-plik="${idx}" aria-label="Плик за печат">🖨️ Плик</button>${махни}</div>`;
+        if (locked) return `<div class="v32d-caprow"><div class="jr-caprow locked"><span>🔒 ${who}</span><span class="jr-capdate">отваря се ${остава(c.unlock)} · ${new Date(c.unlock + 'T12:00:00').toLocaleDateString('bg-BG')}</span></div>${поправи}<button class="jr-chip v32d-cap-plik" type="button" data-plik="${idx}" aria-label="Плик за печат">🖨️ Плик</button>${махни}</div>`;
         return `<div class="v32d-caprow"><button class="jr-caprow" data-cap="${idx}"><span>💌 ${who}</span><span class="jr-capdate">${new Date(c.sealed).toLocaleDateString('bg-BG')} · виж</span></button>${поправи}${махни}</div>`;
       }).join('');
       capList.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => {

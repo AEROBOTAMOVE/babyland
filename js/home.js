@@ -577,7 +577,7 @@
     { room: 'Захранване', e: '🥄', c: '#f6b56b', f: ['Календар на храните по възраст', 'Готови ли сме? (знаците за готовност)', 'Дъгата на седмицата 🌈', 'Меню за седмицата', 'Списък за пазар 🛒', 'Какво за обяд? 🎲', 'Рецепти-карти', 'Добави своя храна', 'Алергените 🥜', 'Алергия-паспорт 🖨️', 'Напъване или задавяне 🫁', 'Формата, не храната ✂️', 'Дневник на опитаното', 'Първата реакция 📸'] },
     { room: 'Здраве и SOS', e: '🩺', c: '#8fd0ba', f: ['🚨 SOS център с 112', 'Моят бърз номер (звъни)', 'Червени флагове → лекар', 'Температурен ориентир', 'Температурен дневник', 'Дневник на даденото', 'Болничен епизод 🤒', 'Бележка за прегледа 🖨️', 'Имунизационен календар 💉', 'Аптечка + срокове', 'Фото на обрив', 'Спокоен дъх 4-7-8', 'Здравни бележки'] },
     { room: 'Дневник на мама', e: '💜', c: '#c3b1ea', f: ['Как си днес (минутка за теб)', 'Съзвездието ти 🌌', 'Годината ти в думи ☁️', 'Реката на спомените 🌊', 'Годишникът 📔', 'Месецът ти в числа', 'Време за мен ⏰', 'Подкана на деня', 'Снимка на деня 📸', 'Гласови бележки 🎙️', 'Писма между нас 💌', 'Писмо за месеца', 'Капсули на времето', 'Скъсай листа 💥', 'Три хубави неща', 'Медальончета 🏅', 'Ключалка 🔒'] },
-    { room: 'Развитие и игри', e: '🧸', c: '#f5d47e', f: ['Какво умее сега (11 месеца)', 'Дървото на уменията 🌳', 'Какво да правим днес? (35 игри)', 'Игра по време и настроение', 'Любими игри + брояч', 'Приказка с името 📖', 'Песнички 🎵 (10, с твоя глас)', 'Книжките ни 📚', 'Мит или истина? 🧿', 'Първите пъти 🌟', 'Витрина на гордостта 🏅', 'Първите драскулки 🎨'] },
+    { room: 'Развитие и игри', e: '🧸', c: '#f5d47e', f: ['Какво умее сега (11 месеца)', 'Дървото на уменията 🌳', 'Игра за днес 🎲', 'Игра по време и настроение', 'Любими игри + брояч', 'Приказка с името 📖', 'Песнички 🎵 (10, с твоя глас)', 'Книжките 📚', 'Мит или истина? 🧿', 'Първите пъти 🌟', 'Витрина на гордостта 🏅', 'Първите драскулки 🎨'] },
     { room: 'Инструменти', e: '🎀', c: '#9fd8c6', f: ['Какво предстои 📅', 'Размер на дрешки', 'Конвертори (мл/oz)', 'Бебешки бюджет', 'Касичка-цел 🐷', 'Гардеробчето', 'Моите списъци', 'Списък за подаръци 🎁', 'Картичка за бабата 🖨️', 'Майчинството (БГ) 🇧🇬', 'Речник на мама 📖', 'Нощна лампа 🔦', 'Генератор на имена', 'Резервно копие 💾', 'Настройки ⚙️'] },
     { room: 'Жената в мен', e: '💃', c: '#d1487f', f: ['Хороскоп на деня 🔮', 'Картата на деня (60 карти)', 'Твоето число и личната ти година', 'Луната днес + желание при новолуние', 'Ти и бебето по зодия', 'Ангелски числа 11:11', 'Чантата, която е само твоя', 'Гардеробът СЕГА', 'Цветовете ми (сезонен тип)', 'Обувките', 'Какво да облека', 'Списък с желания 📤', 'Кога последно…', '5-те минути', 'Парфюмът ми', 'Заключено дневниче 🔒', 'Изповедалнята', 'Малките ми грехове 😈', 'Писмо до мен след година 💌', 'Мечтите — тогава и сега', 'Ако имах един свободен ден', 'Списъкът, който още не съм направила 🔥', 'Микро-приключение', 'Първо за мен', '3 минути свободно писане', 'Въпросът за ТЕБ', 'CV на майката 📄🖨️', 'Комплиментите', 'Коя бях · коя съм · коя ставам', 'Тайната страница 🗝️', 'Огледалото 🪞', 'Коя си ти днес 🎭', 'Езикът на картите', 'Седмичен хороскоп', 'Ритуалът на деня 🕯️', 'Картата на местата 🗺️', 'Когато си на дъното 💌'] },
     { room: 'Лабораторията', e: '🔬', c: '#f5d47e', f: ['Готови опити за съня, храната и настроението ТИ', 'Свой опит', 'Едно докосване на ден', 'Присъда от твоите вечери', 'Митът на седмицата от бабите 👵', 'Табло: къде баба позна', 'Какво се смени — детективът', 'Работеше… и спря 🔄', 'Защо се буди в 3? — дъската с уликите', 'Числата вместо усещането 📊', 'Сподели откритие 📤', 'Тетрадката с откритията 📓', 'Досието на бебето 📄🖨️', 'Пазач за забравен опит', 'Стоп за медицински опити 🚫'] },
@@ -970,3 +970,140 @@
     mountTour();
   });
 })();
+
+// ═══════════ 32 · 7.Ново2 (bl-ekrani, 23.12): натиснатата арка прераства в стаята ═══════════
+//   Арката на рафта „Влез в своята стая“ (premium-home.js · .pl-room .pl-arch img) расте до размера на панела за
+//   350 ms и се разтапя в стаята (още 170 ms). Само transform/opacity (WAAPI върху копие — самата арка и стаята
+//   не се пипат). Без View Transitions: там групата анимира width/height и рисуването спира, докато чака стаята.
+//   Докато гостът живее, html.v32c-arka крие завесата на портала (roomfx.js · .rmx-veil — css/anim.css блок
+//   32 · 7.Ново2), за да няма двойна церемония. От долната лента, помощничките и „Попитай“ завесата остава.
+//   „Здраве и SOS“, заключеният Дневник, „по-малко движение“/„Спокоен екран“ и скрит таб — без гост.
+//   ПЪТ НАЗАД: махни този блок и блока .v32c-gost в anim.css.
+(function () {
+  'use strict';
+  function тихо() {
+    if (document.documentElement.getAttribute('data-motion') === 'reduce') return true;
+    try { if (window.BL_TIER && BL_TIER.reduced && BL_TIER.reduced()) return true; } catch (e) {}
+    try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
+  }
+  var чисти = 0;
+  function пусни(бут) {
+    if (!бут || тихо() || document.hidden) return false;
+    var стая = бут.getAttribute('data-room');
+    if (!стая || стая === 'Здраве и SOS') return false;   // спешната стая — без церемония (както порталът, Н1)
+    if (стая === 'Дневник на мама' && window.BL_PIN && BL_PIN.has && BL_PIN.has() && !(BL_PIN.unlocked && BL_PIN.unlocked())) return false;   // първо ПИН-ът
+    var ов = document.getElementById('roomOverlay');
+    if (!ов || !ов.hidden || document.querySelector('.v32c-gost')) return false;
+    var арка = бут.querySelector('.pl-arch'), img = арка && арка.querySelector('img');
+    if (!img || !img.complete || !img.naturalWidth) return false;
+    var r = арка.getBoundingClientRect();
+    if (r.width < 20 || r.bottom < 0 || r.top > innerHeight) return false;
+    // панелът: телефон = целият екран; ≥600 px = до 560 широк, min(88vh, 760) висок, в средата (style.css · .ro-panel)
+    var W = Math.min(innerWidth, 560), H = innerWidth >= 600 ? Math.min(innerHeight * 0.88, 760) : innerHeight;
+    var s = Math.max(W / r.width, H / r.height) * 1.04;
+    var tx = innerWidth / 2 - r.width * s / 2 - r.left, ty = innerHeight / 2 - r.height * s / 2 - r.top;
+    var г = document.createElement('div');
+    г.className = 'v32c-gost'; г.setAttribute('aria-hidden', 'true');
+    г.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;background-image:url("' + (img.currentSrc || img.src) + '")';
+    var ф = getComputedStyle(img).filter; if (ф && ф !== 'none') г.style.filter = ф;   // ако тъмната тема гаси арката — гостът също
+    document.body.appendChild(г);
+    var к = document.documentElement.classList;
+    к.add('v32c-arka');
+    var край = 'translate3d(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px,0) scale(' + s.toFixed(3) + ')';
+    var махни = function () { if (г.isConnected) г.remove(); к.remove('v32c-arka'); };
+    try {
+      var а = г.animate([
+        { transform: 'translate3d(0,0,0) scale(1)', opacity: 1, easing: 'cubic-bezier(.2, .8, .25, 1)' },
+        { transform: край, opacity: 1, offset: 0.67, easing: 'ease-out' },
+        { transform: край, opacity: 0 }
+      ], { duration: 520, fill: 'forwards' });
+      а.onfinish = махни;
+    } catch (er) { махни(); return false; }
+    clearTimeout(чисти);
+    чисти = setTimeout(махни, 900);   // скрит таб не праща кадри — таймер, не само onfinish
+    return true;
+  }
+  document.addEventListener('click', function (e) {
+    try {
+      if (!e.isTrusted) return;   // само истински допир (програмните отваряния си минават без гост)
+      var бут = e.target && e.target.closest ? e.target.closest('#plHome .pl-rooms .pl-room[data-room]') : null;
+      if (бут) пусни(бут);
+    } catch (err) {}
+  }, true);   // захват: преди клика на premium-home (той отваря стаята — НЕ го спираме)
+  window.BL_V32C_ARKA = { пусни: пусни };
+})();
+// край 32 · 7.Ново2
+
+// ═══════════ 32 · 7.Ново8 (bl-ekrani, 23.12): помощничките подсказват, че лентата се плъзга ═══════════
+//   Първия път, когато лентата на Начало (#plHome .pl-pers — premium-home.js) е в кадър и появата ѝ е свършила,
+//   картите се плъзват 28 px наляво и се връщат (600 ms, само свойството translate през WAAPI — не пипа transform-а на
+//   появата, pl-fei.css „поява“). Веднъж завинаги: bl_pers_hint = '1'. Ако мама сама плъзне лентата преди това — също '1'.
+//   „По-малко движение“/„Спокоен екран“, нощните часове (html.bl-night), отворена стая, скрит таб → не сега (ключът не се пише).
+//   ПЪТ НАЗАД: махни блока; ключът bl_pers_hint може да остане — никой друг не го чете.
+(function () {
+  'use strict';
+  var КЛЮЧ = 'bl_pers_hint';
+  function видяно() { try { return localStorage.getItem(КЛЮЧ) === '1'; } catch (e) { return true; } }
+  function запиши() { try { localStorage.setItem(КЛЮЧ, '1'); } catch (e) {} }
+  function намалено() {
+    if (document.documentElement.getAttribute('data-motion') === 'reduce') return true;
+    try { if (window.BL_TIER && BL_TIER.reduced && BL_TIER.reduced()) return true; } catch (e) {}
+    try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
+  }
+  function неСега() {
+    var к = document.documentElement;
+    if (к.getAttribute('data-motion') === 'reduce') return true;
+    try { if (window.BL_TIER && BL_TIER.reduced && BL_TIER.reduced()) return true; } catch (e) {}
+    try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return true; } catch (e) {}
+    var ов = document.getElementById('roomOverlay');
+    return document.hidden || к.classList.contains('bl-night') || к.classList.contains('ro-otvorena') || !!(ов && !ов.hidden);
+  }
+  if (видяно() || !('IntersectionObserver' in window) || !(window.CSS && CSS.supports && CSS.supports('translate', '1px'))) return;
+  var лента = null, вКадър = false, таймер = 0, набл = null;
+  function спри() { if (таймер) { clearTimeout(таймер); таймер = 0; } }
+  function насрочи(мс) { спри(); таймер = setTimeout(подскажи, мс); }
+  function подскажи() {
+    таймер = 0;
+    if (видяно() || !лента || !лента.isConnected || !вКадър) return;
+    if (намалено()) { спри(); if (набл) набл.disconnect(); return; }   // 32 преглед: спокоен екран → без подсказка и без вечен таймер
+    if (неСега()) { насрочи(1500); return; }                     // пак, щом стаята се затвори / табът се върне
+    if (лента.scrollLeft > 40) { запиши(); return; }              // вече я е плъзнала сама (над трептенето на snap-а)
+    if (лента.scrollWidth <= лента.clientWidth + 8) return;       // всички се виждат — няма какво да се подсказва
+    var карти = лента.querySelectorAll('.pl-per');
+    if (!карти.length) return;
+    запиши();
+    if (набл) набл.disconnect();
+    [].forEach.call(карти, function (к) {
+      try { к.animate([{ translate: '0 0' }, { translate: '-28px 0', offset: 0.45 }, { translate: '0 0' }], { duration: 600, easing: 'cubic-bezier(.45, 0, .25, 1)' }); } catch (e) {}
+    });
+  }
+  function закачи() {
+    var л = document.querySelector('#plHome .pl-pomosht .pl-pers');
+    if (!л) return false;
+    if (л === лента) return true;
+    лента = л; вКадър = false;
+    if (набл) набл.disconnect();
+    // 🪤 проба l2f_dbg: щом лентата се покаже (нощната конзола се махне), браузърът сам я донамества (scrollLeft 6→0) —
+    //   това не е мама. Брои се само плъзгане след неин допир/колелце/фокус в лентата.
+    var пипната = 0;
+    var допир = function () { пипната = Date.now(); };
+    ['pointerdown', 'touchstart', 'wheel', 'focusin'].forEach(function (с) { л.addEventListener(с, допир, { passive: true }); });
+    л.addEventListener('scroll', function () { if (Date.now() - пипната < 4000 && л.scrollLeft > 4 && !видяно()) { запиши(); спри(); } }, { passive: true });
+    набл = new IntersectionObserver(function (з) {
+      з.forEach(function (x) {
+        вКадър = x.isIntersecting;
+        if (вКадър && !видяно()) насрочи(1100);                  // появата на картите (.55 s + 50 ms × ред) първо да свърши
+        else if (!вКадър) спри();
+      });
+    }, { threshold: 0.6 });
+    набл.observe(л);
+    return true;
+  }
+  function върви() {
+    var опит = 0;
+    (function чакай() { if (!закачи() && ++опит < 40) setTimeout(чакай, 250); })();
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && вКадър && !видяно()) насрочи(800); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', върви); else върви();
+})();
+// край 32 · 7.Ново8

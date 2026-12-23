@@ -545,12 +545,14 @@
   const мнМ = н => н === 1 ? 'месец' : 'месеца';
   function следващПреглед() {
     const out = { събитие: null, ред: null, m: възрастМесеци() };
+    if (out.m != null && out.m < 0) out.m = null;
     try {
       const днес0 = new Date(); днес0.setHours(0, 0, 0, 0);
       const ев = load('bl_events', []);
-      const сп = ев.filter(x => x && typeof x.d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.d) && !x.otpusk &&
+      // проверка 23.12: „Моят преглед“ (women5.js:187) и бременните записи (същият списък като helper.js БРЕМЕННО) — вън.
+      const сп = ев.filter(x => x && typeof x.d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.d) && !x.otpusk && !x.preg && !x.za &&
           /преглед|лекар|педиат|ваксин|контрол|💉|🩺/i.test((x.t || '') + ' ' + (x.e || '')) &&
-          !/бремен|акуш|гинек|ехограф|седмиц|за мен|за мама/i.test(x.t || ''))
+          !/бремен|акуш|гинек|ехограф|седмиц|термин|раждан|женска консултац|скрининг|фетал|биохим|околоплод|токо|нст|птк|мо(ят|й) преглед|за мен|за мама/i.test(x.t || ''))
         .map(x => ({ x, дни: Math.round((new Date(x.d + 'T00:00:00') - днес0) / 864e5) }))
         .filter(о => о.дни >= 0 && о.дни <= 400).sort((a, b) => a.дни - b.дни);
       if (сп.length) out.събитие = сп[0];
@@ -608,10 +610,10 @@
       }
       if (с.ред) {
         const р = с.ред;
-        const кога = р.сега ? 'сега е времето' : 'след около ' + р.след + ' ' + мнМ(р.след);
+        const кога = р.сега ? 'обикновено около сега' : 'след около ' + р.след + ' ' + мнМ(р.след);
         const ред = el('div', 'ck-next-row');
         ред.innerHTML = '<span class="ck-next-e" aria-hidden="true">' + р.е + '</span><span class="ck-next-t"><strong>' + esc(р.име) + '</strong> · ' + кога +
-          '<small>по възраст · ' + esc(р.какво) + '</small></span>';
+          '<small>ориентир по възраст, личният лекар води · ' + esc(р.какво) + '</small></span>';
         б.appendChild(ред);
         const бут = el('div', 'ck-next-act');
         const бях = el('button', 'jr-chip', '✔ Бяхме'); бях.type = 'button';
@@ -622,6 +624,7 @@
           fx().buzz(6);
           рисувай({ текст: '✔ „' + р.име + '“ е отметнат.', отмени: () => { const м2 = load('bl_baby_checkups', {}); if (беше) м2[р.i] = true; else delete м2[р.i]; save('bl_baby_checkups', м2); рисувай(); } });
         });
+        if (съобщ) { бях.disabled = true; setTimeout(() => { бях.disabled = false; }, 800); }
         бут.appendChild(бях);
         бут.appendChild(всички());
         б.appendChild(бут);
@@ -644,9 +647,9 @@
   }
   window.BL_SLEDVASHT_PREGLED = { данни: следващПреглед, блок: следващБлок };
 
-  // „+ въпрос за педиатъра“ — малката врата в другите стаи. Заглавието носи „питам педиатъра“ (order4.js → „🩺 За лекаря“).
+  // „+ въпрос за педиатъра“ — малката врата в другите стаи. Подзаглавието носи „искам да го попитам“ (order4.js FEED → 📓 Помним, както старата карта).
   function бързВъпросКарта(root, пример) {
-    const c = card('Въпрос за педиатъра 💭 <span class="jr-sub">питам педиатъра — отива в „Бележка за прегледа“</span>');
+    const c = card('Въпрос за педиатъра 💭 <span class="jr-sub">искам да го попитам · питам педиатъра — отива в „Бележка за прегледа“</span>');
     const отвори = el('button', 'jr-chip ck-qq-open', '+ въпрос за педиатъра'); отвори.type = 'button';
     отвори.setAttribute('aria-expanded', 'false');
     const ред = el('div', 'jr-addrow'); ред.hidden = true;
@@ -670,8 +673,9 @@
       const о = el('button', 'jr-chip', 'Отмени'); о.type = 'button';
       о.addEventListener('click', () => {
         clearTimeout(край);
-        const сега = load('bl_doc_questions', []); const j = сега.lastIndexOf(v);
-        if (j >= 0) { сега.splice(j, 1); save('bl_doc_questions', сега); }
+        const сега = load('bl_doc_questions', []);
+        if (JSON.stringify(сега) === JSON.stringify(q)) save('bl_doc_questions', преди);   // никой не го е пипал → точно старото, с изпадналия
+        else { const j = сега.lastIndexOf(v); if (j >= 0) { сега.splice(j, 1); save('bl_doc_questions', сега); } }
         шушу.textContent = 'Махнах го.'; пиши();
       });
       шушу.appendChild(о);

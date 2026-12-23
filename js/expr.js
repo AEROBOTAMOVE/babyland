@@ -501,6 +501,10 @@
     const етикети = {};   // избраният етикет за всяка цел
     ЦЕЛИ_ГЛАС.forEach(x => { етикети[x.id] = x.labels[0]; });
     let песен = '';       // избраната песен — името ѝ става label
+    let кой = 'мама';     // 32 · 3.Н8 (bl-ekrani): кой пее — само за „песен“. ПЪТ НАЗАД: махни редовете с „3.Н8“ (expr_predi_v17.js)
+    const G2 = () => window.BL_GAMES2 || {};   // 3.Н8
+    const КОЙ_Г = () => G2().КОЙ || [['мама', '👩'], ['тати', '👨'], ['баба', '👵'], ['дядо', '🎩'], ['друг', '🙂']];   // 3.Н8
+    const койЕт = (к, име) => '<span class="pl-em" aria-hidden="true">' + ((G2().лице && G2().лице(к)) || '🎤') + '</span> ' + esc(к.charAt(0).toUpperCase() + к.slice(1)) + ' · ' + esc(име);   // 3.Н8
     let въпрос = 0;       // 2 Ново 8: кой въпрос към баба/дядо
     let филтър = 'всички', показани = НА_СТРАНИЦА;
     const песниТекст = () => (window.BL_GAMES2 && BL_GAMES2.ПЕСНИ) || {};
@@ -518,6 +522,8 @@
     const надЕтикет = el('p', 'dv-flabel', 'Етикет (по желание):');   // 20.12 (обиколка G3.7): редът думи нямаше етикет
     const надПесен = el('p', 'jr-hint', 'Коя песен? (по избор)');
     const редПесен = el('div', 'jr-quick');
+    const надКой = el('p', 'jr-hint', 'Кой пее?');   // 3.Н8
+    const редКой = el('div', 'jr-quick');   // 3.Н8
     const думи = el('details', 'jr-hint'); думи.hidden = true;
     const въпрБлок = el('div', 'v32d-rodv'); въпрБлок.hidden = true;
     const надпис = () => цел.въпроси ? '🎙️ Запиши отговора (до 3 мин)' : '🎙️ Запиши ' + цел.id + ' (до ' + цел.maxSec + ' сек)';
@@ -543,6 +549,8 @@
       редЕтикет.innerHTML = '';
       цел.labels.forEach(lb => редЕтикет.appendChild(чип(esc(lb), lb === етикети[цел.id] && !(цел.песни && песен), () => { етикети[цел.id] = lb; песен = ''; рисувайЦели(); })));
       надПесен.hidden = редПесен.hidden = !цел.песни;
+      надКой.hidden = редКой.hidden = !цел.песни; редКой.innerHTML = '';   // 3.Н8
+      if (цел.песни) КОЙ_Г().forEach(([к, е]) => редКой.appendChild(чип('<span class="pl-em" aria-hidden="true">' + е + '</span> ' + esc(к), к === кой, () => { кой = к; рисувайЦели(); })));   // 3.Н8
       редПесен.innerHTML = '';
       if (цел.песни) песни().forEach(п => редПесен.appendChild(чип(esc(п), п === песен, () => { песен = (песен === п) ? '' : п; рисувайЦели(); })));
       const текст = (цел.песни && песен && typeof песниТекст()[песен] === 'string') ? песниТекст()[песен] : '';
@@ -587,7 +595,7 @@
       if (цел.корем && коремСпрян()) { рисувайЦели(); return; }
       // целта, ключът, етикетът и таванът се хващат СЕГА: смяна на бутон по време
       // на запис не бива да прати записа в друг ключ
-      const ц = цел, ключ = цел.key, етикет = текущЕтикет(), MAXS = цел.maxSec;
+      const ц = цел, ключ = цел.key, етикет = текущЕтикет(), MAXS = цел.maxSec, койЗ = цел.песни ? кой : '';   // 3.Н8: койЗ
       зает = true;
       recB.textContent = '🎙️ Чакам позволение…';
       try {
@@ -609,7 +617,7 @@
           const rd = new FileReader();
           rd.onload = () => {
             const items = load(ключ, []);   // пресен прочит ПРЕДИ записа
-            items.push({ a: rd.result, label: етикет, ts: Date.now() });
+            items.push(Object.assign({ a: rd.result, label: етикет, ts: Date.now() }, койЗ ? { кой: койЗ } : {}));   // 3.Н8: + кой
             if (!save(ключ, items)) { знак(бележка, '😕 Паметта се напълни — изтрий стар запис.', 5000); fx().cheer('Паметта се напълни — изтрий стар запис. 😕'); }
             else {
               fx().buzz(12); fx().confetti(recB, 12); знак(бележка, '✔ Записът е прибран · ' + ц.id);
@@ -665,13 +673,13 @@
       показ.slice(0, показани).forEach(r => {
         const row = el('div', 'vc-row');
         if (r.lull) {
-          row.innerHTML = `<span class="vc-lbl">🎵 песен · ${esc(r.име)}</span><audio controls preload="none" src="${esc(r.a)}"></audio>
-            <span class="vc-meta">от „Още песнички“</span>`;
+          row.innerHTML = `<span class="vc-lbl">${койЕт(G2().кой ? G2().кой(r.име) : 'мама', r.име)}</span><audio controls preload="none" src="${esc(r.a)}"></audio>
+            <span class="vc-meta">от „${/^📖/.test(r.име) ? 'Книжките' : /^👵/.test(r.име) ? 'Игрите на баба' : /^🧩/.test(r.име) ? 'Гатанки' : 'Песнички'}“</span>`;
           list.appendChild(row);
           return;
         }
         const it = r.it;
-        row.innerHTML = `<span class="vc-lbl">${емоджи(r.цел)} ${esc(r.цел)}${it.label ? ' · ' + esc(it.label) : ''}</span><audio controls preload="none" src="${esc(it.a)}"></audio>
+        row.innerHTML = `<span class="vc-lbl">${r.цел === 'песен' ? койЕт(it.кой || 'мама', it.label || 'песен') : емоджи(r.цел) + ' ' + esc(r.цел) + (it.label ? ' · ' + esc(it.label) : '')}</span><audio controls preload="none" src="${esc(it.a)}"></audio>
           <span class="vc-meta">${it.ts ? dstr(it.ts) : ''} <button class="nt-del" type="button" aria-label="Изтрий записа" style="min-width:44px">🗑</button></span>`;
         row.querySelector('.nt-del').addEventListener('click', () => {
           const items = load(r.key, []);   // пресен прочит ПРЕДИ записа
@@ -696,7 +704,7 @@
       if (!ощеБ.hidden) ощеБ.textContent = 'покажи още (' + (показ.length - показани) + ')';
     }
 
-    [надЦел, редЦел, надЕтикет, редЕтикет, надПесен, редПесен, думи, въпрБлок, recB, бележка, отмяна, редФилтър, list, ощеБ].forEach(n => c.appendChild(n));
+    [надЦел, редЦел, надЕтикет, редЕтикет, надПесен, редПесен, надКой, редКой, думи, въпрБлок, recB, бележка, отмяна, редФилтър, list, ощеБ].forEach(n => c.appendChild(n));
     c.appendChild(el('p', 'jr-privacy', '🔒 Записите стоят само на телефона ти. Мястото е малко, затова са кратки.'));
     рисувайЦели();
     draw();

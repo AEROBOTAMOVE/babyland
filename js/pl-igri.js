@@ -144,7 +144,7 @@
     if (!в.birth || !б || !б.birth) return null;
     const а1 = BL_AGE(б.birth), а2 = BL_AGE(в.birth);
     if (!а1 || !а2) return null;
-    const м1 = Math.floor(а1.devMonths), м2 = Math.floor(а2.devMonths);   // devMonths е дробно
+    const м1 = Math.floor(а1.devMonths), м2 = Math.floor(а2.months);   // второто — без корекцията на първото (bl_preterm)   // devMonths е дробно
     if (!isFinite(м1) || !isFinite(м2) || Math.min(м1, м2) < 12 || Math.max(м1, м2) > 96) return null;
     const и1 = (typeof б.name === 'string' && б.name.trim()) || 'първото дете', и2 = BL_BABY2.име('второто дете');
     return м1 >= м2 ? { гол: м1, мал: м2, имеГ: и1, имеМ: и2 } : { гол: м2, мал: м1, имеГ: и2, имеМ: и1 };
@@ -921,7 +921,7 @@
     [зареди('bl_baby', {}), зареди('bl_baby2', {})].forEach((б, i) => {
       const а = б && б.birth && window.BL_AGE ? window.BL_AGE(б.birth) : null;
       if (i && !а) return;                                       // второто дете — само с рождена дата
-      сп.push({ име: (б && typeof б.name === 'string' && б.name.trim()) || (i ? 'второто дете' : 'бебето'), мес: а ? Math.floor(а.devMonths) : null });
+      сп.push({ име: (б && typeof б.name === 'string' && б.name.trim()) || (i ? 'второто дете' : 'бебето'), мес: а ? Math.floor(i ? а.months : а.devMonths) : null });
     });
     return сп;
   }

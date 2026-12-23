@@ -289,9 +289,10 @@
   }
   function sndTimer(min) {
     if (SND.offTimer) clearTimeout(SND.offTimer);
+    SND.offAt = min ? Date.now() + min * 60000 : 0;   // 32 · гл.7 Ново7 (искане bl-ekrani): точният край за „колко остава“
     if (min) SND.offTimer = setTimeout(sndStop, min * 60000);
   }
-  window.BL_SOUNDS = { start: sndStart, stop: sndStop, timer: sndTimer, playing: () => SND.type };
+  window.BL_SOUNDS = { start: sndStart, stop: sndStop, timer: sndTimer, playing: () => SND.type, offAt: () => (SND.type && SND.offAt) || 0 };
 
   const ИМЕНА = { white: 'Бял шум', rain: 'Дъжд', heart: 'Сърце' };
 

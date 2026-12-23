@@ -416,6 +416,66 @@
     if (с2 && посл != null) с2.style.bottom = ((посл - долу) / 40 * 100).toFixed(1) + '%';
   }
 
+  // ── 32 · 7.Ново3 (bl-ekrani, 23.12): новото мерене се ДОЧЕРТАВА, само след нов запис ──
+  //    Помним последния запис на всяка мярка, видян на графиката в тази сесия (само в паметта, без ключ).
+  //    Първото рисуване е отправна точка и нищо не мърда. Нов по-късен запис или поправено число за същия
+  //    ден → 1,5 s прозорец, в който графиката пуска дочертаването веднъж. Изтрит запис или запис назад
+  //    във времето → нищо. Само transform/opacity: отрязъкът е отделна <line>, която расте от предишната
+  //    точка (scale около нея, vector-effect: non-scaling-stroke). Полилинията крие последния си отрязък
+  //    с НЕПОДВИЖЕН dasharray, докато той расте. Тих режим („по-малко движение“, „Спокоен екран“) или скрит
+  //    таб → нищо (графиката е крайният кадър). Почистването е таймер (в скрит таб animationend не идва).
+  //    ПЪТ НАЗАД: махни извикването новоМерене(…) в обнови() (css: блок 32 · 7.Ново3 в pl-rastezh.css).
+  const видяно = {};
+  function новоМерене(гр, к, данни) {
+    const п = данни[данни.length - 1], знак = п.d + '|' + п.v + '|' + данни.length;
+    const б = видяно[к];
+    if (!б) { видяно[к] = { з: знак, d: п.d, v: п.v, до: 0 }; гр._v32cZn = знак; return; }
+    if (б.з !== знак) {
+      const напред = п.d > б.d || (п.d === б.d && п.v !== б.v);
+      видяно[к] = { з: знак, d: п.d, v: п.v, до: напред ? Date.now() + 1500 : 0 };
+    }
+    if (видяно[к].до < Date.now() || гр._v32cZn === знак) return;
+    гр._v32cZn = знак;
+    дочертай(гр);
+  }
+  function тихоРз() {
+    if (!плавно() || document.documentElement.getAttribute('data-motion') === 'reduce') return true;
+    try { if (window.BL_TIER && BL_TIER.reduced && BL_TIER.reduced()) return true; } catch (е) {}
+    return false;
+  }
+  function дочертай(гр) {
+    if (document.hidden || тихоРз()) return;
+    const svg = гр.querySelector('svg.pl-rz-svg');
+    const посл = svg && svg.querySelector('circle.pl-rz-pt.last');
+    if (!посл) return;
+    const точки = svg.querySelectorAll('circle.pl-rz-pt');
+    const линия = svg.querySelector('polyline.pl-rz-line');
+    let отр = null;
+    if (линия && точки.length > 1) {
+      const пр = точки[точки.length - 2];
+      const x0 = +пр.getAttribute('cx'), y0 = +пр.getAttribute('cy'), x1 = +посл.getAttribute('cx'), y1 = +посл.getAttribute('cy');
+      const сег = Math.hypot(x1 - x0, y1 - y0);
+      let общо = 0; try { общо = линия.getTotalLength(); } catch (е) { общо = 0; }
+      if (сег > 1 && общо >= сег - 0.5) {
+        линия.style.strokeDasharray = Math.max(0, общо - сег).toFixed(1) + ' ' + (общо + 20).toFixed(1);
+        отр = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        отр.setAttribute('class', 'pl-rz-line v32c-rz-seg');
+        отр.setAttribute('x1', x0); отр.setAttribute('y1', y0); отр.setAttribute('x2', x1); отр.setAttribute('y2', y1);
+        отр.style.transformOrigin = x0 + 'px ' + y0 + 'px';
+        линия.after(отр);
+      }
+    }
+    const ореол = svg.querySelector('circle.pl-rz-halo');
+    посл.classList.add('v32c-rz-ny');
+    if (ореол) ореол.classList.add('v32c-rz-ny');
+    setTimeout(() => {
+      if (отр) отр.remove();
+      if (линия) линия.style.strokeDasharray = '';
+      посл.classList.remove('v32c-rz-ny');
+      if (ореол) ореол.classList.remove('v32c-rz-ny');
+    }, 1400);
+  }
+
   function обнови(с) {
     линийка(с);
     const к = мярка, М = МЕРКИ[к];
@@ -453,6 +513,7 @@
     if (празно) {
       фон(с.querySelector('.pl-rz-eico'), М.ик);
       сложиТекст(с.querySelector('.pl-rz-eb'), М.празно);
+      if (!видяно[к]) видяно[к] = { з: '', d: '', v: null, до: 0 };   // 32 · 7.Ново3: празна мярка, видяна в сесията → първото мерене се дочертава (точка + ореол)
       гр._plPts = null;
       return;
     }
@@ -463,6 +524,7 @@
       const р = графиката(вГр, к, Ш, с.querySelector('.pl-rz-body').id, избран, с);
       гр.innerHTML = р.svg;
       гр._plPts = р.точки;
+      try { новоМерене(гр, к, данни); } catch (е) { грешки.push(String(е)); }   // 32 · 7.Ново3
     } else { с._plSig = ''; }
     const първо = вГр[0], последно = данни[данни.length - 1];
     сложиАтр(гр, 'aria-label', М.име + ': ' + (данни.length > вГр.length ? 'последните ' + вГр.length + ' от ' + данни.length + ' записа' : данни.length + (данни.length === 1 ? ' запис' : ' записа')) +

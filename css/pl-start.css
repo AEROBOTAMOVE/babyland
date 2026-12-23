@@ -493,9 +493,9 @@ html body #searchOverlay .sf-bub > strong + br { display: none; }
        Същите кадри (0/70/100 % скрит, 85 % разтегнат и изтлял), същите закъснения, същото „тече само видимото“
        (--bb-play). Под „+“ (z-index 1), над купола и надписа — както беше сянката. Намален ход: .pl-bb *::after → без
        анимация (pl-bebe.css:516) → пръстенът не се вижда, копчето стои. ПЪТ НАЗАД: махни този раздел до „край 14“. */
-html body .pl-bb:has(.pl-bb-empty) .pl-bb-a.t-feed   .pl-bb-plus { animation: plBbPop .52s cubic-bezier(.3, 1.4, .5, 1) .46s both; }
-html body .pl-bb:has(.pl-bb-empty) .pl-bb-a.t-sleep  .pl-bb-plus { animation: plBbPop .52s cubic-bezier(.3, 1.4, .5, 1) .53s both; }
-html body .pl-bb:has(.pl-bb-empty) .pl-bb-a.t-diaper .pl-bb-plus { animation: plBbPop .52s cubic-bezier(.3, 1.4, .5, 1) .60s both; }
+html body .pl-bb:has(.pl-bb-empty) .pl-bb-a.t-feed   .pl-bb-plus { animation: plBbPop .52s var(--bl-ease-pruzhina) .46s both; }
+html body .pl-bb:has(.pl-bb-empty) .pl-bb-a.t-sleep  .pl-bb-plus { animation: plBbPop .52s var(--bl-ease-pruzhina) .53s both; }
+html body .pl-bb:has(.pl-bb-empty) .pl-bb-a.t-diaper .pl-bb-plus { animation: plBbPop .52s var(--bl-ease-pruzhina) .60s both; }
 /*    докато тече поканата, кадрите на plBbInvite ЗАМЕСТВАХА сянката на копчето (един розов ръб, без белия вътрешен — и в двете
       теми); постоянната им част остава тук неподвижна, за да е видът същият (снимки plus_predi/sled_*.png) */
 html body .pl-bb:has(.pl-bb-empty) .pl-bb-plus { box-shadow: inset 0 0 0 3px #f2a8c4, 0 3px 0 #dba2b6, 0 7px 12px rgba(170, 118, 118, .28); }
@@ -829,7 +829,7 @@ html.pl-on header.hero .lg-cloud { animation: none !important; }
 html.pl-on header.hero :is(.lg-dot, .lg-spk) { animation: none !important; opacity: .7; }
 html.pl-on header.hero .sky-layer .sk-star:not(:nth-child(3n+1)) { animation: none !important; opacity: .55; }
 /* A6 · „Важно днес“: пръстенът изскачаше наведнъж с .9 на шева → ражда се от 0, по-бавно */
-html.pl-gl20 #plHome .pl-napomni.is-hot .pl-np-i::after { animation: plGlDishMek 3.6s cubic-bezier(.45, 0, .55, 1) infinite; }
+html.pl-gl20 #plHome .pl-napomni.is-hot .pl-np-i::after { animation: plGlDishMek 3.6s var(--bl-ease-dishane) infinite; }
 @keyframes plGlDishMek { 0% { transform: scale(1); opacity: 0; } 12% { opacity: .9; } 70%, 100% { transform: scale(1.32); opacity: 0; } }
 /* A9 · луната плуваше под бутона за тема горе вдясно → вляво от него */
 /* 32 · 7.П13 (22.12): на right:24% тя беше наполовина зад балона на логото — горе вляво небето е празно.

@@ -31,7 +31,7 @@ body:has(#roomOverlay:not([hidden])) .theme-toggle { display: none; }
 html.v32c-tema::view-transition-old(root),
 html.v32c-tema::view-transition-new(root) { animation-duration: .28s; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
 @keyframes v32cZavarti { from { transform: rotate(-140deg) scale(.82); opacity: .4; } to { transform: none; opacity: 1; } }
-#themeToggle.v32c-zavarti { animation: v32cZavarti .4s cubic-bezier(.3, 1.3, .5, 1); animation-play-state: running !important; }
+#themeToggle.v32c-zavarti { animation: v32cZavarti .4s var(--bl-ease-pruzhina); animation-play-state: running !important; }
 html[data-motion="reduce"] #themeToggle.v32c-zavarti { animation: none; }
 @media (prefers-reduced-motion: reduce) { #themeToggle.v32c-zavarti { animation: none; } }
 /* край 32 · 7.Надгр.3 */
