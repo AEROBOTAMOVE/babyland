@@ -17,7 +17,8 @@
   //   както chasovnik.js и стаята „Моето бебе“. Без второ дете — нищо не се променя. ПЪТ НАЗАД: ДЕТСКИ_К = new Set().
   const ДЕТСКИ_К = new Set(['bl_feed', 'bl_feedlog', 'bl_sleep', 'bl_diapers', 'bl_diapers_log', 'bl_nursing', 'bl_breast']);
   const има2 = () => { try { return !!(window.BL_CHAS && BL_CHAS.има2 && BL_CHAS.има2()); } catch (e) { return false; } };
-  const активно = () => { try { return има2() && BL_CHAS.дете && BL_CHAS.дете() === 2 ? 2 : 1; } catch (e) { return 1; } };
+  let принуд = 0;   // 33 · преглед: докато тече „↺ Върни“ — детето, при което е направен записът (виж сДете долу)
+  const активно = () => { if (принуд) return принуд; try { return има2() && BL_CHAS.дете && BL_CHAS.дете() === 2 ? 2 : 1; } catch (e) { return 1; } };
   const кД = k => (ДЕТСКИ_К.has(k) && активно() === 2 ? k + '@2' : k);
   const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(кД(k))); return v == null ? d : v; } catch (e) { return d; } };
   const save = (k, v) => { try { localStorage.setItem(кД(k), JSON.stringify(v)); return true; } catch (e) { if (window.BL_ZAPIS_PADNA) BL_ZAPIS_PADNA(); return false; } };
@@ -270,12 +271,24 @@
     if (б) { б.innerHTML = сп ? '<b>🌅</b><span>Събуди се</span>' : '<b>😴</b><span>Заспа</span>'; б.setAttribute('aria-pressed', String(сп)); }
     const р = конзола.querySelector('.v32d-nk-posl'); if (р) { const т = последноРед(); р.textContent = т; р.hidden = !т; }
   }
+  // 23.12 (ББ ЛЕНД, пътят на майката на 36 м.): панелът „лява · дясна · шише · пелени“ крие цялото Начало до „Още“ → само при бебе
+  //   под 1 година (което и да е от двете) или ако до 3 дни назад тя е записвала хранене/пелена. ПЪТ НАЗАД: махни „заБебе()“ от „може“.
+  function заБебе() {
+    const сега = Date.now(), мл = р => { const d = Date.parse(String(р || '') + 'T00:00'); return !isNaN(d) && сега - d < 365 * 864e5; };
+    let в = {}; try { в = JSON.parse(localStorage.getItem('bl_baby2')) || {}; } catch (e) {}
+    if (мл((load('bl_baby', {}) || {}).birth) || (има2() && мл(в.birth))) return true;
+    const х = load('bl_feed', null), пд = load('bl_diapers', {}) || {};
+    if (х && сега - (+х.t || 0) < 3 * 864e5) return true;
+    const сп = [].concat(load('bl_feedlog', []) || [], load('bl_nursing', []) || []);   // и таймерът за кърмене
+    if (сп.some(z => сега - (+(z && z.ts || z) || 0) < 3 * 864e5)) return true;
+    return [0, 1, 2].some(i => { const п = пд[new Date(сега - i * 864e5).toLocaleDateString('sv-SE')]; return !!(п && (+п.wet || +п.dirty)); });
+  }
   function нощ() {
     const дом = document.getElementById('plHome');
     const бебе = load('bl_baby', {}) || {};
     // гл.5 Съкр.2: кръгът „Едно денонощие“ (home.js mountDayCircle) стои само за нова мама без профил на бебе — с профил „Сега“ върши работата
     document.documentElement.classList.toggle('v32d-ima-bebe', !!бебе.birth);
-    const може = !!(дом && document.querySelector('#plHome .pl-day') && бебе.birth && !document.documentElement.classList.contains('pl-preg'));
+    const може = !!(дом && document.querySelector('#plHome .pl-day') && бебе.birth && заБебе() && !document.documentElement.classList.contains('pl-preg'));
     const вкл = може && нощЛи() && !window.BL_NOSHT_IZKL;
     document.documentElement.classList.toggle('v32d-nosht', вкл);
     if (!вкл) { if (конзола) { конзола.remove(); конзола = null; } document.documentElement.classList.remove('v32d-nosht-oshte'); return; }
@@ -307,8 +320,16 @@
 
   function всичко() { монтирай(); нощ(); рисувайГърда(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(всичко, 60)); else setTimeout(всичко, 60);
+  // 24.12 (преглед): смяна на детето от часовника сменяше само плочките, а „👶 Ана ⇄“ и „Събуди се“ оставаха на старото до 30 s
+  document.addEventListener('bl:dete', () => { рисувайЧипове(); рисувайКонзола(); рисувайГърда(); try { if (window.BL_HOME2_SEGA) BL_HOME2_SEGA(); } catch (e) {} });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) всичко(); });
   window.addEventListener('storage', e => { if (e.key && /^bl_(feed|sleep|diapers|nursing)$/.test(e.key)) { рисувайЧипове(); рисувайКонзола(); рисувайГърда(); } });
   setInterval(() => { if (!document.hidden) всичко(); }, 30000);
+  // 33 · преглед (v1049): „↺ Върни“ маха записа при ДЕТЕТО, при което е направен — и когато междувременно е сменено
+  //   активното дете (чипове в „Нощта с болно дете“, часовника…). Иначе връщаше брояча на другото дете.
+  //   ПЪТ НАЗАД: махни трите присвоявания.
+  const подДете = (д, ф) => { const пред = принуд; принуд = д; try { return ф(); } finally { принуд = пред; } };
+  const сДете = ф => (...арг) => { const дЗ = активно(); const р = ф(...арг); if (р && typeof р.върни === 'function') { const в = р.върни; р.върни = () => подДете(дЗ, в); } return р; };
+  хранене = сДете(хранене); сън = сДете(сън); пелена = сДете(пелена);
   window.BL_NACHALO32 = { всичко, смянаТекст, нощЛи, запис: { хранене, сън, пелена }, съобщи, гърда };
 })();

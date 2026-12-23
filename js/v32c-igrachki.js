@@ -27,7 +27,11 @@
     const р = el('p', 'v32r-undo', esc(текст) + ' ');
     const б = el('button', 'jr-chip', '↩ Отмени'); б.type = 'button';
     б.addEventListener('click', () => { р.remove(); връщане(); fx().buzz(5); });
-    р.appendChild(б); р.setAttribute('role', 'status'); къде.appendChild(р);
+    // 32 · ПР38 aria (bl-ekrani, 23.12): редът се вмъкваше с role=status И текста наведнъж — четците често го пропускат (pr38_js_aria_steps.js).
+    //   Сега думите отиват в BL_FX.say (жив регион, сложен предварително в горния прозорец); без say — пак role=status.
+    //   ПЪТ НАЗАД: върни „р.setAttribute('role', 'status')“ преди appendChild (scratchpad v32_backup/impl/v32c-igrachki.js.pr38.bak).
+    р.appendChild(б); къде.appendChild(р);
+    if (window.BL_FX && BL_FX.say) BL_FX.say(текст); else р.setAttribute('role', 'status');
     setTimeout(() => р.remove(), 10000);
   }
 

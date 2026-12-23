@@ -35,16 +35,21 @@
     const до = new Date(сегаД.getFullYear(), сегаД.getMonth(), сегаД.getDate(), 7, 0, 0).getTime();
     const вНощ = ts => typeof ts === 'number' && isFinite(ts) && ts >= от && ts < до;
     const чм = ts => { const д = new Date(ts); return String(д.getHours()).padStart(2, '0') + ':' + String(д.getMinutes()).padStart(2, '0'); };
-    const нурс = load('bl_nursing', []) || [], флог = load('bl_feedlog', []) || [], фид = load('bl_feed', null) || {};
-    const хр = (load('bl_chas', {}) || {}).hrana || {};
-    const храни = [...(Array.isArray(нурс) ? нурс : []).map(x => x && x.ts), ...(Array.isArray(флог) ? флог : []), фид.t, хр.t, ...(Array.isArray(хр.hist) ? хр.hist : [])]
+    // 23.12 (v1049): две деца → нощта на мама е общата: ставанията за двете. ПЪТ НАЗАД: const КК = [''];
+    const КК = window.BL_CHAS && BL_CHAS.има2 && BL_CHAS.има2() ? ['', '@2'] : [''];
+    const слей = k => КК.reduce((а, х) => { const в = load(k + х, []); return а.concat(Array.isArray(в) ? в : []); }, []);
+    const нурс = слей('bl_nursing'), флог = слей('bl_feedlog'), фид = load('bl_feed', null) || {};
+    const хрВ = КК.map(х => (load('bl_chas' + х, {}) || {}).hrana || {}), хр = хрВ.find(x => x.t) || {};
+    const фидВ = КК.map(х => (load('bl_feed' + х, null) || {}).t);
+    const храни = [...(Array.isArray(нурс) ? нурс : []).map(x => x && x.ts), ...(Array.isArray(флог) ? флог : []), ...фидВ, ...хрВ.map(x => x.t), ...хрВ.reduce((а, x) => а.concat(Array.isArray(x.hist) ? x.hist : []), [])]
       .filter(вНощ).sort((a, b) => a - b).filter((x, i, а) => i === 0 || x - а[i - 1] > 60000);
-    const сън = load('bl_sleep', null);
-    const сегм = сън && Array.isArray(сън.segs) ? сън.segs.filter(s => s && typeof s.s === 'number' && typeof s.e === 'number') : [];
-    const събуждания = сегм.map(s => s.e).filter(e => вНощ(e) && сегм.some(z => z.s > e && z.s < до));
+    const сънища = КК.map(х => load('bl_sleep' + х, null)), сън = сънища.find(Boolean) || null;
+    const сегВ = сънища.map(с => (с && Array.isArray(с.segs) ? с.segs : []).filter(s => s && typeof s.s === 'number' && typeof s.e === 'number'));
+    const сегм = [].concat(...сегВ);
+    const събуждания = [].concat(...сегВ.map(г => г.map(s => s.e).filter(e => вНощ(e) && г.some(z => z.s > e && z.s < до))));
     const ставания = [];
     [...храни, ...събуждания].sort((a, b) => a - b).forEach(т => { if (!ставания.length || т - ставания[ставания.length - 1].к > 20 * 60000) ставания.push({ н: т, к: т }); else ставания[ставания.length - 1].к = т; });
-    const имаДанни = (Array.isArray(нурс) && нурс.length) || (Array.isArray(флог) && флог.length) || фид.t || хр.t || (сън && (сегм.length || сън.open));
+    const имаДанни = (Array.isArray(нурс) && нурс.length) || (Array.isArray(флог) && флог.length) || фид.t || фидВ.some(Boolean) || хр.t || (сън && (сегм.length || сън.open));
     if (!имаДанни) return;                                        // без реални данни — нищо (покрива бременна/загуба)
 
     const тон = (window.BL_FIRSTDAY && BL_FIRSTDAY.тонДнес) ? BL_FIRSTDAY.тонДнес() : '';

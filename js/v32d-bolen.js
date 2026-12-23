@@ -20,13 +20,32 @@
   const el = (t, c, h) => { const n = document.createElement(t); if (c) n.className = c; if (h !== undefined) n.innerHTML = h; return n; };
   const чм = т => { const д = new Date(т); return String(д.getHours()).padStart(2, '0') + ':' + String(д.getMinutes()).padStart(2, '0'); };
   const КЛ = 'bl_bolen_den';
-  const състояние = () => { const с = load(КЛ, null); return с && typeof с === 'object' ? { вкл: typeof с.вкл === 'number' ? с.вкл : null, епизоди: Array.isArray(с.епизоди) ? с.епизоди : [] } : { вкл: null, епизоди: [] }; };
+  // 33 · v1049 (преглед 2): при две деца всяко има свой „Болен ден“ — второто пази в bl_bolen_den@2 (storage.js брои „@2“
+  //   в същата категория). Двама болни наведнъж: всяко дете се включва, изключва и пази епизодите си само.
+  const кл = д => (двеДеца() && (д || детеСега()) === 2 ? КЛ + '@2' : КЛ);
+  const състояние = д => { const с = load(кл(д), null); return с && typeof с === 'object' ? { вкл: typeof с.вкл === 'number' ? с.вкл : null, епизоди: Array.isArray(с.епизоди) ? с.епизоди : [] } : { вкл: null, епизоди: [] }; };
   const ДУБЛИ = [/Температурен дневник/, /Дневник на даденото/, /Болничният епизод/, /Нощта с болно дете/];
+  // 33 · v1049 · второ дете: картата е за АКТИВНОТО дете — възрастта за присъдата (BL_BEBE), градусите и пелените (BL_DK),
+  //   лекарствата от часовника (своиДози/следващи за същото дете). „Дневник на даденото“ (bl_meds) е на първото дете —
+  //   при активно второ не влиза. Ключът се хваща при записа, за да маха „Върни“ при същото дете. Смяна на детето → прерисуване.
+  //   ПЪТ НАЗАД: двеДеца = () => false (всичко е както преди, по първото дете).
+  const двеДеца = () => { try { return !!(window.BL_CHAS && BL_CHAS.има2 && BL_CHAS.има2()); } catch (e) { return false; } };
+  const детеСега = () => { try { return двеДеца() && BL_CHAS.дете() === 2 ? 2 : 1; } catch (e) { return 1; } };
+  const кД = (к, д) => { try { return двеДеца() && window.BL_DK ? BL_DK(к, д || детеСега()) : к; } catch (e) { return к; } };
+  //   Второ дете БЕЗ рождена дата (или с дата напред) не взима възрастта на първото (както BL_BEBE пада към bl_baby) —
+  //   без дата присъдата е по най-строгото правило, както при едно дете без дата.
+  const имеЧ = и => (/^(първото|второто)$/.test(и) ? и + ' дете' : и);   // имеДете дава „второто“ без име — както v32a-zhivi
+  const заИме = д => { const б = бебе(д); let и = б.name; if (!и) { try { и = BL_CHAS.имеДете(д); } catch (e) {} } return имеЧ(String(и || '').trim()) || (д === 2 ? 'второто дете' : 'първото дете'); };
+  const бебе = д => {
+    const дд = д || детеСега();
+    if (двеДеца() && дд === 2) { const в = load('bl_baby2', {}) || {}; const ок = в.birth && new Date(в.birth + 'T00:00:00') <= new Date(); let и = ''; try { и = BL_CHAS.имеДете(2); } catch (e) {} return { name: имеЧ(и) || String(в.name || '').trim() || 'второто дете', birth: ок ? в.birth : '' }; }
+    return load('bl_baby', {}) || {};
+  };
   const съоб = (т, върни) => { if (window.BL_NACHALO32 && BL_NACHALO32.съобщи) BL_NACHALO32.съобщи({ текст: т, върни, безВръщане: !върни }); };
 
   // присъдата — същите прагове като „Температурен ориентир“ (rooms2.js evalTemp)
-  function присъда(t) {
-    const б = load('bl_baby', {}) || {};
+  function присъда(t, д) {
+    const б = бебе(д);
     let мес = null;
     if (б.birth) { const р = new Date(б.birth + 'T12:00'); if (!isNaN(р)) мес = (Date.now() - р) / (30.4375 * 864e5); }
     const band = мес == null ? 0 : мес < 3 ? 0 : мес < 6 ? 1 : 2;
@@ -39,18 +58,19 @@
     return { cls: 'tmp-ok', т: 'В нормата. 😊' };
   }
 
-  function лекарства(откога) {
-    const out = [];
-    try { if (window.BL_CHAS && BL_CHAS.своиДози) BL_CHAS.своиДози(откога).forEach(x => out.push({ ts: x.ts, n: x.n })); } catch (e) {}
-    (load('bl_meds', []) || []).forEach(x => { if (x && typeof x.ts === 'number' && x.ts > откога) out.push({ ts: x.ts, n: (window.BL_MEDS_IME ? BL_MEDS_IME(x) : x).n }); });
+  function лекарства(откога, д) {
+    const out = []; const дд = двеДеца() ? (д || детеСега()) : undefined;
+    try { if (window.BL_CHAS && BL_CHAS.своиДози) BL_CHAS.своиДози(откога, дд).forEach(x => out.push({ ts: x.ts, n: x.n })); } catch (e) {}
+    // „Дневник на даденото“ е по дете: записите на второто носят dete: 2 (rooms3.js, както rooms5/chasovnik)
+    (load('bl_meds', []) || []).forEach(x => { if (x && typeof x.ts === 'number' && x.ts > откога && (!дд || (дд === 2 ? x.dete === 2 : x.dete !== 2))) out.push({ ts: x.ts, n: (window.BL_MEDS_IME ? BL_MEDS_IME(x) : x).n }); });
     return out.sort((a, b) => a.ts - b.ts);
   }
-  function лента(откога) {
+  function лента(откога, д) {
     const р = [];
-    (load('bl_temps', []) || []).forEach(x => { if (x && x.ts > откога) р.push({ ts: x.ts, e: '🌡️', t: String(x.v).replace('.', ',') + '°', гор: x.v >= 38 }); });
-    лекарства(откога).forEach(x => р.push({ ts: x.ts, e: '💊', t: x.n }));
-    (load('bl_diapers_log', []) || []).forEach(x => { if (x && x.t > откога) р.push({ ts: x.t, e: x.k === 'wet' ? '💧' : '💩', t: x.k === 'wet' ? 'мокра пелена' : 'пелена с изхождане' }); });
-    (load('bl_notes_health', []) || []).forEach(x => { if (x && typeof x.d === 'number' && x.d > откога) р.push({ ts: x.d, e: '📝', t: String(x.t || '').slice(0, 80) }); });
+    (load(кД('bl_temps', д), []) || []).forEach(x => { if (x && x.ts > откога) р.push({ ts: x.ts, e: '🌡️', t: String(x.v).replace('.', ',') + '°', гор: x.v >= 38 }); });
+    лекарства(откога, д).forEach(x => р.push({ ts: x.ts, e: '💊', t: x.n }));
+    (load(кД('bl_diapers_log', д), []) || []).forEach(x => { if (x && x.t > откога) р.push({ ts: x.t, e: x.k === 'wet' ? '💧' : '💩', t: x.k === 'wet' ? 'мокра пелена' : 'пелена с изхождане' }); });
+    (load('bl_notes_health', []) || []).forEach(x => { if (x && typeof x.d === 'number' && x.d > откога && (!двеДеца() || ((д || детеСега()) === 2 ? x.dete === 2 : x.dete !== 2))) р.push({ ts: x.d, e: '📝', t: String(x.t || '').slice(0, 80) }); });
     return р.sort((a, b) => b.ts - a.ts);
   }
 
@@ -66,14 +86,20 @@
       });
     }
     function рисувай() {
-      const с = състояние();
+      const д = детеСега();
+      const с = състояние(д);
+      try { const под = c.querySelector('.jr-title .jr-sub'); if (под) под.textContent = двеДеца() ? 'за ' + заИме(д) + ' · всичко на един екран' : 'всичко на един екран — за теб и за лекаря'; } catch (e) {}
       тяло.innerHTML = '';
       if (!с.вкл) {
         тяло.appendChild(el('p', 'jr-privacy', 'Детето е болно? Включи „Болен ден“ — температурата, лекарствата, пелените и бележките стават една лента.'));
         const вкл = el('button', 'jr-btn v32d-bd-on', '🤒 Включи „Болен ден“'); вкл.type = 'button';
-        вкл.addEventListener('click', () => { const с2 = състояние(); с2.вкл = Date.now(); if (save(КЛ, с2)) рисувай(); });
+        вкл.addEventListener('click', () => { const с2 = състояние(д); с2.вкл = Date.now(); if (save(кл(д), с2)) рисувай(); });
         тяло.appendChild(вкл);
-        if (с.епизоди.length) { const п = с.епизоди[с.епизоди.length - 1]; тяло.appendChild(el('p', 'jr-hint', 'Последният болен ден: ' + new Date(п.от).toLocaleDateString('bg-BG') + ' – ' + new Date(п.до).toLocaleDateString('bg-BG') + ' · пази се за прегледа.')); }
+        if (с.епизоди.length) { const п = с.епизоди[с.епизоди.length - 1]; тяло.appendChild(el('p', 'jr-hint', 'Последният болен ден: ' + [...new Set([п.от, п.до].map(x => new Date(x).toLocaleDateString('bg-BG', { day: 'numeric', month: 'long' })))].join(' – ') + ' · пази се за прегледа.'));
+          // 24.12 (преглед): лентата от последния епизод — при второто дете „Бележка за прегледа“ още е само за първото
+          const ст = лента(п.от, д).filter(x => x.ts <= п.до);
+          if (ст.length) { const пд = el('details', 'v32d-bd-lenta'); const см = el('summary', '', '🧾 Лентата от тогава'); см.style.cssText = 'min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700'; пд.appendChild(см);
+            пд.appendChild(el('div', '', ст.slice(0, 40).map(x => '<div class="ep-row' + (x.гор ? ' hot' : '') + '"><span class="ep-e">' + x.e + '</span><span class="ep-t">' + esc(x.t) + '</span><span class="ep-d">' + new Date(x.ts).toLocaleString('bg-BG', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) + '</span></div>').join(''))); тяло.appendChild(пд); } }
         скрийДубли(false);
         return;
       }
@@ -85,29 +111,29 @@
       тр.appendChild(вх); тр.appendChild(зап); тяло.appendChild(тр);
       const прис = el('p', 'tmp-out'); прис.setAttribute('aria-live', 'polite'); прис.hidden = true; тяло.appendChild(прис);
       const чети = () => parseFloat(String(вх.value).replace(',', '.'));
-      вх.addEventListener('input', () => { const t = чети(); if (isNaN(t)) { прис.hidden = true; return; } const п = присъда(t); прис.className = 'tmp-out ' + п.cls; прис.textContent = п.т; прис.hidden = false; });
+      вх.addEventListener('input', () => { const t = чети(); if (isNaN(t)) { прис.hidden = true; return; } const п = присъда(t, д); прис.className = 'tmp-out ' + п.cls; прис.textContent = п.т; прис.hidden = false; });
       зап.addEventListener('click', () => {
         const t = чети(); if (isNaN(t) || t < 34 || t > 43) { вх.focus(); return; }
-        const ts = Date.now(); const а = load('bl_temps', []) || []; а.push({ v: Math.round(t * 10) / 10, ts });
-        if (!save('bl_temps', а.slice(-80))) return;
+        const ts = Date.now(); const кТ = кД('bl_temps', д); const а = load(кТ, []) || []; а.push({ v: Math.round(t * 10) / 10, ts });
+        if (!save(кТ, а.slice(-80))) return;
         try { if (window.BL_TEMPS_REDRAW) BL_TEMPS_REDRAW(); } catch (e) {}
-        съоб('Записах ' + String(t).replace('.', ',') + '°', () => { const б = load('bl_temps', []) || []; const i = б.findIndex(x => x && x.ts === ts); if (i >= 0) { б.splice(i, 1); save('bl_temps', б); } рисувай(); return true; });
+        съоб('Записах ' + String(t).replace('.', ',') + '°', () => { const б = load(кТ, []) || []; const i = б.findIndex(x => x && x.ts === ts); if (i >= 0) { б.splice(i, 1); save(кТ, б); } рисувай(); return true; });
         рисувай();
       });
       // 2) лекарствата по часове + „Дадох“
-      const лк = лекарства(Date.now() - 24 * 3600000);
+      const лк = лекарства(Date.now() - 24 * 3600000, д);
       const лБ = el('div', 'v32d-bd-blok');
       лБ.appendChild(el('p', 'v32d-bd-h', '💊 Лекарства · последните 24 ч'));
       лБ.appendChild(el('p', 'v32d-bd-t', лк.length ? лк.map(x => esc(x.n) + ' — ' + чм(x.ts)).join('<br>') : 'Нищо не е записано.'));
       try {
-        const сл = window.BL_CHAS && BL_CHAS.следващи ? BL_CHAS.следващи() : [];
+        const сл = window.BL_CHAS && BL_CHAS.следващи ? BL_CHAS.следващи(д) : [];
         сл.filter(x => x && x.следв).forEach(x => лБ.appendChild(el('p', 'jr-hint', esc(x.ime) + ': по твоята бележка — най-рано ' + чм(x.следв))));
       } catch (e) {}
       if (window.BL_CHAS && BL_CHAS.отбележи) {
         const ред = el('div', 'jr-quick');
         (BL_CHAS.РЕДОВЕ || []).filter(р => р.lek).forEach(р => {
           const б = el('button', 'jr-chip', '+ ' + esc(р.ime)); б.type = 'button';
-          б.addEventListener('click', () => { const ts = Date.now(); if (!BL_CHAS.отбележи(р.id, ts)) return; съоб(р.ime + ' · ' + чм(ts), () => { BL_CHAS.махниДоза(р.id, ts); рисувай(); return true; }); рисувай(); });
+          б.addEventListener('click', () => { const ts = Date.now(); const дК = детеСега(); if (!BL_CHAS.отбележи(р.id, ts)) return; съоб(р.ime + ' · ' + чм(ts), () => { BL_CHAS.махниДоза(р.id, ts, дК); рисувай(); return true; }); рисувай(); });
           ред.appendChild(б);
         });
         лБ.appendChild(ред);
@@ -116,7 +142,7 @@
       тяло.appendChild(лБ);
       // 3) мокри пелени за 6 ч · 4) пие ли
       const шест = Date.now() - 6 * 3600000;
-      const мокри = (load('bl_diapers_log', []) || []).filter(x => x && x.k === 'wet' && x.t > шест).length;
+      const мокри = (load(кД('bl_diapers_log', д), []) || []).filter(x => x && x.k === 'wet' && x.t > шест).length;
       const пБ = el('div', 'v32d-bd-blok v32d-bd-dve');
       const пЛ = el('div', '', '<p class="v32d-bd-h">💧 Мокри пелени · 6 ч</p><p class="v32d-bd-chislo">' + мокри + '</p>');
       if (window.BL_NACHALO32 && BL_NACHALO32.запис) { const б = el('button', 'jr-chip', '+ мокра'); б.type = 'button'; б.addEventListener('click', () => { const з = BL_NACHALO32.запис.пелена('wet'); if (з) { съоб(з.текст, () => { з.върни(); рисувай(); return true; }); рисувай(); } }); пЛ.appendChild(б); }
@@ -125,9 +151,9 @@
       [['да', '🥤 Пие'], ['не', '🚫 Не иска']].forEach(([в, т]) => {
         const б = el('button', 'jr-chip', т); б.type = 'button';
         б.addEventListener('click', () => {
-          const д = Date.now(); const н = load('bl_notes_health', []) || []; н.push({ t: в === 'да' ? '🥤 Пие' : '🚫 Не иска да пие', d: д });
+          const кога = Date.now(); const н = load('bl_notes_health', []) || []; н.push(Object.assign({ t: в === 'да' ? '🥤 Пие' : '🚫 Не иска да пие', d: кога }, д === 2 ? { dete: 2 } : {}));   // dete: 2 — чия е бележката, както bl_meds
           if (!save('bl_notes_health', н)) return;
-          съоб(в === 'да' ? 'Пие ✔' : 'Не иска да пие — гледай мокрите пелени', () => { const н2 = load('bl_notes_health', []) || []; const i = н2.findIndex(x => x && x.d === д); if (i >= 0) { н2.splice(i, 1); save('bl_notes_health', н2); } рисувай(); return true; });
+          съоб(в === 'да' ? 'Пие ✔' : 'Не иска да пие — гледай мокрите пелени', () => { const н2 = load('bl_notes_health', []) || []; const i = н2.findIndex(x => x && x.d === кога); if (i >= 0) { н2.splice(i, 1); save('bl_notes_health', н2); } рисувай(); return true; });
           рисувай();
         });
         пиеРед.appendChild(б);
@@ -139,10 +165,10 @@
       const бР = el('div', 'v32d-bd-red');
       const бел = el('input', 'jr-word'); бел.placeholder = 'Бележка: обрив, кашлица, какво каза лекарят…'; бел.maxLength = 200; бел.setAttribute('aria-label', 'Бележка за болния ден');
       const бБ = el('button', 'jr-chip', '📝 Запиши'); бБ.type = 'button';
-      бБ.addEventListener('click', () => { const т = бел.value.trim(); if (!т) { бел.focus(); return; } const н = load('bl_notes_health', []) || []; н.push({ t: т, d: Date.now() }); if (save('bl_notes_health', н)) рисувай(); });
+      бБ.addEventListener('click', () => { const т = бел.value.trim(); if (!т) { бел.focus(); return; } const н = load('bl_notes_health', []) || []; н.push(Object.assign({ t: т, d: Date.now() }, д === 2 ? { dete: 2 } : {})); if (save('bl_notes_health', н)) рисувай(); });
       бР.appendChild(бел); бР.appendChild(бБ); тяло.appendChild(бР);
       // 6) лентата
-      const л = лента(откога);
+      const л = лента(откога, д);
       const лЛ = el('div', 'v32d-bd-lenta');
       лЛ.innerHTML = '<p class="v32d-bd-h">🧾 Лентата</p>' + (л.length ? л.slice(0, 30).map(x => '<div class="ep-row' + (x.гор ? ' hot' : '') + '"><span class="ep-e">' + x.e + '</span><span class="ep-t">' + esc(x.t) + '</span><span class="ep-d">' + new Date(x.ts).toLocaleString('bg-BG', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) + '</span></div>').join('') : '<p class="jr-privacy">Още нищо — всеки запис отгоре пада тук.</p>');
       тяло.appendChild(лЛ);
@@ -152,9 +178,9 @@
       вс.addEventListener('click', () => { if (!root) return; root.classList.toggle('v32d-bd-vsichki'); рисувай(); });
       const изк = el('button', 'jr-chip', '✔ Оздравя — изключи'); изк.type = 'button';
       изк.addEventListener('click', () => {
-        const с2 = състояние(); if (!с2.вкл) return;
+        const с2 = състояние(д); if (!с2.вкл) return;
         с2.епизоди.push({ от: с2.вкл, до: Date.now() }); с2.епизоди = с2.епизоди.slice(-20); с2.вкл = null;
-        if (save(КЛ, с2)) { съоб('Епизодът е пазен за лекаря — „Бележка за прегледа“ го печата.'); рисувай(); }
+        if (save(кл(д), с2)) { съоб(д === 2 ? 'Епизодът е пазен тук, в „Болен ден“ — покажи го на лекаря.' : 'Епизодът е пазен за лекаря — „Бележка за прегледа“ го печата.'); рисувай(); }
       });
       дол.appendChild(вс); дол.appendChild(изк); тяло.appendChild(дол);
       скрийДубли(true);
@@ -162,6 +188,8 @@
     рисувай();
     // картите в стаята се строят след нас → свиваме повторените, щом се появят
     setTimeout(рисувай, 0);
+    const приДете = () => { if (!c.isConnected) { document.removeEventListener('bl:dete', приДете); return; } рисувай(); };
+    document.addEventListener('bl:dete', приДете);
     return c;
   }
 

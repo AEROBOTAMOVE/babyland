@@ -671,6 +671,10 @@ html[data-motion="reduce"] body #roomOverlay .jr-card.toc-flash::before, html[da
 .jr-card.folded .fold-btn { transform: rotate(-90deg); }
 .jr-card.folded > *:not(.jr-title) { display: none; }
 .jr-card.folded { padding-bottom: 12px; }
+/* 32 · ПР38д (bl-ekrani, 24.12, независимият преглед през ББ ЛЕНД №3): правила с id (напр. #roRoom .nr-disp {display:block}) надвиваха
+   горното → сгънатата карта показваше откъснати парчета („00:00“ от „Кърмене-таймер“, полета в „Жената в мен“). ПЪТ НАЗАД: махни двата реда. */
+html body #roomOverlay #roRoom#roRoom#roRoom .jr-card.folded > *:not(.jr-title) { display: none !important; }   /* 3× id: „Порцията с очи без кантар“ стоеше отворена при стрелка „сгъната“ */
+html body #roomOverlay #roRoom .jr-card.folded > .jr-title > .nr-night { display: none !important; }
 .pin-btn {
   position: absolute; right: 0; top: -2px; z-index: 2;
   border: none; background: transparent; cursor: pointer; font-size: 14px;

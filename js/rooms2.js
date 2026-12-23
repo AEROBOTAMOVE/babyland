@@ -67,7 +67,8 @@
   //   Без второ дете — точно както преди. ПЪТ НАЗАД: ДЕТСКИ_К = new Set().
   const ДЕТСКИ_К = new Set(['bl_feed', 'bl_feedlog', 'bl_sleep', 'bl_diapers', 'bl_diapers_log', 'bl_nursing', 'bl_breast', 'bl_chas']);
   const второДете = () => { try { return !!(window.BL_CHAS && BL_CHAS.има2 && BL_CHAS.има2() && BL_CHAS.дете && BL_CHAS.дете() === 2); } catch (e) { return false; } };
-  const кД = k => (ДЕТСКИ_К.has(k) && второДете() ? k + '@2' : k);
+  // 33 · едно правило за целия проект: BL_DK (store.js). Собственото копие остава само като резерва, ако store.js го няма.
+  const кД = k => (window.BL_DK ? BL_DK(k) : (ДЕТСКИ_К.has(k) && второДете() ? k + '@2' : k));
   const loadД = (k, d) => load(кД(k), d);
   const saveД = (k, v) => save(кД(k), v);
   const saveТихо = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
@@ -189,9 +190,14 @@
   //
   // Правилото: коригира се до 2 години, после спира (така е и при лекарите).
   // Коригираме РАЗВИТИЕТО и РАСТЕЖА — но не и рождения ден: той си е негов.
-  function pretermWeeks() {
+  // 33 · v1049 (ББ ЛЕНД): bl_preterm е на ПЪРВОТО дете — доносеното второ не се „подмладява“ с 3 месеца.
+  //   Близнаци с една и съща дата остават с корекцията. ПЪТ НАЗАД: махни реда с „в“.
+  function pretermWeeks(birth) {
     const w = +load('bl_preterm', 0);
-    return (w >= 24 && w <= 36) ? w : 0;      // под 24 и над 36 не коригираме
+    if (!(w >= 24 && w <= 36)) return 0;      // под 24 и над 36 не коригираме
+    const п = (load('bl_baby', {}) || {}).birth, в = (load('bl_baby2', {}) || {}).birth;
+    if (birth && birth === в && birth !== п) return 0;
+    return w;
   }
 
   // 🕰️ 01.09 (ВЪЛНА 1.1 — УРЕДИТЕ): „днес“ се четеше ОТВЪТРЕ (new Date()) и
@@ -241,7 +247,7 @@
       //  пасват, точно както по-долу при „и 1 ден“.)
       text: ym < 1 ? `${totalDays} ${totalDays === 1 ? 'ден' : 'дни'}` : `${ym} ${ym === 1 ? 'месец' : 'месеца'}${days ? ' и ' + days + (days === 1 ? ' ден' : ' дни') : ''}` };
 
-    const pw = pretermWeeks();
+    const pw = pretermWeeks(birth);
     a.preterm = pw || 0;
     if (pw && totalDays < 730) {                       // коригира се до 2 години
       const назад = (40 - pw) * 7;                     // колко дни по-рано е дошло
@@ -1376,12 +1382,17 @@
     c1.appendChild(зРед); c1.appendChild(зБел);
     const зКарта = card('Бавно и тихо 🤍 <span class="jr-sub">радостта може да идва бавно — и това е нормално</span>');
     зКарта.classList.add('v32d-sled-zag-k');
+    // 33 · „Когато на екрана още няма трепкане“ — само до 12-а седмица вкл. или при неизвестна седмица; по-късно само плаши.
+    //   ПЪТ НАЗАД: махни реда с „трепБ.hidden“ в зПокажи.
+    let трепБ = null;
     [['lib-ce74525d', 'Да не смееш да се радваш'], ['lib-1ea0c91d', 'Когато на екрана още няма трепкане']].forEach(([id, т]) => {
       const б = el('button', 'jr-chip', '📖 ' + т + ' ›'); б.type = 'button';
+      if (id === 'lib-1ea0c91d') трепБ = б;
       б.addEventListener('click', () => { if (window.BL_ARTICLES && BL_ARTICLES.open) BL_ARTICLES.open(id); });
       зКарта.appendChild(б);
     });
     const зПокажи = () => {
+      if (трепБ) трепБ.hidden = седмицаСега() > 12;
       if (зК.checked && !наПауза()) { if (!зКарта.isConnected) root.insertBefore(зКарта, root.firstChild); }
       else зКарта.remove();
     };
@@ -1390,6 +1401,7 @@
       зПокажи();
     });
     зПокажи();
+    lmpI.addEventListener('change', зПокажи);   // нова дата → нова седмица → чипът за трепкането се преценява пак
     // Б10.1: на пауза терминът не се показва изобщо — датата ѝ си стои
     // записана, но нищо не брои и нищо не пита. Връщането е в настройките.
     if (!наПауза()) root.appendChild(c1);
@@ -1626,12 +1638,15 @@
       'Бебето е около 6-месечно', 'Седи стабилно с малко опора', 'Държи главата си уверено',
       'Гледа лакомо как ядете и посяга', 'Изчезнал е рефлексът да избутва с езиче'
     ]);
-    const къснаГотовност = (() => { const в = ageFromBirth(getBaby().birth); return !!(в && в.devMonths >= 7); })();
+    // 33 · v1049: възрастта на АКТИВНОТО дете (BL_BEBE, store.js) — при активно второ календарът е по него
+    const бебеЗ = () => (window.BL_BEBE ? BL_BEBE() : getBaby()) || {};
+    const двеЗ = () => { try { return !!(window.BL_CHAS && BL_CHAS.има2 && BL_CHAS.има2()); } catch (e) { return false; } };
+    const къснаГотовност = (() => { const в = ageFromBirth(бебеЗ().birth); return !!(в && в.devMonths >= 7); })();
     if (!къснаГотовност) root.appendChild(готовност);
 
     // 2. Календар на храните
     const c2 = card('Календар на храните 🍓 <span class="jr-sub">кое кога и как се дава</span>');
-    const a = ageFromBirth(getBaby().birth);
+    let a = ageFromBirth(бебеЗ().birth);   // let: при смяна на детето (bl:dete) се смята наново
     const filterRow = el('div', 'jr-quick fd-filter');
     const cats = ['Всички', 'Зеленчук', 'Плод', 'Белтъчини', 'Зърнени', 'Млечни', 'Алергени', 'Мои'];
     // 🔴 11.08 капанът на снимката (виж картата-бележник): това е СНИМКА при
@@ -1645,7 +1660,8 @@
     //    с другата карта и никога не бута храна по-рано. За доносено остава
     //    Math.round: floor го сваляше на 5 при 5.95 и „време за първи вкусове“
     //    закъсняваше с дни (виж същата бележка в roomhero.js).
-    let curCat = 'Всички', ageCap = a ? (a.corr ? Math.floor(a.devMonths) : Math.round(a.devMonths)) : 12;
+    const капЗ = () => (a ? (a.corr ? Math.floor(a.devMonths) : Math.round(a.devMonths)) : 12);
+    let curCat = 'Всички', ageCap = капЗ();
     const grid = el('div', 'fd-grid');
     cats.forEach(cat => {
       const b = el('button', 'jr-chip' + (cat === 'Всички' ? ' on' : ''), cat); b.type = 'button';
@@ -1738,7 +1754,7 @@
         //    редът е верен, но за първия месец от захранването излизаше
         //    „подходящи за 1 месеца (коригирани)“ — и „коригирани“ виси в
         //    множествено число до едно.
-        : (a ? `Показвам подходящи за <strong>${window.BL_BROI ? BL_BROI(ageCap, 'месец', 'месеца') : ageCap + ' ' + (ageCap === 1 ? 'месец' : 'месеца')}${a.corr ? (ageCap === 1 ? ' (коригиран)' : ' (коригирани)') : ''}</strong> (и по-рано).` /* 22.10 · махнато „Задай рождена дата…“ — тук датата е известна */ : 'Показвам всички. Задай рождена дата в „Моето бебе“ за филтър по възраст.');
+        : (a ? `Показвам${двеЗ() && бебеЗ().name ? ' за ' + String(бебеЗ().name).replace(/[&<>"']/g, '') : ''} подходящи за <strong>${window.BL_BROI ? BL_BROI(ageCap, 'месец', 'месеца') : ageCap + ' ' + (ageCap === 1 ? 'месец' : 'месеца')}${a.corr ? (ageCap === 1 ? ' (коригиран)' : ' (коригирани)') : ''}</strong> (и по-рано).` /* 22.10 · махнато „Задай рождена дата…“ — тук датата е известна */ : 'Показвам всички. Задай рождена дата в „Моето бебе“ за филтър по възраст.');
       grid.innerHTML = '';
       const allFoods = D.foods.concat(load('bl_custom_foods', []));
       // „Алергени" маркерът е f.alrg (⚠️), не категория — старият f.cat==='Алергени'
@@ -1797,7 +1813,16 @@
       ageNote.hidden = !ageNote.innerHTML;
     }
     const REACT = ['😋 хареса', '😐 неутрално', '🤢 отказа', '⚠️ реакция'];
+    // 24.12 (ББ ЛЕНД): опитаното, алергените и реакциите се пазят за ПЪРВОТО дете. При избрано второ докосването не записва
+    //   (иначе „опитахме яйце“ на малкото влиза в алергиите на голямото), а казва чии са отметките. ПЪТ НАЗАД: второЗ = () => false.
+    const второЗ = () => { try { return двеЗ() && BL_CHAS.дете() === 2; } catch (e) { return false; } };
+    const имеЗ = () => { let и = ''; try { и = BL_CHAS.имеДете(1); } catch (e) {} return /^първото$/.test(и) || !и ? 'първото дете' : и; };
+    const чииСа = el('p', 'jr-hint'); чииСа.setAttribute('role', 'status'); чииСа.hidden = true; ageNote.after(чииСа);
+    const кажиЧии = докосна => { чииСа.hidden = !второЗ(); if (второЗ()) чииСа.textContent = докосна ? 'Не го записах: отметките „опитахме“ са на ' + имеЗ() + '. ' : 'Възрастта е на избраното дете, а отметките „опитахме“ са на ' + имеЗ() + '. '; if (второЗ()) { const б = el('button', 'jr-chip', 'Покажи за ' + имеЗ()); б.type = 'button'; б.style.minHeight = '44px'; б.addEventListener('click', () => { if (!save('bl_chas_dete', 1)) return; try { document.dispatchEvent(new CustomEvent('bl:dete', { detail: 1 })); } catch (e) {} }); чииСа.appendChild(б); } };
+    const приДетеЗ = () => { if (!c2.isConnected) { document.removeEventListener('bl:dete', приДетеЗ); return; } a = ageFromBirth(бебеЗ().birth); ageCap = капЗ(); кажиЧии(false); draw(); };
+    document.addEventListener('bl:dete', приДетеЗ); кажиЧии(false);
     function cycleTried(name, cardE) {
+      if (второЗ()) { кажиЧии(true); try { чииСа.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} return; }
       tried = load('bl_tried', {});   // пресен прочит ПРЕДИ записа
       const cur = tried[name];
       // проход 4: първият вкус на нова храна е истински милестоун — празнува се като зъбче.
@@ -3053,8 +3078,22 @@
     // 🌡️ 22.07 (мега одит): без рождена дата се подразбираше band=2, тоест
     // НАЙ-ХЛАБАВОТО правило („над 6 месеца“). Никога не подразбирай хлабавото
     // при спешна тема — без дата говорим по най-строгото и го КАЗВАМЕ.
-    const безДата = !a;
-    let band = a ? (a.months < 3 ? 0 : a.months < 6 ? 1 : 2) : 0;
+    // 33 · v1049 · второ дете: възрастта е на АКТИВНОТО дете (BL_BEBE, store.js) — при 2-месечно второ и 38° трябва
+    //   „лекар веднага“, а не правилото на по-голямото. Смяна на детето (bl:dete) → лентата с възрастта е неговата.
+    //   ПЪТ НАЗАД: бебеТ = () => baby.
+    const двеДецаТ = () => { try { return !!(window.BL_CHAS && BL_CHAS.има2 && BL_CHAS.има2()); } catch (e) { return false; } };
+    //   Второ дете без рождена дата (или с дата напред) НЕ взима възрастта на първото — без дата е най-строгото правило.
+    const детеТ = () => { try { return двеДецаТ() && BL_CHAS.дете() === 2 ? 2 : 1; } catch (e) { return 1; } };
+    const бебеТ = () => {
+      if (детеТ() !== 2) return baby;
+      const в = load('bl_baby2', {}) || {}; const ок = в.birth && new Date(в.birth + 'T00:00:00') <= new Date();
+      let и = ''; try { и = BL_CHAS.имеДете(2); } catch (e) {}
+      if (/^(първото|второто)$/.test(и)) и += ' дете';
+      return { name: и || String(в.name || '').trim() || 'второто дете', birth: ок ? в.birth : '' };
+    };
+    const бандОт = б => { const а = ageFromBirth(б && б.birth); return а ? (а.months < 3 ? 0 : а.months < 6 ? 1 : 2) : 0; };
+    const безДата = !ageFromBirth(бебеТ().birth);
+    let band = бандОт(бебеТ());
     [['под 3 мес', 0], ['3–6 мес', 1], ['над 6 мес', 2]].forEach(([lbl, v]) => {
       const b = el('button', 'jr-chip' + (v === band ? ' on' : ''), lbl); b.type = 'button';
       b.setAttribute('aria-pressed', v === band ? 'true' : 'false');   // проход 4: избраната възраст се озвучава
@@ -3062,9 +3101,25 @@
       ageRow.appendChild(b);
     });
     c2.appendChild(ageRow);
-    if (безДата) {
-      c2.appendChild(el('p', 'jr-hint', 'Не знам възрастта, затова отговарям по най-строгото правило (под 3 месеца). Избери възрастта горе или дай рождената дата.'));
-    }
+    const заКого = el('p', 'jr-hint'); заКого.hidden = true; c2.appendChild(заКого);
+    let безДатаП = null;   // бележката „не знам възрастта“ — следва детето
+    let детеП = детеТ();
+    const задайДете = () => {
+      const б = бебеТ(); заКого.hidden = !двеДецаТ(); детеП = детеТ();
+      if (безДатаП) безДатаП.hidden = !!ageFromBirth(б.birth);
+      if (двеДецаТ()) {   // 24.12 (преглед): „избери неговата възраст“ сменяше присъдата, но градусите отиваха при избраното дете → бутон, който сменя детето
+        const др = детеП === 2 ? 1 : 2, имеЕ = n => { try { return BL_CHAS.имеЗаЕкран(n); } catch (e) { return n === 2 ? 'Второто дете' : 'Първото дете'; } };
+        заКого.textContent = 'Мериш: ' + имеЕ(детеП) + '. ';
+        const см = el('button', 'jr-chip', '👶 Мери ' + esc(имеЕ(др))); см.type = 'button'; см.style.minHeight = '44px';
+        см.addEventListener('click', () => { if (!save('bl_chas_dete', др)) return; try { document.dispatchEvent(new CustomEvent('bl:dete', { detail: др })); } catch (e) {} });
+        заКого.appendChild(см);
+      }
+      band = бандОт(б);
+      ageRow.querySelectorAll('.jr-chip').forEach((x, i) => { x.classList.toggle('on', i === band); x.setAttribute('aria-pressed', String(i === band)); });
+    };
+    задайДете();
+    безДатаП = c2.appendChild(el('p', 'jr-hint', 'Не знам възрастта, затова отговарям по най-строгото правило (под 3 месеца). Избери възрастта горе или дай рождената дата.'));
+    безДатаП.hidden = !безДата;
     const tI = el('input', 'jr-word'); tI.type = 'number'; tI.step = '0.1'; tI.placeholder = 'Температура (°C)…';
     c2.appendChild(tI);
     const tOut = el('div', 'tmp-out', '');
@@ -3077,13 +3132,14 @@
     tSave.addEventListener('click', () => {
       const t = parseFloat(tI.value);
       if (isNaN(t) || t < 34 || t > 43) return;
-      const arr = load('bl_temps', []); arr.push({ v: t, ts: Date.now() });
+      const кТ = кД('bl_temps');   // 33: градусите — при активното дете (BL_DK), както часовникът, чатът и „Болен ден“
+      const arr = load(кТ, []); arr.push({ v: t, ts: Date.now() });
       // 🔴 25.08 (ИЗМЕРЕНО при пълна памет): бутонът се заключваше и пишеше
       //    „✔ Записано — посоката е в дневника“, без числото да е влязло.
       //    Мама в 3 ч. през нощта мери на всеки час точно за да види ПОСОКАТА;
       //    заключеният бутон ѝ отнемаше и втория опит.
-      if (!save('bl_temps', arr.slice(-80))) return;  // същия shape/cap като rooms3 tempCard
-      tSave.dataset.saved = String(t); tSave.disabled = true; tSave.textContent = '✔ Записано — посоката е в дневника 🌡️';
+      if (!save(кТ, arr.slice(-80))) return;  // същия shape/cap като rooms3 tempCard
+      tSave.dataset.saved = String(t); tSave.disabled = true; tSave.textContent = !двеДецаТ() ? '✔ Записано — посоката е в дневника 🌡️' : '✔ Записано за ' + (бебеТ().name || (детеТ() === 2 ? 'второто дете' : 'първото дете')) + (кТ === 'bl_temps' ? ' — в дневника 🌡️' : ' — в „Нощта с болно дете“ 🌡️');
       // …и дневникът наистина да го покаже СЕГА, а не чак след презареждане
       if (typeof window.BL_TEMPS_REDRAW === 'function') { try { window.BL_TEMPS_REDRAW(); } catch (e) { } }
       if (window.BL_FX) BL_FX.buzz(10);
@@ -3126,6 +3182,8 @@
       }
     }
     tI.addEventListener('input', evalTemp); evalTemp();
+    const приДетеТ = () => { if (!c2.isConnected) { document.removeEventListener('bl:dete', приДетеТ); return; } if (детеТ() === детеП) return; задайДете(); tSave.dataset.saved = ''; evalTemp(); };   // същото дете → ръчният избор на възраст остава
+    document.addEventListener('bl:dete', приДетеТ);
     // 🚦 32 · 5.Нг6: знаците, не само числото. NICE NG143 (температура под 5 г.) съди по детето: жълт знак →
     //    лекар днес; червен (обрив, който не избледнява) → 112. Отметките не се пазят — само присъдата сега.
     //    ПЪТ НАЗАД: махни блока до „// /5.Нг6“.

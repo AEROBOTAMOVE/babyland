@@ -1112,12 +1112,29 @@
     // 23.12 (план 32 · 5.Съкр.13): „Какво се пази“ и „Изтрий“ водят ПРАВО до своя таб в „Моите данни 💾“ (Инструменти,
     //   v32d-sliv.js), не само до стаята. Кодът остава един. ПЪТ НАЗАД: върни MamaHelper.open('Инструменти') и махни „пази“.
     const доКарта = рег => { затвориСлоя(); setTimeout(() => { if (window.BL_DO_KARTA) BL_DO_KARTA('Инструменти', рег); else if (window.MamaHelper) MamaHelper.open('Инструменти'); }, 250); };
-    const пази = el('button', 'prof-cta prof-cta3', '🔎 Какво се пази на телефона →'); пази.type = 'button';
-    пази.addEventListener('click', () => доКарта(/Какво пази приложението/));
-    дн2.appendChild(пази);
-    const изтр = el('button', 'prof-cta prof-cta3', '🗑️ Изтрий всичко от този телефон…'); изтр.type = 'button';
-    изтр.addEventListener('click', () => доКарта(/Изтрий всичко/));
-    дн2.appendChild(изтр);
+    // 33 · 5.Съкр.13: „Моите данни“ на едно място — „Какво се пази“ и „Изтрий“ се отварят ТУК, под копието, със същия код
+    //   (BL_STORAGE.карта от storage.js, BL_IZTRII от rooms7.js). Няма ли ги → старият скок до таба в Инструменти.
+    //   ПЪТ НАЗАД: копие profile_predi_s13.js (scratchpad p32).
+    //   Надписът не се сменя след рисуването — pl-profil.js го облича в ред с иконка и „›“; отворено/затворено казва aria-expanded.
+    const вътреИлиТам = (текстТук, текстТам, строител, рег) => {
+      const тук = typeof строител() === 'function';
+      const б = el('button', 'prof-cta prof-cta3', тук ? текстТук : текстТам); б.type = 'button';
+      if (!тук) { б.addEventListener('click', () => доКарта(рег)); return б; }
+      const място = el('div', 'v32d-prof-vatre'); място.hidden = true;
+      б.setAttribute('aria-expanded', 'false');
+      б.addEventListener('click', () => {
+        const отвори = място.hidden;
+        if (отвори) { място.innerHTML = ''; try { място.appendChild(строител()()); } catch (e) { доКарта(рег); return; } }   // всеки път наново — числата са днешните
+        място.hidden = !отвори; б.setAttribute('aria-expanded', String(отвори));
+        if (отвори) място.scrollIntoView({ block: 'nearest' });
+      });
+      б._място = място;
+      return б;
+    };
+    const пази = вътреИлиТам('🔎 Какво се пази на телефона', '🔎 Какво се пази на телефона →', () => window.BL_STORAGE && BL_STORAGE.карта, /Какво пази приложението/);
+    дн2.appendChild(пази); if (пази._място) дн2.appendChild(пази._място);
+    const изтр = вътреИлиТам('🗑️ Изтрий всичко от този телефон…', '🗑️ Изтрий всичко от този телефон…', () => window.BL_IZTRII, /Изтрий всичко/);
+    дн2.appendChild(изтр); if (изтр._място) дн2.appendChild(изтр._място);
     дн2.appendChild(el('p', 'jr-privacy', 'Двойно потвърждение, без връщане — първо свали копие.'));
     root.appendChild(дн2);
 
@@ -1173,6 +1190,30 @@
     // 🔴 18.08: този ред пращаше при „Инструменти → Възстанови от файл“, докато
     //    самото качване вече стои горе, в 💾 данните. Обещание, което заобикаля
     //    собствената си врата. Сега казва къде е наистина.
+    // 33 · 5.Подредба1: след първата седмица (bl_day1 + 7 дни) „Още за Бейби Ленд“ не стои на Начало — вратата е тук, един ред.
+    //   Натиснат → Начало с разгънатата секция (BL_OSHTE.отвори от premium-home.js; без него — скок до заглавието). ПЪТ НАЗАД: махни блока.
+    try {
+      const д1 = load('bl_day1', '');
+      if (д1 && Date.now() - new Date(д1 + 'T00:00:00').getTime() > 7 * 864e5) {
+        const за = el('section', 'prof-card v32d-prof-za');
+        за.appendChild(el('h4', 'prof-h', 'За приложението'));
+        const ощ = el('button', 'prof-cta prof-cta3', '🧚 Още за Бейби Ленд'); ощ.type = 'button';
+        ощ.addEventListener('click', () => {
+          затвориСлоя();
+          try { if (window.MamaHelper && MamaHelper.close) MamaHelper.close(); } catch (e) {}
+          setTimeout(() => {
+            // 33 · v1049 (проба 23:50): нощем Началото е нощният екран (v32d-nosht скрива main) — първо разгъвам
+            //   неговото „Още ▾“ през самия бутон (aria и надписът остават верни), иначе секцията се отваря невидима.
+            try { const h = document.documentElement, но = document.querySelector('.v32d-nk-oshte'); if (но && h.classList.contains('v32d-nosht') && !h.classList.contains('v32d-nosht-oshte')) но.click(); } catch (e) {}
+            if (window.BL_OSHTE && BL_OSHTE.отвори) { BL_OSHTE.отвори(); return; }
+            const з = document.querySelector('main > .pl-oshte-h'); if (!з) return;
+            if (!document.documentElement.classList.contains('pl-oshte-otv')) з.click();
+            з.scrollIntoView({ block: 'start' });
+          }, 250);
+        });
+        за.appendChild(ощ); root.appendChild(за);
+      }
+    } catch (e) {}
     root.appendChild(el('p', 'prof-legal', '🔒 Всичко тук е само на този телефон. Смяна на телефон: свали копието тук, а на новия го качи от същото място — горе в „Данните ми“.'));
   }
 

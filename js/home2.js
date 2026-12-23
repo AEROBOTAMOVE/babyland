@@ -90,11 +90,13 @@
       //   Без данни — старият текст. Докосване = Лампа. ПЪТ НАЗАД: махни „факти“ и върни t: 'Будни сме', s: '…'.
       const чм = т => { const д = new Date(т); return String(д.getHours()).padStart(2, '0') + ':' + String(д.getMinutes()).padStart(2, '0'); };
       const факти = (() => { try {
-        const ч = []; const f = load('bl_feed', null); const г = window.BL_NACHALO32 && BL_NACHALO32.гърда ? BL_NACHALO32.гърда() : null;
+        const ч = []; const f = load(window.BL_DK ? BL_DK('bl_feed') : 'bl_feed', null);   // 23.12 (v1049): на активното дете, както гърдата
+        if (window.BL_CHAS && BL_CHAS.има2 && BL_CHAS.има2()) ч.push(String(BL_CHAS.имеДете(BL_CHAS.дете())).replace(/[<>&"]/g, ''));
+        const безДанни = ч.length; const г = window.BL_NACHALO32 && BL_NACHALO32.гърда ? BL_NACHALO32.гърда() : null;
         if (f && typeof f.t === 'number' && Date.now() - f.t < 12 * 3600000) ч.push('Яде ' + чм(f.t) + (f.s === 'left' ? ' (лява)' : f.s === 'right' ? ' (дясна)' : f.s === 'bottle' ? ' (шише)' : ''));
         if (г && Date.now() - г.ts < 12 * 3600000) ч.push('следва ' + (г.last === 'L' ? 'дясна' : 'лява'));
         if (window.BL_CHAS && BL_CHAS.своиДози) { const д = BL_CHAS.своиДози(Date.now() - 12 * 3600000); const п = д[д.length - 1]; if (п) ч.push(String(п.n).replace(/[<>&"]/g, '') + ' ' + чм(п.ts)); }
-        return ч.join(' · ');
+        return ч.length > безДанни ? ч.join(' · ') : '';
       } catch (e) { return ''; } })();
       if (факти) return { e: '🔦', t: 'Сега · ' + чм(Date.now()), s: факти + ' · 🔦 Лампа с докосване',
                action: () => { if (window.BL_LAMP) BL_LAMP(); else if (window.MamaHelper) MamaHelper.open('Здраве и SOS'); } };

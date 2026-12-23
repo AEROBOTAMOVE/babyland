@@ -71,7 +71,7 @@
   // месеците на детето (като checkups.js): bl_baby.birth → BL_AGE; null = не знаем
   function месециНаДетето() {
     try {
-      const b = JSON.parse(localStorage.getItem('bl_baby') || '{}');
+      const b = window.BL_BEBE ? BL_BEBE() : JSON.parse(localStorage.getItem('bl_baby') || '{}');   // v1049: активното дете
       if (!b.birth) return null;
       if (window.BL_AGE) { const a = BL_AGE(b.birth); if (a && a.ym != null) return a.ym; }
       const м = Math.floor((Date.now() - new Date(b.birth).getTime()) / 2629800000);

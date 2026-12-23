@@ -80,7 +80,8 @@
   //    Ибупрофен: на 6–8 ч, до 3 за 24 ч; под 3 мес. не. Затова под 3 месеца (известна рождена дата) НЯМА начални числа.
   //    ПЪТ НАЗАД: махни подТриМесеца() и „мл“ по-долу.
   function подТриМесеца(д) {
-    try { const b = (д || дете()) === 2 ? ((window.BL_BABY2 && BL_BABY2.get) ? BL_BABY2.get() : {}) : load('bl_baby', {}); if (!b || !b.birth) return false; const д = new Date(b.birth + 'T00:00:00'); const м = (Date.now() - д.getTime()) / 86400e3 / 30.44; return isFinite(м) && м >= 0 && м < 3; } catch (e) { return false; }
+    try { const b = (д || дете()) === 2 ? ((window.BL_BABY2 && BL_BABY2.get) ? BL_BABY2.get() : {}) : load('bl_baby', {}); if (!b || !b.birth) return (д || дете()) === 2;   // второ дете без дата: възрастта е неизвестна → без начални числа
+      const рд = new Date(b.birth + 'T00:00:00'); const м = (Date.now() - рд.getTime())   /* 24.12: „const д“ засенчваше параметъра → ReferenceError → защитата никога не работеше */  / 86400e3 / 30.44; return isFinite(м) && м >= 0 && м < 3; } catch (e) { return false; }
   }
   function настройка(р, д) {
     const н = load(КЛЮЧ_Н(д), {})[р.id] || {};
@@ -99,11 +100,14 @@
   //   същия екран картата „Днес“ казваше „Хранене преди 4ч 49м“. Храненето се пише и от
   //   стаята (бързият запис → bl_feed + bl_feedlog, таймерът за кърмене → bl_nursing), а
   //   часовникът четеше само своя bl_chas. За реда „hrana“ се взима най-новото от всички.
-  function вънХранене() {
+  // 23.12 (v1049): стаите вече пишат храненето и на второто дете (rooms2, 8.6) → и часовникът чете/пише неговия дневник.
+  //   ПЪТ НАЗАД: const КХ = k => k; и условието „=== 1“ при петте викания.
+  const КХ = (k, дд) => (window.BL_DK ? BL_DK(k, дд || дете()) : k);
+  function вънХранене(дд) {
     const ts = [];
-    const f = load('bl_feed', null); if (f && f.t) ts.push(+f.t);
-    const н = load('bl_nursing', []); if (Array.isArray(н)) н.forEach(x => { if (x && x.ts) ts.push(+x.ts); });
-    const л = load('bl_feedlog', []); if (Array.isArray(л)) л.forEach(x => { if (x) ts.push(+x); });
+    const f = load(КХ('bl_feed', дд), null); if (f && f.t) ts.push(+f.t);
+    const н = load(КХ('bl_nursing', дд), []); if (Array.isArray(н)) н.forEach(x => { if (x && x.ts) ts.push(+x.ts); });
+    const л = load(КХ('bl_feedlog', дд), []); if (Array.isArray(л)) л.forEach(x => { if (x) ts.push(+x); });
     const ok = ts.filter(x => x > 0 && x <= Date.now() + 60000);
     return ok.length ? Math.max.apply(null, ok) : 0;
   }
@@ -116,54 +120,54 @@
   const ЛОГ_ТАВАН = 200;          // същият таван като бързия запис в rooms2.js
   const храненеПреди = {};        // ts → bl_feed отпреди нашия запис (само в паметта, за ↺)
   const сливане = () => window.BL_G07_SLIV !== false;
-  function храненеВДневника(t) {
+  function храненеВДневника(t, дд) {
     if (!сливане()) return true;
-    const пред = load('bl_feed', null);
+    const пред = load(КХ('bl_feed', дд), null);
     храненеПреди[t] = пред;
-    const л = load('bl_feedlog', []); л.push(t);
-    let ok = save('bl_feedlog', л.slice(-ЛОГ_ТАВАН));
+    const л = load(КХ('bl_feedlog', дд), []); л.push(t);
+    let ok = save(КХ('bl_feedlog', дд), л.slice(-ЛОГ_ТАВАН));
     if (!(пред && typeof пред.t === 'number' && пред.t > t)) {
       const нов = { t: t, s: 'chas' };
       if (пред && (пред.s === 'left' || пред.s === 'right') && typeof пред.t === 'number') { нов.lr = пред.s; нов.lrT = пред.t; }
       else if (пред && (пред.lr === 'left' || пред.lr === 'right') && typeof пред.lrT === 'number') { нов.lr = пред.lr; нов.lrT = пред.lrT; }
-      ok = save('bl_feed', нов) && ok;
+      ok = save(КХ('bl_feed', дд), нов) && ok;
     }
     return ok;
   }
-  function храненеОтДневника(ts) {
+  function храненеОтДневника(ts, дд) {
     if (!сливане()) return;
-    const л = load('bl_feedlog', []); const i = л.lastIndexOf(ts);
-    if (i >= 0) { л.splice(i, 1); save('bl_feedlog', л); }
-    const f = load('bl_feed', null);
+    const л = load(КХ('bl_feedlog', дд), []); const i = л.lastIndexOf(ts);
+    if (i >= 0) { л.splice(i, 1); save(КХ('bl_feedlog', дд), л); }
+    const f = load(КХ('bl_feed', дд), null);
     if (f && f.t === ts && f.s === 'chas') {
       const пред = храненеПреди[ts];
-      if (пред !== undefined) save('bl_feed', пред);
+      if (пред !== undefined) save(КХ('bl_feed', дд), пред);
       else {
         // след презареждане снимката я няма: най-новото останало, със страна при близнаци до 60 s
         const ост = [];
         if ((f.lr === 'left' || f.lr === 'right') && typeof f.lrT === 'number') ост.push({ t: f.lrT, s: f.lr });
-        load('bl_nursing', []).forEach(x => { if (x && typeof x.ts === 'number' && x.ts > 0) ост.push({ t: x.ts, s: x.s === 'Л' ? 'left' : x.s === 'Д' ? 'right' : 'bottle' }); });
+        load(КХ('bl_nursing', дд), []).forEach(x => { if (x && typeof x.ts === 'number' && x.ts > 0) ост.push({ t: x.ts, s: x.s === 'Л' ? 'left' : x.s === 'Д' ? 'right' : 'bottle' }); });
         л.forEach(x => { if (typeof x === 'number' && x > 0) ост.push({ t: x, s: 'chas' }); });
         const ок = ост.filter(x => x.t <= Date.now() + 60000);
         if (ок.length) {
           const макс = Math.max.apply(null, ок.map(x => x.t));
           const близо = ок.filter(x => x.t >= макс - 60000);
-          save('bl_feed', близо.find(x => x.s !== 'chas') || близо.find(x => x.t === макс));
-        } else save('bl_feed', null);
+          save(КХ('bl_feed', дд), близо.find(x => x.s !== 'chas') || близо.find(x => x.t === макс));
+        } else save(КХ('bl_feed', дд), null);
       }
     }
     delete храненеПреди[ts];
   }
-  function храненеПоправи(старо, ново) {
+  function храненеПоправи(старо, ново, дд) {
     if (!сливане() || typeof старо !== 'number') return;
-    const л = load('bl_feedlog', []); const i = л.lastIndexOf(старо);
+    const л = load(КХ('bl_feedlog', дд), []); const i = л.lastIndexOf(старо);
     if (i < 0) return;   // стар запис отпреди сливането — живее само в bl_chas, както преди
-    л[i] = ново; save('bl_feedlog', л);
+    л[i] = ново; save(КХ('bl_feedlog', дд), л);
     const пред = храненеПреди[старо];
-    const f = load('bl_feed', null);
+    const f = load(КХ('bl_feed', дд), null);
     if (f && f.t === старо && f.s === 'chas') {
-      if (пред && typeof пред.t === 'number' && пред.t > ново) save('bl_feed', пред);
-      else save('bl_feed', Object.assign({}, f, { t: ново }));
+      if (пред && typeof пред.t === 'number' && пред.t > ново) save(КХ('bl_feed', дд), пред);
+      else save(КХ('bl_feed', дд), Object.assign({}, f, { t: ново }));
     }
     if (пред !== undefined) { храненеПреди[ново] = пред; delete храненеПреди[старо]; }
   }
@@ -184,7 +188,7 @@
   function запис(вс, id, дт) {
     const дд = дт || дете();
     const з = Object.assign({}, (вс[id] && typeof вс[id] === 'object') ? вс[id] : {});
-    if (id === 'hrana' && дд === 1) { const в = вънХранене(); if (в > (з.t || 0)) з.t = в; }   // стаите са на първото дете
+    if (id === 'hrana') { const в = вънХранене(дд); if (в > (з.t || 0)) з.t = в; }
     const д = отДневника(id, дд);
     if (д.length) {
       const свои = Array.isArray(з.hist) ? з.hist : [];
@@ -217,7 +221,7 @@
     if (!h.length && !з.t) delete вс[id]; else вс[id] = з;
     if (!save(КЛЮЧ(д), вс)) return false;
     if (id === 'temp') { const т = load(ТЕМП(д), []); const ост = т.filter(x => !(x && x.ts === ts)); if (ост.length !== т.length) save(ТЕМП(д), ост); }
-    if (id === 'hrana' && д === 1) храненеОтДневника(ts);   // 25.11 (G-07): и от общия дневник — само това време
+    if (id === 'hrana') храненеОтДневника(ts, д);   // 25.11 (G-07): и от общия дневник — само това време
     document.querySelectorAll('#todaySection .ch-row').forEach(r => { if (r._опресни) r._опресни(); });
     ['BL_TEMPS_REDRAW', 'BL_EPISODE_REDRAW'].forEach(f => { try { if (typeof window[f] === 'function') window[f](); } catch (e) {} });
     return true;
@@ -421,7 +425,7 @@
       const t = Date.now();
       пак.hidden = true;
       if (!отбележи(р.id, t)) { под.innerHTML = '<span class="ch-red">😕 Паметта на телефона е пълна — часът НЕ е записан. Изтрий нещо и бутни пак.</span>'; return; }
-      const вДневника = (р.id === 'hrana' && дете() === 1) ? храненеВДневника(t) : true;   // 25.11 (G-07): и в общия дневник на храненето
+      const вДневника = р.id === 'hrana' ? храненеВДневника(t, дете()) : true;   // 25.11 (G-07): и в общия дневник на храненето
       fx().buzz(10); fx().pop && fx().pop(бут);
       опресни();
       if (р.lek && ред._настр && ред._настр.hidden && !load(КЛЮЧ_Н(), {})[р.id]) { ред._настр.hidden = false; ред._опресниНастр(); } // първия път показваме полетата ВЕДНЪЖ (и бутонът знае, че са отворени)
@@ -465,7 +469,7 @@
       з.t = d.getTime(); з.hist = h.sort((a, b) => a - b).slice(-60); вс[р.id] = з;
       if (!save(КЛЮЧ(), вс)) { под.innerHTML = '<span class="ch-red">😕 Паметта е пълна — поправката НЕ е записана.</span>'; return; }
       // 25.11 (G-07): храненето се мести и в bl_feedlog/bl_feed; ако е ново (празна история) — влиза в дневника
-      if (р.id === 'hrana' && дете() === 1) { if (старо != null) храненеПоправи(старо, d.getTime()); else храненеВДневника(d.getTime()); }
+      if (р.id === 'hrana') { if (старо != null) храненеПоправи(старо, d.getTime(), дете()); else храненеВДневника(d.getTime(), дете()); }
       поправка.hidden = true; fx().buzz(8); опресни();
     });
 
@@ -493,7 +497,7 @@
         б.addEventListener('click', () => {
           if (д === дете()) return;
           save('bl_chas_dete', д);
-          c.remove(); try { mountChasovnik(container); } catch (e) {}
+          try { document.dispatchEvent(new CustomEvent('bl:dete', { detail: д })); } catch (e) {}   // приДете долу пренарежда картата
           const нова = container.querySelector('.ch-card .ch-deca button[data-dete="' + д + '"]'); if (нова) try { нова.focus({ preventScroll: true }); } catch (e) {}
         });
         деца.appendChild(б);
@@ -595,9 +599,13 @@
 
     // 🧊 Скритият таб замразява таймерите. Затова: смятаме и при ВРЪЩАНЕ.
     const опресниВсички = () => редове.forEach(р => { try { р._опресни(); } catch (e) {} });
-    const тик = setInterval(() => { if (!document.body.contains(c)) { clearInterval(тик); document.removeEventListener('visibilitychange', приВръщане); return; } опресниВсички(); }, 60000);
+    const тик = setInterval(() => { if (!document.body.contains(c)) { clearInterval(тик); document.removeEventListener('visibilitychange', приВръщане); document.removeEventListener('bl:dete', приДете); return; } опресниВсички(); }, 60000);
     const приВръщане = () => { if (!document.hidden) опресниВсички(); };
     document.addEventListener('visibilitychange', приВръщане);
+    // 23.12 (v1049): детето се сменя и от „👶 Име ⇄“ на Начало и от стаите — картата се пренарежда, иначе горе стои „Ана“, а
+    //   докосването записва при Боби. ПЪТ НАЗАД: махни приДете и върни „c.remove(); mountChasovnik(container)“ в бутона горе.
+    const приДете = () => { document.removeEventListener('bl:dete', приДете); if (!document.body.contains(c)) return; clearInterval(тик); document.removeEventListener('visibilitychange', приВръщане); c.remove(); try { mountChasovnik(container); } catch (e) {} };
+    document.addEventListener('bl:dete', приДете);
   }
 
   // ═══ 25.11 (вълна 3): следващата доза по НЕЙНИТЕ числа · тихото напомняне ═══
@@ -667,7 +675,7 @@
     { id: 'hrana', re: /(храних|нахраних|ядох|яде|суче|кърмих|мляко|шише|биберон)/i },
     { id: 'aki', re: /(аки|ака|акал|голяма нужда|изходи|пелена)/i },
   ];
-  const ДЕЙСТВИЕ = /(дадох|дадохме|даде|сложих|пих|изпи|мерих|измерих|храних|нахраних|кърмих|смених|аках?|акал)/i;
+  const ДЕЙСТВИЕ = /(дадох|дадохме|даде|сложих|пих|изпи|мерих|измерих|храних|нахраних|кърмих|смених|аках?|акал|за последно)/i;   // 24.12: „кога яде Мия за последно“ — така се казва и картата
 
   function живОтговор(текст) {
     const t = String(текст || '').toLowerCase();
@@ -678,6 +686,7 @@
     // за да не хващаме „кога да започна с мляко"
     const лек = наИме[цел.id] && наИме[цел.id].lek;
     if (!лек && !ДЕЙСТВИЕ.test(t)) return null;
+    if (!лек && /(^|\s)да\s+(я\s+|го\s+)?(яде|суче|пие|храня|кърмя|дам|давам)/.test(t)) return null;   // „кога да яде за последно преди сън“ иска съвет, не час
     if (/(може ли|трябва ли|как да|защо|колко пъти на ден|на колко часа може)/i.test(t)) return null;
 
     const р = наИме[цел.id];
@@ -696,8 +705,8 @@
         const вс2 = load(КЛЮЧ(дд), {}); const з2 = (вс2[цел.id] && typeof вс2[цел.id] === 'object') ? вс2[цел.id] : {};
         з2.t = t; з2.hist = (Array.isArray(з2.hist) ? з2.hist : []).concat([t]).slice(-60); вс2[цел.id] = з2;
         if (!save(КЛЮЧ(дд), вс2)) return { ok: false, text: 'Паметта е пълна — не успях.' };
-        if (цел.id === 'hrana' && дд === 1) храненеВДневника(t);
-        return { ok: true, text: 'Отбелязах ' + часДумите(t), undo: function () { save(КЛЮЧ(дд), стар); if (цел.id === 'hrana' && дд === 1) храненеОтДневника(t); } };
+        if (цел.id === 'hrana') храненеВДневника(t, дд);
+        return { ok: true, text: 'Отбелязах ' + часДумите(t), undo: function () { save(КЛЮЧ(дд), стар); if (цел.id === 'hrana') храненеОтДневника(t, дд); } };
       } }] };
     }
     const сега = Date.now();
@@ -722,7 +731,8 @@
   window.BL_ZHIVI_OTGOVORI.push(живОтговор);
 
   // за проверчиците
-  window.BL_CHAS = { предиДумите: предиДумите, РЕДОВЕ: РЕДОВЕ, отбележи: отбележи, дозиЗа24: дозиЗа24, живОтговор: живОтговор, своиДози: своиДози, махниДоза: махниДоза, следващи: следващи, дете: дете, има2: има2, имеДете: имеДете, провериНапомняния: провериНапомняния };
+  const имеЗаЕкран = д => { const и = имеДете(д); return /^(първото|второто)$/.test(и) ? и.charAt(0).toUpperCase() + и.slice(1) + ' дете' : и; };
+  window.BL_CHAS = { имеЗаЕкран: имеЗаЕкран, предиДумите: предиДумите, РЕДОВЕ: РЕДОВЕ, отбележи: отбележи, дозиЗа24: дозиЗа24, живОтговор: живОтговор, своиДози: своиДози, махниДоза: махниДоза, следващи: следващи, дете: дете, има2: има2, имеДете: имеДете, провериНапомняния: провериНапомняния };
   // 25.11 (G-02): дневникът на даденото, болничният епизод и бележката за прегледа четат и дозите от часовника
   window.BL_LEK_DOZI = своиДози;
   // 25.11 (вълна 3): запис от bl_meds с името на детето, щом децата са две (dete:2 = второто, без поле = първото)

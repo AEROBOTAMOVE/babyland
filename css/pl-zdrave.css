@@ -860,3 +860,15 @@ html[data-theme="dark"] body #roomOverlay .ro-panel.ro-green #roRoom .sec-head {
   background-color: rgba(38, 51, 107, .96); background-image: none;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16), 0 3px 8px rgba(0, 0, 0, .3);
 }
+/* ── 32 · ПР38г т.6 (bl-ekrani, 23.12, ББ ЛЕНД 360 px): „Нов здравен запис“ беше хапче на цялата ширина с текст вляво, 14,5 px —
+   а другите големи копчета на стаите („Нов запис“ pl-bebe.css:325, „Добави хранене“ pl-hranene.css:276) са в средата, сериф 21 px,
+   широки колкото текста (min 72 %). Сега и това е такова: в средата, 21 px (под 375 px — 19,5 px: Georgia 700 иска ~211 px за
+   надписа при 21 px), бялото кръгче 38 px, стрелката до текста. ПЪТ НАЗАД: махни този блок. */
+html body #roomOverlay #roRoom .pl-zd-pills { justify-items: center; }
+html body #roomOverlay #roRoom .pl-zd-pill.pl-zd-pill { justify-content: center; gap: 12px; width: fit-content; min-width: 72%; max-width: 100%; min-height: 60px; margin: 0 auto; padding: 0 26px 0 11px; text-align: center; }
+html body #roomOverlay #roRoom .pl-zd-pill.pl-zd-pill > i { width: 38px; height: 38px; }
+html body #roomOverlay #roRoom .pl-zd-pill.pl-zd-pill > b { flex: none; font-size: 21px; letter-spacing: .1px; line-height: 1.1; }
+@media (max-width: 374px) {
+  html body #roomOverlay #roRoom .pl-zd-pill.pl-zd-pill { gap: 10px; padding: 0 20px 0 10px; }
+  html body #roomOverlay #roRoom .pl-zd-pill.pl-zd-pill > b { font-size: 19.5px; letter-spacing: 0; }
+}

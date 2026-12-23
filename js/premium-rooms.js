@@ -131,7 +131,7 @@
         '<div class="pl-sr-in"><i></i><b></b><span></span></div>';
       if (бутон) карта.insertBefore(к, бутон); else карта.appendChild(к);
     }
-    let с = null; try { с = JSON.parse(localStorage.getItem('bl_sleep') || 'null'); } catch (e) {}
+    let с = null; try { с = JSON.parse(localStorage.getItem(window.BL_DK ? BL_DK('bl_sleep') : 'bl_sleep') || 'null'); } catch (e) {}
     const д = new Date(), днес = д.getFullYear() + '-' + двуц(д.getMonth() + 1) + '-' + двуц(д.getDate()), сега = Date.now();
     let състояние = 'празно', мин = 0;
     if (с && с.open && сега - с.open > 0 && сега - с.open <= ТАВАН) { състояние = 'спи'; мин = Math.floor((сега - с.open) / 60000); }

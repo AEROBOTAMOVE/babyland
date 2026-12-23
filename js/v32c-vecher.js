@@ -124,11 +124,18 @@
       ов.classList.toggle('v32v-tamno', i / с.length >= .5);
       if (i >= с.length) { край(); return; }
       const к = с[i];
-      сцена.innerHTML = '<p class="v32v-br" aria-live="polite">Стъпка ' + (i + 1) + ' от ' + с.length + '</p>' +
+      // 32 · ПР38б 8.13 ритуал (bl-ekrani, 23.12): „Стъпка N от M“ беше aria-live, но се раждаше наново с innerHTML на всяка
+      //   стъпка — регионът идваше ЗАЕДНО с текста и четецът го пропускаше (pr38b_js_rit_steps.js, ПРЕДИ: 3 от 3 „вмъкнат“).
+      //   Сега редът е само видим текст, а думите (със стъпката) отиват в BL_FX.say — жив регион в горния aria-modal, сложен
+      //   преди текста; едно обявяване на стъпка. Без say — старото aria-live. ПЪТ НАЗАД: върни aria-live="polite" в <p> и махни
+      //   реда с BL_FX.say долу (scratchpad v32_backup/impl/v32c-vecher.js.pr38b.bak).
+      сцена.innerHTML = '<p class="v32v-br">Стъпка ' + (i + 1) + ' от ' + с.length + '</p>' +
         '<span class="v32v-big">' + СТЪПКИ[к][0] + '</span>' +
         '<h2 class="v32v-t">' + esc(СТЪПКИ[к][1]) + '</h2>' +
         '<div class="v32v-dots">' + с.map((x, j) => '<i class="' + (j < i ? 'on' : j === i ? 'tuk' : '') + '"></i>').join('') + '</div>' +
         '<button type="button" class="v32v-ok">✔ Готово</button>';
+      if (window.BL_FX && BL_FX.say) BL_FX.say('Стъпка ' + (i + 1) + ' от ' + с.length + ': ' + СТЪПКИ[к][1]);   // 32 · ПР38б 8.13
+      else сцена.querySelector('.v32v-br').setAttribute('aria-live', 'polite');
       const ok = сцена.querySelector('.v32v-ok');
       ok.addEventListener('click', () => { i++; fx().buzz(8); покажи(); });
       setTimeout(() => ok.focus(), 30);

@@ -99,6 +99,47 @@
     return c;
   }
 
+  // ═══════════ 1а) ДВА ВЪПРОСА ЗА НАСТРОЕНИЕТО (план 32 · 8.23) ═══════════
+  // 23.12 (v1049): двата въпроса, които NICE (CG192) дава за всяка среща след раждането — вместо десетте от Единбургската скала:
+  //   30 секунди и без точки. Отговорът НЕ се записва никъде. Да → какво да каже на лекаря, дума по дума.
+  //   ПЪТ НАЗАД: махни дваCard от НОВИ долу.
+  function дваCard() {
+    const ден = денСлед();
+    if (ден == null || ден < 14 || ден > 365 || наПауза()) return null;
+    const c = card('Два въпроса за теб 🤍 ' + sub('половин минута · отговорът не се записва'));
+    const отг = [null, null], изход = el('div'); изход.setAttribute('aria-live', 'polite');
+    const ДУМИ = ['често съм тъжна или без надежда', 'нищо не ме радва'];
+    const покажи = () => {
+      if (отг.indexOf(null) >= 0) { изход.innerHTML = ''; return; }
+      const да = ДУМИ.filter((_, i) => отг[i]);
+      изход.innerHTML = да.length
+        ? '<div class="ty-sig ty-dr"><b>Кажи го на личния си лекар или на акушерката тази седмица.</b>Можеш да го прочетеш оттук: „През последния месец ' + да.join(' и ') + '.“<br>Случва се на много майки и се лекува. Започне ли се рано, минава по-бързо.</div>' +
+          '<div class="ty-sig ty-112">Имаш ли мисли да нараниш себе си или бебето, звънни на <a href="tel:112">112</a> сега и не оставай сама.</div>'
+        : '<p class="ty-week">Хубаво. Промени ли се нещо, картата е тук.</p>';
+      if (да.length) {
+        const ред = el('div', 'jr-quick');
+        const ст = el('button', 'jr-chip', '📖 Бейби блус или депресия'); ст.type = 'button';
+        ст.addEventListener('click', () => { if (window.BL_ARTICLES) BL_ARTICLES.open('lib-5deb0a50'); });
+        const лу = el('button', 'jr-chip', '💬 Поговори с Луна'); лу.type = 'button';
+        лу.addEventListener('click', () => { if (!window.MamaHelper) return; MamaHelper.open('Дневник на мама'); setTimeout(() => { if (MamaHelper.showTab) MamaHelper.showTab('chat'); }, 500); });
+        ред.appendChild(ст); ред.appendChild(лу); изход.appendChild(ред);
+      }
+    };
+    ['През последния месец често ли си тъжна, потисната или без надежда?', 'А често ли нещата, които обичаш, не те радват?'].forEach((въпрос, i) => {
+      const вп = el('p', 'ty-week', въпрос); if (i) вп.style.marginTop = '14px'; c.appendChild(вп);
+      const ред = el('div', 'jr-quick'); ред.setAttribute('role', 'group'); ред.setAttribute('aria-label', въпрос);
+      [['Да', true], ['Не', false]].forEach(([т, v]) => {
+        const б = el('button', 'jr-chip', т); б.type = 'button'; б.style.minWidth = '72px'; б.setAttribute('aria-pressed', 'false');
+        б.addEventListener('click', () => { отг[i] = v; ред.querySelectorAll('button').forEach(x => { const н = x === б; x.classList.toggle('on', н); x.setAttribute('aria-pressed', String(н)); }); fx().buzz(8); покажи(); });
+        ред.appendChild(б);
+      });
+      c.appendChild(ред);
+    });
+    c.appendChild(изход);
+    c.appendChild(el('p', 'ty-src', 'Въпросите са по препоръката на NICE за срещите след раждането. Не са диагноза.'));
+    return c;
+  }
+
   // ═══════════ 2) ТАЗОВО ДЪНО · 3 МИНУТИ ═══════════
   const ЕТИКЕТ = '🌷 Тазово дъно';
   const имаДнес = () => { const w = load('bl_wins', {}); return Array.isArray(w && w[днес()]) && w[днес()].indexOf(ЕТИКЕТ) >= 0; };
@@ -203,7 +244,7 @@
   //   Карта, добавена от външна обвивка, идва след подредбата и пада под „Короната“ (видяно в проба v32ty2).
   //   Затова влизаме в масива на women5 (BL_WOMEN5.НОВИ — women5 го чете при всяко отваряне на стаята):
   //   картите се рисуват преди подредбата, независимо дали този файл е зареден преди или след polish.js.
-  const НОВИ = [първитеCard, тазовоCard, движениеCard].map(f => () => { стил(); return f(); });
+  const НОВИ = [първитеCard, дваCard, тазовоCard, движениеCard].map(f => () => { стил(); return f(); });
   if (window.BL_WOMEN5 && Array.isArray(BL_WOMEN5.НОВИ)) НОВИ.forEach(f => BL_WOMEN5.НОВИ.push(f));
   window.BL_V32B_TYALOTO = { денСлед, НОВИ };
 })();

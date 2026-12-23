@@ -1103,3 +1103,8 @@ html body #roomOverlay .ro-lav .jr-week { gap: 4px !important; }
 html body #roomOverlay .yb2-pdf .pl-ar { margin-right: 6px; }   /* в px: .pl-ar е с font-size:0 (pl-ui.css:531), em = 0 */
 /* ── 20.12 (обиколка G3.28) · тъмна тема: вътрешният бял отблясък (inset 0 2px rgba(255,255,255,.9)) светеше като бяла дъга по горния ръб ── */
 html[data-theme="dark"] body #roomOverlay .ro-panel #roRoom .jr-card { box-shadow: 0 16px 34px rgba(0, 0, 0, .28), 0 3px 8px rgba(0, 0, 0, .16), inset 0 1px 0 rgba(255, 255, 255, .08) !important; }   /* !important: premium.css:1041 е с !important */
+/* ── 32 · ПР38г т.5 (bl-ekrani, 23.12, ББ ЛЕНД 360 px): „Твоята седмица“ — дните под кутийките (small.jr-dow, rooms.js:357 с вграден
+   стил 10 px · opacity .75 · цвят #8b84a3) бяха почти нечетими: 3,41:1 × .75 ≈ 2,3:1 върху крема. Сега 11,5 px, плътно, #5f5878
+   (6,41:1 върху #fffaf3); тъмна тема #d6d8ee (8,44:1 върху #26336b). ПЪТ НАЗАД: махни този блок. */
+html body #roomOverlay .ro-lav .jr-week .jr-day small.jr-dow { font-size: 11.5px !important; opacity: 1 !important; font-weight: 700; color: #5f5878; margin-top: 3px !important; }
+html[data-theme="dark"] body #roomOverlay .ro-lav .jr-week .jr-day small.jr-dow { color: #d6d8ee; }

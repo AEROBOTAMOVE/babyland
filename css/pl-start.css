@@ -844,3 +844,20 @@ html[data-theme="dark"].pl-on header.hero .sky-layer .sk-fly:is([style*="left:37
 /* 20.12 (обиколка G2.27): празният ред в „Преди колко време?“ казва „още не“ (беше „—“, четеше се като „махни“) — по-дребно и тихо */
 html body .ch-row .ch-kolko.ch-prazno { font-size: 13px; font-weight: 700; color: #6f6880; }
 html[data-theme="dark"] body .ch-row .ch-kolko.ch-prazno { color: #b9b3cc; }
+/* ── 32 · ПР38г т.1 (bl-ekrani, 23.12, ББ ЛЕНД 360 px --mob 1): табовете в главата на стаята. Лентата е 60→252 px (по-горе, т.6),
+   трите таба бяха РАВНИ (flex 1) по ~45 px, а надписите (Nunito 800, 12 px, мерено по шрифта) искат „Стаята“ ~39, „Статии“ ~40,
+   „Малина“ ~46 + 4 px отстъп → „Стаята“ губеше буква под „Статии“, а при „Малина“ се режеше и „Статии“. Под 375 px: надписът
+   11,5 px с -.15 px разредка и табът расте от ширината на СВОЯ надпис (flex 1 1 auto) — „Малина“ взима повече, „Мира“ по-малко;
+   целта остава ≥ 44 px височина. ПЪТ НАЗАД: махни този блок. */
+@media (max-width: 374px) {
+  html body #roomOverlay #roTabs#roTabs .st-seg { flex: 1 1 auto !important; padding-left: 1px !important; padding-right: 1px !important; }
+  html body #roomOverlay #roTabs#roTabs .st-seg .st-n.st-n { font-size: 11.5px !important; letter-spacing: -.15px !important; }
+}
+
+/* 32 · ПР38г т.7 (bl-ekrani, 23.12, мерено pr38d_osem_preg на 360 px): плочките-кътчета — „Съкровищницата“ (112 px) в плочка 106 px
+   излизаше 3 px отвъд ръба, „Приключенията“ опираше. Под 410 px надписът следва ширината (3.2vw: 11.5 px на 360, 13 px на 406+),
+   плочката е с 3 px отстрани вместо 4–6. Самотната широка плочка на последния ред (M) не се пипа. ПЪТ НАЗАД: махни блока. */
+@media (max-width: 409px) {
+  html body #roomOverlay .ro-panel #roRoom#roRoom#roRoom .sec-nav .sec-chip:not(:nth-child(3n+2):last-child) .pl-tl { font-size: min(var(--bl-t-s), 3.2vw) !important; letter-spacing: -.15px !important; }
+  html body #roomOverlay .ro-panel #roRoom#roRoom#roRoom .sec-nav .sec-chip[data-pl]:not(:nth-child(3n+2):last-child) { padding-left: 3px !important; padding-right: 3px !important; }
+}

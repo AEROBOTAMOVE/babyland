@@ -612,3 +612,12 @@ html[data-theme="dark"] .pl-zm-opit { background: rgba(40, 30, 50, .85); color: 
 #roRoom .wm-zv-in > .jr-title { font-size: 1.05em; margin-top: 4px; }
 #roRoom details.wm-zv-more { margin-top: 12px; }
 #roRoom details.wm-zv-more > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 6px; font-weight: 700; }
+
+/* 32 · ПР38г т.7 (bl-ekrani, 23.12, мерено pr38d_osem_preg на 360 px): „Вдъхновение“ — общата скала (pl-start.css, #bl-x×3 + !important)
+   вдига надписите на 13 px и бие правилото за ≤360 px по-горе → редът от 4 хапчета прелива до 9 px от ръба на екрана.
+   На ≤374 px хапчетата са 12 px (≈88 px „Вдъхновение“) → четирите влизат в картата с въздух. ПЪТ НАЗАД: махни блока. */
+@media (max-width: 374px) {
+  html:not(#bl-x#bl-x#bl-x#bl-x) body .pl-zm .pl-zm-nl.pl-soft { font-size: 12px !important; letter-spacing: -.3px; padding-left: 4px; padding-right: 4px; }
+}
+/* 24.12 · телефон 320 px: „Вдъхновение“ беше отрязано 18 px. ПЪТ НАЗАД: махни блока */
+@media (max-width: 340px) { html:not(#bl-x#bl-x#bl-x#bl-x) body .pl-zm .pl-zm-nl.pl-soft { font-size: 10.5px !important; letter-spacing: -.35px; padding-left: 2px; padding-right: 2px; } }

@@ -124,10 +124,11 @@
       //    ПЪТ НАЗАД: махни блока до „// /5.Н13“, реда с sos-in-addr и реда „s.addr =“ в collect().
       let адресHtml = '';   // стои ПОД 112 и „Задавя се/Не диша“ — спешното първо
       {
-        const б = load('bl_baby', {}) || {};
-        const а = (б.birth && window.BL_AGE) ? BL_AGE(б.birth) : null;
+        // 23.12 (v1049): при две деца — ред за всяко (спешното може да е с което и да е); теглото се пази само за първото
+        const редБ = (б, кг) => { const а = (б.birth && window.BL_AGE) ? BL_AGE(б.birth) : null; return [б.name ? esc(б.name) : '', а ? esc(а.text) : '', кг].filter(Boolean).join(' · '); };
+        const второ = (window.BL_BABY2 && BL_BABY2.has && BL_BABY2.has()) ? (load('bl_baby2', {}) || {}) : null;
         const р = load('bl_growth', []); const посл = Array.isArray(р) ? [...р].reverse().find(x => x && +x.w > 0) : null;
-        const бебе = [б.name ? esc(б.name) : '', а ? esc(а.text) : '', посл ? String(Math.round(+посл.w * 10) / 10).replace('.', ',') + ' кг' + (посл.d ? ' <small>(мерено ' + esc(посл.d) + ')</small>' : '') : ''].filter(Boolean).join(' · ');
+        const бебе = [редБ(load('bl_baby', {}) || {}, посл ? String(Math.round(+посл.w * 10) / 10).replace('.', ',') + ' кг' + (посл.d ? ' <small>(мерено ' + esc(посл.d) + ')</small>' : '') : ''), второ && второ.sex !== 'wait' ? редБ(второ, '') : ''].filter(Boolean).join('<br>👶 ');
         if (editMode) {
           адресHtml = `<label class="v32d-sos-addrl">📍 Нашият адрес <small>(пази се само на този телефон)</small><textarea class="sos-in v32d-sos-in-addr" rows="2" placeholder="ул., №, вход, етаж, апартамент, град…" aria-label="Нашият адрес">${esc(s.addr || '')}</textarea></label>`;
         } else if (s.addr || бебе) {

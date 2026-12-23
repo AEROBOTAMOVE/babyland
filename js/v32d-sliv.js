@@ -60,6 +60,8 @@
   // показва картата: превключва таба ѝ / отваря „Още ▾“
   function покажи(к) {
     if (!к) return false;
+    // 24.12 (преглед): roomfx.js сгъва и слятата карта → скокът до вложена („Направи копие“, „Менюто днес“) спираше на затворена обвивка
+    const об = к.closest('.v32d-sliv'); if (об && об !== к && об.classList.contains('folded')) { const ф = об.querySelector(':scope > .jr-title .fold-btn'); if (ф) ф.click(); else об.classList.remove('folded', 'v32x-bz'); }
     const пан = к.closest('.v32d-sliv-pan');
     if (пан) { const нова = пан.parentNode; const i = [...нова.querySelectorAll(':scope > .v32d-sliv-pan')].indexOf(пан); if (i >= 0) избери(нова, i); }
     const д = к.closest('.v32d-sliv-oshte'); if (д) д.open = true;

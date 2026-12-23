@@ -338,11 +338,19 @@
       const а = (window.BL_ARTICLES_DATA || []).find(x => x && x.id === ид);
       return `<button class="sf-idea sf-need-b" type="button" data-art="${ид}"${а ? ` aria-label="${esc(а.title)}"` : ''}>${е} ${esc(т)}</button>`;
     }).join('');
+    // 23.12 (план 32 · гл.4 Ново 4): нейните статии от ВСИЧКИ стаи — започнатата, после любимата; най-много 2 („Най-нужното“ да остане на първия екран), иначе нищо.
+    //   ПЪТ НАЗАД: махни „мои“ и ${мои} долу.
+    const мои = (() => { try {
+      const м = window.BL_ARTICLES && BL_ARTICLES.моите ? BL_ARTICLES.моите() : null; if (!м) return '';
+      const в = new Set(), сп = [...м.продължи.slice(0, 1).map(х => [х.a, '↓']), ...м.любими.map(a => [a, '⭐']), ...м.прочетени.map(a => [a, '✓'])].filter(([a]) => a && !в.has(a.id) && в.add(a.id)).slice(0, 2);
+      return сп.map(([a, з]) => `<button class="sf-idea sf-need-b" type="button" data-art="${esc(a.id)}">${з} ${esc(a.title)}</button>`).join('');
+    } catch (e) { return ''; } })();
     box.innerHTML = `
       <div class="sf-greet">
         <span class="sf-ava"><svg viewBox="0 0 60 96"><use href="#balloonShape"/></svg></span>
         <div class="sf-bub"><strong>${hi}</strong><br>${HELLO[Math.floor(Math.random() * HELLO.length)]}</div>
       </div>
+      ${мои ? `<p class="sf-lead">Твоите статии:</p><div class="sf-ideas">${мои}</div>` : ''}
       ${нужно ? `<p class="sf-lead">Най-нужното:</p><div class="sf-ideas sf-need">${нужно}</div>` : ''}
       ${скорошни.length ? `<p class="sf-lead">Скоро търси:</p>
       <div class="sf-ideas">${скорошни.map(t => `<button class="sf-idea sf-recent" type="button" data-q="${esc(t)}">🕐 ${esc(t)}</button>`).join('')}<button class="sf-idea sf-forget" type="button">✕ забрави ги</button></div>` : ''}

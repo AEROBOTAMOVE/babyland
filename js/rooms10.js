@@ -49,10 +49,13 @@
       p = el('p', 'jr-privacy r10-say', '');
       p.style.whiteSpace = 'pre-wrap';
       p.style.overflowWrap = 'anywhere'; p.style.wordBreak = 'break-word'; p.style.minWidth = '0';
-      p.setAttribute('aria-live', 'polite');
+      // 32 · ПР38г (bl-ekrani, 24.12, мерено pr38bv_js_a11y): редът се ВМЪКВА с текста → четецът не го обявяваше. Обявява BL_FX.say
+      //   (fx.js, вечно жив регион); без него — старото aria-live. ПЪТ НАЗАД: остави само setAttribute('aria-live', 'polite') и махни say долу.
+      if (!(window.BL_FX && BL_FX.say)) p.setAttribute('aria-live', 'polite');
       котва.parentNode.insertBefore(p, котва.nextSibling);
     }
     p.textContent = txt; p.hidden = false;
+    if (window.BL_FX && BL_FX.say) BL_FX.say(txt);
     clearTimeout(p._t); p._t = setTimeout(() => { p.hidden = true; }, 3600);
     if (полеЗаФокус) фокус(полеЗаФокус);
   };
@@ -647,9 +650,31 @@
       // ♿ 11.08 (клавиатура-четец): „+10" се чете като голо число — без мерната
       //    единица не личи, че са минути.
       b.setAttribute('aria-label', 'Още ' + м + ' минути');
-      b.addEventListener('click', () => { пиши(четиДнес() + м); обнови(); fx().buzz(6); });
+      b.addEventListener('click', () => { const стара = четиДнес(); пиши(стара + м); обнови(); fx().buzz(6); отмениПлюс(м, стара, стара + м); });
       row.appendChild(b);
     });
+    // 32 · ПР38 ekran-undo (bl-ekrani, 23.12): „+10/+20/+30“ пишеше в bl_screen без път назад — едно
+    //   случайно докосване с бебе на ръка оставаше в седмицата. Ред „↩ Отмени“ за 10 s (role=status,
+    //   бутон ≥44 px, като .v32v-undo във v32c-vecher.js): връща стойността отпреди натискането, но САМО
+    //   ако днешното число още е това, което този бутон записа (иначе нищо не презаписва). Без докосване
+    //   редът изчезва след 10 s и записът остава. ПЪТ НАЗАД: махни „отмениПлюс(…)“ от click горе,
+    //   функцията отмениПлюс, „отмХ“ и „c.appendChild(отмХ);“ долу.
+    const отмХ = el('div', 'sc-undo-h');
+    function отмениПлюс(м, стара, записана) {
+      отмХ.textContent = ''; clearTimeout(отмХ._t);
+      const р = el('p', 'v32v-undo sc-undo', 'Добавих ' + м + ' мин. ');
+      const б = пръст(el('button', 'jr-chip', '↩ Отмени')); б.type = 'button';
+      б.setAttribute('aria-label', 'Отмени последните ' + м + ' минути');
+      б.addEventListener('click', () => {
+        clearTimeout(отмХ._t); р.remove();
+        if (четиДнес() !== записана) { каз(row, 'Числото вече е променено — оставих го както е.'); return; }
+        пиши(стара); обнови(); fx().buzz(6);
+        каз(row, 'Отменено — пак са ' + стара + ' мин.');
+      });
+      р.appendChild(б); отмХ.appendChild(р);   // 32 · ПР38г: role=status на вмъкнат ред не се обявява → BL_FX.say
+      if (window.BL_FX && BL_FX.say) BL_FX.say('Добавих ' + м + ' мин.'); else р.setAttribute('role', 'status');
+      отмХ._t = setTimeout(() => р.remove(), 10000);
+    }
     // 🔴 ИЗМЕРЕНО 11.08: „↺ нула“ при вече нула не правеше НИЩО видимо — нито
     //    числото мърда, нито редът отдолу. Мама натиска пак и пак. А при число
     //    над нулата триеше целия ден БЕЗ път назад.
@@ -690,7 +715,7 @@
         : (v <= 60 ? 'В рамките на обичайното.' : 'Днес е било доста. Утре пробвай с една игра вместо това.');
     }
     обнови();
-    c.appendChild(out); c.appendChild(седм); c.appendChild(row); c.appendChild(бел);
+    c.appendChild(out); c.appendChild(седм); c.appendChild(row); c.appendChild(отмХ); c.appendChild(бел);   // 32 · ПР38 ekran-undo: отмХ — ПЪТ НАЗАД: махни „c.appendChild(отмХ);“
     c.appendChild(el('p', 'jr-privacy',
       'Този брояч <strong>не те съди</strong>. Просто виждаш колко е.'));
     return c;

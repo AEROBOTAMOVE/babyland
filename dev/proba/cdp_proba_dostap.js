@@ -46,7 +46,8 @@ const пауза = ms => new Promise(r => setTimeout(r, ms));
   await send('Page.enable'); await send('Runtime.enable');
   // gl20: тежест — дълги задачи и „готово“ от самото начало на всяко зареждане
   if (арг.tezh) await send('Page.addScriptToEvaluateOnNewDocument', { source: fs.readFileSync(path.join(__dirname, 'gl20_rano.js'), 'utf8') });
-  await send('Emulation.setDeviceMetricsOverride', { width: Number(арг.w || 390), height: Number(арг.h || 844), deviceScaleFactor: Number(арг.dpr || 2), mobile: !арг.w });
+  if (арг.tz) await send('Emulation.setTimezoneOverride', { timezoneId: String(арг.tz) });   // 24.12: --tz America/New_York → дневен час, когато пробата върви след полунощ (сеедът „днес“ иначе пада във вчера)
+  await send('Emulation.setDeviceMetricsOverride', { width: Number(арг.w || 390), height: Number(арг.h || 844), deviceScaleFactor: Number(арг.dpr || 2), mobile: !арг.w || !!арг.mob });   // 23.12: --mob 1 → телефон и при зададена ширина (без лента за скрол)
   // --port 8912 → пробата върви върху ПОСТРОЕНИЯ сайт (dist), не върху изходния
   const САЙТ = 'http://localhost:' + (арг.port || 8914) + '/';
   // 21.10 · достъп: мрежата — /api/ заявките и дали минават през service worker-а

@@ -883,6 +883,7 @@
       document.removeEventListener('keydown', капан, true);
       try { localStorage.setItem('bl_tour_done', '1'); } catch (e) {}
       ov.remove(); document.body.style.overflow = '';
+      if (window.BL_НАЗАД) BL_НАЗАД.затворен('обиколка');   // 32 · ПР38 nazad-obikolka (виж долу)
       if (party && window.BL_FX) { BL_FX.confetti(); BL_FX.cheer('Добре дошла у дома! 💜'); }
       // след обиколката → меката покана за онбординг (ако още няма бебе), за да
       // не се блъскат двата пълноекранни оверлея на първо пускане
@@ -898,6 +899,10 @@
     document.body.appendChild(ov);
     document.body.style.overflow = 'hidden';
     document.addEventListener('keydown', капан, true);
+    // 32 · ПР38 nazad-obikolka (bl-ekrani, 23.12): мерено (pr38_js_nazad_steps.js, t9): телефонното „Назад“ над обиколката
+    //   ИЗЛИЗАШЕ от приложението (страницата се сменя), а при следващото влизане обиколката пак чакаше. Сега „Назад“ = „пропусни“.
+    //   ПЪТ НАЗАД: махни този ред и реда с „ПР38 nazad-obikolka“ в close() (scratchpad v32_backup/impl/home.js.pr38.bak).
+    if (window.BL_НАЗАД) BL_НАЗАД.отвори('обиколка', () => close(false));
     фокус();
   }
 

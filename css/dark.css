@@ -22,6 +22,8 @@
    оставаше отворена. Докато стая е отворена, копчето не се показва (темата се сменя от началния
    екран). Браузър без :has() запазва старото поведение — нищо не се чупи. */
 body:has(#roomOverlay:not([hidden])) .theme-toggle { display: none; }
+/* 24.12 (ББ ЛЕНД): същото и при статия, отворена от Начало или търсачката („Твоите статии“) — копчето покриваше „Сподели статията“ */
+body:has(#artOverlay:not([hidden])) .theme-toggle { display: none; }
 
 /* ═══ 32 · 7.Надгр.3 (bl-ekrani, 23.12): смяната ден/нощ без бял удар ═══
    app.js слага html.v32c-tema само докато трае document.startViewTransition → двете снимки на корена преливат 280 ms (само opacity).
@@ -361,4 +363,22 @@ html.bl-night .bl-dvizhi:not(.running, .is-live, .vc-rec, .nt-mic, .pl-bb-ico, .
 html.bl-night .bl-dvizhi:not(.running, .is-live, .vc-rec, .nt-mic, .pl-bb-ico, .sky-layer, .rmx-aurora)::after,
 html.bl-night .pl-zh-p, html.bl-night .rmx-blob, html.bl-night .pl-bb-st, html.bl-night #roFab {
   animation-play-state: paused !important;
+}
+/* 32 · ПР38 nosht-vhod (bl-ekrani, 23.12): plavno.js белязва и КРАТКИТЕ входове (не само безкрайните) → нощем
+   горното правило спира входа на стаята там, където го е хванало. Мерено с живи кадри (pr38_css_dbg2, pr38_css_dbgF):
+   заглавието на стаята (.pl-rhero-t, plRise) стои на opacity .4 всяка нощ; при пускане на bl-night точно преди
+   отварянето панелът и стаята (roPanelIn/roFade) стояха на .4 × .4 → текстът ~1,3:1. Тези носители на вход нямат
+   безкрайна анимация върху самия елемент (проверено в css/*: само .jr-card.rh-hero/.pg20-hero имат rmxHeroFloat —
+   те са изключени), затова входът им довършва; ::before/::after си остават спрени от горното правило.
+   ПЪТ НАЗАД: махни това правило. */
+html.bl-night body :is(.ro-panel, .ro-anim, .pl-rhero-t, .sec-chip, .sec-head, .pl-zh-bg, .room-overlay, .jr-card:not(.rh-hero, .pg20-hero)).bl-dvizhi {
+  animation-play-state: running !important;
+}
+/* 32 · ПР38бв nosht-bb (проверител, 23.12): същият капан и в „Моето бебе“ — нощем (html.bl-night) входовете на табелката
+   с името, арката „Днес“, трите „+“, празния ред и плочките стояха спрени: „+“ на .02 общо, арката .06, табелката .16
+   (проба pr38bv_css_z0, 0 м.) — а редът под тях казва „Докосни „+“ под арката“. Нито един от тези елементи няма
+   безкрайна анимация върху себе си (pl-start.css сваля plBbInvite от .pl-bb-plus; .pl-bb-eico/.pl-bb-st/::after остават
+   спрени от правилото за 7.Ново1). ПЪТ НАЗАД: махни това правило. */
+html.bl-night body :is(.pl-bb-id, .pl-bb-shelf, .pl-bb-plaque, .pl-bb-a, .pl-bb-plus, .pl-bb-empty, .pl-bb-t, .jr-medal).bl-dvizhi {
+  animation-play-state: running !important;
 }

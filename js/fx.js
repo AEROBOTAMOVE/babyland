@@ -12,6 +12,7 @@
     if (layer) return layer;
     layer = document.createElement('div');
     layer.className = 'fx-layer';
+    layer.setAttribute('aria-hidden', 'true');   // 32 · ПР38 aria: банерът и конфетите са украса — думите отиват в say() (долу)
     document.body.appendChild(layer);
     return layer;
   }
@@ -119,6 +120,46 @@
     з.край = setTimeout(() => { b.remove(); if (текущ === з) текущ = null; }, ОСТ);
     заетДо = Math.max(заетДо, Date.now() + ОСТ);
   }
+  // ═══ 32 · ПР38 aria (bl-ekrani, 23.12): ЕКРАННИЯТ ЧЕТЕЦ ЧУВА ПОТВЪРЖДЕНИЯТА ═══
+  //   Мерено (dev/proba/v32c/pr38_js_aria_steps.js, ПРЕДИ): банерът на cheer() не беше в жив регион (0 от 3 обявени), при
+  //   „Спокоен екран“ cheer() не показваше нищо; редовете „↩ Отмени“ вмъкваха role=status ЗАЕДНО с текста — четците често
+  //   го пропускат. Стаята е aria-modal (.ro-panel) → регион в <body> Chrome го реже, докато стаята е отворена.
+  //   Сега: say(текст) пише в скрит регион (role=status, aria-live=polite), който стои в ГОРНИЯ отворен aria-modal (или в
+  //   <body>), сложен там предварително; няколко думи в 150 ms стават ЕДНО обявяване; емоджитата не се четат.
+  //   ПЪТ НАЗАД: махни този блок, реда „say(норм(text))“ в cheer, aria-hidden на fx-layer и „say“ в window.BL_FX
+  //   (scratchpad v32_backup/impl/fx.js.pr38.bak). Другите файлове викат say само през „BL_FX.say &&“.
+  function направиРегион() {
+    const р = document.createElement('p');
+    р.className = 'bl-say';
+    р.setAttribute('role', 'status'); р.setAttribute('aria-live', 'polite'); р.setAttribute('aria-atomic', 'true');
+    р.style.cssText = 'position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap';
+    return р;
+  }
+  function живРегион() {
+    const м = [...document.querySelectorAll('[aria-modal="true"]')].filter(e => e.getClientRects().length && !e.closest('[hidden]'));
+    const дом = м[м.length - 1] || document.body;
+    let р = дом.querySelector(':scope > .bl-say');
+    if (р) return { р, нов: false };
+    р = направиРегион(); дом.appendChild(р);
+    return { р, нов: true };
+  }
+  function предварително() {   // стаята (.ro-panel е в index.html) и <body> — регионите са там ПРЕДИ първата дума
+    try { [document.body, document.querySelector('#roomOverlay .ro-panel')].forEach(д => { if (д && !д.querySelector(':scope > .bl-say')) д.appendChild(направиРегион()); }); } catch (e) {}
+  }
+  if (document.body) предварително(); else document.addEventListener('DOMContentLoaded', предварително);
+  let сТекст = '', сТ = 0, сР = null, сЧ = 0;
+  function say(text) {
+    const т = String(text == null ? '' : text).replace(/\p{Extended_Pictographic}|\uFE0F|\u200D/gu, '').replace(/\s+/g, ' ').trim();
+    if (!т || !document.body) return;
+    const { р, нов } = живРегион();
+    if (сТ && сР !== р) { clearTimeout(сТ); сТ = 0; сР.textContent = сТекст; }   // чакащото към друг прозорец — веднага
+    if (сТ) { if (сТекст.indexOf(т) < 0) сТекст += ' ' + т; clearTimeout(сТ); }
+    else { сТекст = т; сР = р; р.textContent = ''; }
+    сТ = setTimeout(() => {
+      сТ = 0; if (!сР) return; сР.textContent = сТекст;
+      const р2 = сР, т2 = сТекст; clearTimeout(сЧ); сЧ = setTimeout(() => { if (р2.textContent === т2) р2.textContent = ''; }, 7000);   // без стара дума при обхождане
+    }, нов ? 200 : 150);
+  }
   function cheer(text) {
     if (тъженДен()) return;   // 🔗 не празнуваме шумно в тежък ден
     const сега = Date.now();
@@ -128,6 +169,7 @@
       // удължава се само докато банерът е на плато (12–80 % = до 1 920 ms); в затихването — нов ред, иначе 0,3 → 1 с подскок (преглед 23.12)
       if (текущ && текущ.t === т && текущ.b.isConnected && Date.now() - текущ.от < 1900) { if (!чакащи.length) удължи(); return; }
     }
+    say(норм(text));   // 32 · ПР38 aria: и при „Спокоен екран“ (там банер няма)
     if (!тихоФ() && сега < заетДо) { const ч = заетДо - сега; заетДо += 2400; const т = норм(text); чакащи.push(т); setTimeout(() => { const и = чакащи.indexOf(т); if (и >= 0) чакащи.splice(и, 1); показ(text); }, ч); return; }
     if (!тихоФ()) заетДо = сега + 2400;
     показ(text);
@@ -171,5 +213,5 @@
     });
   }
 
-  window.BL_FX = { confetti, buzz, cheer, pop, chime, countUp };
+  window.BL_FX = { confetti, buzz, cheer, pop, chime, countUp, say };   // 32 · ПР38 aria: + say
 })();

@@ -452,10 +452,21 @@
   // Ползване: await BL_STORE.flush(); if (!BL_STORE.mediaOK()) …друг надпис…
   // 23.12 (v1048): ЕДНО правило „чии са записите“ — ключът на активното дете („@2“ за второто). Ползват го helper.js,
   //   rooms3.js (таймерът за кърмене) и rooms8.js (коя гърда). Без второ дете връща същия ключ.
+  //   v1049: и bl_temps — чатът съветваше по възрастта на активното дете, а записваше градусите при първото. Стаята „Здраве“
+  //   (дневникът, бележката за лекаря, лекарствата) остава на първото дете и чете bl_temps направо.
   //   ПЪТ НАЗАД: window.BL_DK = k => k;
   window.BL_DK = function (k, дете) {
-    if (!/^bl_(feed|feedlog|sleep|diapers|diapers_log|nursing|breast|chas)$/.test(k)) return k;
+    if (!/^bl_(feed|feedlog|sleep|diapers|diapers_log|nursing|breast|chas|temps)$/.test(k)) return k;
     try { const Ч = window.BL_CHAS; if (!Ч || !Ч.има2 || !Ч.има2()) return k; return (дете || Ч.дете()) === 2 ? k + '@2' : k; } catch (e) { return k; }
+  };
+  // 23.12 (v1049): ПРОФИЛЪТ на активното дете — име, рожден ден, пол. Възрастта решава съвета, затова чатът, статиите и
+  //   часовникът питат едно място. Още го чакаме (sex 'wait' или дата напред) → първото. Родено без дата → неговият
+  //   профил с birth: '' (възрастта е неизвестна и никой не бива да съди по голямото).
+  //   ПЪТ НАЗАД: window.BL_BEBE = () => JSON.parse(localStorage.getItem('bl_baby') || '{}');
+  window.BL_BEBE = function (дете) {
+    const чети = k => { try { const v = JSON.parse(localStorage.getItem(k) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } };
+    try { const Ч = window.BL_CHAS; if (Ч && Ч.има2 && Ч.има2() && (дете || Ч.дете()) === 2) { const в = чети('bl_baby2'), роден = в.birth && new Date(в.birth + 'T00:00:00') <= new Date(); if (роден || (!в.birth && в.sex !== 'wait')) return Object.assign({}, в, { birth: роден ? в.birth : '', name: String(в.name || '').trim() || 'второто дете' }); } } catch (e) {}
+    return чети('bl_baby');
   };
   window.BL_STORE = {
     init, mediaDump, mediaRestore, usage, wipe, MEDIA_KEYS, броиНейни,

@@ -352,13 +352,14 @@
       // 🌡️ градусите (второто дете: bl_temps@2 — пишат се от неговия часовник)
       load(д === 2 ? 'bl_temps@2' : 'bl_temps', []).forEach(x => { if (x && ок(+x.ts) && isFinite(x.v)) ред.push({ ts: +x.ts, e: '🌡️', t: String(x.v).replace('.', ',') + '°', hot: x.v >= 38 }); });
       let пел = null;
-      if (д === 1) {
+      const кД = k => (window.BL_DK ? BL_DK(k, д) : k);
+      if (д === 1 || window.BL_DK) {   // 23.12 (v1049): и на второто дете — стаите вече ги пишат
         // 🍼 храненията: един момент се брои веднъж (близнаци до 60 s — бързият запис, таймерът и часовникът)
         const хр = [];
-        load('bl_nursing', []).forEach(x => { if (x && ок(+x.ts)) хр.push({ ts: +x.ts, т: (x.s === 'Л' ? 'лява' : x.s === 'Д' ? 'дясна' : x.s === 'Ш' ? 'шише' : 'кърмене') + (x.dur ? ' · ' + Math.round(x.dur / 60) + ' мин' : '') }); });
-        const f = load('bl_feed', null); if (f && ок(+f.t)) хр.push({ ts: +f.t, т: f.s === 'left' ? 'лява' : f.s === 'right' ? 'дясна' : f.s === 'bottle' ? 'шише' : '' });
-        load('bl_feedlog', []).forEach(t => { if (ок(+t)) хр.push({ ts: +t, т: '' }); });
-        const чх = (load('bl_chas', {}) || {}).hrana; ((чх && Array.isArray(чх.hist)) ? чх.hist : []).forEach(t => { if (ок(+t)) хр.push({ ts: +t, т: '' }); });
+        load(кД('bl_nursing'), []).forEach(x => { if (x && ок(+x.ts)) хр.push({ ts: +x.ts, т: (x.s === 'Л' ? 'лява' : x.s === 'Д' ? 'дясна' : x.s === 'Ш' ? 'шише' : 'кърмене') + (x.dur ? ' · ' + Math.round(x.dur / 60) + ' мин' : '') }); });
+        const f = load(кД('bl_feed'), null); if (f && ок(+f.t)) хр.push({ ts: +f.t, т: f.s === 'left' ? 'лява' : f.s === 'right' ? 'дясна' : f.s === 'bottle' ? 'шише' : '' });
+        load(кД('bl_feedlog'), []).forEach(t => { if (ок(+t)) хр.push({ ts: +t, т: '' }); });
+        const чх = (load(кД('bl_chas'), {}) || {}).hrana; ((чх && Array.isArray(чх.hist)) ? чх.hist : []).forEach(t => { if (ок(+t)) хр.push({ ts: +t, т: '' }); });
         хр.sort((a, b) => a.ts - b.ts).forEach(x => {
           const бл = ред.find(y => y.e === '🍼' && Math.abs(y.ts - x.ts) <= 60000);
           if (бл) { if (!бл.t.includes('·') && x.т) бл.t = 'Хранене · ' + x.т; return; }
@@ -366,9 +367,9 @@
         });
         // 💧 пелените: броят се за деня, без часове — затова отделен ред, не на лентата
         const дн = new Date(); const кл = дн.getFullYear() + '-' + String(дн.getMonth() + 1).padStart(2, '0') + '-' + String(дн.getDate()).padStart(2, '0');
-        const pd = (load('bl_diapers', {}) || {})[кл]; if (pd && (pd.wet || pd.dirty)) пел = { мокри: +pd.wet || 0, каки: +pd.dirty || 0 };
+        const pd = (load(кД('bl_diapers'), {}) || {})[кл]; if (pd && (pd.wet || pd.dirty)) пел = { мокри: +pd.wet || 0, каки: +pd.dirty || 0 };
         // 📝 здравните бележки
-        load('bl_notes_health', []).forEach(x => { if (x && ок(+x.d)) ред.push({ ts: +x.d, e: '📝', t: String(x.t || '').slice(0, 80) }); });
+        load('bl_notes_health', []).forEach(x => { if (x && ок(+x.d) && (д === 2 ? x.dete === 2 : x.dete !== 2)) ред.push({ ts: +x.d, e: '📝', t: String(x.t || '').slice(0, 80) }); });
       }
       ред.sort((a, b) => b.ts - a.ts);
       const следв = (typeof Ч().следващи === 'function' ? Ч().следващи(д) : []);
@@ -378,7 +379,7 @@
     function draw() {
       const { д, ред, пел, следв, сега } = събери();
       децаРед.innerHTML = ''; децаРед.hidden = !две();
-      if (две()) [1, 2].forEach(дд => { const б = el('button', 'jr-chip' + (дд === д ? ' on' : ''), esc(Ч().имеДете(дд))); б.type = 'button'; б.setAttribute('aria-pressed', String(дд === д)); б.addEventListener('click', () => { save('bl_chas_dete', дд); draw(); }); децаРед.appendChild(б); });
+      if (две()) [1, 2].forEach(дд => { const б = el('button', 'jr-chip' + (дд === д ? ' on' : ''), esc(Ч().имеДете(дд))); б.type = 'button'; б.setAttribute('aria-pressed', String(дд === д)); б.addEventListener('click', () => { save('bl_chas_dete', дд); try { document.dispatchEvent(new CustomEvent('bl:dete', { detail: дд })); } catch (e) {} draw(); }); децаРед.appendChild(б); });
       // ⏳ следващата доза — само по НЕЙНИТЕ числа
       const нейни = следв.filter(x => x.следв);
       const други = следв.filter(x => !x.следв && сега - x.t < 24 * 3600e3);
@@ -550,11 +551,13 @@
     //    страх на един екран. Махаме стария, преди да сложим новия — така
     //    редът и ИЗЧЕЗВА, щом тя отметне мокра пелена.
     //    ПЪТ НАЗАД: изтрий реда със `.td-guard` remove.
-    const старПазач = inner.querySelector('.td-guard');
-    if (старПазач) старПазач.remove();
-    const dip = load('bl_diapers', {})[today()];
-    if (dip && new Date().getHours() >= 14 && (dip.wet || 0) === 0 && (dip.dirty || 0) > 0) {
-      inner.appendChild(el('div', 'td-guard', '⚠️ Днес още няма отбелязана МОКРА пелена. Ако наистина е така — предлагай течности и при съмнение звънни на лекаря (сухите пелени са важен сигнал).'));
+    //   23.12 (v1049): при две деца се гледат и двете, с името — сухата пелена на другото не бива да мълчи.
+    inner.querySelectorAll('.td-guard').forEach(x => x.remove());
+    const двеД = !!(window.BL_CHAS && BL_CHAS.има2 && BL_CHAS.има2());
+    for (const дн of двеД ? [1, 2] : [1]) {
+      const dip = load(window.BL_DK ? BL_DK('bl_diapers', дн) : 'bl_diapers', {})[today()];
+      if (!(dip && new Date().getHours() >= 14 && (dip.wet || 0) === 0 && (dip.dirty || 0) > 0)) continue;
+      inner.appendChild(el('div', 'td-guard', '⚠️ ' + (двеД ? esc(BL_CHAS.имеЗаЕкран(дн)) + ': д' : 'Д') + 'нес още няма отбелязана МОКРА пелена. Ако наистина е така — предлагай пиене (преди 6 месеца — само гърда или шише) и при съмнение звънни на лекаря (сухите пелени са важен сигнал).'));
     }
     // 🎲 днешната игра по възрастта
     if (!inner.querySelector('.td-game') && window.BL_DATA && BL_DATA.activities) {

@@ -334,7 +334,7 @@
       '</button>').join('') + '</div>';
   }
   function редове(м) {
-    if (!м.редове.length) return '<p class="pl-in-empty"><span class="pl-in-ri has-art" aria-hidden="true" style="' + сп(['ico-b', 2, 1]) + '"></span><span>Още нищо тук. Отвори който и да е помощник — и той ще изплува на това място, под ръка.</span></p>';
+    if (!м.редове.length) return '<p class="pl-in-empty"><span class="pl-in-ri has-art" aria-hidden="true" style="' + сп(['ico-b', 2, 1]) + '"></span><span>Още нищо тук. Отвори инструмент и следващия път ще го намериш тук.</span></p>';
     return м.редове.map(р =>
       '<button type="button" class="pl-in-row" data-cel="' + esc(р.ключ) + '" aria-label="' + esc(р.н + ' — ползвана ' + р.n + (р.n === 1 ? ' път' : ' пъти') + (р.чип ? ', отметнати ' + р.чип : '')) + '">' +
         (р.ик ? '<span class="pl-in-ri has-art" aria-hidden="true" style="' + сп(р.ик) + '"></span>'

@@ -433,9 +433,9 @@
       if (мигове.length >= 3 && BL_RIVER.отвориМесец) bits.push('месецът на ' + esc((load('bl_baby', {}) || {}).name || 'бебето') + ' е събран: ' + бр(мигове.length, 'миг', 'мига') + ' <button type="button" class="jr-chip v32d-mes-chip" data-v32d-mesec="' + ymП + '">🖼️ Виж и прати на баба</button>');
       else if (мигове.length) bits.push('месецът ви: ' + бр(мигове.length, 'миг', 'мига') + (големи ? ', от тях ' + бр(големи, 'голям', 'големи') : '') + ' — реката ги пази 🌊');
     } else if (new Date().getDay() === 0) {
-      const dip = load('bl_diapers', {});
+      const дип = [load('bl_diapers', {})]; if (window.BL_CHAS && BL_CHAS.има2 && BL_CHAS.има2()) дип.push(load('bl_diapers@2', {}));   // двете деца заедно
       let wk = 0;
-      for (let i = 0; i < 7; i++) { const d = new Date(); d.setDate(d.getDate() - i); const r = dip[localDate(d)]; if (r) wk += (r.wet || 0) + (r.dirty || 0); }
+      for (let i = 0; i < 7; i++) { const d = new Date(); d.setDate(d.getDate() - i); дип.forEach(п => { const r = п[localDate(d)]; if (r) wk += (r.wet || 0) + (r.dirty || 0); }); }
       if (wk) bits.push(`неделен поглед: ${window.BL_BROI ? BL_BROI(wk, 'пелена', 'пелени') : wk + ' ' + (wk === 1 ? 'пелена' : 'пелени')} тази седмица — герои сте`);
     }
 
@@ -568,6 +568,7 @@
       let записи = 0;
       try {
         const сл = (к, п) => { const в = load(к, []); if (Array.isArray(в)) в.forEach(x => { const t = typeof x === 'number' ? x : x && (typeof x[п] === 'number' ? x[п] : typeof x.d === 'number' ? x.d : x.t); if (typeof t === 'number' && t > отКога) записи++; }); };   // bl_notes_health е и {t:текст,d:час}
+        сл('bl_feedlog@2', 't'); сл('bl_nursing@2', 'ts'); сл('bl_diapers_log@2', 't');
         сл('bl_feedlog', 't'); сл('bl_nursing', 'ts'); сл('bl_diapers_log', 't'); сл('bl_temps', 'ts'); сл('bl_notes_health', 't'); сл('bl_reakcii', 't');
       } catch (e) {}
       let снимки = 0; try { if (window.BL_ALBUMI && BL_ALBUMI.всички) снимки = BL_ALBUMI.всички().length; } catch (e) {}

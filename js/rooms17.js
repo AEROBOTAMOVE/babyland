@@ -334,14 +334,15 @@
   // Не „както пише в книгата“ — а както е при ВАС, от записаното.
   function typicalDayCard() {
     const c = card('Типичният ви ден 🕐 ' + sub('сглобен от вашите данни, не от книга'));
-    const сън = load('bl_sleep_hist', {});
-    const пелени = load('bl_diapers', {});
+    const кД = k => (window.BL_DK ? BL_DK(k) : k);   // 23.12 (v1049): на активното дете; историята на съня я има само за първото
+    const сън = кД('bl_sleep') === 'bl_sleep' ? load('bl_sleep_hist', {}) : {};
+    const пелени = load(кД('bl_diapers'), {});
     // 05.08 (одит г06, №160): четеше САМО кърмене-таймера, а бързите чипове в
     // „Кога яде за последно?“ пишат в bl_feed + bl_feedlog. „Типичният ви ден“
     // мълчеше за храненията при мама, която ползва най-бързото нещо в стаята.
     // Сливаме изворите с дедуп на близнаци под 60 сек (както rooms2.js:339);
     // масивът вече е от ГОЛИ времена, затова редът долу мапва направо тях.
-    const храна = [...load('bl_nursing', []).map(x => x && (x.ts || x.t)), ...load('bl_feedlog', [])]
+    const храна = [...load(кД('bl_nursing'), []).map(x => x && (x.ts || x.t)), ...load(кД('bl_feedlog'), [])]
       .filter(Boolean).sort((a, b) => a - b).filter((x, i, a) => i === 0 || x - a[i - 1] > 60000);
     const ck = load('bl_checkins', {});
     const нощи = Object.keys(сън).length;

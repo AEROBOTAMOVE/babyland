@@ -1,0 +1,4 @@
+(async () => { const п = ms => new Promise(r => setTimeout(r, ms)); for (let i = 0; i < 80 && !(window.MamaHelper && window.BL_SLIV); i++) await п(300); document.getElementById('blDostap')?.remove();
+ const р = {}; for (const дн of [740, 1000, 400, 280, 150, 40]) { localStorage.setItem('bl_baby', JSON.stringify({ name: 'Ана', birth: new Date(Date.now() - дн * 864e5).toLocaleDateString('sv-SE') })); MamaHelper.open('Захранване'); await п(2300); MamaHelper.showTab('room'); await п(400);
+ р[дн] = [...document.querySelectorAll('#roRoom .jr-card.folded')].map(к => { const x = [...к.children].filter(x => !x.classList.contains('jr-title') && x.offsetHeight > 0); return x.length ? к.querySelector('.jr-title')?.textContent.slice(0, 30) + ' ← ' + x.map(y => y.tagName + '.' + y.className + ' ' + y.offsetHeight + 'px „' + y.textContent.slice(0, 50) + '“' + getComputedStyle(y).display).join(' ; ') : ''; }).filter(Boolean); }
+ return р; })()

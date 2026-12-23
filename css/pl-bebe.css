@@ -788,3 +788,19 @@ html[data-theme="dark"] body #roomOverlay .ro-sky #roRoom .bb-histrow { backgrou
 #roRoom .pl-bb .pl-bb-c b.pl-bb-bump { transform-origin: 0 65%; animation: plBbBump .56s var(--bl-ease-pruzhina) both; }
 @media (prefers-reduced-motion: reduce) { #roRoom .pl-bb .pl-bb-c b.pl-bb-bump, #roRoom .pl-bb .pl-bb-log li.is-new { animation: none !important; } }
 /* край 20.10 · таблото */
+/* ── 32 · ПР38г т.2 (bl-ekrani, 23.12, ББ ЛЕНД 360 px): „Първи умения“ (Georgia 700, 15,5 px, nowrap) иска ~121 px, а в табелката на
+   360 px остават ~106 → опираше в десния ръб и в стрелката. Под 375 px: 14 px (~110 px; на Android Noto Serif е малко по-широк) и
+   по-тесни вътрешни полета (копчето вляво стърчи 7 px навън, мястото му остава). ПЪТ НАЗАД: махни този блок. */
+@media (max-width: 374px) {
+  html body #roomOverlay .pl-bb-tp { padding-left: 13px; padding-right: 6px; gap: 4px; }
+  html body #roomOverlay .pl-bb-tp b { font-size: 14px; letter-spacing: -.1px; }
+}
+
+/* 32 · ПР38г т.3 (bl-ekrani, 24.12, мерено pr38d_luna/luna2 на 360 px): 🌙 на „Кърмене-таймер“ стоеше горе (right 54 px) и закриваше
+   „р“ от заглавието (71 px² върху текста) и края на „ляво/дясно…“ — денем и нощем еднакво. Луната слиза в реда на часовника, вдясно
+   (тя е за часовника: „тъмно и едро“); в тъмния режим часовникът е с 16 px отстрани, за да остане въздух до нея. 0 px² върху текст.
+   ПЪТ НАЗАД: махни блока. */
+html body #roomOverlay .ro-sky #roRoom .jr-title > .nr-night { top: calc(100% + 20px); right: -6px; }
+html body #roomOverlay .ro-sky #roRoom .jr-card.nr-dark .nr-disp { padding-left: 16px; padding-right: 16px; }
+/* 24.12 · телефон 320 px: „Първи умения“ опираше в рамката. ПЪТ НАЗАД: махни блока */
+@media (max-width: 340px) { html body #roomOverlay .pl-bb-tp b { font-size: 11.5px; letter-spacing: -.2px; } }

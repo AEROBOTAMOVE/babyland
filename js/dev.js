@@ -275,7 +275,7 @@
       const isPast = a && ms.m < cur.m;
       // 20.12 (обиколка G3.2): горе пише „9 месеца“, а тук „Сега — около 8-ия месец“ — две възрасти на един екран.
       //   Сега казваме и истинската възраст, и кой е последният етап в таблицата.
-      box.innerHTML = `<p class="dv-mstitle">${isNow ? '📍 На ' + Math.floor(a.devMonths) + (Math.floor(a.devMonths) === 1 ? ' месец' : ' месеца') + ' — последният етап е около' : isPast ? '💭 Спомен — около' : '🔮 Очаква ви — около'} ${ms.m >= 36 && ms.m % 12 === 0 ? (ms.m / 12) + ' години' : ms.m + '-ия месец'}:</p>`;   // 32 · 3.П5
+      box.innerHTML = `<p class="dv-mstitle">${isNow && a.devMonths < 1 ? '📍 Сега, през' : isNow && Math.floor(a.devMonths) === ms.m ? '📍 Сега, около' : isNow ? '📍 Сега сте на ' + Math.floor(a.devMonths) + ' месеца. Това идва около' : isPast ? '💭 Спомен — около' : '🔮 Очаква ви — около'} ${ms.m >= 36 && ms.m % 12 === 0 ? (ms.m / 12) + ' години' : ms.m + '-ия месец'}:</p>`;   // 32 · 3.П5
       rows.forEach(([k, lbl]) => {
         const id = ms.m + '_' + k;
         const r = el('button', 'dv-msrow' + (done[id] ? ' done' : ''));

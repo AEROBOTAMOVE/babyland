@@ -17,7 +17,7 @@
   const дв = n => String(n).padStart(2, '0');
 
   function сън() {
-    const с = чети('bl_sleep', null), сега = Date.now();
+    const с = чети(window.BL_DK ? BL_DK('bl_sleep') : 'bl_sleep', null), сега = Date.now();   // 23.12 (v1049): на активното дете
     if (!с || typeof с.open !== 'number' || сега - с.open <= 0 || сега - с.open > ТАВАН) return null;
     let днесМс = 0;
     if (с.d === дата(new Date()) && Array.isArray(с.segs)) днесМс = с.segs.reduce((а, x) => а + (x && typeof x.s === 'number' && typeof x.e === 'number' ? Math.max(0, x.e - x.s) : 0), 0);
@@ -26,7 +26,7 @@
   const часовник = мс => { const с = Math.floor(мс / 1000); return дв(Math.floor(с / 3600)) + ':' + дв(Math.floor(с / 60) % 60) + ':' + дв(с % 60); };
   const чм = мс => { const м = Math.floor(мс / 60000); return (м >= 60 ? Math.floor(м / 60) + ' ч ' : '') + (м % 60) + ' мин'; };
   const час = ts => { const d = new Date(ts); return дв(d.getHours()) + ':' + дв(d.getMinutes()); };
-  const име = () => { const б = чети('bl_baby', {}) || {}; return (б.name && String(б.name).trim()) || 'Малкото'; };
+  const име = () => { const б = (window.BL_DK && BL_DK('bl_sleep') !== 'bl_sleep' && window.BL_BABY2 ? BL_BABY2.get() : чети('bl_baby', {})) || {}; return (б.name && String(б.name).trim()) || 'Малкото'; };
 
   let карта = null, т = null, с = null, тик = 0;
   function направи() {
@@ -78,7 +78,8 @@
     тик = setInterval(() => { if (document.hidden || document.documentElement.classList.contains('ro-otvorena')) return; опресни(); }, 1000);
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) опресни(); });
-  window.addEventListener('storage', e => { if (e.key === 'bl_sleep') опресни(); });
+  window.addEventListener('storage', e => { if (e.key === 'bl_sleep' || e.key === 'bl_sleep@2') опресни(); });
+  document.addEventListener('bl:dete', () => { try { опресни(); } catch (e) {} });
   // началото се рисува от premium-home.js — чакаме #plHome, после само секундата
   let опити = 0;
   (function чакай() { if (document.getElementById('plHome')) върви(); else if (++опити < 60) setTimeout(чакай, 250); })();

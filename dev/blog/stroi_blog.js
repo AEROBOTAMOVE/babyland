@@ -91,6 +91,7 @@ blockquote{margin:12px 0;padding:8px 14px;border-left:4px solid var(--acc);backg
 .cta{display:block;text-align:center;margin:24px 0 8px;padding:14px 18px;border-radius:999px;background:var(--acc);color:#fff;text-decoration:none;font-weight:700}
 .cta-p{text-align:center;font-size:15px;color:var(--soft);margin:0}.rel{margin-top:28px}.rel a{display:block;padding:10px 0;border-bottom:1px solid var(--line);text-decoration:none}
 .spisak a{display:block;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 16px;margin:10px 0;text-decoration:none;color:var(--ink)}
+.kop{display:flex;flex-wrap:wrap;gap:8px}.kop a{padding:9px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);text-decoration:none;font-weight:600}
 .spisak a b{display:block;color:var(--acc)}.spisak a span{font-size:15px;color:var(--soft)}footer{font-size:13px;color:var(--soft);text-align:center;margin-top:30px}`;
 
 const ВАЖНО = 'Това е обща информация — не замества прегледа при лекар. При спешност звъни на <a href="tel:112">112</a>. При отравяне — Токсикологията: <a href="tel:029154233">02 9154 233</a>.';
@@ -165,8 +166,52 @@ function строй(изход, опции) {
     страници['statii/' + к + '/index.html'] = страница({ заглавие: име + ' — статии за мама', описание: 'Статиите на Бейби Ленд за „' + име + '“: кратко, ясно и кога към лекар.', канон, база, тяло });
     адреси.push(канон);
   }
+  // 23.12 (v1049, план 32 · гл.4 Надгр.9): СТРАНИЦИ ПО ВЪЗРАСТ (/statii/3-mesetsa/) и ПО ВЪПРОС (/statii/temperatura/).
+  //   По възраст: полето a в lib/index.json (до 12 месеца разлика); първа е статията за месеца, после най-точните по възраст.
+  //   По въпрос: само по заглавие, само от статиите в блога. Под 3 статии страница не се прави.
+  //   ПЪТ НАЗАД: махни блока и двата реда „Възраст“/„Въпрос“ в началната страница.
+  const списък = сп => '<div class="spisak">' + сп.map(y => { const i = поИд.get(y.id); return '<a href="/statii/' + y.slug + '/"><b>' + есц(i.t) + '</b><span>' + есц(описаниеОт(i.o || i.s)) + '</span></a>'; }).join('') + '</div>';
+  const заети = new Set([...избор.statii.map(x => x.slug), ...Object.keys(избор.temi)]);
+  const добави = (к, име, описание, сп, навигация) => {
+    if (заети.has(к)) { грешки.push([к, 'адресът вече е зает']); return; }
+    заети.add(к);
+    const канон = база + 'statii/' + к + '/';
+    const тяло = '<nav class="bc"><a href="/statii/">Статии</a></nav><h1>' + есц(име) + '</h1><p>' + есц(описание) + '</p>' + списък(сп) + (навигация || '');
+    провериТекст(тяло.replace(/<[^>]+>/g, ' ')).forEach(([кк, о]) => грешки.push([к, кк + ' · „' + о + '“']));
+    страници['statii/' + к + '/index.html'] = страница({ заглавие: име, описание, канон, база, тяло });
+    адреси.push(канон);
+  };
+  const ВЪЗРАСТИ = [[0, 'novorodeno', 'Новороденото: първите седмици', 'новороденото']]
+    .concat([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(м => [м, м + (м === 1 ? '-mesets' : '-mesetsa'), 'Бебе на ' + м + (м === 1 ? ' месец' : ' месеца'), м + (м === 1 ? ' месец' : ' месеца')]))
+    .concat([[12, '1-godina', 'Дете на 1 година', '1 година'], [15, '15-mesetsa', 'Дете на 15 месеца', '15 месеца'], [18, '18-mesetsa', 'Дете на 18 месеца', '18 месеца'], [24, '2-godini', 'Дете на 2 години', '2 години'], [30, '2-godini-i-polovina', 'Дете на 2 години и половина', '2 години и половина'], [36, '3-godini', 'Дете на 3 години', '3 години']]);
+  const поВъзраст = ВЪЗРАСТИ.map(([м, к, име, кратко]) => {
+    const сп = избор.statii.filter(y => { const в = поИд.get(y.id) && поИд.get(y.id).a; return в && в[1] - в[0] <= 12 && в[0] <= м && м <= в[1]; })
+      .map(y => { const в = поИд.get(y.id).a; return { y, т: (y.tema === 'mesec-po-mesec' ? 0 : 100) + (в[1] - в[0]) + Math.abs((в[0] + в[1]) / 2 - м) }; })
+      .sort((p, q) => p.т - q.т).map(p => p.y);
+    return { к, име, кратко, сп };
+  }).filter(в => в.сп.length >= 3);
+  поВъзраст.forEach((в, n) => {
+    const съседи = [поВъзраст[n - 1], поВъзраст[n + 1]].filter(Boolean);
+    добави(в.к, в.име, 'Какво е обичайно, как яде и спи, и кога към лекар. Статиите, които са точно за тази възраст.', в.сп,
+      '<section class="rel"><h2>Друга възраст</h2>' + съседи.map(с => '<a href="/statii/' + с.к + '/">' + есц(с.име) + '</a>').join('') + '</section>');
+  });
+  const ВЪПРОСИ = [
+    ['temperatura', 'Температура при бебе и дете', /температур/i, 'Кога е спешно, как се мери и какво се прави у дома.'],
+    ['san-na-bebeto', 'Сънят на бебето', /(^|[^а-я])(сън|дремки|дрямк|кошара|кошмари|хъркане)/i, 'Дрямки, нощни събуждания и безопасен сън по възраст.'],
+    ['karmene', 'Кърмене', /кърмене|докато кърм|засукване|мастит/i, 'Засукване, болка, достатъчно ли е млякото и към кого да се обърнеш.'],
+    ['zahranvane', 'Захранване', /захранв|храни за избягване|текстури|хранене (9|12)/i, 'Кога се започва, с какво, алергените и какво не се дава.'],
+    ['zabki', 'Зъбките', /зъбче|зъби/i, 'Никнене, първо миене и кога при зъболекар.'],
+    ['vaksini', 'Ваксините', /ваксин/i, 'Календарът, денят на боцката и реакциите след нея.'],
+    ['kozha-i-obrivi', 'Кожа и обриви', /обрив|екзем|кожа|подсичане/i, 'Кои обриви са безобидни, кои са за лекар и как се пази кожата.'],
+    ['kashlitsa-i-hrema', 'Кашлица и хрема', /кашлица|хрема|хъркане|бронхиолит|ларингит/i, 'Кога минава от само себе си и по какво личи, че диша трудно.'],
+    ['govor', 'Говорът', /реч,|реч |думи|говор/i, 'Първите думи, песничките и кога се иска проверка.'],
+    ['sled-razhdaneto', 'Мама след раждането', /след раждане|след секцио|психиката/i, 'Тялото, настроението, прегледът и знаците, които не чакат.']
+  ].map(([к, име, р, о]) => ({ к, име, о, сп: избор.statii.filter(y => { const i = поИд.get(y.id); return i && р.test(i.t) && !(к === 'san-na-bebeto' && /Сънят ти/.test(i.t)); })
+    .sort((x, y) => поИд.get(x.id).t.search(р) - поИд.get(y.id).t.search(р)) })).filter(в => в.сп.length >= 3);
+  ВЪПРОСИ.forEach(в => добави(в.к, в.име, в.о, в.сп));
+  const редКопчета = (загл, сп) => '<h2>' + загл + '</h2><p class="kop">' + сп.map(в => '<a href="/statii/' + в.к + '/">' + есц(в.кратко || в.име) + '</a>').join('') + '</p>';
   страници['statii/index.html'] = страница({ заглавие: 'Статии за бебето и мама', описание: 'Статиите на Бейби Ленд: бременност, бебето месец по месец, сън, хранене, здраве и мама след раждането.', канон: база + 'statii/', база,
-    тяло: '<h1>Статии за бебето и мама</h1><div class="spisak">' + Object.entries(избор.temi).filter(([к]) => избор.statii.some(y => y.tema === к)).map(([к, име]) => '<a href="/statii/' + к + '/"><b>' + есц(име) + '</b><span>' + избор.statii.filter(y => y.tema === к).length + ' статии</span></a>').join('') + '</div>' });
+    тяло: '<h1>Статии за бебето и мама</h1>' + редКопчета('Според възрастта', поВъзраст) + редКопчета('Според въпроса', ВЪПРОСИ) + '<h2>Всички теми</h2><div class="spisak">' + Object.entries(избор.temi).filter(([к]) => избор.statii.some(y => y.tema === к)).map(([к, име]) => '<a href="/statii/' + к + '/"><b>' + есц(име) + '</b><span>' + избор.statii.filter(y => y.tema === к).length + ' статии</span></a>').join('') + '</div>' });
   if (грешки.length) { грешки.forEach(([id, к]) => console.log('✗ блог', id, '·', к)); console.log('блог: нарушения ' + грешки.length + ' — нищо не е записано'); process.exitCode = 1; return { ok: false, грешки }; }
   for (const [отн, html] of Object.entries(страници)) { const п = path.join(изход, отн); fs.mkdirSync(path.dirname(п), { recursive: true }); fs.writeFileSync(п, html); }
   fs.writeFileSync(path.join(изход, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + адреси.map(а => '  <url><loc>' + есц(encodeURI(а)) + '</loc></url>').join('\n') + '\n</urlset>\n');

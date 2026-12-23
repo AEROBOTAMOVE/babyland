@@ -198,7 +198,7 @@
     function draw() {
       // `load` дава подразбирането само при ЛИПСВАЩ ключ. Запис от стара
       // версия или от внесено копие без `segs` събаряше цялата карта.
-      const s = load('bl_sleep', {});
+      const s = load(window.BL_DK ? BL_DK('bl_sleep') : 'bl_sleep', {});   // 23.12 (v1049): на активното дете
       if (!Array.isArray(s.segs)) s.segs = [];
       const segs = (s.d === today()) ? s.segs.slice() : [];
       if (s.d === today() && s.open) segs.push({ s: s.open, e: Date.now() });

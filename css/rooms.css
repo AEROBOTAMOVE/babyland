@@ -1675,10 +1675,14 @@ body:has(#onbOverlay:not([hidden])) .bo-bar.on { transform: none; }
    деня. Пипаемата цел става 44×44 (минимумът за палец), а видимият знак си
    остава дискретен: увеличава се ЗОНАТА, не украсата. */
 .fd-tx { margin-left: auto; border: none; background: transparent; cursor: pointer;
-  opacity: .4; font-size: 15px; color: inherit; line-height: 1;
+  opacity: .72; font-size: 15px; color: inherit; line-height: 1;
   min-width: 44px; min-height: 44px; display: inline-flex;
   align-items: center; justify-content: center; margin-right: -10px; }
-.fd-tx:active { opacity: .75; }
+.fd-tx:active { opacity: .95; }
+/* 32 · ПР38 fd-tx (23.12): знакът ✕ беше opacity .4 → 1,88:1 в светла и 3,08:1 в тъмна
+   (проба pr38_css_fdtx*). Контрола ⇒ праг 3:1. .72 → ~3,5:1 светла / ~6:1 тъмна;
+   обликът на картата не се пипа — само плътността на самия знак.
+   ПЪТ НАЗАД: opacity .72 → .4 и :active .95 → .75 в двата реда горе. */
 .fd-q30 { margin-top: 10px; padding: 10px 12px; border-radius: 12px;
   background: rgba(185,227,210,.18); border-left: 3px solid rgba(61,150,130,.5); }
 .fd-qn { font-size: 10.5px; font-weight: 800; opacity: .6; }

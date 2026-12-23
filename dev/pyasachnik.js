@@ -205,7 +205,7 @@ function възрастОтRooms2() {
     изрежи('const load = (k, d) =>', 'ред') + '\n' +
     изрежи('const денНула = v => {', true) + '\n' +
     изрежи('const дниМежду = (a, b) =>', 'ред') + '\n' +
-    изрежи('function pretermWeeks() {', false) + '\n' +
+    изрежи('function pretermWeeks(birth) {', false) + '\n' +
     изрежи('function ageFromBirth(birth, днес) {', false) + '\n' +
     'window.BL_AGE = ageFromBirth;\n})();\n';
   return _възрастКод;

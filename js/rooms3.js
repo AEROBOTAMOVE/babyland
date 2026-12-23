@@ -1073,14 +1073,16 @@
 
   // 📊 Седмицата в една картинка
   function weekPicCard() {
-    const c = card('Седмицата в картинка 📊 <span class="jr-sub">пелени · хранения · настроения — с един поглед</span>');
+    const кД = k => (window.BL_DK ? BL_DK(k) : k);   // 23.12 (v1049): пелените и храненията на активното дете
+    const чия = window.BL_CHAS && BL_CHAS.има2 && BL_CHAS.има2() ? esc(BL_CHAS.имеЗаЕкран(BL_CHAS.дете())) + ' · ' : '';
+    const c = card('Седмицата в картинка 📊 <span class="jr-sub">' + чия + 'пелени · хранения · настроения — с един поглед</span>');
     const box = el('div', 'wp-box');
-    const dip = load('bl_diapers', {}), cks = load('bl_checkins', {}), dph = load('bl_dayphoto', {});
+    const dip = load(кД('bl_diapers'), {}), cks = load('bl_checkins', {}), dph = load('bl_dayphoto', {});
     // 05.08 (одит г06, №160): броеше САМО кърмене-таймера. Бързите чипове
     // („🤱 Ляво“ в „Кога яде за последно?“) пишат в bl_feed + bl_feedlog — тях
     // картинката не ги виждаше и показваше точки вместо хранения. Сливаме
     // изворите с дедуп на близнаци под 60 сек, точно както rooms2.js:339.
-    const nurTs = [...load('bl_nursing', []).map(x => x && x.ts), ...load('bl_feedlog', [])]
+    const nurTs = [...load(кД('bl_nursing'), []).map(x => x && x.ts), ...load(кД('bl_feedlog'), [])]
       .filter(Boolean).sort((a, b) => a - b).filter((x, i, a) => i === 0 || x - a[i - 1] > 60000);
     let html = '<div class="wp-grid"><div class="wp-h"></div>';
     const days = [];
@@ -1160,7 +1162,7 @@
     //    остава винаги — то е нейн факт, не наша препоръка.
     const опции = () => {
       const tried = Object.keys(load('bl_tried', {}));
-      const a = window.BL_AGE ? BL_AGE(getBaby().birth) : null;
+      const a = window.BL_AGE ? BL_AGE((window.BL_BEBE ? BL_BEBE() : getBaby()).birth) : null;   // v1049: активното дете — „Мед от 12 м.“ не за малкото
       const месеци = a ? (a.devMonths != null ? a.devMonths : a.ym) : null;
       const custom = load('bl_custom_foods', [])
         .filter(f => {
@@ -1611,7 +1613,7 @@
     function draw() {
       items = load('bl_meds', []);   // пресен прочит при всяко рисуване
       децаРед.innerHTML = ''; децаРед.hidden = !две();
-      if (две()) [1, 2].forEach(д => { const б = el('button', 'jr-chip' + (д === дт() ? ' on' : ''), esc(Ч().имеДете(д))); б.type = 'button'; б.setAttribute('aria-pressed', String(д === дт())); б.addEventListener('click', () => { save('bl_chas_dete', д); draw(); }); децаРед.appendChild(б); });
+      if (две()) [1, 2].forEach(д => { const б = el('button', 'jr-chip' + (д === дт() ? ' on' : ''), esc(Ч().имеДете(д))); б.type = 'button'; б.setAttribute('aria-pressed', String(д === дт())); б.addEventListener('click', () => { save('bl_chas_dete', д); try { document.dispatchEvent(new CustomEvent('bl:dete', { detail: д })); } catch (e) {} draw(); }); децаРед.appendChild(б); });
       quick.innerHTML = '';
       [...new Set(items.filter(заДете).slice(-10).map(x => x.n))].slice(0, 3).forEach(n => {
         const b = el('button', 'jr-chip', '↻ Пак сега: ' + esc(n)); b.type = 'button';   // 20.12 (G2.4): казва какво прави

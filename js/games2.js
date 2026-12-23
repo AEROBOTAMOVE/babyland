@@ -203,7 +203,7 @@
     }
     function отмяна(з, беше, текст) {
       clearTimeout(върниТ); отмСлот.innerHTML = '';
-      const р = el('p', 'bg-undo', esc(текст) + ' '); р.setAttribute('role', 'status');
+      const р = el('p', 'bg-undo', esc(текст) + ' ');
       const б = el('button', 'jr-chip', '↩ Отмени'); б.type = 'button';
       б.addEventListener('click', () => {
         const всички = зв(); if (беше) всички[з] = беше; else delete всички[з];
@@ -211,6 +211,11 @@
         clearTimeout(върниТ); отмСлот.innerHTML = ''; рисувайПанел();
       });
       р.appendChild(б); отмСлот.appendChild(р);
+      // 32 · ПР38б 8.13 aria (bl-ekrani, 23.12): редът се вмъкваше с role=status И текста наведнъж — четецът го пропуска
+      //   (pr38b_js_aria_steps.js, ПРЕДИ: „вмъкнат“). Сега думите отиват в BL_FX.say (жив регион, сложен предварително), като
+      //   отмени() в v32c-vecher.js; без say — пак role=status. ПЪТ НАЗАД: върни „.setAttribute('role', 'status')“ на реда
+      //   (scratchpad v32_backup/impl/games2.js.pr38b.bak).
+      if (window.BL_FX && BL_FX.say) BL_FX.say(текст); else р.setAttribute('role', 'status');
       върниТ = setTimeout(() => { отмСлот.innerHTML = ''; }, 10000);
     }
     function рисувайПанел(з) {
@@ -497,7 +502,7 @@
           // 32 · 3.Н8 · общото правило: нов запис → „Отмени“ 10 секунди (връща стария глас или маха новия).
           //   Класът е lr-undo (не lr-extra) — рисувай() не бива да го маха при смяна на чип.
           if (отмСп) отмСп.remove();
-          const у = el('span', 'lr-undo', беше ? 'Смених записа. ' : 'Записах го. '); у.setAttribute('role', 'status');
+          const у = el('span', 'lr-undo', беше ? 'Смених записа. ' : 'Записах го. ');
           const уб = el('button', 'jr-chip', '↩ Отмени'); уб.type = 'button';
           уб.addEventListener('click', () => {
             const з2 = записите(); if (беше) з2[име] = беше; else delete з2[име];
@@ -508,6 +513,8 @@
             рисувай(); if (наИзход) наИзход();
           });
           у.appendChild(уб); кутия.appendChild(у); отмСп = у;
+          // 32 · ПР38б 8.13 aria: като :206 (cheer горе също вика say — двете в 150 ms стават ЕДНО обявяване, fx.js say)
+          if (window.BL_FX && BL_FX.say) BL_FX.say(беше ? 'Смених записа.' : 'Записах го.'); else у.setAttribute('role', 'status');
           setTimeout(() => { у.remove(); if (отмСп === у) отмСп = null; }, 10000);
         };
         чт.readAsDataURL(блоб);
@@ -584,10 +591,12 @@
       }
       // общото правило: промяна → „↩ Отмени“ 10 секунди (връща предишната любима)
       if (отмени) {
-        const у = el('span', 'lr-undo', 'Махнах я. '); у.setAttribute('role', 'status');
+        const у = el('span', 'lr-undo', 'Махнах я. ');
         const уб = el('button', 'jr-chip', '↩ Отмени'); уб.type = 'button';
         уб.addEventListener('click', () => { save(ЛЮБИМА, отмени); рисувай(); });
         у.appendChild(уб); кутия.appendChild(у);
+        // 32 · ПР38б 8.13 aria: като :206
+        if (window.BL_FX && BL_FX.say) BL_FX.say('Махнах я.'); else у.setAttribute('role', 'status');
         setTimeout(() => { if (у.isConnected) у.remove(); }, 10000);
       }
     }

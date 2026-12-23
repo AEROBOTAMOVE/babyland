@@ -170,7 +170,7 @@
     return c;
   }
 
-  window.BL_STORAGE = { чети };
+  window.BL_STORAGE = { чети, карта: storageCard };   // 33 · 5.Съкр.13: Профил → „Данните ми“ разгъва същата карта (profile.js)
 
   const база = window.ROOM_FEATURES && window.ROOM_FEATURES['Инструменти'];
   if (база) window.ROOM_FEATURES['Инструменти'] = root => { база(root); root.appendChild(storageCard()); };

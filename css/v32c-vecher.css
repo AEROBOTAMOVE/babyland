@@ -181,3 +181,12 @@ html[data-motion="reduce"] body #roomOverlay #roRoom .dv-flag.v32r-svetni::after
 .v32v-list li > .v32v-le + span { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
 .v32v-list li .v32v-tiho-go:focus-visible { outline: 3px solid #9c2f5e; outline-offset: 2px; }
 [data-theme="dark"] .v32v-list li .v32v-tiho-go { background: #3a3358; border-color: #7d6aa8; color: #ffb8d2; }
+/* ── 32 · ПР38г 8.14 НОЩНАТА ПАЛИТРА (bl-ekrani, 23.12): html.bl-night (23–06 ч., js/night.js) НЕ е тъмната тема — кремавите карти
+   остават, а dark.css слага само топла сепия („синьото буди — гасим го в акцентите“, dark.css 12.11.2). Тук студените лилаво-сини
+   фонове на блока стават топъл крем/праскова САМО нощем в светлата тема; текстовете не се пипат (контрастът остава — фоновете са
+   със същата светлина). Тъмната тема + нощ е покрита от ПР38 (nosht-v32v). ПЪТ НАЗАД: махни този блок. */
+html.bl-night:not([data-theme="dark"]) .v32v-st { background: #fff3e8; }
+html.bl-night:not([data-theme="dark"]) .v32v-gat, html.bl-night:not([data-theme="dark"]) .v32v-wpan { background: linear-gradient(135deg, #fff4ea, #fdeee6); }
+html.bl-night:not([data-theme="dark"]) .v32v-ov { background: linear-gradient(180deg, #fff3ea, #f6e6da); }
+html.bl-night:not([data-theme="dark"]) .v32v-vecher { background: linear-gradient(135deg, #3d2b3f, #5b4050); }
+html.bl-night:not([data-theme="dark"]) .v32v-nosht { background: linear-gradient(180deg, #2a1f2a, #3a2a1e); }

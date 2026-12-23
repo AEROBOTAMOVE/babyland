@@ -748,3 +748,11 @@ html body #roomOverlay #roRoom .jr-chip > input[type="checkbox"] + .pl-em { marg
   html body #roomOverlay #roRoom .jr-card :is(details.lb-sitter, details.wm-3min) > summary::after { transition: none; }
 }
 /* край 20.12 G5 */
+/* ── 32 · ПР38г т.8 (bl-ekrani, 23.12, ББ ЛЕНД 360 px): „Последно използвани“ — редът е лява линия 16 + часовник 34 + надпис
+   (Georgia 700 19 px, nowrap, ~227 px) + дясна линия ≥16 и три пролуки по 10 = ~323 px, а мястото на 360 е ~288 → дясната
+   чертичка нямаше въздух и се лепеше за думите. Под 375 px: без лявата линия, надписът 17 px (~203 px) → дясната линия получава
+   ~30 px и 10 px въздух. ПЪТ НАЗАД: махни този блок. */
+@media (max-width: 374px) {
+  html body .pl-in-last .pl-in-lh { font-size: 17px; }
+  html body .pl-in-last .pl-in-lh::before { display: none; }
+}

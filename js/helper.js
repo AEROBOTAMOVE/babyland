@@ -732,7 +732,7 @@
         if (rb.week === тазиСедм && rb.cols && rb.cols.length >= 4) f.push(`Дъгата на седмицата е ${rb.cols.length}/6. 🌈`);   // 22.12 план 32 · съкращаване 3
       }
       if (room === 'Здраве и SOS') {
-        const t = lsGet('bl_temps', []).slice(-1)[0];
+        const t = lsGet(window.BL_DK ? BL_DK('bl_temps') : 'bl_temps', []).slice(-1)[0];
         if (t && daysAgo(t.ts) <= 2) f.push(`Помня: <strong>${t.v}°</strong> ${agoWord(daysAgo(t.ts))}. ${t.v >= 38 ? 'Следим я внимателно — и при съмнение, лекар.' : 'Дано си остане спокойно.'} 🌡️`);
       }
       if (room === 'Дневник на мама') {
@@ -912,7 +912,7 @@
     }
     const g = lsGet('bl_growth', []).slice(-1)[0];
     if (/тегло|наддава|растеж|персентил|перцентил/.test(keys) && g) return `📎 Вашето последно мерене: ${g.w} кг на ${g.m} м. (${g.p}-и перцентил, ${g.d}).`;
-    const t = lsGet('bl_temps', []).slice(-1)[0];
+    const t = lsGet(window.BL_DK ? BL_DK('bl_temps') : 'bl_temps', []).slice(-1)[0];
     if (/температура|треска/.test(keys) && t && daysAgo(t.ts) <= 2) return `📎 От дневника ви: ${t.v}° ${agoWord(daysAgo(t.ts))}.`;
     const tried = lsGet('bl_tried', {});
     if (/захранване|пюре|зеленчук|първа храна/.test(keys) && Object.keys(tried).length) return `📎 Дотук сте опитали ${Object.keys(tried).length} храни — браво на смелчагата.`;
@@ -1671,6 +1671,12 @@ function разцепиДума(s) {
   //    за да не се смята по 688 пъти. Коригираната възраст (devMonths) има
   //    предимство пред календарната — така недоносените получават своето.
   let _вПамет = null, _вЧас = 0;
+  // 23.12 (v1049): възрастта и името в отговора са на АКТИВНОТО дете (window.BL_BEBE, store.js). ПЪТ НАЗАД: () => lsGet('bl_baby', {}).
+  //   детеВъпрос: назовано ли е само едно от децата във въпроса („колко да спи Боби“) → отговорът е за него; важи за един въпрос.
+  let детеВъпрос = 0;
+  const бебеСега = () => (window.BL_BEBE ? BL_BEBE(детеВъпрос || undefined) : lsGet('bl_baby', {})) || {};
+  const заКоеДете = т => { детеВъпрос = 0; try { if (т && window.BL_KOE_DETE) детеВъпрос = BL_KOE_DETE(т) || 0; } catch (e) {} _вЧас = 0; _вПамет = null; };
+  document.addEventListener('bl:dete', () => заКоеДете(''));
   function възрастМесеци() {
     const сега = Date.now();
     if (_вПамет !== null && сега - _вЧас < 5000) return _вПамет;
@@ -1680,7 +1686,7 @@ function разцепиДума(s) {
       //   (всеки файл държи своя в IIFE). Гейтът беше мъртъв от 01.09: 0 от 1349 отговора не се сменяха
       //   между бебе на 1 и на 36 месеца. lsGet е същият прочит като в месециНаБебето() по-долу.
       //   ПЪТ НАЗАД: върни `(typeof load === 'function') ? load('bl_baby', {}) : null`.
-      const б = lsGet('bl_baby', {});
+      const б = бебеСега();
       if (б && б.birth && window.BL_AGE) {
         const в = BL_AGE(б.birth);
         _вПамет = в ? (в.devMonths != null ? в.devMonths : в.months) : null;
@@ -2144,8 +2150,15 @@ function findEntry(text, room, exclude) {
     // рядко пише „бебето ми на 2 месеца има 38.5“ — тя пише „има 38.5“.
     // Профилът ѝ го знае: същият файл го чете на други места през BL_AGE.
     try {
-      const б = lsGet('bl_baby', {});
-      if (б && б.birth && window.BL_AGE) {
+      // 23.12 (v1049): гледаше само първото дете — при голямо дете и новородено второ „има 38,5“ мълчеше. Сега всяко от двете;
+      //   назовано ли е само едно, решава неговата възраст. ПЪТ НАЗАД: const деца = [lsGet('bl_baby', {})];
+      let деца = [lsGet('bl_baby', {}), lsGet('bl_baby2', {})].filter(x => x && x.birth);
+      if (деца.length === 2) {
+        const казано = деца.filter(x => { const и = String(x.name || '').trim().toLowerCase(); return и.length > 1 && (' ' + s.replace(/[^а-яёa-z0-9]+/gi, ' ') + ' ').indexOf(' ' + и + ' ') > -1; });
+        // „Ана кашля, а бебето има 38,5“ — сочи ли думите и към друго дете, гледат се и двете (по-строгото)
+        if (казано.length === 1 && !/(бебе|новород|кърмач|малк(ата|ия|ото)|братче|братле|сестрич|друг(ото|ия|ата)|двете|двамата)/.test(s)) деца = казано;
+      }
+      for (const б of деца) if (window.BL_AGE) {
         const в = BL_AGE(б.birth);
         // при недоносено се брои коригираната възраст — тя е по-малката
         // 🔴🔴 12.08 (ревизия след 14-те агента, ИЗМЕРЕНО в браузъра, НЕ е от тази
@@ -4582,7 +4595,7 @@ function findEntry(text, room, exclude) {
       : м < 36 ? ['На какво да си играем?', 'Казва „не“ на всичко — какво да правя?', скучно]
       : м < 54 ? [скучно, 'Гатанки за деца', 'Как го подготвям за градина?']
       : [скучно, 'Гатанки за деца', 'Готово ли е за първи клас?'];
-    const момиче = (lsGet('bl_baby', {}) || {}).sex === 'girl';
+    const момиче = бебеСега().sex === 'girl';
     return момиче ? нов.map(q => q.replace(' му е?', ' ѝ е?').replace('Как го ', 'Как я ')) : нов;
   }
   // 23.12 (план 32 · D · Поправка 6, bl-info): след тревога в бременността — спешните номера и статията от
@@ -4627,6 +4640,7 @@ function findEntry(text, room, exclude) {
   };
   // ── Композиторът: сглобява ЧОВЕШКИ отговор ──
   function respond(text, forcedId) {
+    заКоеДете(text);   // 23.12 (v1049)
     // ⚡ 14.11 · ЗНАНИЕТО СЕ ЗАРЕЖДА ОТДЕЛНО: js/kb.js (1,55 МБ) е async и вече не спира старта
     //   (мерено, dev/proba/kb_async_proba.js: при задържано знание началото чакаше 22,9 s при CPU ×4).
     //   Попита ли мама, преди да е дошло — три точки, докато дойде, после отговорът сам. И спешните
@@ -5583,7 +5597,7 @@ function findEntry(text, room, exclude) {
       const практичен = /^\s*(какво|как|къде|кога|колко|кое|кой|коя)(?![а-яё])/i.test(String(text || '')) && !CARING_KEYS.some(k => normalize(text).includes(k));
       const caring = CARING_KEYS.some(k => normalize(text).includes(k)) || (entry.room === 'Дневник на мама' && !практичен);
       // името и възрастта на бебето влизат в отговора (данните ги имаме!)
-      const baby = lsGet('bl_baby', {});
+      const baby = бебеСега();
       const age = baby.birth && window.BL_AGE ? BL_AGE(baby.birth) : null;
       // Е1.8: откриващата реплика („Дръж се:“, „Сядай, ще ти разкажа“) НЕ
       // е на всеки отговор — това звучи заучено. Само при ПЪРВИЯ отговор в
@@ -5661,7 +5675,7 @@ function findEntry(text, room, exclude) {
         typing(false);
         // 22.12 (план 32 · стероиди 4/6/12): един ред с НЕЙНИТЕ числа ПРЕДИ общия отговор (js/v32a-zhivi.js).
         //   ПЪТ НАЗАД: махни блока.
-        try { (window.BL_PREDI_OTGOVORA || []).forEach(ф => { const р = ф(text, currentRoom, entry); if (р) addMsg('bot', р); }); } catch (e) {}
+        try { (window.BL_PREDI_OTGOVORA || []).forEach(ф => { const р = ф(text, currentRoom, entry); if (р) { addMsg('bot', р); opener = ''; } }); } catch (e) {}   // 24.12: след отговор с нейните числа „Кажи.“ / „Тихо е. Слушам.“ звучеше насред разговора
         // 22.12 (план 32 · надграждане 5): „Не е.“ / „Да,“ без въпроса пред него не значи нищо — слагаме заглавието отпред.
         //   Копие на картата, оригиналът в KB не се пипа. ПЪТ НАЗАД: махни реда.
         if (/^(Не е|Не|Да)[.,!]/.test(String(entry.core || '')) && entry.title) entry = Object.assign({}, entry, { core: '<b>' + entry.title + '</b> — ' + entry.core });
@@ -6352,7 +6366,7 @@ function findEntry(text, room, exclude) {
   //    Затова: цели календарни месеци (a.ym), а при недоносено — цялата част на
   //    коригираната (a.corr.ym е сметнато от същия източник).
   function месециНаБебето() {
-    const baby = lsGet('bl_baby', {});
+    const baby = бебеСега();
     const a = baby.birth && window.BL_AGE ? BL_AGE(baby.birth) : null;
     if (!a) return null;
     let м = null;
@@ -6449,7 +6463,7 @@ function findEntry(text, room, exclude) {
       // коригираната възраст (devMonths) бие календарната, когато я има.
       const редове = ВЪЗРАСТОВИ[room];
       if (редове) {
-        const baby = lsGet('bl_baby', {});
+        const baby = бебеСега();
         const a = baby.birth && window.BL_AGE ? BL_AGE(baby.birth) : null;
         const мес = a ? (typeof a.devMonths === 'number' ? a.devMonths : a.months) : null;
         if (typeof мес === 'number' && isFinite(мес)) {
@@ -6484,7 +6498,7 @@ function findEntry(text, room, exclude) {
   //   Без попълнено име функцията връща празно и нищо не се променя.
   function редаИме(room, p) {
     try {
-      const baby = lsGet('bl_baby', {});
+      const baby = бебеСега();
       const nm = esc(baby && baby.name ? String(baby.name).trim() : '');
       if (!nm) return [];
       const б = p.badge || '';
@@ -6526,7 +6540,7 @@ function findEntry(text, room, exclude) {
     //   ПЪТ НАЗАД: върни `return безПовтор(…)` без .replace.
     const поздр = безПовтор(p.пак.concat(контекстни(room, p)).concat(редаИме(room, p)), 'поздрав');
     if (room !== 'Развитие и игри' || typeof поздр !== 'string' || поздр.indexOf('мъникът') < 0) return поздр;
-    const б = lsGet('bl_baby', {}) || {};
+    const б = бебеСега();
     const име = б.name ? esc(String(б.name).trim()) : '';
     return поздр.replace('мъникът', име || (б.sex === 'girl' ? 'малката' : б.sex === 'boy' ? 'малкият' : 'малкото'));
   }
@@ -6592,6 +6606,7 @@ function findEntry(text, room, exclude) {
   // 23.12 (одит 1·Надгр 11): третият аргумент е картата, която мама вече видя в другата стая — тук отговаря тя.
   //   И ключалката (BL_PIN) вече не губи пренесения въпрос. ПЪТ НАЗАД: махни „пренесенаКарта“ от трите места.
   function open(room, пренесен, пренесенаКарта) {
+    заКоеДете('');
     const p = PERSONAS[room];
     if (!p) return;
     if (!pinPassed && window.BL_PIN && BL_PIN.gate(room, () => { pinPassed = true; open(room, пренесен, пренесенаКарта); pinPassed = false; })) return;

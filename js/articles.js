@@ -266,6 +266,8 @@ window.BL_ARTICLES_DATA = [
   // 22.12 (план 32 · гл.4 Съкращаване 4–7): сливанията — тръшкане 5→2, екрани, 10 двойки, месец по месец. Старите id водят
   //   към оцелялата статия (kb.js и записаните любими не се чупят). ПЪТ НАЗАД: махни реда; телата са в scratch v32_predi/slivane2.
   Object.assign(ПРЕНАСОЧИ, {'lib-6d23a29d':'lib-a1d555a7', 'lib-83d9159e':'lib-a1d555a7', 'lib-mod-0002':'lib-a1d555a7', 'lib-9c461b83':'lib-bc5752a0', 'lib-mod-0001':'lib-bc5752a0', 'lib-igr-ekrani-kolko':'lib-bc5752a0', 'lib-19a29f30':'lib-bc5752a0', 'lib-ek-spirane':'lib-9d184146', 'lib-c2e6e1d8':'lib-0527249f', 'lib-2618e509':'lib-0527249f', 'lib-bcaa91af':'lib-549d24f2', 'lib-40c6f961':'lib-95d743fb', 'lib-3ac43514':'lib-nov-zapek', 'lib-9240a474':'lib-d9f4a3e0', 'lib-28bfb74d':'lib-00c2d3ea', 'lib-17d668b3':'lib-00c2d3ea', 'lib-mod-0012':'lib-00c2d3ea', 'lib-49f40663':'lib-0b5755f3', 'lib-4d2b5aca':'lib-737ddf66', 'lib-ff807855':'lib-9a19ed4b', 'lib-83cdb215':'lib-45b7f5ea', 'lib-c38aede3':'lib-45b7f5ea'});
+  // 23.12 (v1049, план 32 · гл.4 Надгр.12): двете емоционални статии под 200 думи са влети в по-пълните си двойки.
+  Object.assign(ПРЕНАСОЧИ, { 'lib-869b3162': 'lib-mod-0014', 'lib-aaf7d5f9': 'lib-mod-0045', 'lib-nov-bremenna-kurmi': 'lib-n32-nova-bremennost-karmene', 'lib-vt-podgotovka': 'lib-n32-parvoto-dete', 'lib-feed-bez-meso': 'lib-n32-vegetariansko' });
   window.BL_LIB_PRENASOCHI = ПРЕНАСОЧИ;   // за BL_LIB.поId в lib.js (helper.js избира статия по kb lib: списъци)
   // 23.12 (план 32 · гл.4 Съкращаване 1): „Бабини деветини, част 2…5“ и „…трика, част 2…4“ са в първата си част (wisdom.js).
   ['Бременност', 'Моето бебе', 'Захранване', 'Здраве и SOS', 'Развитие и игри'].forEach(с => { for (let ч = 1; ч < 6; ч++) ПРЕНАСОЧИ['wm-' + с + '-' + ч] = 'wm-' + с + '-0'; });
@@ -805,7 +807,7 @@ window.BL_ARTICLES_DATA = [
   // 22.12 (план 32 · гл.4 Ново 1): възрастта на статията (поле a) и месецът на бебето — една обща функция BL_AGE
   function възрастНа(a) { const и = (a && a.lib && window.BL_LIB && BL_LIB.поId) ? BL_LIB.поId(a.id) : null; return и && Array.isArray(и.a) ? и.a : null; }
   function месецНаБебето() {
-    try { const b = JSON.parse(localStorage.getItem('bl_baby') || '{}'); if (!b || !b.birth || !window.BL_AGE) return null; const в = BL_AGE(b.birth); return в && в.ym != null ? в.ym : null; } catch (e) { return null; }
+    try { const b = window.BL_BEBE ? BL_BEBE() : JSON.parse(localStorage.getItem('bl_baby') || '{}'); if (!b || !b.birth || !window.BL_AGE) return null; const в = BL_AGE(b.birth); return в && в.ym != null ? в.ym : null; } catch (e) { return null; }
   }
   function етикетВъзраст(в) {
     const м = н => н < 24 ? н + (н === 1 ? ' месец' : ' месеца') : (н % 12 ? String(Math.round(н / 6) / 2).replace('.', ',') : н / 12) + ' г.';
@@ -815,7 +817,9 @@ window.BL_ARTICLES_DATA = [
 
   function моите() {
     const чети = к => { try { const v = JSON.parse(localStorage.getItem(к)); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } };
-    const има = id => data.find(x => x.id === id && наРафта(x));
+    // 23.12 (v1049): на пауза след загуба статиите за бременността не излизат нито тук, нито в търсенето (търсенето чете моите())
+    const пз = (() => { try { return !!(window.BL_EXPECT && BL_EXPECT.paused && BL_EXPECT.paused()); } catch (e) { return false; } })();
+    const има = id => data.find(x => x.id === id && наРафта(x) && !(пз && x.room === 'Бременност'));
     const поз = чети('bl_art_pos'), чет = чети('bl_art_read'), фв = favs();
     const продължи = Object.keys(поз).filter(има).sort((x, y) => (поз[y].t || 0) - (поз[x].t || 0)).slice(0, 10)
       .map(id => ({ a: има(id), p: поз[id].p }));

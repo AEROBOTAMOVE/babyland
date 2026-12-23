@@ -47,7 +47,7 @@
   // 25.11 (одит D): версия ПО ФАЙЛ — поправка в една статия тегли само нейния файл, не всичките 18 (~2 MB).
   //   Пише я САМО dev/proba/lv_karta.js (md5 на съдържанието); build.js спира качването, ако не съвпада.
   //   Липсващ файл в картата → LV. ПЪТ НАЗАД: LVF = {} (всичко пак по LV).
-  const LVF = {"baby-1.json":"0cbc0e88","dev-1.json":"c762bbae","feed-1.json":"ed507522","feed-2.json":"e3300722","health-1.json":"11e25689","health-2.json":"6d47b9ac","health-3.json":"5b1eb7de","igri-1.json":"d96f9caa","index.json":"d0f1a415","lab-1.json":"060d472e","mama-1.json":"9c27e3b5","modern-1.json":"7bb996a1","modern-2.json":"e7911815","preg-1.json":"e159bf86","sezoni-1.json":"c96b0b35","tools-1.json":"7a884205","women-1.json":"e2c39778"};
+  const LVF = {"baby-1.json":"0fff844d","dev-1.json":"eefcb0df","feed-1.json":"af63b94c","feed-2.json":"0cfae824","health-1.json":"09a5ee72","health-2.json":"937dc3a5","health-3.json":"5ddf7df0","igri-1.json":"d96f9caa","index.json":"28469d22","lab-1.json":"060d472e","mama-1.json":"9c27e3b5","modern-1.json":"93c8dff5","modern-2.json":"6c654360","preg-1.json":"b116a167","sezoni-1.json":"c96b0b35","tools-1.json":"b5492091","women-1.json":"689bf7ba"};
   let index = null;          // items от lib/index.json
   const bundles = {};        // име на пакет → Promise<{id: body}>
   let loading = null;

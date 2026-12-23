@@ -95,7 +95,7 @@
     }
     return к;
   }
-  function разгъни(к) { if (к && к.classList.contains('folded')) { const ф = к.querySelector('.fold-btn'); if (ф) ф.click(); else к.classList.remove('folded'); } }
+  function разгъни(к) { if (к && window.BL_SLIV && BL_SLIV.покажи) BL_SLIV.покажи(к); if (к && к.classList.contains('folded')) { const ф = к.querySelector('.fold-btn'); if (ф) ф.click(); else к.classList.remove('folded'); } }
 
   // 🍲 рецептите се четат от ИСТИНСКАТА карта (rooms3.js:1188–1189: strong = име, .rp-ing =
   //   съставки с „ · “) — без второ копие на списъка, което да се разминава с него.

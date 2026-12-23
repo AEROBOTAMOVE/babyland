@@ -899,6 +899,11 @@
       var д1 = JSON.parse(localStorage.getItem('bl_day1') || '""');
       var свито = !!д1 && (Date.now() - new Date(д1 + 'T00:00:00').getTime() > 7 * 864e5);
       корен.classList.toggle('pl-oshte-svito', свито);
+      // 33 · 5.Подредба1 (session, v1049): след седмицата и самото заглавие не стои на Начало; вратата е Профил → „За приложението“
+      //   (profile.js вика BL_OSHTE.отвори). style, не hidden: правилата за заглавието задават display. ПЪТ НАЗАД: махни двата реда.
+      var имаПрофил = false; try { имаПрофил = !!String((JSON.parse(localStorage.getItem('bl_mama') || '{}') || {}).name || '').trim() || !!JSON.parse(localStorage.getItem('bl_onboarded') || 'false'); } catch (x) {}   // без профил вратата в Профил я няма (profile.js имаПрофил) → заглавието остава
+      заглавие.style.display = свито && имаПрофил && !корен.classList.contains('pl-oshte-otv') ? 'none' : '';
+      window.BL_OSHTE = { отвори: function () { корен.classList.add('pl-oshte-otv'); заглавие.style.display = ''; заглавие.setAttribute('aria-expanded', 'true'); setTimeout(function () { заглавие.scrollIntoView({ block: 'start' }); }, 60); } };
       if (свито && !заглавие.__v32) {
         заглавие.__v32 = true;
         заглавие.setAttribute('role', 'button'); заглавие.tabIndex = 0; заглавие.setAttribute('aria-expanded', 'false');
