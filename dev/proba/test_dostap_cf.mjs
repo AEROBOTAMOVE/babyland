@@ -358,8 +358,9 @@ const грешкаБаза = await makeWorker().fetch(new Request("https://x.exa
 const wt = readFileSync(join(КОРЕН, "wrangler.toml"), "utf8").replace(/^\s*#.*$/gm, "");
 провери("wrangler.toml: name babyland · main worker/index.mjs · nodejs_compat · дата",
   /^name\s*=\s*"babyland"/m.test(wt) && /^main\s*=\s*"worker\/index\.mjs"/m.test(wt) && /compatibility_flags\s*=\s*\[\s*"nodejs_compat"\s*\]/.test(wt) && /^compatibility_date\s*=\s*"\d{4}-\d{2}-\d{2}"/m.test(wt));
-провери("wrangler.toml: [assets] ./dist · ASSETS · run_worker_first само /api/* · SPA",
-  /directory\s*=\s*"\.\/dist"/.test(wt) && /binding\s*=\s*"ASSETS"/.test(wt) && /run_worker_first\s*=\s*\[\s*"\/api\/\*"\s*\]/.test(wt) && /not_found_handling\s*=\s*"single-page-application"/.test(wt));
+// 23.12: публичният блог — Worker-ът поема и "/statii", "/statii/*" (точно тези, нищо по-широко). ПЪТ НАЗАД: върни само "/api/*".
+провери("wrangler.toml: [assets] ./dist · ASSETS · run_worker_first само /api/* (+ блогът /statii) · SPA",
+  /directory\s*=\s*"\.\/dist"/.test(wt) && /binding\s*=\s*"ASSETS"/.test(wt) && /run_worker_first\s*=\s*\[\s*"\/api\/\*"\s*(,\s*"\/statii"\s*,\s*"\/statii\/\*"\s*)?\]/.test(wt) && /not_found_handling\s*=\s*"single-page-application"/.test(wt));
 провери("wrangler.toml: [[d1_databases]] DB · babyland · migrations_dir = migrations",
   /\[\[d1_databases\]\][\s\S]*binding\s*=\s*"DB"[\s\S]*database_name\s*=\s*"babyland"[\s\S]*database_id\s*=\s*"[^"]+"[\s\S]*migrations_dir\s*=\s*"migrations"/.test(wt));
 
