@@ -1,5 +1,5 @@
 // Baby Land — service worker: кешира приложението за офлайн работа
-const CACHE = 'babyland-v1039';   // 21.10 · достъп: v873 → v874 · ПЪТ НАЗАД: sw.js.PREDI_DOSTAP
+const CACHE = 'babyland-v1040';   // 21.10 · достъп: v873 → v874 · ПЪТ НАЗАД: sw.js.PREDI_DOSTAP
 const ASSETS = [
   '.',
   'index.html',
@@ -226,6 +226,8 @@ const ASSETS = [
   'css/v32c-vecher.css',  // 22.12 план 32 · Б5
   'js/v32c-glas.js', 'css/v32c-glas.css', 'js/v32c-risuvane.js', 'css/v32c-risuvane.css',   // 23.12 гл.3/7 (bl-ekrani)
   'js/v32c-igrachki.js', 'css/v32c-igrachki.css', 'js/v32c-zvuk.js', 'css/v32c-zvuk.css',
+  'js/v32d-zhivotni.js', 'img/zvuci/krava.mp3', 'img/zvuci/kuche.mp3', 'img/zvuci/kotka.mp3', 'img/zvuci/petel.mp3',
+  'img/zvuci/ovca.mp3', 'img/zvuci/zhaba.mp3', 'img/zvuci/kola.mp3', 'img/zvuci/zvanche.mp3',
   'js/v32a-zhivi.js',  // 22.12 план 32 · живите отговори
   'js/secrets.js',
   'js/printbox.js',
@@ -651,6 +653,30 @@ self.addEventListener('fetch', (e) => {
         страницаОтКеша().then(r => дай(r || Response.error()));
       });
     }));
+    return;
+  }
+
+  // 23.12 (звуците на животните, img/zvuci/*.mp3): Safari иска медията на части (Range → 206), а кешът
+  //   пази цели файлове (200) → на iPhone звукът може да мълчи. Заявка с Range за .mp3: от кеша → изрязан 206;
+  //   няма го в кеша → мрежата (тя си знае Range). Само за .mp3 — нищо друго не минава оттук.
+  //   ПЪТ НАЗАД: махни този if.
+  const обхват = req.headers.get('range');
+  if (обхват && /\.mp3$/i.test(new URL(req.url).pathname)) {
+    e.respondWith(caches.match(req.url, { ignoreSearch: true }).then(hit => {
+      if (!hit) return fetch(req);
+      return hit.arrayBuffer().then(buf => {
+        const м = /bytes=(\d*)-(\d*)/.exec(обхват) || [];
+        const общо = buf.byteLength;
+        let от = м[1] ? +м[1] : 0, до = м[2] ? +м[2] : общо - 1;
+        if (!м[1] && м[2]) { от = Math.max(0, общо - +м[2]); до = общо - 1; }
+        до = Math.min(до, общо - 1);
+        if (от > до || от >= общо) return new Response('', { status: 416, headers: { 'Content-Range': 'bytes */' + общо } });
+        return new Response(buf.slice(от, до + 1), { status: 206, headers: {
+          'Content-Type': hit.headers.get('Content-Type') || 'audio/mpeg',
+          'Content-Range': 'bytes ' + от + '-' + до + '/' + общо,
+          'Content-Length': String(до - от + 1), 'Accept-Ranges': 'bytes' } });
+      });
+    }).catch(() => fetch(req)));
     return;
   }
 

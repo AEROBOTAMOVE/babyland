@@ -8,7 +8,7 @@
 // Този файл е мрежата: каквото и да се опита да говори, мълчи.
 // ЕДИНСТВЕНОТО ИЗКЛЮЧЕНИЕ: звуците на животните в игрите („Мууу“, „Бау-бау“)
 // — собственикът, 25.11: „звуците на животните върни ги, тях може“.
-// Те минават през BL_ZVUK (български глас, женски, ако телефонът има).
+// 23.12: вече НЕ с машинен глас — истински записи (js/v32d-zhivotni.js). Тук машинен глас няма никакъв.
 // Записът с гласа на мама (MediaRecorder) не минава оттук и остава.
 //
 // ПЪТ НАЗАД: git revert на комита от 25.11 (старият файл избираше женски глас).
@@ -18,24 +18,9 @@
   try {
     if (window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
       var S = window.speechSynthesis;
-      var истински = S.speak.bind(S);
-      var ЖЕНСКИ = /daria|kalina|female|жен/i;
-      var глас = function () {
-        try {
-          var bg = (S.getVoices() || []).filter(function (г) { return String(г.lang || '').toLowerCase().indexOf('bg') === 0; });
-          return bg.filter(function (г) { return ЖЕНСКИ.test(г.name); })[0] || bg[0] || null;
-        } catch (e) { return null; }
-      };
-      // само за звуците на животните
-      window.BL_ZVUK = function (текст) {
-        try {
-          S.cancel();
-          var u = new window.SpeechSynthesisUtterance(String(текст));
-          var г = глас(); if (г) u.voice = г;
-          u.lang = 'bg-BG'; u.rate = 0.75; u.pitch = 1.4;
-          истински(u);
-        } catch (e) {}
-      };
+      // 23.12 собственикът: „говори да няма“. Машинният глас за животните е махнат ИЗЦЯЛО —
+      //   истинските записи са в js/v32d-zhivotni.js (window.BL_ZVUK). Без него плочките мълчат, не говорят.
+      //   ПЪТ НАЗАД: git show HEAD~:js/glas.js (старият BL_ZVUK със speechSynthesis).
       S.cancel();
       S.speak = function () {};
     }

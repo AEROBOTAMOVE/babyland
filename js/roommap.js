@@ -62,6 +62,7 @@
     слой.innerHTML = `<div class="rm-box" role="dialog" aria-label="Картата на стаята">
         <div class="rm-head"><p class="rm-h">🧭 Картата на стаята</p>
           <span class="rm-count">${разгледани} от ${общо} разгледани</span>
+          <button class="rm-sos" type="button" aria-label="Затвори картата и отвори „Здраве и SOS“" style="min-width:44px;min-height:44px;padding:0 12px;border-radius:999px;border:1.5px solid #c8324f;background:#c8324f;color:#fff;font-weight:800;font-size:14px;cursor:pointer;">SOS</button>
           <button class="rm-x" type="button" aria-label="Затвори">✕</button></div>
         <input class="jr-word rm-find" type="search" placeholder="🔍 Търси в стаята…">
         <div class="rm-scroll">${групи.map(g => `
@@ -78,6 +79,9 @@
     const махни = () => { слой.classList.remove('on'); setTimeout(() => слой.remove(), 220); if (window.BL_НАЗАД) BL_НАЗАД.затворен('картата на стаята'); };
     if (window.BL_НАЗАД) BL_НАЗАД.отвори('картата на стаята', махни);
     слой.querySelector('.rm-x').addEventListener('click', махни);
+    // 23.12 (UX преглед bl-ekrani, P5): воалът покриваше SOS на стаята, а вътре имаше само ✕. SOS винаги подръка — като в игрите (games2 sosБутон).
+    //   ПЪТ НАЗАД: махни този ред и бутона .rm-sos горе.
+    слой.querySelector('.rm-sos').addEventListener('click', () => { махни(); if (window.MamaHelper) setTimeout(() => MamaHelper.open('Здраве и SOS'), 60); });
     слой.addEventListener('click', e => { if (e.target === слой) махни(); });
     document.addEventListener('keydown', function изх(e) { if (e.key === 'Escape') { махни(); document.removeEventListener('keydown', изх); } });
 
