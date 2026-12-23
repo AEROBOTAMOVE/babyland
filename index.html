@@ -101,7 +101,7 @@ html[data-theme="dark"] #blSplash .bls-sos{color:#ffd0dc;background:rgba(255,255
 <link rel="stylesheet" href="css/mega.css?v=53">
 <link rel="stylesheet" href="css/home.css?v=26">
 <link rel="x-sled-ekrana" data-sled-ekrana href="css/hero.css?v=22">
-<link rel="x-sled-ekrana" data-sled-ekrana href="css/scenes.css?v=18">
+<link rel="x-bez-plyush" data-bez-plyush href="css/scenes.css?v=18"><script>/* 23.12 (одит 7·Съкр4): старите SVG сцени (88 KB) са само за НЕплюшения вид — в плюшения (html.pl-on, premium-home.js:333) са display:none и листът не хваща нищо извън svg.scene (МЕРЕНО: dev/proba/v32/ost_scenes.js). Затова се тегли само ако след 'load' няма pl-on (аварийният вид); мястото в каскадата е същото. sw.js го пази в ASSETS за офлайн. ПЪТ НАЗАД: върни реда <link rel="x-sled-ekrana" data-sled-ekrana href="css/scenes.css?v=18"> */addEventListener('load', function () { if (!document.documentElement.classList.contains('pl-on')) { var л = document.querySelector('link[data-bez-plyush]'); if (л) л.rel = 'stylesheet'; } });</script>
 <link rel="stylesheet" href="css/women.css?v=12">
 <link rel="stylesheet" href="css/lab.css?v=8">
 <link rel="x-sled-ekrana" data-sled-ekrana href="css/profile.css?v=10">
@@ -140,7 +140,7 @@ html[data-theme="dark"] #blSplash .bls-sos{color:#ffd0dc;background:rgba(255,255
   <link rel="x-sled-ekrana" data-sled-ekrana href="css/pl-bebe.css?v=9">
   <link rel="stylesheet" href="css/pl-start.css?v=32">
   <link rel="stylesheet" href="css/pl-dostap.css?v=7"><!-- 21.10 · достъп: врата, „Достъп“, изтекло, админ · ПЪТ НАЗАД: махни този ред (и index.html.PREDI_DOSTAP) -->
-  <link rel="stylesheet" href="css/v32d-den.css?v=15"><!-- 22.12 план 32 · дял d (session) · ПЪТ НАЗАД: махни реда -->
+  <link rel="stylesheet" href="css/v32d-den.css?v=16"><!-- 22.12 план 32 · дял d (session) · ПЪТ НАЗАД: махни реда -->
   <link rel="stylesheet" href="css/v32a.css?v=4"><!-- 22.12 план 32 · дял a · ПЪТ НАЗАД: махни този ред -->
   <link rel="stylesheet" href="css/v32c-vecher.css?v=5"><!-- 23.12 план 32 · гл.3 вечерта (bl-ekrani) · ПЪТ НАЗАД: махни реда -->
   <link rel="stylesheet" href="css/v32c-glas.css?v=1"><!-- 23.12 план 32 · гл.3/7 (bl-ekrani) · ПЪТ НАЗАД: махни реда -->
@@ -1635,7 +1635,7 @@ html[data-theme="dark"] #blSplash .bls-sos{color:#ffd0dc;background:rgba(255,255
   <script src="js/redna.js?v=2" defer></script>
   <script src="js/broi.js?v=1" defer></script>
 
-<script src="js/store.js?v=16" defer></script>
+<script src="js/store.js?v=17" defer></script>
 <script src="js/sleephist.js?v=9" defer></script>
 <script src="js/expect.js?v=1" defer></script>
 <!-- ⚡ 14.11: знанието (1,55 МБ) е async — не спира старта; помощничката го изчаква (helper.js respond). ПЪТ НАЗАД: defer вместо async. -->
@@ -1649,7 +1649,7 @@ html[data-theme="dark"] #blSplash .bls-sos{color:#ffd0dc;background:rgba(255,255
 <!-- 🗝️ Един източник за „кое не влиза в копието за споделяне". Преди беше
      преписан в profile.js и rooms2.js — два преписа на едно правило. -->
 <script src="js/tayni.js?v=3" defer></script>
-<script src="js/rooms2.js?v=101" defer></script>
+<script src="js/rooms2.js?v=102" defer></script>
 <script src="js/pump.js?v=9" defer></script>
 <script src="js/checkups.js?v=19" defer></script>
 <!-- 🗣️ Гласът да е ЖЕНСКИ. Зарежда се ПРЕДИ всичко, което говори (articles,
@@ -1660,12 +1660,12 @@ html[data-theme="dark"] #blSplash .bls-sos{color:#ffd0dc;background:rgba(255,255
 <script src="js/reader.js?v=7" defer></script>
 <script src="js/lib.js?v=156" defer></script>
 <script src="js/extras.js?v=55" defer></script>
-<script src="js/extras2.js?v=41" defer></script>
-<script src="js/photos.js?v=17" defer></script>
+<script src="js/extras2.js?v=42" defer></script>
+<script src="js/photos.js?v=18" defer></script>
 <script src="js/filmche.js?v=1" defer></script><!-- 23.12 план 32 · гл.2 Филмчето (session) · ПЪТ НАЗАД: махни реда -->
 <script src="js/kamera.js?v=1" defer></script><!-- 23.12 план 32 · гл.2 Камерата с призрак (session) · ПЪТ НАЗАД: махни реда -->
 <script src="js/rod.js?v=1" defer></script><!-- 23.12 план 32 · гл.2 Родът (session) — СЛЕД photos.js · ПЪТ НАЗАД: махни реда -->
-<script src="js/storage.js?v=23" defer></script>
+<script src="js/storage.js?v=24" defer></script>
 <script src="js/daily.js?v=24" defer></script>
 <script src="js/quickadd.js?v=4" defer></script>
 <script src="js/chasovnik.js?v=21" defer></script>
@@ -1674,10 +1674,10 @@ html[data-theme="dark"] #blSplash .bls-sos{color:#ffd0dc;background:rgba(255,255
 <script src="js/games2.js?v=17" defer></script>
 <script src="js/wisdom.js?v=24" defer></script>
 <script src="js/wisdom2.js?v=10" defer></script>
-<script src="js/expr.js?v=24" defer></script>
+<script src="js/expr.js?v=25" defer></script>
 <script src="js/rooms3.js?v=81" defer></script>
 <script src="js/rooms4.js?v=28" defer></script>
-<script src="js/river.js?v=32" defer></script>
+<script src="js/river.js?v=33" defer></script>
 <script src="js/yearbook.js?v=16" defer></script>
 <script src="js/badges2.js?v=10" defer></script>
 <script src="js/yearbook2.js?v=9" defer></script>
@@ -1712,7 +1712,7 @@ html[data-theme="dark"] #blSplash .bls-sos{color:#ffd0dc;background:rgba(255,255
 <script src="js/sos.js?v=22" defer></script>
 <script src="js/smalltalk.js?v=16" defer></script>
 <script src="js/smalltalk2.js?v=12" defer></script>
-<script src="js/helper.js?v=274" defer></script>
+<script src="js/helper.js?v=275" defer></script>
 <script src="js/guard.js?v=4" defer></script>
 <script src="js/journal.js?v=3" defer></script>
 <script src="js/dev.js?v=24" defer></script>
@@ -1740,8 +1740,8 @@ html[data-theme="dark"] #blSplash .bls-sos{color:#ffd0dc;background:rgba(255,255
 <script src="js/v32a-chistene.js?v=1" defer></script><!-- 22.12 план 32 Б2 · ПЪТ НАЗАД: махни реда -->
 <script src="js/v32b-tyaloto.js?v=1" defer></script><!-- 23.12 план 32 · гл.6 Тялото ми (bl-info) — СЛЕД women5 · ПЪТ НАЗАД: махни реда -->
 <script src="js/v32b-mila.js?v=1" defer></script><!-- 22.12 план 32 · Б5 (bl-info) · ПЪТ НАЗАД: махни реда -->
-<script src="js/v32a-zhivi.js?v=7" defer></script><!-- 22.12 план 32 · помощничките · живите отговори · ПЪТ НАЗАД: махни реда -->
-<script src="js/v32d-vita.js?v=1" defer></script><!-- 23.12 план 32 · гл.5 стероидите на Вита (session) — СЛЕД chasovnik, rooms5, v32a-zhivi · ПЪТ НАЗАД: махни реда -->
+<script src="js/v32a-zhivi.js?v=8" defer></script><!-- 22.12 план 32 · помощничките · живите отговори · ПЪТ НАЗАД: махни реда -->
+<script src="js/v32d-vita.js?v=2" defer></script><!-- 23.12 план 32 · гл.5 стероидите на Вита (session) — СЛЕД chasovnik, rooms5, v32a-zhivi · ПЪТ НАЗАД: махни реда -->
 <script src="js/secrets.js?v=1" defer></script>
 <script src="js/printbox.js?v=7" defer></script>
 <script src="js/v32d-kartichka.js?v=1" defer></script><!-- 23.12 план 32 · 5.Н18 Спешна картичка (session) — СЛЕД printbox · ПЪТ НАЗАД: махни реда -->
@@ -1755,7 +1755,7 @@ html[data-theme="dark"] #blSplash .bls-sos{color:#ffd0dc;background:rgba(255,255
 <script src="js/app.js?v=31" defer></script>
 <script src="js/nav2.js?v=4" defer></script>
 <script src="js/premium-home.js?v=34" defer></script>
-<script src="js/v32d-nachalo.js?v=3" defer></script><!-- 23.12 план 32 · гл.5 Начало (session) — СЛЕД premium-home · ПЪТ НАЗАД: махни реда -->
+<script src="js/v32d-nachalo.js?v=4" defer></script><!-- 23.12 план 32 · гл.5 Начало (session) — СЛЕД premium-home · ПЪТ НАЗАД: махни реда -->
 <script src="js/v32d-bolen.js?v=1" defer></script><!-- 23.12 план 32 · гл.5 Болен ден (session) · ПЪТ НАЗАД: махни реда -->
 <script src="js/premium-rooms.js?v=17" defer></script>
 <script src="js/pl-versiya.js?v=2" defer></script>

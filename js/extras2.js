@@ -708,7 +708,10 @@
   // 32 · гл.6 Подредба 1: women5 (зарежда се след този файл) рисува BL_WOMEN5.НОВИ преди подредбата на polish —
   //   затова картата влиза в масива, щом всички defer скриптове са заредени. ПЪТ НАЗАД: върни bodyCard в 'Дневник на мама'.
   document.addEventListener('DOMContentLoaded', () => {
-    if (window.BL_WOMEN5 && Array.isArray(BL_WOMEN5.НОВИ)) BL_WOMEN5.НОВИ.push(() => bodyCard());
+    // 32 · преглед по профили: бременна, която още не е родила, не вижда „възстановяването е маратон“ (същото правило като women5.js:770 „Как роди“).
+    //   При пауза/загуба картата остава — възстановяването важи и тогава.
+    const чакаСега = () => { try { return !!(window.BL_EXPECT && BL_EXPECT.lmp() && !BL_EXPECT.paused() && !(load('bl_baby', {}) || {}).birth); } catch (e) { return false; } };
+    if (window.BL_WOMEN5 && Array.isArray(BL_WOMEN5.НОВИ)) BL_WOMEN5.НОВИ.push(() => (чакаСега() ? null : bodyCard()));
   });
   Object.keys(EXTRAS3).forEach(room => {
     const base = window.ROOM_FEATURES && window.ROOM_FEATURES[room];

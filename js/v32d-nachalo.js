@@ -13,10 +13,17 @@
 (function () {
   'use strict';
   if (window.BL_NACHALO32) return;
-  const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
-  const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { if (window.BL_ZAPIS_PADNA) BL_ZAPIS_PADNA(); return false; } };
-  const сурово = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
-  const върниСурово = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); return true; } catch (e) { return false; } };
+  // 32 · 8.6: при второ дете (bl_chas_dete = 2) записите отиват в складовете на ВТОРОТО — същият ключ + „@2“,
+  //   както chasovnik.js и стаята „Моето бебе“. Без второ дете — нищо не се променя. ПЪТ НАЗАД: ДЕТСКИ_К = new Set().
+  const ДЕТСКИ_К = new Set(['bl_feed', 'bl_feedlog', 'bl_sleep', 'bl_diapers', 'bl_diapers_log', 'bl_nursing', 'bl_breast']);
+  const има2 = () => { try { return !!(window.BL_CHAS && BL_CHAS.има2 && BL_CHAS.има2()); } catch (e) { return false; } };
+  const активно = () => { try { return има2() && BL_CHAS.дете && BL_CHAS.дете() === 2 ? 2 : 1; } catch (e) { return 1; } };
+  const кД = k => (ДЕТСКИ_К.has(k) && активно() === 2 ? k + '@2' : k);
+  const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(кД(k))); return v == null ? d : v; } catch (e) { return d; } };
+  const save = (k, v) => { try { localStorage.setItem(кД(k), JSON.stringify(v)); return true; } catch (e) { if (window.BL_ZAPIS_PADNA) BL_ZAPIS_PADNA(); return false; } };
+  const сурово = k => { try { return localStorage.getItem(кД(k)); } catch (e) { return null; } };
+  const върниСурово = (k, v) => { try { if (v == null) localStorage.removeItem(кД(k)); else localStorage.setItem(кД(k), v); return true; } catch (e) { return false; } };
+  const имеАктивно = () => { try { if (има2() && BL_CHAS.имеДете) return BL_CHAS.имеДете(активно()); } catch (e) {} return ((load('bl_baby', {}) || {}).name || '').trim(); };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
   const el = (t, c, h) => { const n = document.createElement(t); if (c) n.className = c; if (h !== undefined) n.innerHTML = h; return n; };
   const днес = () => { const д = new Date(); return д.getFullYear() + '-' + String(д.getMonth() + 1).padStart(2, '0') + '-' + String(д.getDate()).padStart(2, '0'); };
@@ -84,13 +91,20 @@
   }
 
   // ── „↺ Върни“ 10 s ────────────────────────────────────────────────────
+  // (преглед): последното действие клавиатура ли е (Tab/Enter/Space) или пръст/мишка — само при клавиатура местим фокуса
+  let последноКлав = false;
+  document.addEventListener('keydown', e => { if (e.key === 'Tab' || e.key === 'Enter' || e.key === ' ') последноКлав = true; }, true);
+  document.addEventListener('pointerdown', () => { последноКлав = false; }, true);
   function съобщи(з) {
+    // (преглед): с клавиатура „↺ Върни“ трябва да е на едно Tab разстояние — фокусът отива на него и се връща после
+    const отКлав = (() => { try { const а = document.activeElement; return а && а !== document.body && последноКлав ? а : null; } catch (e) { return null; } })();
     let т = document.getElementById('v32dBzUnd'); if (т) т.remove();
     т = el('div', 'v32d-bz-und'); т.id = 'v32dBzUnd'; т.setAttribute('role', 'status');
     т.appendChild(el('span', '', (з.безВръщане ? '' : '✔ ') + esc(з.текст)));
     if (!з.безВръщане && з.върни) {
       const б = el('button', 'jr-chip', '↺ Върни'); б.type = 'button';
-      б.addEventListener('click', () => { const ок = з.върни(); т.remove(); опресни(); if (!ок) съобщи({ текст: 'Междувременно се записа друго — не го пипам. 💜', безВръщане: true }); });
+      б.addEventListener('keydown', e => { if (e.key === 'Escape') { т.remove(); if (отКлав && отКлав.isConnected) try { отКлав.focus(); } catch (e2) {} } });
+      б.addEventListener('click', () => { const ок = з.върни(); т.remove(); if (отКлав && отКлав.isConnected) try { отКлав.focus(); } catch (e) {} опресни(); { const ж = document.getElementById('v32dBzLive'); if (ж && ок) { ж.textContent = ''; setTimeout(() => { ж.textContent = 'Върнах го: ' + з.текст + '.'; }, 60); } }   /* 8.13 */ if (!ок) съобщи({ текст: 'Междувременно се записа друго — не го пипам. 💜', безВръщане: true }); });
       т.appendChild(б);
     }
     document.body.appendChild(т);
@@ -101,10 +115,13 @@
       if (!ж) { ж = el('div', 'v32-sr'); ж.id = 'v32dBzLive'; ж.setAttribute('aria-live', 'polite'); ж.setAttribute('aria-atomic', 'true'); document.body.appendChild(ж); }
       ж.textContent = ''; setTimeout(() => { ж.textContent = (з.безВръщане ? '' : 'Записах: ') + з.текст + (з.безВръщане || !з.върни ? '' : '. Има копче „Върни“ за 10 секунди.'); }, 60); }
     // /8.13
-    setTimeout(() => { if (т.isConnected) т.remove(); }, з.безВръщане ? 5000 : 10000);
+    if (отКлав) { const б2 = т.querySelector('button'); if (б2) try { б2.focus(); } catch (e) {} }
+    setTimeout(() => { if (т.isConnected) { const бешеВ = т.contains(document.activeElement); т.remove(); if (бешеВ && отКлав && отКлав.isConnected) try { отКлав.focus(); } catch (e) {} } }, з.безВръщане ? 5000 : 10000);
   }
   function направи(ф, ...арг) {
     const з = ф(...арг); if (!з) return;
+    // 32 · 8.6: при второ дете бележката казва ЗА КОГО е записът (активното дете). ПЪТ НАЗАД: махни реда.
+    try { if (!з.безВръщане && има2()) з.текст += ' · ' + (имеАктивно() || (активно() === 2 ? 'второто дете' : 'първото дете')); } catch (e) {}
     буц(6);
     опресни();
     setTimeout(опресни, 1100);   // „спи от 0м“: брояч, отворен в същата милисекунда, плочката го вижда чак след нея
@@ -164,6 +181,9 @@
     const сп = спиЛи();
     const сънБ = чипове.querySelector('[data-bz="son"]');
     if (сънБ) { сънБ.textContent = сп ? '🌅 Събуди се' : '😴 Заспа'; сънБ.setAttribute('aria-pressed', String(сп)); }
+    // 8.6: „👶 Име ⇄“ — за кого пишат копчетата; само при второ дете
+    const дБ = document.getElementById('v32dDete');
+    if (дБ) { const д2 = има2(); дБ.hidden = !д2; if (д2) { const и = имеАктивно(); дБ.textContent = '👶 ' + и + ' ⇄'; дБ.setAttribute('aria-label', 'Записите са за ' + и + '. Смени детето'); } }
   }
   function монтирай() {
     const ден = document.querySelector('#plHome .pl-day');
@@ -179,6 +199,17 @@
       const смяна = el('button', 'v32d-smyana', '🤝 Предай смяната'); смяна.type = 'button';
       смяна.addEventListener('click', предай);
       чипове.insertAdjacentElement('afterend', смяна);
+      // 8.6: смяна на активното дете — същият избор като „⏳ Преди колко време?“ (bl_chas_dete)
+      const дете = el('button', 'v32d-smyana v32d-dete'); дете.type = 'button'; дете.id = 'v32dDete'; дете.hidden = true;
+      дете.addEventListener('click', () => {
+        if (!има2()) return;
+        const ново = активно() === 2 ? 1 : 2;
+        try { localStorage.setItem('bl_chas_dete', JSON.stringify(ново)); } catch (e) {}
+        try { document.dispatchEvent(new CustomEvent('bl:dete', { detail: ново })); } catch (e) {}
+        опресни();
+        съобщи({ текст: 'Записите вече са за ' + имеАктивно() + '.', безВръщане: true });
+      });
+      смяна.insertAdjacentElement('beforebegin', дете);
       чипове.addEventListener('click', e => {
         const б = e.target.closest('[data-bz]'); if (!б) return;
         e.stopPropagation();
@@ -194,7 +225,7 @@
   // ── 5.Н3: „Предай смяната“ — денят в един ред, системното „Сподели“ ────
   function смянаТекст() {
     const сега = Date.now(), ч = [];
-    const б = load('bl_baby', {}) || {}; const име = (б.name || '').trim() || 'Бебето';
+    const име = имеАктивно() || 'Бебето';   // 8.6: на активното дете
     ч.push(име);
     const f = load('bl_feed', null);
     if (f && typeof f.t === 'number' && сега - f.t < 24 * 3600000) ч.push('яде ' + чм(f.t) + (СТРАНА[f.s] ? ' ' + СТРАНА[f.s] : ''));

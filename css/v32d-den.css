@@ -549,7 +549,11 @@ html body #plHome .v32d-bz-g button[aria-pressed="true"] { background: rgba(170,
    там храненето взима цял ред, „Заспа“ и пелените са под него. ПЪТ НАЗАД: махни тези три реда. */
 @media (max-width: 430px) { html body #plHome .v32d-bz { grid-template-columns: repeat(2, minmax(0, 1fr)); } html body #plHome .v32d-bz-g:first-child { grid-column: 1 / -1; } }
 html body #plHome .v32d-bz-g button { min-width: 44px; }
+/*   …а над 430 px е един ред, но колоните пазят минимум: храненето 3×44+8 = 140 px, пелените 2×44+4 = 92 px (иначе 431–500 px пак се застъпваше). */
+@media (min-width: 430.02px) { html body #plHome .v32d-bz { grid-template-columns: minmax(140px, 1fr) minmax(0, 1fr) minmax(92px, 1fr); } }
 html[data-theme="dark"] body #plHome .v32d-bz-g button { background: rgba(255, 255, 255, .09); box-shadow: inset 0 0 0 1.5px rgba(200, 170, 255, .22); }
+/* (преглед): в тъмна тема натиснатото „😴 Заспа / 🌅 Събуди се“ се губеше — равна специфичност, по-късното печелеше */
+html[data-theme="dark"] body #plHome .v32d-bz-g button[aria-pressed="true"] { background: rgba(190, 160, 255, .3); box-shadow: inset 0 0 0 2px rgba(210, 185, 255, .5); }
 html body #plHome .v32d-smyana { display: block; margin: 8px auto 0; min-height: 44px; padding: 6px 16px; border: 0; border-radius: 999px; background: transparent; color: inherit; font: inherit; font-size: 14px; font-weight: 600; text-decoration: underline dotted; text-underline-offset: 4px; cursor: pointer; opacity: .85; }
 html body .v32d-bz-und { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 430; max-width: min(92vw, 440px); display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 16px; border-radius: 22px; background: #2b2442; color: #fff; box-shadow: 0 10px 26px rgba(0, 0, 0, .35); font-size: 14px; }
 html body .v32d-bz-und span { flex: 1 1 auto; min-width: 0; }
@@ -593,7 +597,8 @@ html body .v32d-bd-dolu { margin-top: 12px; flex-wrap: wrap; gap: 8px; }
 html body .v32d-bd-on { min-height: 48px; }
 html[data-theme="dark"] body .v32d-bd-blok { background: rgba(200, 170, 255, .08); }
 /* гл. 5 Съкращаване · сливачът (js/v32d-sliv.js) */
-html body .v32d-sliv-tabs { display: flex; gap: 6px; margin: 4px 0 10px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+/* 32 · преглед по профили: табовете се пренасят на нов ред — със скрит скрол на 360 px „Списък“ и „Цветовете“ ги нямаше, без знак, че ги има. ПЪТ НАЗАД: върни overflow-x:auto без flex-wrap. */
+html body .v32d-sliv-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
 html body .v32d-sliv-tabs::-webkit-scrollbar { display: none; }
 html body .v32d-sliv-tab { flex: 0 0 auto; min-height: 44px; padding: 6px 14px; border: 0; border-radius: 999px; background: rgba(155, 120, 200, .10); color: inherit; font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; }
 html body .v32d-sliv-tab[aria-selected="true"] { background: rgba(155, 120, 200, .32); box-shadow: inset 0 0 0 1.5px rgba(130, 90, 180, .35); }

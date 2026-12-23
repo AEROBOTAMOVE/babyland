@@ -62,6 +62,14 @@
   //    вярното „Изпратено към Изтегляния 💜“ — и почва да не вярва и на
   //    истинското предупреждение. Тук мълчим НАРОЧНО.
   //    ⚠️ Не местѝ друг запис тук: правилото е „нищо на мама не е заложено“.
+  // 32 · 8.6: второ дете — „Моето бебе“ (хранене, гърда, сън, пелени, денят в кръг) и чипът „Хранене преди“ в „Днес“
+  //   четат и пишат в складовете на АКТИВНОТО дете: същият ключ + „@2“ (както chasovnik.js), щом bl_chas_dete = 2.
+  //   Без второ дете — точно както преди. ПЪТ НАЗАД: ДЕТСКИ_К = new Set().
+  const ДЕТСКИ_К = new Set(['bl_feed', 'bl_feedlog', 'bl_sleep', 'bl_diapers', 'bl_diapers_log', 'bl_nursing', 'bl_breast', 'bl_chas']);
+  const второДете = () => { try { return !!(window.BL_CHAS && BL_CHAS.има2 && BL_CHAS.има2() && BL_CHAS.дете && BL_CHAS.дете() === 2); } catch (e) { return false; } };
+  const кД = k => (ДЕТСКИ_К.has(k) && второДете() ? k + '@2' : k);
+  const loadД = (k, d) => load(кД(k), d);
+  const saveД = (k, v) => save(кД(k), v);
   const saveТихо = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
   // тихият честен ред „не можах да го запазя“ — един текст за целия файл
   const ПЪЛНА = '🤍 Паметта на телефона е пълна — не можах да го запазя. Изтрий нещо (снимки, видеа) и пробвай пак; написаното е още в полето.';
@@ -254,6 +262,7 @@
   // ═══════════════ 🍼 МОЕТО БЕБЕ (Мира) ═══════════════
 
   function renderBaby(root) {
+    const load = loadД, save = saveД;   // 32 · 8.6: в тази стая складовете са на активното дете
     const baby = getBaby();
 
     // 🔴 11.08 (обиколка по картите, ИЗМЕРЕНО): „Денят на един кръг“ по-долу
@@ -320,7 +329,8 @@
         if (ново) cur.hranene = ново; else delete cur.hranene;
         delete cur.nachOtv;
         if (!save('bl_baby', cur)) return;
-        нчРед.querySelectorAll('.bb-sexbtn').forEach(x => { const да = ново && x === b; x.classList.toggle('on', !!да); x.setAttribute('aria-pressed', да ? 'true' : 'false'); });
+        // 32 (преглед): „+ Твърда храна“ е отделно — изборът Кърма/Шише/Смесено не го гаси
+        нчРед.querySelectorAll('.bb-sexbtn:not(.v32d-tvarda)').forEach(x => { const да = ново && x === b; x.classList.toggle('on', !!да); x.setAttribute('aria-pressed', да ? 'true' : 'false'); });
         нчБел.textContent = нчТекст(ново);
         // на живо в отворената стая: сгъва неподходящите, разгъва сгънатите от предишния избор
         const ЗА = { 'Кърмене-таймер': ['kurma', 'smeseno'], 'Дневник за помпене': ['kurma', 'smeseno'], 'Изпито днес': ['shishe', 'smeseno'] };
@@ -645,8 +655,27 @@
     drawHist();
     root.appendChild(c2);
 
+    // 32 · 8.6: при второ дете — „Записите са за:“ над храненето. Същият избор като „⏳ Преди колко време?“ (bl_chas_dete).
+    let децаР = null;   // стои ВЪТРЕ в картата за храненето — подредбата на стаята мести само карти
+    if (window.BL_CHAS && BL_CHAS.има2 && BL_CHAS.има2() && BL_CHAS.дете && BL_CHAS.имеДете) {
+      децаР = el('div', 'jr-quick v32d-deca'); децаР.setAttribute('role', 'group'); децаР.setAttribute('aria-label', 'За кое дете са записите');
+      децаР.appendChild(el('span', 'jr-sub', 'Записите са за:'));
+      [1, 2].forEach(д => {
+        const тек = BL_CHAS.дете() === д;
+        const б = el('button', 'jr-chip' + (тек ? ' on' : ''), esc(BL_CHAS.имеДете(д))); б.type = 'button'; б.setAttribute('aria-pressed', String(тек));
+        б.addEventListener('click', () => {
+          if (BL_CHAS.дете() === д) return;
+          save('bl_chas_dete', д);
+          try { document.dispatchEvent(new CustomEvent('bl:dete', { detail: д })); } catch (e) {}
+          if (window.MamaHelper && MamaHelper.open) MamaHelper.open('Моето бебе');
+          setTimeout(() => { const н = document.querySelector('#roRoom .v32d-deca button[aria-pressed="true"]'); if (н) try { н.focus({ preventScroll: true }); } catch (e) {} }, 200);
+        });
+        децаР.appendChild(б);
+      });
+    }
     // 3. Хранене — кога беше последното
     const c3 = card('Кога яде за последно? 🍼 <span class="jr-sub">запис с едно докосване · за време има „Кърмене-таймер“</span>');
+    if (децаР) c3.appendChild(децаР);   // 8.6
     const feedOut = el('p', 'bb-feed', ''); c3.appendChild(feedOut);
     // проход 4: жива прогноза напред от НЕЙНИЯ ритъм — спира гадаенето в 13:00.
     const predOut = el('p', 'bb-feed bb-pred', ''); c3.appendChild(predOut);
@@ -715,7 +744,7 @@
     //    Лекът: помним и СУРОВИЯ отпечатък на склада в мига на снимката. При
     //    натискане сравняваме: различава ли се, значи е писала друга карта →
     //    НЕ пипаме нищо и ѝ казваме защо.
-    const суровоLS = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    const суровоLS = k => { try { return localStorage.getItem(кД(k)); } catch (e) { return null; } };   // 8.6
     const undoChip = el('button', 'jr-chip', ''); undoChip.type = 'button'; undoChip.hidden = true;
     const feedКаз = el('p', 'jr-hint'); feedКаз.hidden = true;   // тихият ред „какво стана“ под ↺
     [['left', '🤱 Ляво'], ['right', '🤱 Дясно'], ['bottle', '🍼 Шише']].forEach(([v, lbl]) => {
@@ -997,7 +1026,8 @@
         // и прибере отворения нощен сън (DRY), после четем наново. Ако все пак не е
         // днешен (изоставен стар брояч) — нулираме честно.
         if (window.BL_SLEEPHIST && BL_SLEEPHIST.прибери) { BL_SLEEPHIST.прибери(); s = load('bl_sleep', { d: t, segs: [], open: null }); }
-        if (s.d !== t) s = { d: t, segs: [], open: null };
+        // 8.6: второто дете няма нощно прибиране (sleephist пази първото) — отвореният сън не се губи в полунощ
+        if (s.d !== t) s = { d: t, segs: [], open: второДете() && s.open && Date.now() - s.open <= 14 * 3600000 ? s.open : null };
       }
       return s;
     }
@@ -3269,7 +3299,18 @@
           if (м) { if (window.BL_SLIV) BL_SLIV.покажи(м); м.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
           else if (window.BL_DO_KARTA) BL_DO_KARTA('Инструменти', /Моите списъци/);
         });
-        кш.appendChild(към); кш.hidden = false;
+        кш.appendChild(към);
+        // (преглед): „↺ Отмени“ 10 s — маха точно това копие; дотогава копчето спи (без двойно копие)
+        const отм = el('button', 'jr-chip', '↺ Отмени'); отм.type = 'button';
+        отм.addEventListener('click', () => {
+          const пак = load('bl_custom_lists', []); const сп2 = Array.isArray(пак) ? пак : [];
+          const i = сп2.map(x => x && x.name).lastIndexOf(име); if (i > -1) { сп2.splice(i, 1); if (!save('bl_custom_lists', сп2)) return; }
+          try { document.dispatchEvent(new CustomEvent('bl:custom-lists')); } catch (e) {}
+          кш.textContent = 'Отменено — копието го няма.'; кб.disabled = false; clearTimeout(кб._t);
+        });
+        кш.appendChild(отм); кш.hidden = false;
+        кб.disabled = true; clearTimeout(кб._t);
+        кб._t = setTimeout(() => { кб.disabled = false; if (отм.isConnected) отм.remove(); }, 10000);
       });
       ред.appendChild(кб); c.appendChild(ред); c.appendChild(кш);
     }
@@ -3391,7 +3432,7 @@
     //   Тежкият ден получава бутон „🌸 5 минути за мен ›“ към „Жената в мен“ в самия съвет.
 
     let chips = '';
-    const f = load('bl_feed', null);
+    const f = loadД('bl_feed', null);   // 8.6: на активното дете
     if (f) { const mm = Math.floor((Date.now() - f.t) / 60000); chips += `<button class="td-chip" data-room="Моето бебе">🍼 Хранене преди ${Math.floor(mm / 60) ? Math.floor(mm / 60) + 'ч ' : ''}${mm % 60}м</button>`; }
     if (baby.birth) {
       const vax = load('bl_vax', {});
@@ -3598,7 +3639,8 @@
         о.addEventListener('click', () => {
           const пак = load(кЗ, []); const i = пак.findIndex(x => x && x.d === зап.d && x.t === зап.t);
           if (i > -1) { пак.splice(i, 1); save(кЗ, пак); }
-          if (!ta.value.trim()) { ta.value = зап.t; save('bl_draft_' + кЗ, зап.t); }
+          // (преглед): ако вече пише нова бележка, старата влиза ПРЕД нея — нищо не се губи
+          ta.value = ta.value.trim() ? зап.t + '\n' + ta.value : зап.t; save('bl_draft_' + кЗ, ta.value);
           шът.textContent = 'Отменено — текстът е пак в полето.'; draw();
           if (кЗ === 'bl_freepage' && window.refreshToday) refreshToday();
           if (window.BL_BELEZHNIK_EDNO && ЕТИКЕТИ[key]) { try { document.dispatchEvent(new CustomEvent('bl:notes', { detail: { key: кЗ } })); } catch (e) {} }

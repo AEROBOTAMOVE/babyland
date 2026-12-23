@@ -56,7 +56,9 @@
     //    планове, бележки, чернови)“ — под заглавие „честно — всичко е тук“.
     //    Това е ТРЕТИЯТ път със същия шаблон в този файл (bl_rash, bl_wm_inframe).
     //    ПЪТ НАЗАД: махни 'bl_mama' от реда — нищо друго не зависи от него.
-    { име: '⚙️ Настройки и профил', e: '⚙️', keys: ['bl_mama', 'bl_baby', 'bl_theme', 'bl_sounds', 'bl_lmp', 'bl_preterm', 'bl_spokoen', 'bl_kamera_prizrak', 'bl_pers_hint'] }
+    // 23.12 (одит 8.18): + bl_preg_sled_zaguba до bl_lmp (отметката „бременна съм след загуба“, rooms2.js:35/1341) — падаше в „Друго“.
+    //   ПЪТ НАЗАД: махни 'bl_preg_sled_zaguba' от реда.
+    { име: '⚙️ Настройки и профил', e: '⚙️', keys: ['bl_mama', 'bl_baby', 'bl_theme', 'bl_sounds', 'bl_lmp', 'bl_preg_sled_zaguba', 'bl_preterm', 'bl_spokoen', 'bl_kamera_prizrak', 'bl_pers_hint'] }
   ];
 
   // ключ, който завършва на '_', е ПРЕФИКС (bl_draft_ → bl_draft_1723…).

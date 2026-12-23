@@ -748,6 +748,8 @@
         сн.forEach(и => { try { и.loading = 'eager'; } catch (e) {} });
         await Promise.race([Promise.all(сн.map(и => (и.decode ? и.decode() : Promise.resolve()).catch(() => {}))), new Promise(r => setTimeout(r, 8000))]);
         б.textContent = стар; б.disabled = false;
+        // (преглед): затвори ли листа, докато чакаме снимките — печатът не тръгва сам
+        if (ov.hidden || !document.body.classList.contains('printing-open')) return;
       }
       window.print();
     };

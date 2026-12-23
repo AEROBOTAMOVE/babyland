@@ -87,7 +87,10 @@
     //    но показва глупост. Съседните редове вече се пазят точно така.
     //    ПЪТ НАЗАД: махаш `x && x.d &&` от началото.
     load('bl_prompt_log', []).forEach(x => x && x.d && R.push({ ts: x.d, e: '💭', txt: '„' + trim(x.q, 46) + '“ — ' + (тайно ? 'отговорих 🔒' : trim(x.t, 70)) }));
+    // (преглед): при пауза (загуба) и „Въпроси за лекаря“ от Бременност не изплуват — стаята ги крие, Реката също
+    const пауза90 = !!(window.BL_EXPECT && BL_EXPECT.paused && BL_EXPECT.paused());
     [['bl_notes_baby', '📝'], ['bl_notes_food', '🥄'], ['bl_notes_health', '🩺'], ['bl_notes_dev', '🧸'], ['bl_notes_preg', '🤰'], ['bl_notes_tools', '🛠️']]
+      .filter(([k]) => !(k === 'bl_notes_preg' && пауза90))
       .forEach(([k, e]) => load(k, []).forEach(x => x && x.d && R.push({ ts: x.d, e, txt: trim(x.t, 90) })));
     // проход 4: смехът на деня влиза в Реката — „Всичките са в Реката" вече е истина
     // (bl_laughs форма {t,d}, d е низ-дата → през T12:00 за коректно число-ts).
@@ -104,9 +107,10 @@
     load('bl_letters', []).forEach(x => x && R.push({ ts: x.ts, e: '💌', txt: (x.who === 'мама' ? '🌸 мама' : '🧢 тати') + ' остави писмо' + (тайно ? ' 🔒' : ': ' + trim(x.t, 60)) }));
     const lb = load('bl_letter_baby', null);
     if (lb) R.push({ ts: lb.ts, e: '💌', txt: 'Мама запечата писмо до ' + nm + ' 💜' });
-    load('bl_voice', []).forEach(x => x && R.push({ ts: x.ts, au: x.a, e: '🎙️', txt: 'Гласова бележка на мама' }));
+    // (преглед): гласовите от „Дневник на мама“ са зад ПИН-а — със заключено: без звук и без надпис
+    load('bl_voice', []).forEach(x => x && R.push(тайно ? { ts: x.ts, e: '🎙️', txt: 'Гласова бележка 🔒' } : { ts: x.ts, au: x.a, e: '🎙️', txt: 'Гласова бележка на мама' }));
     // гласовите складове от rooms15 — иначе записите ѝ не се появяват в лентата
-    load('bl_voice_diary', []).forEach(x => x && R.push({ ts: x.ts, au: x.a, e: '🎙️', txt: 'Гласов дневник на мама' + (x.label ? ' · ' + x.label : '') }));
+    load('bl_voice_diary', []).forEach(x => x && R.push(тайно ? { ts: x.ts, e: '🎙️', txt: 'Гласов дневник 🔒' } : { ts: x.ts, au: x.a, e: '🎙️', txt: 'Гласов дневник на мама' + (x.label ? ' · ' + x.label : '') }));
     // 32 · 8.19 (одит): при пауза (загуба) бременните мигове не изплуват — нито в Историята, нито в „На този ден“ (BL_SPOMEN)
     if (!(window.BL_EXPECT && BL_EXPECT.paused && BL_EXPECT.paused())) load('bl_voice_womb', []).forEach(x => x && R.push({ ts: x.ts, au: x.a, e: '🤰', txt: 'Гласово писмо в корема' + (x.label ? ' · ' + x.label : '') }));
     load('bl_voice_songs', []).forEach(x => x && R.push({ ts: x.ts, au: x.a, e: '🎵', txt: 'Песничка с гласа на мама' + (x.label ? ' · ' + x.label : '') }));

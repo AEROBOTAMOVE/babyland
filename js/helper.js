@@ -5977,7 +5977,8 @@ function findEntry(text, room, exclude) {
     if (банерОбвивка && window.BL_SCENES) BL_SCENES.вземи(банерОбвивка);
     банерОбвивка = null;
     bn.innerHTML = '';
-    const src = document.querySelector(`.room-card[data-room="${room}"] svg.scene`);
+    // 23.12 (одит 7·Съкр4): в плюшения вид сцената е невидима — не се клонира. ПЪТ НАЗАД: върни само querySelector-а.
+    const src = document.documentElement.classList.contains('pl-on') ? null : document.querySelector(`.room-card[data-room="${room}"] svg.scene`);
     if (src) {
       const wrap = el('div', 'play ro-banner-in');
       const копие = src.cloneNode(true);
@@ -6651,9 +6652,14 @@ function findEntry(text, room, exclude) {
       //    в половината влизания.
       // 22.12 (план 32 · надграждане 6): важният факт (нов месец, нова седмица, преглед утре) печели пред случайния.
       //   ПЪТ НАЗАД: махни реда с „важен“ и върни условието само на facts.length.
-      let важен = null; if (!пауза && !ръб) { try { важен = window.BL_VAZHEN_FAKT ? BL_VAZHEN_FAKT(room) : null; } catch (e) { важен = null; } }   // 23.12 (C т.1): и „на ръба“ мълчи
+      // 23.12 (одит 8.2): общият гейт window.BL_TIHO (js/v32a-zhivi.js) — до 30 мин след тревога, „на ръба“ или тъжен
+      //   чекин днес мълчат и важният, и случайният факт във ВСЯКА стая. Тип 'praktichno': паузата тук не стига —
+      //   BL_VAZHEN_FAKT сам я пази (на пауза минава само преглед утре / вчерашните градуси). Спешното не е тук.
+      //   ПЪТ НАЗАД: махни „мълчиГейт“ от двете условия долу (името НЕ е „тихо“ — то е функцията тихо() горе).
+      let мълчиГейт = false; try { мълчиГейт = !!(window.BL_TIHO && BL_TIHO('praktichno')); } catch (e) { мълчиГейт = false; }
+      let важен = null; if (!пауза && !ръб && !мълчиГейт) { try { важен = window.BL_VAZHEN_FAKT ? BL_VAZHEN_FAKT(room) : null; } catch (e) { важен = null; } }   // 23.12 (C т.1): и „на ръба“ мълчи
       if (важен) setTimeout(() => { addMsg('bot', typeof важен === 'object' ? важен.html : важен); if (typeof важен === 'object' && важен.chips) setChips(важен.chips.concat(roomChips(room, 2))); }, 900);
-      else if (facts.length && !ръб) setTimeout(() => addMsg('bot', кратко(безПовтор(facts, 'факт'))), 900);
+      else if (facts.length && !ръб && !мълчиГейт) setTimeout(() => addMsg('bot', кратко(безПовтор(facts, 'факт'))), 900);
       // 🚪 вратата към съдържанието на стаята. При пауза (загуба) — нищо:
       //    на жена, спряла тихо броенето, не се предлагат теми за бебето.
       if (!пауза && !ръб) предложиТеми(room, facts.length > 0);
