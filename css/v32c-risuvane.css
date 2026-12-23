@@ -9,6 +9,10 @@
 .v32p-tx { margin: 0 0 8px; font-size: 15px; line-height: 1.55; color: var(--ink, #3b2f4a); }
 .v32p-zad .cs-note { margin: 0 0 10px; }
 .v32p-snap { min-height: 44px; }
+/* 18т т.11: „Влиза в галерията точно отдолу.“ — само когато свързването е сложило картата точно над „Рисунките по месеци“ */
+.v32p-dolu { margin: 6px 0 0; font-size: 13.5px; line-height: 1.45; color: var(--ink, #3b2f4a); opacity: .75; }
+.v32p:not([data-v32p-dolu]) .v32p-dolu { display: none; }
+[data-theme="dark"] .v32p-dolu { color: #f1edf9; }
 .v32p-note:empty { display: none; }
 .v32p-note { margin: 6px 0 0; font-size: 14px; font-weight: 700; color: #9c2f5e; }
 .v32p-deca { margin: 4px 0 6px; }
