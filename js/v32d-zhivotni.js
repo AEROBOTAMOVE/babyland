@@ -30,6 +30,14 @@
              'Бее': 'ovca', 'Ква-ква': 'zhaba', 'Бррр': 'kola', 'Дзън': 'zvanche' };
   var адрес = function (к) { return 'img/zvuci/' + к + '.mp3'; };
   var блоб = {};            // к → blob: адрес (за iPhone)
+  var готов = {};           // к → вече зареден <audio> (първото докосване иначе чака 300–400 ms разкодиране — мерено 23.12)
+  function направи(к) {
+    var a = new Audio(блоб[к] || адрес(к));
+    a.preload = 'auto';
+    a.volume = 0.85;
+    a.addEventListener('ended', function () { if (сега === a) сега = null; });
+    return a;
+  }
   var чете = false;
   function прочетиВсички() {
     if (чете || !window.fetch || !window.URL || !URL.createObjectURL) return;
@@ -37,7 +45,7 @@
     Object.keys(ЗВ).forEach(function (т) {
       var к = ЗВ[т];
       fetch(адрес(к)).then(function (р) { return р.ok ? р.blob() : null; })
-        .then(function (б) { if (б && б.size) блоб[к] = URL.createObjectURL(б); })
+        .then(function (б) { if (б && б.size) { блоб[к] = URL.createObjectURL(б); try { var a = направи(к); a.load(); готов[к] = a; } catch (e) {} } })
         .catch(function () {});
     });
   }
@@ -53,13 +61,11 @@
     if (!к || document.hidden) return;
     try { if (window.BL_SVIRI && BL_SVIRI.сприВсички) BL_SVIRI.сприВсички(); } catch (e) {}
     спри();
-    var a = new Audio(блоб[к] || адрес(к));
-    a.preload = 'auto';
-    a.volume = 0.85;
+    var a = готов[к] || направи(к);
+    try { a.currentTime = 0; } catch (e) {}
     сега = a;
     var слой = document.querySelectorAll('.bg-overlay.bg-sounds');
     try { if (window.BL_SOUNDS && BL_SOUNDS.kratak) BL_SOUNDS.kratak(a, слой.length ? слой[слой.length - 1] : null); } catch (e) {}
-    a.addEventListener('ended', function () { if (сега === a) сега = null; });
     var п = null;
     try { п = a.play(); } catch (e) {}
     if (п && п.catch) п.catch(function () { if (сега === a) сега = null; });
