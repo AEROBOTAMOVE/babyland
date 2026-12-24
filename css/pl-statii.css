@@ -962,11 +962,10 @@ html[data-theme="dark"] #artBody .art-30s-more small { color: #f4b9bf; }
 
 /* 23.12 (план 32 · одит гл.4 Подредба 5): плюшен етикет „сега“ на месеца на бебето в „Месец по месец“.
    Абсолютен — картата е решетка и нов възел в потока би изместил клетките. ПЪТ НАЗАД: махни блока. */
-#roArticles .art-card.art-card-sega { position: relative; box-shadow: 0 0 0 3px #f6a9c1, 0 6px 14px rgba(214, 90, 130, .18); }
-#roArticles .art-sega { position: absolute; top: -9px; right: 14px; padding: 3px 11px 4px; border-radius: 999px;
+#roArticles .art-card.art-card-sega { position: relative; padding-top: 34px !important; }   /* 24.12 bl-info→bl-ekrani: картата реже извън ръба → етикетът виси вътре от горния ръб */
+#roArticles .art-sega { position: absolute; top: 0; right: 24px; z-index: 3; padding: 3px 11px 4px; border-radius: 0 0 12px 12px;
   background: linear-gradient(180deg, #ffd6e4, #f6a9c1); color: #7a1d3f; font-size: 12px; font-weight: 800; letter-spacing: .02em;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), 0 2px 0 rgba(190, 96, 128, .45); pointer-events: none; }
-html[data-theme="dark"] #roArticles .art-card.art-card-sega { box-shadow: 0 0 0 3px #b85a7c; }
+  box-shadow: 0 2px 5px rgba(60, 20, 40, .22); pointer-events: none; }
 html[data-theme="dark"] #roArticles .art-sega { background: linear-gradient(180deg, #8a3a58, #6e2c46); color: #ffe3ee; }
 
 /* 23.12 (план 32 · одит гл.4 Надграждане 8): звездата и „Сподели“ в главата на четеца — плюшените рисунки от листовете
@@ -974,8 +973,14 @@ html[data-theme="dark"] #roArticles .art-sega { background: linear-gradient(180d
    html[data-theme] в селектора бие тъмната тема (тя слага background: #fff на маската). ПЪТ НАЗАД: махни блока. */
 #artOverlay .art-head .ro-nav[data-pl-sa-ik="star"]::before, #artOverlay .art-head .ro-nav[data-pl-sa-ik="star-on"]::before, #artOverlay .art-head .ro-nav[data-pl-sa-ik="share"]::before,
 html[data-theme] #artOverlay .art-head .ro-nav[data-pl-sa-ik="star"]::before, html[data-theme] #artOverlay .art-head .ro-nav[data-pl-sa-ik="star-on"]::before, html[data-theme] #artOverlay .art-head .ro-nav[data-pl-sa-ik="share"]::before {
-  width: 30px; height: 30px; margin: -15px 0 0 -15px; -webkit-mask: none; mask: none;
+  width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; -webkit-mask: none; mask: none;   /* 24.12 bl-info→bl-ekrani: клетката е с бял фон → без кръг стоеше бяло квадратче в копчето. ПЪТ НАЗАД: 30px/-15px, без border-radius */
   background: url(../img/art/ico-b.webp) 33.333% 66.667% / 400% 400% no-repeat;
 }
 #artOverlay .art-head .ro-nav[data-pl-sa-ik="share"]::before, html[data-theme] #artOverlay .art-head .ro-nav[data-pl-sa-ik="share"]::before { background-image: url(../img/art/ico-k.webp); background-position: 33.333% 100%; }
 #artOverlay .art-head .ro-nav[data-pl-sa-ik="star"]::before { filter: grayscale(1); opacity: .5; }
+
+/* 24.12 (v1055, ББ ЛЕНД): най-тесните телефони (320 px) — „Сподели“ излизаше 26 px извън главата на четеца. ПЪТ НАЗАД: махни блока. */
+@media (max-width: 346px) {
+  html body #artOverlay .art-head { padding-left: 6px !important; padding-right: 6px !important; gap: 3px !important; }
+  html body #artOverlay .art-head .art-fsb { width: 39px !important; min-width: 39px !important; }
+}

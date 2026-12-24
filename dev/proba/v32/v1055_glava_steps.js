@@ -1,0 +1,8 @@
+// 24.12 ББ ЛЕНД · главата на четеца на тесен телефон: всяко копче е на екрана и поне 40 px високо; една от 20-те спешни статии с „Откъде е“
+const п = 'const п = ms => new Promise(r => setTimeout(r, ms));';
+const мери = `(() => { const г = document.querySelector('#artOverlay .art-head'); const ш = document.documentElement.clientWidth; return JSON.stringify({ ш, pad: getComputedStyle(г).padding, gap: getComputedStyle(г).gap, к: [...г.querySelectorAll('button,a')].filter(b => b.offsetWidth).map(b => { const r = b.getBoundingClientRect(); return [b.className.slice(0, 22), Math.round(r.left), Math.round(r.right), Math.round(r.width), Math.round(r.height), getComputedStyle(b.parentElement).gap]; }), навън: [...г.querySelectorAll('button,a')].filter(b => b.offsetWidth && b.getBoundingClientRect().right > ш).length }); })()`;
+const отвори = id => `(async () => { ${п} document.getElementById('blDostap')?.remove(); for (let i = 0; i < 60 && !window.BL_ARTICLES; i++) await п(300); await п(1200); document.getElementById('blDostap')?.remove(); BL_ARTICLES.open('${id}'); await п(2500); return ${мери}; })()`;
+module.exports = () => ({ steps: [
+  { ime: 'glava', expr: отвори('lib-9f242083') },
+  { ime: 'iztochnik', expr: `(async () => { ${п} const w = document.createTreeWalker(document.querySelector('#artOverlay'), 4); let н, х = null; while ((н = w.nextNode())) if (/Откъде е/.test(н.data)) х = н.parentElement; if (!х) return 'НЯМА Откъде е'; if (х.tagName === 'SUMMARY') х.click(); х.scrollIntoView({ block: 'center' }); await п(700); return document.querySelector('#artOverlay').innerText.slice(-420).replace(/\\n+/g, ' ¦ ') + ' ширина ' + document.documentElement.scrollWidth; })()` },
+] });
