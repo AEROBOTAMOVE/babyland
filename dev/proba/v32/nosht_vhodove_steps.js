@@ -1,0 +1,6 @@
+// 24.12 ББ ЛЕНД · нощем (html.bl-night) нито една кратка поява не бива да стои замразена: начало, стаи, вход
+const п = "const п=ms=>new Promise(r=>setTimeout(r,ms));const спрени=()=>document.getAnimations().filter(a=>a.playState==='paused'&&a.effect&&a.effect.target&&a.effect.getTiming().iterations!==Infinity&&!a.effect.target.closest('.sky')).map(a=>{const e=a.effect.target;return (a.animationName||'?')+'@'+(e.id?'#'+e.id:'.'+String(e.className.baseVal??e.className).split(' ')[0])+'·'+getComputedStyle(e).opacity});const бр=()=>{const l=спрени();return [l.length,[...new Set(l)].slice(0,6)]};";
+module.exports = () => ({ steps: [
+ { ime: 'nachalo', expr: "(async()=>{" + п + "for(let i=0;i<60&&!window.MamaHelper;i++)await п(300);document.documentElement.classList.add('bl-night');await п(3500);return {нощ:document.documentElement.className.includes('bl-night'),спрени:бр(),вход:document.getElementById('blDostap')&&getComputedStyle(blDostap).opacity}})()" },
+ { ime: 'stai', expr: "(async()=>{" + п + "document.getElementById('blDostap')?.remove();const р={};for(const с of ['Моето бебе','Захранване','Здраве и SOS','Развитие и игри','Жената в мен','Инструменти']){MamaHelper.open(с);await п(1500);MamaHelper.showTab('room');await п(900);const l=спрени().filter(x=>!/^\\w+@#pl/.test(x));р[с]=[l.length,[...new Set(l)].slice(0,4)]}return р})()" }
+] });

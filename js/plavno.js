@@ -73,9 +73,8 @@
   var опашка = [];
 
   function имаАнимация(el) {
-    return getComputedStyle(el).animationName !== 'none' ||
-           getComputedStyle(el, '::before').animationName !== 'none' ||
-           getComputedStyle(el, '::after').animationName !== 'none';
+    function безкрайна(с) { return с.animationName !== 'none' && /infinite/.test(с.animationIterationCount); }
+    return безкрайна(getComputedStyle(el)) || безкрайна(getComputedStyle(el, '::before')) || безкрайна(getComputedStyle(el, '::after'));
   }
 
   // ⏱️ 20.10 МЕРЕНО (dev/proba/tezhest.js --profil, процесор ×4): имаАнимация() по 3 getComputedStyle
@@ -91,6 +90,9 @@
       if (!(а[i] instanceof CSSAnimation)) continue;
       var еф = а[i].effect, el = еф && еф.target;
       if (!el || el.__blDv) continue;
+      // 24.12: само БЕЗКРАЙНИТЕ. Кратките появи (входният екран blDgIn .4→1, стаите, арката) се белязваха и нощем
+      //   (dark.css html.bl-night .bl-dvizhi) замръзваха полупрозрачни. ПЪТ НАЗАД: махни реда.
+      if (еф.getTiming && еф.getTiming().iterations !== Infinity) continue;
       el.__blDv = 1; прегледани++;
       el.classList.add(БЕЛЕГ);
       белязани.push(el);
