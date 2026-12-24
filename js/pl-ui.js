@@ -75,6 +75,7 @@
   }
   let чака = false;
   function отложено() { if (чака) return; чака = true; setTimeout(() => { чака = false; мини(document); }, 60); }
+  document.addEventListener('bl:staya-ui', () => мини(document.getElementById('roomOverlay') || document));   // 24.12 (v1057): след обличането, преди първия кадър (helper.js)
   function върви() {
     мини(document);
     // само childList: `textContent = …` сменя възела (childList); characterData би будил всяка секунда от таймерите

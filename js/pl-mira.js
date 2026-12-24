@@ -135,7 +135,7 @@
       //   не подрежда. С нови балончета — същият код, в същия миг (часът остава часът на пристигане).
       //   ПЪТ НАЗАД: махни реда „if (чат.querySelector(…)) {“ и затварящата му „}“.
       if (чат.querySelector(':scope > .msg:not([data-pl-mc-t]):not(#roTyping)')) {
-        const долу = чат.scrollHeight - чат.scrollTop - чат.clientHeight < 60;
+        const долу = !обв.hidden && чат.scrollHeight - чат.scrollTop - чат.clientHeight < 60;   // 24.12: скрит чат не се мери (подреждаше цялата стая)
         let нови = 0;
         чат.querySelectorAll(':scope > .msg:not([data-pl-mc-t])').forEach(р => {
           if (р.id === 'roTyping') return;
@@ -155,6 +155,7 @@
   //   статичния #roomOverlay с поддърво; таймер, не requestAnimationFrame (той спира без рисуване)
   let чака = false;
   function отложено() { if (чака) return; чака = true; setTimeout(() => { чака = false; сверка(); }, 40); }
+  document.addEventListener('bl:staya', () => { сверка(); });   // 24.12 (v1057): и веднага при отваряне — преди първия кадър (helper.js)
   function върви() {
     const ов = $('roomOverlay');
     if (!ов) return;

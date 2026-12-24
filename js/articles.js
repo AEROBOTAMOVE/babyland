@@ -606,11 +606,27 @@ window.BL_ARTICLES_DATA = [
     return `<aside class="art-short" aria-label="Накратко"><b class="art-short-h">Накратко</b><p>${esc(o)}</p></aside>`;
   }
 
-  function openArticle(id, раздел) {
+  // ⚡ 24.12 (v1057, собственикът: „прескача и примигва като цъкам“) · СТАТИЯТА СЕ РАЖДА ГОТОВА.
+  //   Досега се отваряше празна („⏳ Разгръщам…“, „1 мин четене“), а щом тялото дойдеше, всичко се пренаписваше и
+  //   панелът влизаше ВТОРИ път (мерено dev/proba/skok.js statii: 4 връщания, до 84 %). Сега: допирът до картата
+  //   тръгва пакета (топли), а отварянето от рафта или от друга статия чака тялото най-много 250 ms — отдолу стои
+  //   каквото мама вече гледа. Не дойде ли — отваря се както преди и тялото се допълва без второ влизане.
+  //   Връща 'чака', когато отварянето е отложено (reader.js го знае).
+  //   ПЪТ НАЗАД: git show 0bcc6a1:js/articles.js.
+  let отварянеНомер = 0;
+  function топли(id) {
+    try {
+      const a = data.find(x => x.id === (ПРЕНАСОЧИ[id] || id));
+      const и = a && a.load && !a.body && window.BL_LIB && BL_LIB.поId ? BL_LIB.поId(a.id) : null;
+      if (и && и.f && BL_LIB.fetchBundle) BL_LIB.fetchBundle(и.f);
+    } catch (e) {}
+  }
+  function openArticle(id, раздел, отРафта) {
+    const номер = ++отварянеНомер;
     // 22.12 (план 32): старото вградено id → библиотечната двойка; ако библиотеката още не е дошла, първо нея
     if (ПРЕНАСОЧИ[id]) {
       const цел = ПРЕНАСОЧИ[id];
-      if (data.find(x => x.id === цел)) return openArticle(цел, раздел);
+      if (data.find(x => x.id === цел)) return openArticle(цел, раздел, отРафта);
       if (window.BL_LIB && BL_LIB.init) {
         BL_LIB.init().then(() => { openArticle(data.find(x => x.id === цел) ? цел : id + '#стара', раздел); });
         return;
@@ -619,7 +635,6 @@ window.BL_ARTICLES_DATA = [
     if (/#стара$/.test(id)) id = id.replace(/#стара$/, '');
     const a = data.find(x => x.id === id);
     if (!a) return;
-    window._blCurArt = id; // за свайпа между статии
     // 📚 статия от Голямата библиотека — тялото идва мързеливо
     // 🔌 17.11 (статичен одит на офлайна): без мрежа пакетът lib/*.json пада → lib.js:84 връща undefined →
     //   тялото ставаше „Страницата не се зареди… опитай пак“ ЗАВИНАГИ: `!a.body` вече е лъжа и следващото
@@ -629,15 +644,28 @@ window.BL_ARTICLES_DATA = [
     if (a.load && (!a.body || (a.__телоПадна && Date.now() - a.__телоПадна > 3000))) {
       a.__телоПадна = 0;
       a.body = '⏳ Разгръщам страницата от Голямата библиотека…';
+      const ов = $('artOverlay'), стая = $('roomOverlay');
+      const чакаме = !!((ов && !ов.hidden) || (отРафта && стая && !стая.hidden));
+      let показана = !чакаме;
+      const покажи = () => {
+        if (показана || номер !== отварянеНомер || !a.body) return;
+        if ((!ов || ов.hidden) && (!стая || стая.hidden)) return;   // междувременно е излязла от стаята
+        показана = true;
+        window.BL_ARTICLES.open(id, раздел);
+      };
       a.load().then(b => {
         a.body = b || 'Страницата не се зареди. Провери интернета и опитай пак. 📚';
         a.__телоПадна = b ? 0 : Date.now();
+        // втори допир, докато тялото пътува: четецът вече е отворен с „⏳“ от него → надолу, старото допълване
+        if (!показана && номер === отварянеНомер) { покажи(); return; }
         const ov = $('artOverlay');
         // 22.12: през обвивката (reader.js) — иначе стрелките, „Продължи оттук“ и раздела се губеха,
         //   когато тялото дойде след първото рисуване. ПЪТ НАЗАД: върни `openArticle(id)`.
         if (ov && !ov.hidden && $('artHTitle').textContent === a.title) window.BL_ARTICLES.open(id, раздел);
       }).catch(() => { a.body = null; });
+      if (чакаме) { setTimeout(покажи, 250); return 'чака'; }
     }
+    window._blCurArt = id; // за свайпа между статии
     $('artHTitle').textContent = a.title;
     // ⭐ любима статия — изплува най-отгоре в списъка
     let star = $('artStar');
@@ -663,8 +691,12 @@ window.BL_ARTICLES_DATA = [
     { const стар = $('artSpeak'); if (стар) стар.remove(); }
     // 📎 „Виж също“ — 3 сродни статии по темата
     let relHtml = '';
-    if (window.BL_LIB) {
-      const rel = BL_LIB.search(a.title, a.room, 4).filter(h => h.id !== a.id).slice(0, 3);
+    // ⚡ 24.12 (v1057): търсенето на сродните е 17–59 ms при ВСЯКО отваряне (skorost_kod), а карето стои под 2–3 екрана текст.
+    //   Смята се веднъж на статия; при дълга статия — на празен ход след кадъра (блокът „късно“ долу). ПЪТ НАЗАД: късно = false.
+    const сродни = () => a.__сродни || (window.KB ? (a.__сродни = BL_LIB.search(a.title, a.room, 4).filter(h => h.id !== a.id).slice(0, 3)) : BL_LIB.search(a.title, a.room, 4).filter(h => h.id !== a.id).slice(0, 3));
+    const късно = !!(window.BL_LIB && window.KB && !a.__сродни && (a.body || '').length > 1500);
+    if (window.BL_LIB && !късно) {
+      const rel = сродни();
       if (rel.length) relHtml = `<div class="art-rel"><p class="art-relt">Виж също 📎</p>` +
         rel.map(h => `<button class="art-relb" type="button" data-rel="${h.id}">${h.e} ${h.t}</button>`).join('') + `</div>`;
     }
@@ -704,7 +736,9 @@ window.BL_ARTICLES_DATA = [
       }
     }
     window._blArtRazdel = раздел || null;   // 22.12: reader.js скролва до раздела вместо до началото
-    const words = (a.body || '').split(/\s+/).length;
+    let words = (a.body || '').split(/\s+/).length;
+    // 24.12: докато тялото пътува, минутите са от индекса (поле w), не „1 мин“ от самото съобщение. ПЪТ НАЗАД: махни реда.
+    if (/^⏳/.test(a.body || '') && window.BL_LIB && BL_LIB.поId) { const и = BL_LIB.поId(a.id); if (и && +и.w > 0) words = +и.w; }
     const mins = Math.max(1, Math.round(words / 180));
     $('artBody').innerHTML = `<span class="art-emoji">${a.emoji}</span><h3 class="art-title">${a.title}</h3>` +
       `<div class="art-tagrow">${a.tags.map(t => `<span class="art-tag">#${t}</span>`).join('')}<span class="art-read">⏱️ ${mins} мин четене</span>${възрастНа(a) ? '<span class="art-age">' + етикетВъзраст(възрастНа(a)) + '</span>' : ''}</div>` +
@@ -719,19 +753,20 @@ window.BL_ARTICLES_DATA = [
     // ⚡ 15.11 (одит): преди знанието (kb.js е async) библиотеката мълчи → „Виж също“ липсваше до
     //   следващото отваряне. Щом знанието дойде и същата статия е още отворена — добавя се на мястото си.
     //   ПЪТ НАЗАД: махни този блок.
-    if (!relHtml && !window.KB && window.BL_LIB) {
+    if ((късно || (!relHtml && !window.KB)) && window.BL_LIB) {
       const ид = a.id;
-      const т = setInterval(() => {
-        if (!window.KB && !window.BL_KB_PADNA) return; clearInterval(т);
+      const сложи = () => {
         const тяло = $('artBody');
         if (!window.KB || window._blCurArt !== ид || !тяло || тяло.querySelector('.art-rel')) return;
-        const rel = BL_LIB.search(a.title, a.room, 4).filter(h => h.id !== ид).slice(0, 3);
+        const rel = сродни();
         if (!rel.length) return;
         const д = document.createElement('div'); д.className = 'art-rel';
         д.innerHTML = '<p class="art-relt">Виж също 📎</p>' + rel.map(h => `<button class="art-relb" type="button" data-rel="${h.id}">${h.e} ${h.t}</button>`).join('');
         д.querySelectorAll('[data-rel]').forEach(b => b.addEventListener('click', () => openArticle(b.dataset.rel)));
         const пит = тяло.querySelector('.art-ask'); if (пит) тяло.insertBefore(д, пит); else тяло.appendChild(д);
-      }, 200);
+      };
+      if (късно) setTimeout(() => { if ('requestIdleCallback' in window) requestIdleCallback(сложи, { timeout: 700 }); else сложи(); }, 260);   // след влизането на листа (180 ms)
+      else { const т = setInterval(() => { if (!window.KB && !window.BL_KB_PADNA) return; clearInterval(т); сложи(); }, 200); }
     }
     // 📑 прескачане по съдържанието. Търси се ВЪТРЕ в тялото, не в document —
     //    четецът живее в наслагване и id-та могат да се повторят другаде.
@@ -755,10 +790,11 @@ window.BL_ARTICLES_DATA = [
     ov.hidden = false;
     // 📱 16.11: телефонното „Назад“ затваря статията, не стаята под нея (store.js, BL_НАЗАД). ПЪТ НАЗАД: махни реда.
     if (window.BL_НАЗАД) BL_НАЗАД.отвори('статия', затвориСтатия);
-    $('artBody').scrollTop = 0;
-    ov.querySelector('.art-panel').style.animation = 'none';
-    void ov.offsetWidth;
-    ov.querySelector('.art-panel').style.animation = '';
+    // 24.12: „scrollTop = 0“ го прави reader.js СЛЕД обличането — тук насилваше подреждане на още необлечената статия (двойна работа).
+    //   ПЪТ НАЗАД: върни „$('artBody').scrollTop = 0;“
+    if (!window.BL_READER) $('artBody').scrollTop = 0;
+    // 24.12: анимацията тръгва сама, щом hidden падне; рестартът ѝ при вече отворен четец примигваше (панелът
+    //   ставаше прозрачен и рафтът светваше отдолу) и насилваше подреждане на страницата. ПЪТ НАЗАД: виж горе.
     const askBtn = $('artBody').querySelector('.art-ask');
     if (askBtn) askBtn.addEventListener('click', () => {
       ov.hidden = true;
@@ -906,6 +942,8 @@ window.BL_ARTICLES_DATA = [
 
     const grid = mk('div', 'art-grid');
     container.appendChild(grid);
+    let рисуване = 0;   // 24.12: кое поред рисуване на рафта — закъснялата порция не влиза в чуждо
+    const наПразенХод = f => { if ('requestIdleCallback' in window) requestIdleCallback(f, { timeout: 450 }); else setTimeout(f, 120); };
     function draw(q) {
       grid.innerHTML = '';
       const nq = (q || '').toLowerCase().trim();
@@ -1000,28 +1038,42 @@ window.BL_ARTICLES_DATA = [
       // ⏱️ 22.12 (план 32 · гл.4 Надграждане 2): renderList рисуваше ВСИЧКИ карти наведнъж (295 в Здраве и SOS,
       //   1194 възела, 310 ms до първия кадър на настолен процесор) → първо 30, после „Покажи още 30“.
       //   Търсенето и рафтовете филтрират всичките. ПЪТ НАЗАД: върни `shown.forEach(сложиКарта)`.
-      const ПАРТИДА = 30;
-      const сложиКарта = a => {
+      //   24.12 (v1057): от първите 30 веднага идват 10 (~2 екрана), останалите 20 — на празен ход, под сгъвката.
+      //   ПЪТ НАЗАД: ВЕДНАГА = 30.
+      const ПАРТИДА = 30, ВЕДНАГА = 10, моеРисуване = ++рисуване;
+      const сложиКарта = (a, къде) => {
         const c = mk('button', 'art-card');
         c.type = 'button';
         c.innerHTML = `<span class="art-cemoji">${fv[a.id] ? '⭐' : a.emoji}</span><span class="art-ctitle">${a.title}</span><span class="art-csum">${a.summary}</span>`;
         if (сегаId === a.id) { c.classList.add('art-card-sega'); c.insertAdjacentHTML('afterbegin', '<span class="art-sega">сега</span>'); }
-        c.addEventListener('click', () => openArticle(a.id));
-        grid.appendChild(c);
-        // превъртане след украсата на pl-statii.js; второто поправя разместването от content-visibility (височините са приблизителни)
-        if (сегаId === a.id) { const към = () => { try { if (c.isConnected) c.scrollIntoView({ block: 'center' }); } catch (e) {} }; setTimeout(към, 150); setTimeout(към, 600); }
+        // 24.12: през обвивката на reader.js — така стрелките и „Продължи оттук“ са там и при второ отваряне на същата статия
+        c.addEventListener('pointerdown', () => топли(a.id), { passive: true });
+        c.addEventListener('click', () => window.BL_ARTICLES.open(a.id, undefined, true));
+        къде.appendChild(c);
+        // 24.12: украсата вече е в същия такт → превъртането е преди първия кадър (rAF), второто поправя разместването от
+        //   content-visibility. Беше setTimeout 150 и 600 ms — рафтът скачаше пред очите ѝ.
+        if (сегаId === a.id) { const към = () => { try { if (c.isConnected) c.scrollIntoView({ block: 'center' }); } catch (e) {} }; requestAnimationFrame(() => { към(); requestAnimationFrame(към); }); }
       };
       let до = 0;
       const още = () => {
         const стар = grid.querySelector(':scope > .art-more-n'); if (стар) стар.remove();
         const колко = наПауза && до === 0 && начало ? начало : ПАРТИДА;   // на пауза: само „За теб сега“, останалото — с клик
-        shown.slice(до, до + колко).forEach((a, i) => {
-          const н = до + i;
-          if (начало && н === 0) grid.appendChild(mk('p', 'art-sect', наПауза ? '🤍 За теб сега' : '✨ Започни оттук'));
-          if (начало && н === начало) grid.appendChild(mk('p', 'art-sect', '📚 Всички статии в стаята'));
-          сложиКарта(a);
+        const редИ = (от, край, къде) => shown.slice(от, край).forEach((a, i) => {
+          const н = от + i;
+          if (начало && н === 0) къде.appendChild(mk('p', 'art-sect', наПауза ? '🤍 За теб сега' : '✨ Започни оттук'));
+          if (начало && н === начало) къде.appendChild(mk('p', 'art-sect', '📚 Всички статии в стаята'));
+          сложиКарта(a, къде);
         });
-        до += колко;
+        const край = до + колко;
+        // само при първото рисуване: при ⭐ рафтът може да е превъртян надолу и по-къс списък би го върнал нагоре
+        const среза = моеРисуване === 1 && до === 0 && !сегаId && Math.min(край, shown.length) > ВЕДНАГА + 4 ? ВЕДНАГА : край;
+        редИ(до, среза, grid);
+        if (среза < край) наПразенХод(() => {
+          if (моеРисуване !== рисуване || !grid.isConnected) return;
+          const ф = document.createDocumentFragment(); редИ(среза, край, ф);
+          grid.insertBefore(ф, grid.querySelector(':scope > .art-more-n'));
+        });
+        до = край;
         const остават = shown.length - до;
         if (остават > 0) {
           const б = mk('button', 'art-more art-more-n', колко !== ПАРТИДА ? 'Всички статии в стаята ›' : 'Покажи още ' + Math.min(ПАРТИДА, остават) + ' <span>(' + остават + ' остават)</span>');
@@ -1046,6 +1098,8 @@ window.BL_ARTICLES_DATA = [
       тик = setTimeout(() => draw(search.value), 130);
     });
     draw('');
+    // 24.12: пакетът на първата карта — на празен ход, та първото отваряне да е веднага (при пестене на данни — не). ПЪТ НАЗАД: махни реда.
+    if (!(navigator.connection && navigator.connection.saveData)) { const първа = (ЗАПОЧНИ[room] || [])[0] || (arts[0] && arts[0].id); if (първа) наПразенХод(() => топли(първа)); }
   }
 
   function mk(tag, cls, html) { const n = document.createElement(tag); if (cls) n.className = cls; if (html !== undefined) n.innerHTML = html; return n; }

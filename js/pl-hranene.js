@@ -527,6 +527,7 @@
   //   Записите в картите на стаята (менюто, календарът, бележките) сменят DOM-а им → и нас.
   let чака = false;
   function отложено() { if (чака) return; чака = true; setTimeout(() => { чака = false; сложи(); }, 40); }
+  document.addEventListener('bl:staya', () => { сложи(); });   // 24.12 (v1057): и веднага при отваряне — преди първия кадър (helper.js)
   function опресниВсички() { if (document.hidden) return; document.querySelectorAll('#roRoom > .pl-hr').forEach(б => { try { опресни(б); } catch (e) { грешки.push(String(e)); } }); }
 
   function върви() {

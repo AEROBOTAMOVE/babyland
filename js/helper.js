@@ -6421,7 +6421,7 @@ function findEntry0(text, room, exclude) {
     BL_ARTICLES.renderList(currentRoom, $('roArticles'));
     статииЗа = currentRoom;
   }
-  function setTab(t) {
+  function setTab(t, приОтваряне) {
     if (t === 'articles') рендерирайСтатии();
     Object.keys(CONTENT).forEach(k => { $(CONTENT[k]).hidden = k !== t; });
     $('roTabs').querySelectorAll('.ro-tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
@@ -6429,8 +6429,9 @@ function findEntry0(text, room, exclude) {
     if (panel) panel.dataset.tab = t; // балончето-бутон се крие в чат-таба
     const shown = $(CONTENT[t]);
     if (shown) {
-      shown.scrollTop = 0;
-      shown.classList.remove('ro-anim'); void shown.offsetWidth; shown.classList.add('ro-anim');
+      // 24.12 (v1057): scrollTop караше браузъра да подреди цялата стая насред строежа (226 ms на бавен телефон) → вътре в кадъра, преди рисуването
+      shown.classList.remove('ro-anim'); requestAnimationFrame(() => { if (приОтваряне) shown.scrollTop = 0; shown.classList.add('ro-anim'); });
+      if (!приОтваряне) shown.scrollTop = 0;   // смяна на таб: веднага — след нея друг код може да превърти до карта   // 24.12 (v1057): беше void offsetWidth — подреждаше цялата стая насред писанията
     }
   }
 
@@ -6941,6 +6942,8 @@ function findEntry0(text, room, exclude) {
   //   кадър, повтаря същите евтини стъпки и строи съдържанието. Заключеният дневник НЕ получава обвивка (ПИН-ът е пръв).
   //   Програмните отваряния (MamaHelper.open направо) са както досега — синхронни.
   //   ПЪТ НАЗАД: в BL_OTVORI_BARZO викай MamaHelper.open(стая) направо.
+  // 24.12 (v1057): табовете идваха на два пъти — първо старите, а 820 ms по-късно истинските. Сега са истинските от първия кадър.
+  function табоветеВеднага(room, p, таб) { try { if (window.BL_TABS && BL_TABS.веднага) BL_TABS.веднага(room, p.name, таб); } catch (e) {} }
   let обвитаСтая = null;
   let изходТаймер = 0;   // 32 · 7.Надгр.4: тече ли плавният изход на стаята (виж close())
   function обвивка(room) {
@@ -6957,21 +6960,40 @@ function findEntry0(text, room, exclude) {
     $('roTitle').textContent = room;
     $('roChat').innerHTML = ''; $('roChips').innerHTML = ''; $('roArticles').innerHTML = '';
     const feats = window.ROOM_FEATURES && window.ROOM_FEATURES[room];
-    $('roRoom').innerHTML = ''; if (feats) skeleton($('roRoom'));
+    $('roRoom').innerHTML = '';   // 24.12: без скелет (кутиите идваха и си отиваха)
     $('roNote').hidden = !!feats;
     // табовете на ТАЗИ стая (иначе за миг стоят тези на предишната) — без setTab (той насилва подреждане)
     const първи = buildTabs(room, p);
     Object.keys(CONTENT).forEach(k => { $(CONTENT[k]).hidden = k !== първи; });
     $('roTabs').querySelectorAll('.ro-tab').forEach(b => b.classList.toggle('on', b.dataset.tab === първи));
     ov.hidden = false;
+    табоветеВеднага(room, p, първи);
     document.body.style.overflow = 'hidden';
     document.documentElement.classList.add('ro-otvorena');
     return true;
   }
-  let бързоЧака = false;
+  // 24.12 (v1057): фонът на стаята (premium.css .ro-panel.ro-… → img/scene) идваше след първия кадър → бежова празнина за миг.
+  //   Пръстът докосва бутона ~100 ms преди клика: тогава картинката се зарежда и разопакова. ПЪТ НАЗАД: махни блока.
+  const ФОНОВЕ = { 'Бременност': 'bremennost', 'Моето бебе': 'bebe', 'Захранване': 'hranene', 'Здраве и SOS': 'zdrave', 'Дневник на мама': 'dnevnik', 'Развитие и игри': 'igri', 'Инструменти': 'instrumenti', 'Жената в мен': 'zamama', 'Лабораторията': 'lab' };
+  const БАНЕР = { hranene: 'zahranvane', zamama: 'zhenata', lab: 'laboratoriya' };   // img/art/stai/banner_… (premium-rooms.js БАНЕРИ)
+  let фонИ = null, банИ = null, фонС = '';
+  function подготвиФона(стая) {
+    if (!ФОНОВЕ[стая] || фонС === стая) return;
+    фонС = стая; фонИ = new Image(); фонИ.src = 'img/scene/' + ФОНОВЕ[стая] + '.webp';
+    if (фонИ.decode) фонИ.decode().catch(() => {});
+    const ф = ФОНОВЕ[стая]; банИ = new Image(); банИ.src = 'img/art/stai/banner_' + (БАНЕР[ф] || ф) + '.webp';
+    if (банИ.decode) банИ.decode().catch(() => {});
+  }
+  // и в покой след старта: фоновете на стаите от долната лента идват отрано
+  window.addEventListener('load', () => setTimeout(() => { const к = [...document.querySelectorAll('.bottom-nav [data-room]')].map(б => ФОНОВЕ[б.dataset.room]).filter(Boolean); (window.requestIdleCallback || setTimeout)(() => к.forEach(ф => { new Image().src = 'img/scene/' + ф + '.webp'; })); }, 4000));
+  document.addEventListener('pointerdown', e => { const б = e.target && e.target.closest && e.target.closest('[data-room], .np-b[data-r]'); if (б) подготвиФона(б.dataset.room || б.dataset.r);
+    else if (e.target && e.target.closest && e.target.closest('#bnProfile') && фонС !== 'профил') { фонС = 'профил'; фонИ = new Image(); фонИ.src = 'img/scene/profil.webp'; if (фонИ.decode) фонИ.decode().catch(() => {}); }
+  }, { capture: true, passive: true });
+  let бързоЧака = false, фокусОтНачалото = null;
   window.BL_OTVORI_BARZO = function (стая) {
     if (!window.MamaHelper || !MamaHelper.open) return;
     if (бързоЧака) return;                       // двоен допир — една стая
+    фокусОтНачалото = document.activeElement;   // 24.12: обвивката скрива началото и то губи фокуса, преди open() да го запомни
     let обвита = false; try { обвита = обвивка(стая); } catch (e) { обвита = false; }
     if (!обвита) { MamaHelper.open(стая); return; }   // заключено / вече отворено → както досега
     бързоЧака = true;
@@ -7016,10 +7038,12 @@ function findEntry0(text, room, exclude) {
     const feats = window.ROOM_FEATURES && window.ROOM_FEATURES[room];
     $('roRoom').innerHTML = '';
     if (feats) {
-      feats($('roRoom')); skeleton($('roRoom'));
+      // 24.12 (v1057, собственикът: „прескача и примигва като цъкам“): скелетът стоеше 640 ms ВЪРХУ готовата стая → махнат.
+      //   ПЪТ НАЗАД: добави „skeleton($('roRoom'));“ след feats и върни реда с BL_FX.countUp.
+      feats($('roRoom'));
       // 3.4.6: числата (data-cnt) стояха зад скелета цялото си отброяване и
       // изглеждаше все едно не тръгват. Пускаме ги СЛЕД като скелетът си иде.
-      if (window.BL_FX && BL_FX.countUp) setTimeout(() => BL_FX.countUp($('roRoom')), 660);
+      $('roRoom').querySelectorAll('[data-cnt]').forEach(s => { s.textContent = s.dataset.cnt; });   // 24.12: числата стоят готови от първия кадър
       // 3.3.3: честен маркер кои стаи е зървала — за подканата на „Днес“
       const v = lsGet('bl_room_visited', {});
       if (!v[room]) { v[room] = true; lsSet('bl_room_visited', v); }
@@ -7037,13 +7061,19 @@ function findEntry0(text, room, exclude) {
     //   изписва на скрит таб и майката попада на „🏠 Стаята" — тоест въпросът
     //   ѝ е отговорен, а тя не го вижда. Измерено в браузър: отговорът беше в
     //   roChat, но `offsetParent` е null, тоест невидим.
-    setTab(пренесен ? 'chat' : first);
+    setTab(пренесен ? 'chat' : first, true);
 
     ov.hidden = false;
     // 20.12 (обиколка): превъртащият се е РОДИТЕЛ на #roRoom (платформата), не самият таб → новата стая се
     //   отваряше там, където е спряла предишната (Бременност на „План за раждане“, scrollTop ≈ 2170). Нулираме веригата.
     //   🪤 скролерът е самият #roRoom, а Chrome ВРЪЩА скрола на скрит елемент, щом се покаже → нулира се СЛЕД ov.hidden = false.
-    for (let е = $('roRoom'); е && е !== document.body; е = е.parentElement) if (е.scrollTop) е.scrollTop = 0;
+    requestAnimationFrame(() => { for (let е = $('roRoom'); е && е !== document.body; е = е.parentElement) if (е.scrollTop) е.scrollTop = 0; });   // 24.12: в кадъра, преди рисуването
+    // 24.12 (v1057): модулите, които обличат стаята, работеха със свои таймери (120–1400 ms) и я местеха пред очите на мама.
+    //   Сега им се казва СИНХРОННО, преди кадъра: 'bl:staya' (обличане), после 'bl:staya-krai' (подредба върху облеченото).
+    табоветеВеднага(room, p, пренесен ? 'chat' : first);
+    roФокусПреди = document.activeElement && document.activeElement !== document.body ? document.activeElement : фокусОтНачалото; фокусОтНачалото = null;   // ♿ откъде дойде мама — ПРЕДИ събитията: те може да сложат фокуса в полето на чата
+    // сливане на карти → обличане → стикери → рисунки → подредба
+    for (const вид of ['bl:staya-red', 'bl:staya', 'bl:staya-ui', 'bl:staya-plyush', 'bl:staya-krai']) { try { document.dispatchEvent(new CustomEvent(вид, { detail: { room, kutia: $('roRoom') } })); } catch (e) {} }
     document.body.style.overflow = 'hidden';
     // 🔋 12.08 (ИЗМЕРЕНО): при отворена стая на телефон вървят 167 анимации,
     //    а мама вижда 29 от тях. Останалите 138 се въртят ЗАД панела —
@@ -7056,10 +7086,9 @@ function findEntry0(text, room, exclude) {
     document.documentElement.classList.add('ro-otvorena');
     // ♿ фокус-капан: помни откъде дойде мама, вкарай фокуса в панела (✕ —
     // не полето, за да не изскача клавиатурата на телефона)
-    roФокусПреди = document.activeElement;
     document.addEventListener('keydown', roTrap);
     // 24.10: след първото рисуване (беше setTimeout 50 — фокусът насилваше подреждане на новата стая преди кадъра)
-    requestAnimationFrame(() => setTimeout(() => { try { $('roClose').focus({ preventScroll: true }); } catch (e) {} }, 0));
+    requestAnimationFrame(() => setTimeout(() => { try { if (document.activeElement !== $('roInput')) $('roClose').focus({ preventScroll: true }); } catch (e) {} }, 0));
     // 12.10.5: заглавието на страницата казва къде е мама (и в историята)
     document.title = room + ' · Помощникът на мама';
     // 12.10.6: „назад“ на телефона затваря СТАЯТА, не изхвърля от приложението.
@@ -7192,7 +7221,8 @@ function findEntry0(text, room, exclude) {
   }
   function махниКапан() {
     document.removeEventListener('keydown', roTrap);
-    try { if (roФокусПреди && roФокусПреди.focus) roФокусПреди.focus(); } catch (e) {}
+    document.documentElement.classList.remove('ro-otvorena');   // 24.12: началото е скрито (content-visibility) и не приема фокус → първо се показва
+    try { if (roФокусПреди && roФокусПреди.focus) roФокусПреди.focus({ preventScroll: true }); } catch (e) {}
     roФокусПреди = null;
   }
 
@@ -7211,10 +7241,15 @@ function findEntry0(text, room, exclude) {
     document.body.style.overflow = '';
     document.documentElement.classList.remove('ro-otvorena');   // 🔋 задният двор пак живва
     if (window.refreshToday) window.refreshToday();
+    try { document.dispatchEvent(new CustomEvent('bl:izhod')); } catch (e) {}
   }
   function излез(плавно) {
     const ov = $('roomOverlay');
     if (!плавно || ov.hidden || document.hidden) { скрийНаистина(); return; }
+    // 24.12 (v1057): на телефон ✕ и „назад“ затварят веднага — слизането на панела засичаше, докато началото се рисува отдолу.
+    //   Дърпането с пръст си остава плавно (панелът вече е тръгнал: --v32c-dy). ПЪТ НАЗАД: махни реда.
+    const пн = ov.querySelector('.ro-panel');
+    if (innerWidth < 600 && !(пн && пн.style.getPropertyValue('--v32c-dy'))) { скрийНаистина(); return; }
     document.documentElement.classList.remove('ro-otvorena');   // началото е отдолу още докато панелът слиза
     ov.classList.add('v32c-izlaz');
     const тихо = !!(window.BL_TIER && BL_TIER.reduced && BL_TIER.reduced());
@@ -7295,6 +7330,7 @@ function findEntry0(text, room, exclude) {
           влачи = true;
           p.style.transition = 'none';
           p.classList.add('v32c-vlachi');
+          document.documentElement.classList.remove('ro-otvorena');   // 24.12: началото се вижда под дърпания панел
         }
         dy = Math.max(0, d);
         p.style.transform = 'translate3d(0,' + dy.toFixed(1) + 'px,0)';
@@ -7310,7 +7346,7 @@ function findEntry0(text, room, exclude) {
         const тихо = !!(window.BL_TIER && BL_TIER.reduced && BL_TIER.reduced());
         p.style.transition = тихо ? 'transform .12s ease-out' : 'transform .36s cubic-bezier(.34, 1.56, .64, 1)';   // пружина
         p.style.transform = '';
-        setTimeout(() => { if (!влачи && y0 === null) p.style.transition = ''; }, 420);
+        setTimeout(() => { if (!влачи && y0 === null) { p.style.transition = ''; const ов = $('roomOverlay'); if (ов && !ов.hidden && !изходТаймер) document.documentElement.classList.add('ro-otvorena'); } }, 420);
       };
       head.addEventListener('touchend', пусни);
       head.addEventListener('touchcancel', пусни);

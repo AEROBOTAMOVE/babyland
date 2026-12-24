@@ -352,6 +352,7 @@
   // 🪤 setTimeout, не requestAnimationFrame — rAF спира, когато страницата не се рисува
   let чака = false;
   function отложено() { if (чака) return; чака = true; setTimeout(() => { чака = false; всички(); }, 40); }
+  document.addEventListener('bl:staya', () => { всички(); });   // 24.12 (v1057): и веднага при отваряне — преди първия кадър (helper.js)
 
   // 🪤 #roRoom се СМЕНЯ с нов елемент при отваряне на стая → гледаме статичния #roomOverlay
   function върви() {

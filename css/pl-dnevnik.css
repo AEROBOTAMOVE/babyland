@@ -1031,10 +1031,7 @@ html body #bubGame .bub-done p:first-child { font-family: Nunito, Nunito-fallbac
    отворена (≤ 599 px), а #bubGame е дете на <body> → bubRise стоеше на първия кадър, балончетата чакаха
    под екрана (мерено: top 851–871 px при екран 844, transform = identity след 3.3 с). css/pl-popravki.css
    пуска наново четеца, търсенето, SOS… но не и играта на дневника → тук, само за #bubGame. */
-@media (max-width: 599px) {
-  html.ro-otvorena body > #bubGame.bub-overlay,
-  html.ro-otvorena body > #bubGame.bub-overlay * { animation-play-state: running !important; }
-}
+/* 24.12 (v1057): правилото, което спираше балончетата (touch.css), го няма → и това е излишно. ПЪТ НАЗАД: git show 0bcc6a1:css/pl-dnevnik.css. */
 
 /* ── 51 · КЛЮЧАЛКАТА НА ДНЕВНИКА (#pinOverlay — само тя, по id; extras.js:862) ──
    МЕРЕНО (dn20_iL_11_pinprozorec.jpg, СВЕТЛА тема): кутия-патладжан #2a2640 с бутони #383253,

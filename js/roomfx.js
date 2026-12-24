@@ -359,10 +359,13 @@
     //   ПР38в: и без пълнене по реда картите в ПЪРВИЯ екран остават отворени — иначе „Добре дошла“ (Бременност) се свиваше
     //   пред очите ѝ на ~190 ms (pr38c_skok_steps.js, по елемент). Сгъва се само това под погледа.
     var дъноЕкран = Math.min(innerHeight, box.getBoundingClientRect().bottom);
+    // 24.12 (v1057): горните ръбове се четат наведнъж, преди писанията (беше: четене, сгъване, четене… = подредба за всяка карта). Сгъва се
+    //   само под първия екран, а следващите карти са още по-надолу → решенията са същите. ПЪТ НАЗАД: git show 0bcc6a1:js/roomfx.js.
+    списък.forEach(function (x) { x.горе = x.c.getBoundingClientRect().top; });
     списък.forEach(function (x) {
       if (x.пази || x.нужна) return;
       if (поРеда && x.т <= място && !x.ненужна) { място -= x.т; return; }
-      if (x.c.getBoundingClientRect().top < дъноЕкран) return;   // ПР38в: в първия екран нищо не мърда (и ненужната, и по реда)   // ПР38в: ненужната за групата се свива, дори да има място
+      if (x.горе < дъноЕкран) return;   // ПР38в: в първия екран нищо не мърда (и ненужната, и по реда)   // ПР38в: ненужната за групата се свива, дори да има място
       var c = x.c, t = x.t, бт = t.querySelector('.fold-btn'), име = бзИме(t);
       if (!бт) {   // картата е родена след polish.js (сливането) → без ▾; слагаме свой ▾, той само разгъва
         бт = document.createElement('button'); бт.type = 'button'; бт.className = 'fold-btn v32x-bz-btn'; бт.textContent = '▾';
@@ -376,7 +379,7 @@
     var надолу = (БЗ_НАДОЛУ[room] || {})[бзОбща()] || [];
     if (надолу.length) списък.forEach(function (x) {
       if (x.пази || x.нужна || !x.име || !надолу.some(function (re) { return re.test(x.име); })) return;
-      if (x.c.parentElement !== box || x.c.getBoundingClientRect().top < дъноЕкран) return;
+      if (x.c.parentElement !== box || x.горе < дъноЕкран) return;
       var край = x.c.nextElementSibling;
       while (край && !край.classList.contains('sec-head')) край = край.nextElementSibling;
       if (!край) return;
@@ -390,10 +393,12 @@
   function бюджетСлед(room) {   // стаята дорисува карти и след open() (premium модулите) → три прохода, всеки е безвреден
     var н = ++бзНомер;
     if (!window.BL_V32X_BUDZHET || БЗ_БЕЗ[room]) return;
-    var мин = function () { if (н === бзНомер) бюджет(room); };
-    requestAnimationFrame(мин);
-    setTimeout(мин, 450);
-    setTimeout(мин, 1400);
+    // 24.12 (v1057): беше три прохода (кадър, 450, 1400 ms = 842 ms работа на бавен телефон). Сега: веднъж преди първия кадър
+    //   и още веднъж по-късно само ако междувременно са се родили карти. ПЪТ НАЗАД: git show 0bcc6a1:js/roomfx.js.
+    var box = document.getElementById('roRoom'), брой = function () { return box ? box.getElementsByClassName('jr-card').length : 0; };
+    бюджет(room);
+    var беше = брой();
+    setTimeout(function () { if (н === бзНомер && брой() !== беше) бюджет(room); }, 1400);
   }
   // изричният избор на мама: докосване на заглавието отвори картата → помним я; сгъна я → забравяме (polish пише bl_folds).
   //   Карта без ▾ на polish.js (сливането): нашият ▾/заглавието само я разгъва и ▾ си отива.
@@ -412,15 +417,18 @@
       }, 0);
     } catch (er) {}
   });
+  document.addEventListener('bl:staya-krai', function (e) { try {
+    // нулирането на превъртането е в кадъра (helper.js open); подредбата чете размери сега → старият скрол от предишната стая я спираше
+    var кут = document.getElementById('roRoom'); if (кут && кут.scrollTop) кут.scrollTop = 0;
+    бюджетСлед(e.detail.room); } catch (er) {} });   // 32 · ПР38 8.9; 24.12: преди кадъра
   document.addEventListener('DOMContentLoaded', function () {
     if (!window.MamaHelper || !MamaHelper.open) return;
     var баз = MamaHelper.open;
     MamaHelper.open = function (room) {
       баз(room);
       try { аврора(); } catch (e) {}
-      try { портал(room); } catch (e) {}
+      // 24.12 (v1057): завесата („портал“) закриваше целия екран след вече показаната стая → не се пуска. ПЪТ НАЗАД: върни „try { портал(room); } catch (e) {}“.
       try { нишка(room); } catch (e) {}
-      try { бюджетСлед(room); } catch (e) {}   // 32 · ПР38 8.9
       // А4: кръгчето на допира се обагря по стаята (слоят е на body → варът на корена)
       try { document.documentElement.style.setProperty('--rmx-tap', ТАПЦВЯТ[room] || 'rgba(150,130,180,.28)'); } catch (e) {}
     };

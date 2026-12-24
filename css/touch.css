@@ -709,14 +709,10 @@ html[data-motion="reduce"] .bl-нужно { animation: none; box-shadow: 0 0 0 3
    ⚠ Спира се само анимацията, не се крие нищо: щом стаята се затвори,
    класът пада и всичко продължава оттам, откъдето е спряло.
    ═══════════════════════════════════════════════════════════ */
-@media (max-width: 599px) {
-  html.ro-otvorena body > *:not(#roomOverlay) *,
-  html.ro-otvorena body > *:not(#roomOverlay) *::before,
-  html.ro-otvorena body > *:not(#roomOverlay) *::after,
-  html.ro-otvorena body > *:not(#roomOverlay) {
-    animation-play-state: paused !important;
-  }
-}
+/* 24.12 (v1057): правилото „html.ro-otvorena body > *:not(#roomOverlay) * … paused“ сменяше стила на ЦЕЛИЯ начален екран (2000+ елемента
+   и ::before/::after) при всяко отваряне и при всяко затваряне. Вместо него началото се скрива цяло (content-visibility: hidden долу) —
+   браузърът сам спира анимациите му и не преизчислява нищо. Противоотровите в pl-popravki.css и pl-dnevnik.css вече не трябват.
+   ПЪТ НАЗАД: git show 0bcc6a1:css/touch.css (и двата файла). */
 
 /* ⏱️ 24.10 ЛАГЪТ ПРИ ОТВАРЯНЕ НА СТАЯ (dev/proba/lag_proba.js, процесор ×4): отзад стоят ~2150 елемента от началото
    (main 1648 · героят 223 · #plHome 165), а стаята е още ~2000. Всяко подреждане и всяко преизчисляване на стила
@@ -729,8 +725,19 @@ html[data-motion="reduce"] .bl-нужно { animation: none; box-shadow: 0 0 0 3
    превъртането. Затова само main (старото съдържание, 1648 елемента) и футерът — те не се менят под стаята.
    ПЪТ НАЗАД: махни този блок. */
 body > main, body > footer.footer { contain-intrinsic-size: auto 1200px; }
+#plHome, body > header.hero { contain-intrinsic-size: auto 900px; }
 @media (max-width: 599px) {
-  html.ro-otvorena body > main, html.ro-otvorena body > footer.footer { content-visibility: hidden; }
+  html.ro-otvorena body > main, html.ro-otvorena body > footer.footer,
+  html.ro-otvorena #plHome, html.ro-otvorena body > header.hero, html.ro-otvorena body > .bottom-nav { content-visibility: hidden; }
+  /* скритото начало е с 18 px по-високо (полетата не се сливат) → браузърът местеше превъртането и началото мръдваше при връщане */
+  html.ro-otvorena #plHome, html.ro-otvorena body > header.hero, html.ro-otvorena body > main, html.ro-otvorena body > footer.footer { overflow-anchor: none; }
+}
+/* стар Safari (под 18) не знае content-visibility → анимациите на скритото начало спират по стария начин */
+@supports not (content-visibility: hidden) {
+  @media (max-width: 599px) {
+    html.ro-otvorena body > main *, html.ro-otvorena #plHome *, html.ro-otvorena body > header.hero *, html.ro-otvorena body > footer.footer *,
+    html.ro-otvorena #plHome *::before, html.ro-otvorena #plHome *::after, html.ro-otvorena body > header.hero *::before, html.ro-otvorena body > header.hero *::after { animation-play-state: paused !important; }
+  }
 }
 
 /* 🚪 „По-късно" на входния екран — 209×34.
@@ -777,3 +784,29 @@ body > main, body > footer.footer { contain-intrinsic-size: auto 1200px; }
     animation-play-state: paused !important;
   }
 }
+
+/* ═══ 24.12 (v1057) · ОТВАРЯНЕТО БЕЗ ПРИМИГВАНЕ (собственикът: „прескача и примигва като цъкам по страниците“) ═══
+   На телефон панелът покрива целия екран → размазването на началото под него не се вижда, а само светваше за миг.
+   Стаята идва цяла, без избледняване. Синьото петно на Chrome при допир също го няма.
+   ПЪТ НАЗАД: махни блока. */
+html { -webkit-tap-highlight-color: transparent; }
+@media (max-width: 599px) {
+  html body #roomOverlay:not([hidden]):not(.v32c-izlaz) { -webkit-backdrop-filter: none; backdrop-filter: none; background: none; animation: none; }
+  html body #roomOverlay.v32c-izlaz { background: none; }
+  html body #roomOverlay:not(.v32c-izlaz) .ro-panel { animation: none; }
+  /* съдържанието идва наведнъж, цяло и вече облечено; избледняване няма — на бавен телефон засичаше на половината (видяно: 0,5 s) */
+  /* картите не се накланят и не долитат една по една: наклонът при превъртане (anim.css rmxScrollDepth) се смяташе за всяка карта на всеки кадър */
+  html body #roomOverlay #roRoom > .jr-card:not(.pl-x) { animation: none; }
+  html body #roomOverlay .ro-anim { animation: none; }
+  /* входовете „от половин прозрачност“ на готовото съдържание: на бавен телефон засичаха и се четяха като примигване; в чата тръгваха
+     наново при всяко отваряне на таба. Отметките, искрите и пулсовете остават. */
+  html body #roomOverlay#roomOverlay :is(#roChat > .msg, #roChips .ro-chip, .pl-rhero .pl-rhero-t, .sec-nav .sec-chip, .fa-chip,
+    .pl-bb-id, .pl-bb-shelf, .pl-bb-a, .pl-bb-cnt, .pl-bb-empty, .pl-bb-logh, .pl-bb-t, .pl-bb-cta) { animation: none !important; }
+  html body #roomOverlay#roomOverlay .pl-bb-log li:not(.is-new), html body #roomOverlay#roomOverlay .ro-lav .jr-wins .jr-win,
+  html body #roomOverlay#roomOverlay .ro-lav .ck-st:not(.picked) .ck-e { animation: none !important; }
+  /* профилът: наслагването беше полупрозрачно ~700 ms и двата екрана се четяха един през друг */
+  html body .prof-overlay.prof-overlay, html body .prof-overlay.prof-overlay .prof-box.prof-box { animation: none; }
+}
+/* Дневникът денем: кремавият банер идваше върху бебето от картината на стаята (в „Бременност“ и „Жената“ същото е махнато, pl-ui.css) */
+html:not([data-theme="dark"]) body #roomOverlay .ro-panel.ro-lav #roRoom > .pl-rhero > img { display: none !important; }
+/* край 24.12 */

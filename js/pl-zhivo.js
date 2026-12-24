@@ -46,7 +46,7 @@
       персона = к;
       фон.style.backgroundImage = к ? 'url(img/scene/' + СЦЕНИ[к] + '.webp)' : 'none';
       слой.style.setProperty('--zh-y', '0px');
-      if (!тихо) { слой.classList.remove('pl-zh-in'); void слой.offsetWidth; слой.classList.add('pl-zh-in'); }
+      // 24.12 (v1057): сцената избледняваше наново при всяка смяна на стая (.pl-zh-in + принудена подредба) = примигване. Сега стои от първия кадър.
     }
   }
   // 🎈 плаващото балонче на стаята (#roFab) ляга върху десния край на редовете и изяжда клика там —
@@ -108,6 +108,7 @@
 
   let чака = false;
   function отложено() { if (чака) return; чака = true; setTimeout(() => { чака = false; стая(); начало(); бутони(document); if (document.documentElement.classList.contains('pl-fab-away')) върниБалона(); }, 60); }
+  document.addEventListener('bl:staya', () => { стая(); начало(); бутони(document); if (document.documentElement.classList.contains('pl-fab-away')) върниБалона(); });   // 24.12 (v1057): и веднага при отваряне — преди първия кадър (helper.js)
   function върви() {
     начало(); стая(); бутони(document);
     const ов = document.getElementById('roomOverlay');
@@ -193,6 +194,7 @@
     if (!е || е._plOtk) return;
     е._plOtk = 1;                                                // всеки елемент — веднъж
     if (тихо()) return;
+    if (innerWidth < 600) return;   // 24.12 (v1057): на телефон блокът стои готов от първия кадър — входът засичаше на половин прозрачност
     е.classList.add('pl-otk-vliza');
     setTimeout(() => е.classList.remove('pl-otk-vliza'), 1000);
   }
@@ -291,7 +293,7 @@
   const СЪДЪРЖАНИЕ = ['roRoom', 'roArticles', 'roChatWrap'];
   document.addEventListener('click', ев => {
     const б = ев.target && ев.target.closest ? ев.target.closest('#roTabs [data-tab]') : null;
-    if (!б || тихо()) return;
+    if (!б || тихо() || innerWidth < 600) return;   // 24.12 (v1057): на телефон табът се сменя направо — плъзгането засичаше на половин прозрачност
     const ред = [...б.parentElement.children];
     const стар = ред.findIndex(х => х.classList.contains('on')), нов = ред.indexOf(б);
     if (стар < 0 || нов < 0 || нов === стар) return;

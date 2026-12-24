@@ -524,6 +524,7 @@
   //   с поддърво; отлагане с таймер (requestAnimationFrame спира, когато страницата не се рисува).
   let чака = false;
   function отложено() { if (чака) return; чака = true; setTimeout(() => { чака = false; сложи(); }, 40); }
+  document.addEventListener('bl:staya', () => { сложи(); });   // 24.12 (v1057): и веднага при отваряне — преди първия кадър (helper.js)
   function опресниВсички() {
     // 29.09: при скрит раздел не опресняваме, но СПИРАМЕ безкрайните анимации (ток)
     document.querySelectorAll('#roRoom > .pl-bb').forEach(б => { try { if (б._plСпри) б._plСпри(); } catch (e) {} });

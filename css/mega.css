@@ -286,10 +286,12 @@
 .bl-lamp[hidden] { display: none; }
 /* 32 · 7.П18 (22.12): лампата държи екрана буден с часове, а под нея вървяха анимациите на стаята/началото.
    Самата лампа остава неукрасена (pl-ui.css:349). ПЪТ НАЗАД: махни правилото. */
-html:has(.bl-lamp:not([hidden])) body > :not(.bl-lamp),
-html:has(.bl-lamp:not([hidden])) body > :not(.bl-lamp) *,
-html:has(.bl-lamp:not([hidden])) body > :not(.bl-lamp) *::before,
-html:has(.bl-lamp:not([hidden])) body > :not(.bl-lamp) *::after { animation-play-state: paused !important; }
+/* 24.12 (v1057): беше html:has(.bl-lamp:not([hidden])) — проверяваше се за ВСЕКИ елемент при всяко отваряне на стая (четвърт от цената на
+   стиловете). Сега класа го слага самата лампа (rooms4.js openLamp/изгаси). ПЪТ НАЗАД: git show 0bcc6a1:css/mega.css и js/rooms4.js. */
+html.bl-lampa body > :not(.bl-lamp),
+html.bl-lampa body > :not(.bl-lamp) *,
+html.bl-lampa body > :not(.bl-lamp) *::before,
+html.bl-lampa body > :not(.bl-lamp) *::after { animation-play-state: paused !important; }
 /* това е ЕДИНСТВЕНИЯТ изход от лампата — на .4 контрастът върху #3d0f0a е
    2.45:1 и надписът се губи. Тонът остава нощен, четивността се връща. */
 .bl-lamp-hint { color: rgba(255, 190, 165, 0.72); font-size: 12px; font-weight: 700; padding-bottom: 26px; }
@@ -429,7 +431,8 @@ html:has(.bl-lamp:not([hidden])) body > :not(.bl-lamp) *::after { animation-play
   box-shadow: 0 40px 90px rgba(60, 20, 30, 0.55);
   /* 32 · 7.П14 (22.12): roIn пътуваше 46 px за 350 ms — бутонът 112 се движеше под пръста. Сега само поява на място, 120 ms.
      ПЪТ НАЗАД: „animation: roIn 0.35s var(--bl-ease-out);“ */
-  animation: sosPojava .12s linear both;
+  /* 24.12 (v1057): 112 стои изцяло още в първия кадър — и 120 ms прозрачност бяха примигване. ПЪТ НАЗАД: „animation: sosPojava .12s linear both;“ */
+  animation: none;
 }
 @keyframes sosPojava { from { opacity: .4; } to { opacity: 1; } }
 .sos-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }

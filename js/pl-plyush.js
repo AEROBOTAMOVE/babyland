@@ -457,6 +457,7 @@
     const елемент = (записи || []).some(r => { for (const н of r.addedNodes || []) if (н.nodeType === 1) return true; return false; });
     if (елемент && !чакаЦял) { чакаЦял = true; setTimeout(() => { чакаЦял = false; мини(document); }, 1500); }
   }
+  document.addEventListener('bl:staya-plyush', () => { const о = document.getElementById('roomOverlay'); if (о) мини(о); });   // 24.12 (v1057): след обличането и след pl-ui.js, преди първия кадър (helper.js)
   function върви() {
     мини(document);
     // pl-ui.js прави стикерите след своето отлагане (60 ms) → ние сме след него

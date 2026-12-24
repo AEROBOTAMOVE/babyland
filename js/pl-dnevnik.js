@@ -336,6 +336,7 @@
   //   setTimeout, не requestAnimationFrame (rAF спира, когато страницата не се рисува).
   let чака = false;
   function отложено() { if (чака) return; чака = true; setTimeout(() => { чака = false; try { сложи(); } catch (ex) { грешки.push(String((ex && ex.message) || ex)); } }, 40); }
+  document.addEventListener('bl:staya', () => { try { сложи(); } catch (ex) { грешки.push(String((ex && ex.message) || ex)); } });   // 24.12 (v1057): и веднага при отваряне — преди първия кадър (helper.js)
   function върви() {
     const ов = document.getElementById('roomOverlay');
     if (!ов) return;
@@ -503,6 +504,7 @@
   //   40 ms отлагане, за да не гоним всяка междинна мутация (и своята собствена).
   let чака = false;
   function отложено() { if (чака) return; чака = true; setTimeout(() => { чака = false; try { мини(); } catch (ex) { грешки.push(String((ex && ex.message) || ex)); } }, 40); }
+  document.addEventListener('bl:staya', () => { try { мини(); } catch (ex) { грешки.push(String((ex && ex.message) || ex)); } });   // 24.12 (v1057): и веднага при отваряне — преди първия кадър (helper.js)
   function върви() {
     const ов = document.getElementById('roomOverlay');
     if (!ов) return;
@@ -606,6 +608,7 @@
   }
   let чака = false;
   function отложено() { if (чака) return; чака = true; setTimeout(() => { чака = false; try { мини(); } catch (ex) { грешки.push(String((ex && ex.message) || ex)); } }, 60); }
+  document.addEventListener('bl:staya', () => { try { мини(); } catch (ex) { грешки.push(String((ex && ex.message) || ex)); } });   // 24.12 (v1057): и веднага при отваряне — преди първия кадър (helper.js)
   let чакаБ = false;
   function отложеноБ() { if (чакаБ) return; чакаБ = true; setTimeout(() => { чакаБ = false; try { балонче(); } catch (ex) { грешки.push(String((ex && ex.message) || ex)); } }, 60); }
   function върви() {

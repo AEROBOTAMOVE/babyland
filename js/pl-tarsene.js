@@ -338,10 +338,20 @@
     window.addEventListener('load', после);
     if (!скелет()) return;
     облечи();
-    new MutationObserver(() => облечи())
-      .observe(ов, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+    // ⚡ 24.12 (v1057, „прескача и примигва“): иконките се сменяха 60–80 ms след листа (таймерите на pl-ui.js и pl-plyush.js) →
+    //   викат се тук, в същия микро-такт. Своите промени се чистят от опашката. ПЪТ НАЗАД: „new MutationObserver(() => облечи())“.
+    const наб = new MutationObserver(() => {
+      облечи();
+      if (!ов.hidden) { try { if (window.BL_PL_UI) BL_PL_UI.мини(ов); if (window.BL_PL_PLYUSH) BL_PL_PLYUSH.мини(ов); } catch (e) {} }
+      наб.takeRecords();
+    });
+    наб.observe(ов, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
     // сцената се затопля на празен ход — иначе на бавен телефон първото отваряне мига с плосък цвят
-    const затопли = () => { try { const и = new Image(); и.decoding = 'async'; и.src = 'img/scene/tarsene.webp'; } catch (e) {} };
+    // 24.12 (v1057): затоплена, но НЕразкодирана — бебето изскачаше ~230 ms след листа (skok.js sosts, ×4). Сега снимката се
+    //   държи, а докосването на входа я разкодира, докато пръстът още е на екрана. ПЪТ НАЗАД: върни „const и = new Image()“ и махни pointerdown.
+    let сцена = null;
+    const затопли = () => { try { if (!сцена) { сцена = new Image(); сцена.src = 'img/scene/tarsene.webp'; } if (сцена.decode) сцена.decode().catch(() => {}); } catch (e) {} };
+    document.addEventListener('pointerdown', е => { if (е.target.closest && е.target.closest('[data-pl="find"], #searchTrigger, .art-everywhere')) затопли(); }, { passive: true, capture: true });
     // ⚡ 18.11 (trace на живия старт): празен ход на ГЛАВНАТА НИШКА идва, докато мрежата още сваля първия екран — и
     //   затоплянето (67 KB) му отнемаше линията. Сега чака стартовият екран (#blSplash) да се махне, после празен ход.
     //   ПЪТ НАЗАД: върни `if ('requestIdleCallback' in window) requestIdleCallback(затопли, { timeout: 5000 }); else setTimeout(затопли, 3000);`

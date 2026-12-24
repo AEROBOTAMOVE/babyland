@@ -225,19 +225,24 @@
     try { MamaHelper.open(цел.стая); } catch (e) { return; }
     const от = Date.now();
     let опит = 0, табът = false;
-    (function търси() {
+    // ⚡ 24.12 (СКОРОСТ, bl-ekrani): стаята вече се облича синхронно (bl:staya) и няма скелет → без чакането „поне 900 мс“
+    //   (мама виждаше върха на стаята и после прескачаше). Първото търсене е в requestAnimationFrame, закачен СЛЕД open():
+    //   върви в същия кадър, след нулирането на превъртането (helper.js), преди рисуването. Опитите през 150 ms остават резерва.
+    //   ПЪТ НАЗАД: върни „Date.now() - от >= 900 &&“ и setTimeout(търси, 300).
+    const търси = () => {
       if (мой !== далечен) return;
       const ов = document.getElementById('roomOverlay');
       if (!ов || ов.hidden) return;                                   // мама затвори стаята
       const стая = document.getElementById('roRoom');
       const к = стая && Array.from(стая.querySelectorAll('section.jr-card[data-blkey]'))
         .find(х => х.dataset.blkey.indexOf(цел.стая + '|') === 0 && цел.ре.test(име(х)));
-      const улегнала = Date.now() - от >= 900 && стая && !стая.querySelector('.ro-skel');
+      const улегнала = стая && !стая.querySelector('.ro-skel');
       if (к && улегнала && к.offsetParent === null && !табът && MamaHelper.showTab) { табът = true; try { MamaHelper.showTab('room'); } catch (e) {} }
       if (к && улегнала && к.offsetParent !== null) { разгъни(к); покажи(к); дотегли(к, мой); return; }   // 20.10: + разгъни(), дотегли() (преди: само покажи(к))
       if (++опит < 20) { setTimeout(търси, 150); return; }
       if (цели.length > 1) далеч(цели.slice(1));
-    })();
+    };
+    requestAnimationFrame(търси);
   }
   // 20.10 · ДОНАГЛАСЯНЕ СЛЕД СКОКА В ЧУЖДАТА СТАЯ — МЕРЕНО (dev/proba/in20_I1_L, i20_tajmer): докарай()
   //   застава (2 добри проверки), а „Моето бебе“ още дорисува карти над целта → „Кърмене-таймер“
@@ -388,6 +393,7 @@
   // 🪤 setTimeout, не requestAnimationFrame — rAF спира, когато страницата не се рисува
   let чака = false;
   function отложено() { if (чака) return; чака = true; setTimeout(() => { чака = false; всички(); }, 40); }
+  document.addEventListener('bl:staya', () => { всички(); });   // 24.12 (v1057): и веднага при отваряне — преди първия кадър (helper.js)
 
   // 🪤 #roRoom се СМЕНЯ с нов елемент при отваряне на стая → гледаме статичния #roomOverlay
   function върви() {
@@ -465,6 +471,7 @@
   }
   let чака = false;
   function отложено() { if (чака) return; чака = true; setTimeout(() => { чака = false; мини(); }, 60); }
+  document.addEventListener('bl:staya', () => { мини(); });   // 24.12 (v1057): и веднага при отваряне — преди първия кадър (helper.js)
   function върви() {
     const ов = document.getElementById('roomOverlay');
     if (!ов) return;
@@ -543,6 +550,7 @@
   }
   let чака = false;
   function отложено() { if (чака) return; чака = true; setTimeout(() => { чака = false; мини(); }, 60); }
+  document.addEventListener('bl:staya', () => { мини(); });   // 24.12 (v1057): и веднага при отваряне — преди първия кадър (helper.js)
   function върви() {
     const ов = document.getElementById('roomOverlay');
     if (!ов) return;

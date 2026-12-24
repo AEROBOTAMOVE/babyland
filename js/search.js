@@ -93,6 +93,9 @@
       return;
     }
     if (!window.MamaHelper) return;
+    // 24.12 (v1057): копието живее в Профил → „Данните ми“ (v32d-sliv.js); стаята се строеше цяла само за да се затвори веднага.
+    //   ПЪТ НАЗАД: махни реда.
+    if (r.room === 'Инструменти' && r.card && r.card.test('Резервно копие') && window.BL_DANNI && BL_DANNI.има && BL_DANNI.има()) { BL_DANNI.отвори(); return; }
     MamaHelper.open(r.room);
     if (!r.card) return;
     let опити = 0, намерена = null;
@@ -136,7 +139,7 @@
       if (++опити < 12) return setTimeout(опит, 200);
       if (window.BL_FX && BL_FX.cheer) BL_FX.cheer('Картата е в тази стая — превърти надолу 👇');
     };
-    setTimeout(опит, 60);
+    requestAnimationFrame(опит);   // 24.12: беше 60 ms — върхът на стаята се виждаше и после скачаше
   }
 
   const norm = s => (s || '').toLowerCase().replace(/[^\wа-яё\s]/gi, ' ');

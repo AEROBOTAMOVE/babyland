@@ -94,7 +94,7 @@
     });
 
     // 6) значка за непрочетени статии (iface.js я слагаше на стария таб)
-    setTimeout(() => значка(стая), 60);
+    значка(стая);   // 24.12: веднага, не 60 ms по-късно
   }
 
   // старите бутони: [[id, надпис], …] — четем ги ПРЕДИ да ги изтрием
@@ -167,21 +167,14 @@
   }
 
   // ═══════════ свързване ═══════════
-  const оригОтвори = MamaHelper.open;
-  MamaHelper.open = function (стая) {
+  // 24.12 (v1057): вика се от helper.js при самото отваряне (обвивката и open), преди първия кадър — без 820 ms чакане.
+  //   ПЪТ НАЗАД: git show 0bcc6a1:js/tabs.js.
+  function веднага(стая, персона, таб) {
     текущ = null;
-    оригОтвори.call(MamaHelper, стая);
-    setTimeout(() => {
-      const ов = document.getElementById('roomOverlay');
-      if (!ов || ов.hidden) return;
-      const п = MamaHelper.persona ? MamaHelper.persona(стая) : null;
-      построй(стая, п && п.name);
-      небеПоСтая();
-      const активен = document.querySelector('#roRoom:not([hidden])') ? 'room'
-        : document.querySelector('#roArticles:not([hidden])') ? 'articles' : 'chat';
-      лети(активен);
-    }, 820);
-  };
+    построй(стая, персона);
+    небеПоСтая();
+    requestAnimationFrame(() => лети(таб));   // чете размери → вътре в кадъра, не насред строежа (иначе цялата стая се подрежда два пъти)
+  }
 
   const оригТаб = MamaHelper.showTab;
   MamaHelper.showTab = function (t) {
@@ -189,5 +182,5 @@
     requestAnimationFrame(() => лети(t));
   };
 
-  window.BL_TABS = { лети, построй, значка };
+  window.BL_TABS = { лети, построй, значка, веднага };
 })();

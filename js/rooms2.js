@@ -3565,7 +3565,7 @@
 
     let chips = '';
     const f = loadД('bl_feed', null);   // 8.6: на активното дете
-    if (f) { const mm = Math.floor((Date.now() - f.t) / 60000); chips += `<button class="td-chip" data-room="Моето бебе">🍼 Хранене преди ${Math.floor(mm / 60) ? Math.floor(mm / 60) + 'ч ' : ''}${mm % 60}м</button>`; }
+    if (f) { const mm = Math.floor((Date.now() - f.t) / 60000); chips += `<button class="td-chip" data-room="Моето бебе" data-bl-feed="${+f.t || 0}">🍼 Хранене преди ${Math.floor(mm / 60) ? Math.floor(mm / 60) + 'ч ' : ''}${mm % 60}м</button>`; }
     if (baby.birth) {
       const vax = load('bl_vax', {});
       let next = null;
@@ -3620,7 +3620,7 @@
         <div class="td-chips">${chips}</div>
       </div>`;
     // 32 · 5.Нг8: data-karta → право до картата (BL_DO_KARTA, search.js), не до върха на стаята. ПЪТ НАЗАД: само MamaHelper.open.
-    container.querySelectorAll('.td-chip[data-room]').forEach(b => b.addEventListener('click', () => { if (b.dataset.karta && window.BL_DO_KARTA) { BL_DO_KARTA(b.dataset.room, new RegExp(b.dataset.karta)); return; } if (window.MamaHelper) MamaHelper.open(b.dataset.room); }));
+    container.querySelectorAll('.td-chip[data-room]').forEach(b => b.addEventListener('click', () => { if (b.dataset.karta && window.BL_DO_KARTA) { BL_DO_KARTA(b.dataset.room, new RegExp(b.dataset.karta)); return; } if (window.BL_OTVORI_BARZO) BL_OTVORI_BARZO(b.dataset.room); else if (window.MamaHelper) MamaHelper.open(b.dataset.room); }));   // 24.12: и чиповете — стаята се показва на мига, после се пълни
     // гл.6 Надгр.12: „5 минути за мен“ в съвета на тежкия ден
     const заМен = container.querySelector('.v32d-kaksi-za');
     if (заМен) заМен.addEventListener('click', () => { if (window.BL_DO_KARTA) { BL_DO_KARTA('Жената в мен', /5-те минути/); return; } if (window.MamaHelper) MamaHelper.open('Жената в мен'); });   // право до „💋 5-те минути“

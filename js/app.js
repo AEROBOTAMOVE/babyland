@@ -5,13 +5,82 @@
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ── „Днес“ — умен начален екран (ако има профил на бебе) ──
-function refreshToday() {
+// ⚡ 24.12 (СКОРОСТ, skok.js ×4: Дневник→Начало първи кадър 560 ms, div.td-inner махнат и сложен наново, после
+//   5 допълнения до 1,06 s): helper.js вика refreshToday() при ВСЯКО затваряне на стая, а и при всяко връщане в
+//   приложението — и началото се строеше цяло, дори нищо да не се е сменило. Сега:
+//   (1) ПОДПИС: брояч на ИСТИНСКИТЕ промени в bl_ ключовете (нова стойност ≠ старата; еднаквият запис не брои) +
+//       ден + час + готовност на медията (BL_STORE) и библиотеката (BL_LIB) + подканата за инсталиране + темата.
+//       Същият подпис и живо начало → нищо не се строи; само минутите „🍼 Хранене преди …“ и „Сега“ се сменят на място.
+//   (2) При строеж: показаното вече начало НЕ влиза наново от .4 и 36 px (.reveal → .shown веднага); подредбата на
+//       картите (premium-home) и плюшените иконки (pl-ui, pl-plyush) стават в същата задача, преди първия кадър.
+//   refreshToday(true) строи винаги. ПЪТ НАЗАД: app_predi.js (scratchpad p32/skok) — старата refreshToday е 8 реда.
+const ДНЕС_ПОДПИС = (() => {
+  let промени = 0;
+  // служебните ключове, които се пишат при ВСЯКО влизане в стая / връщане и началото НЕ чете (мерено 24.12, втори кръг
+  //   на 6 стаи + профил + видимост: само bl_room_visits, bl_room_vliz — helper.js; bl_dostap — pl-dostap.js; и при
+  //   първо влизане bl_room_asked, bl_temi_vrata — helper.js; bl_tabs_seen — iface.js). Всеки друг bl_ ключ брои.
+  const ШУМ = /^bl_(room_visits|room_vliz|dostap|room_asked|temi_vrata|tabs_seen)$/;
+  const брой = (k, нова) => {
+    if (k !== null && (typeof k !== 'string' || k.indexOf('bl_') !== 0)) return;
+    if (k !== null && нова !== undefined && ШУМ.test(k)) { let ст = null; try { ст = localStorage.getItem(k); } catch (e) {} if (ст !== null) return; }   // шумът брои само раждане/изтриване (polish.js брои ключовете)
+    if (k !== null && нова !== undefined) { let ст = null; try { ст = localStorage.getItem(k); } catch (e) {} if (ст === нова) return; }
+    промени++;
+  };
+  try {
+    const P = Storage.prototype, s = P.setItem, r = P.removeItem, c = P.clear;
+    P.setItem = function (k, v) { if (this === window.localStorage) брой(String(k), String(v)); return s.apply(this, arguments); };
+    P.removeItem = function (k) { if (this === window.localStorage && localStorage.getItem(k) !== null) брой(String(k)); return r.apply(this, arguments); };
+    P.clear = function () { if (this === window.localStorage) брой(null); return c.apply(this, arguments); };
+  } catch (e) {}
+  addEventListener('storage', e => { промени++; });
+  document.addEventListener('bl:dete', () => { промени++; });
+  return () => {
+    const d = new Date();
+    return [промени, d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(),
+      !!(window.BL_STORE && BL_STORE.isReady && BL_STORE.isReady()),
+      (window.BL_LIB && BL_LIB.count) ? (BL_LIB.count() || 0) : 0,
+      !!window.BL_INSTALL, document.documentElement.getAttribute('data-theme')].join('|');
+  };
+})();
+let последенПодпис = '';
+// само минутите на чипа за храненето (rooms2.js renderToday) — текстът след „Хранене преди “, без да пипа иконката
+function минутиНаМясто(sec) {
+  sec.querySelectorAll('.td-chip[data-bl-feed]').forEach(ч => {
+    const mm = Math.floor((Date.now() - (+ч.getAttribute('data-bl-feed') || 0)) / 60000);
+    const нов = 'Хранене преди ' + (Math.floor(mm / 60) ? Math.floor(mm / 60) + 'ч ' : '') + (mm % 60) + 'м';
+    const w = document.createTreeWalker(ч, NodeFilter.SHOW_TEXT);
+    for (let н = w.nextNode(); н; н = w.nextNode()) {
+      const i = н.nodeValue.indexOf('Хранене преди');
+      if (i < 0) continue;
+      const т = н.nodeValue.slice(0, i) + нов;
+      if (н.nodeValue !== т) н.nodeValue = т;
+      break;
+    }
+  });
+}
+function refreshToday(сила) {
   const sec = document.getElementById('todaySection');
   if (!sec || !window.BL_HOME) return;
+  const подпис = ДНЕС_ПОДПИС();
+  if (сила !== true && подпис === последенПодпис && !sec.hidden && sec.querySelector(':scope > .td-inner')) {
+    try { минутиНаМясто(sec); } catch (e) {}
+    try { if (window.BL_HOME2_SEGA) BL_HOME2_SEGA(); } catch (e) {}
+    return;
+  }
+  const бешеПоказано = !!sec.querySelector(':scope > .reveal.shown');
   const ok = BL_HOME.render(sec);
   sec.hidden = !ok;
-  if (ok) requestAnimationFrame(() => sec.querySelector('.reveal')?.classList.add('shown'));
+  if (ok) {
+    const р = sec.querySelector('.reveal');
+    if (бешеПоказано) { if (р) р.classList.add('shown'); }   // вече видяното начало не влиза наново
+    else requestAnimationFrame(() => sec.querySelector('.reveal')?.classList.add('shown'));
+    // подредбата и иконките — сега, не 16/60/80 ms след първия кадър (техните таймери после не намират нищо ново)
+    try { if (window.BL_PL_GL20 && BL_PL_GL20.подредиДнес) BL_PL_GL20.подредиДнес(); } catch (e) {}
+    try { if (window.BL_PL_UI && BL_PL_UI.мини) BL_PL_UI.мини(sec); } catch (e) {}
+    try { if (window.BL_PL_PLYUSH && BL_PL_PLYUSH.мини) BL_PL_PLYUSH.мини(sec); } catch (e) {}
+  }
   if (window.BL_BADGES) BL_BADGES.sweep();
+  последенПодпис = подпис;   // отпреди строежа: отметките „показан“ от самия строеж дават ЕДИН следващ строеж — еднократните чипове изчезват както преди
 }
 window.refreshToday = refreshToday;
 
@@ -19,7 +88,7 @@ window.refreshToday = refreshToday;
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   window.BL_INSTALL = e;
-  refreshToday();
+  refreshToday(true);
 });
 // 25.11 (одит, вълна 2): чипът „Добави ме на екрана си“ е махнат → на Android едното докосване
 //   за инсталиране минава през бутона „📱 Добави ме на телефона“ (#инсталирай). Без подкана — към указанията.
@@ -29,7 +98,7 @@ document.addEventListener('click', (e) => {
   if (а && window.BL_INSTALL) { e.preventDefault(); try { BL_INSTALL.prompt(); } catch (x) {} window.BL_INSTALL = null; }
 });
 window.refreshToday = refreshToday;
-document.addEventListener('DOMContentLoaded', refreshToday);
+document.addEventListener('DOMContentLoaded', () => refreshToday(true));
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshToday(); });
 
 // ── Тъмен режим (за нощните хранения) + авто по залез ──

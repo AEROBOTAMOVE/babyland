@@ -571,6 +571,7 @@
   let чака = false;
   function обходи() { document.querySelectorAll('#roomOverlay #roRoom').forEach(к => { try { обработи(к); } catch (e) { console.error('[pl-bremennost]', e); } }); }
   function отложено() { if (чака) return; чака = true; setTimeout(() => { чака = false; обходи(); }, 40); }
+  document.addEventListener('bl:staya', () => { обходи(); });   // 24.12 (v1057): и веднага при отваряне — преди първия кадър (helper.js)
   function върви() {
     const ов = document.getElementById('roomOverlay');
     if (!ов) return;

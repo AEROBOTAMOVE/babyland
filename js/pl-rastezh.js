@@ -662,6 +662,7 @@
   function обновиВсички() { document.querySelectorAll('section.pl-rz').forEach(с => { try { обнови(с); } catch (е) { грешки.push(String(е)); } }); }
 
   let чака = false;
+  document.addEventListener('bl:staya', () => { try { сложи(); } catch (е) { грешки.push(String(е)); } });   // 24.12 (v1057): и веднага при отваряне — преди първия кадър (helper.js)
   function отложено() {
     if (чака) return;
     чака = true;

@@ -397,3 +397,12 @@ html[data-theme="dark"] #searchOverlay .pl-ts-112 {
 html body #searchOverlay[data-pl-ts] { transition: padding-top .25s ease; }
 html body #searchOverlay[data-pl-ts].pl-ts-pisane { --pl-ts-top: 96px; }
 @media (prefers-reduced-motion: reduce) { html body #searchOverlay[data-pl-ts] { transition: none; } }
+
+/* ═══ 24.12 (v1057) · ТЪРСЕНЕТО ВЛИЗА БЕЗ ПРИМИГВАНЕ ═══
+   Листът се уголемяваше 400 ms полупрозрачен (onbIn). Сега влиза за 180 ms като стаите и четеца — само opacity/transform.
+   ПЪТ НАЗАД: махни блока. */
+html body #searchOverlay[data-pl-ts] .search-panel { animation: plTsVliza .18s ease-out; }
+@keyframes plTsVliza { from { opacity: 0; transform: translate3d(0, 10px, 0); } to { opacity: 1; transform: none; } }
+html[data-motion="reduce"] body #searchOverlay[data-pl-ts] .search-panel { animation: none; }
+@media (prefers-reduced-motion: reduce) { html body #searchOverlay[data-pl-ts] .search-panel { animation: none; } }
+/* край 24.12 */

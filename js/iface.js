@@ -213,17 +213,10 @@
   }
 
   // ═══════════ обвивката ═══════════
-  const оригОтвори = MamaHelper.open;
-  MamaHelper.open = function (стая) {
-    оригОтвори.call(MamaHelper, стая);
-    setTimeout(() => {
-      // отварянето може да е спряло на ПИН-порта — тогава няма стая
-      if (document.getElementById('roomOverlay')?.hidden) return;
-      облечиБанер(стая);
-      облечиТабове(стая);
-      следи(стая);
-    }, 750);
-  };
+  // 24.12 (v1057): беше 750 ms след отварянето — хапчето под главата избутваше стаята надолу. Сега е преди първия кадър
+  //   (helper.js праща 'bl:staya' само когато стаята наистина е отворена, и след ПИН). ПЪТ НАЗАД: git show 0bcc6a1:js/iface.js.
+  document.addEventListener('bl:staya', e => { облечиБанер(e.detail.room); облечиТабове(e.detail.room); });
+  document.addEventListener('bl:staya-krai', e => { следи(e.detail.room); });
 
   window.BL_IFACE = { хапчеЗа, обновиЛента };
 })();

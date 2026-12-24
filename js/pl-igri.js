@@ -1000,6 +1000,7 @@
   // 🪤 setTimeout, не requestAnimationFrame — rAF спира, когато страницата не се рисува.
   let чака = false;
   function отложено() { if (чака) return; чака = true; setTimeout(() => { чака = false; try { сложи(); } catch (e) {} }, 40); }
+  document.addEventListener('bl:staya', () => { try { сложи(); } catch (e) {} });   // 24.12 (v1057): и веднага при отваряне — преди първия кадър (helper.js)
   function върви() {
     const ов = document.getElementById('roomOverlay');
     if (!ов) return;

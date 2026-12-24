@@ -351,20 +351,12 @@
     });
   }
 
-  // 🪤 таймер, не requestAnimationFrame (спира, когато страницата не се рисува)
-  let чакаС = false, всичкиС = false;
-  function отложиСписък(всички) {
-    if (всички) всичкиС = true;
-    if (чакаС) return;
-    чакаС = true;
-    setTimeout(() => { чакаС = false; const в = всичкиС; всичкиС = false; try { списък(в); } catch (e) {} }, 40);
-  }
-  let чакаЧ = false;
-  function отложиЧетец() {
-    if (чакаЧ) return;
-    чакаЧ = true;
-    setTimeout(() => { чакаЧ = false; try { четец(); } catch (e) {} }, 40);
-  }
+  // ⚡ 24.12 (v1057, „прескача и примигва“): украсата идваше 40 ms СЛЕД първия кадър — облакът с бебето буташе заглавието
+  //   надолу, табелката — целия рафт (местене 0,16). Сега става в същия микро-такт на наблюдателя, преди да се рисува
+  //   (както pl-tarsene.js). Повторното викане е безопасно: data-pl и сравнение на текста → нищо ново → нищо не пише.
+  //   ПЪТ НАЗАД: git show 0bcc6a1:js/pl-statii.js (двете функции с setTimeout 40).
+  function отложиСписък(всички) { try { списък(всички); } catch (e) {} }
+  function отложиЧетец() { try { четец(); } catch (e) {} }
 
   function върви() {
     // #roomOverlay е статичен (#roRoom се сменя, #roArticles — не, но гледаме от статичния корен).
@@ -559,17 +551,27 @@
     if (д && д.firstChild) обвий(д, 'pl-sa-info', true);
   }
 
-  let чака = false;
+  // ⚡ 24.12 (v1057): без 50 ms изчакване — в същия микро-такт; после общите обличащи (pl-ui.js 60 ms, pl-plyush.js 80 ms)
+  //   се викат веднага върху нашите два слоя, за да не идват иконките една по една след кадъра.
+  //   Своите промени се изчистват от опашката (takeRecords) — наблюдателят не се буди сам.
+  //   ПЪТ НАЗАД: git show 0bcc6a1:js/pl-statii.js.
+  const наблюдатели = [];
   function сверка() {
-    if (чака) return; чака = true;
-    setTimeout(() => { чака = false; try { карти(); глава(); тяло(); бележка(); } catch (e) {} }, 50);
+    try { карти(); глава(); тяло(); бележка(); } catch (e) {}
+    ['roArticles', 'artOverlay'].forEach(id => {
+      const к = document.getElementById(id); if (!к || !к.firstChild || (к.hidden && id === 'artOverlay')) return;
+      try { if (window.BL_PL_UI) BL_PL_UI.мини(к); } catch (e) {}
+      try { if (window.BL_PL_PLYUSH) BL_PL_PLYUSH.мини(к); } catch (e) {}
+    });
+    наблюдатели.forEach(н => н.takeRecords());
   }
   function върви() {
     const ов = document.getElementById('roomOverlay');
-    if (ов) new MutationObserver(записи => { for (const з of записи) { const ц = з.target; if (ц && ц.nodeType === 1 && (ц.id === 'roArticles' || ц.closest('#roArticles'))) { сверка(); return; } } })
+    const нов = f => { const н = new MutationObserver(f); наблюдатели.push(н); return н; };
+    if (ов) нов(записи => { for (const з of записи) { const ц = з.target; if (ц && ц.nodeType === 1 && (ц.id === 'roArticles' || ц.closest('#roArticles'))) { сверка(); return; } } })
       .observe(ов, { childList: true, subtree: true });
     const арт = document.getElementById('artOverlay');
-    if (арт) new MutationObserver(сверка).observe(арт, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+    if (арт) нов(сверка).observe(арт, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
     сверка();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', върви); else върви();

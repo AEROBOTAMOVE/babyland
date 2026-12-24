@@ -450,6 +450,7 @@
       (document.documentElement || document.body).appendChild(lamp);
       const изгаси = () => {
         lamp.hidden = true; document.body.style.overflow = '';
+        document.documentElement.classList.remove('bl-lampa');   // 24.12: вместо :has() в mega.css
         // 22.07 (армия): без това екранът оставаше буден и СЛЕД изгасяне на
         // лампата — цяла нощ, на батерия. Всяко ново палене искаше още един lock.
         if (lamp._lock) { try { lamp._lock.release(); } catch (e) {} lamp._lock = null; }
@@ -460,6 +461,7 @@
       lamp.addEventListener('keydown', e => { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); изгаси(); } });
     }
     lamp.hidden = false;
+    document.documentElement.classList.add('bl-lampa');   // 24.12: спира анимациите под лампата (mega.css)
     // 32 · ПР38 nazad-lampa (bl-ekrani, 23.12): лампата не беше слой на BL_НАЗАД (store.js) — мерено (pr38_js_nazad_steps.js, t6):
     //   телефонното „Назад“ затваряше СТАЯТА под нея, а червеният екран оставаше; Esc гасеше лампата И стаята.
     //   Сега „Назад“ и Esc гасят само лампата; докосване гаси без двойно „назад“ (затворен() в изгаси).

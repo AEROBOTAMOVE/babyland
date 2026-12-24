@@ -51,7 +51,7 @@
     е.className = 'pl-rhero';
     е.setAttribute('data-p', к);
     е.setAttribute('aria-hidden', 'true');   // декоративен; заглавието на стаята вече е в главата
-    е.innerHTML = '<img src="img/art/' + б.рис + '.webp" alt="" decoding="async" width="768" height="432">' +
+    е.innerHTML = '<img src="img/art/' + б.рис + '.webp" alt="" decoding="sync" width="768" height="432">' +   // 24.12 (v1057): беше async → рисунката изскачаше ~350 ms след стаята
       '<div class="pl-rhero-t"><b>' + б.гл + ' <i>♡</i></b><span>' + б.под + '</span></div>';
     стая.insertBefore(е, стая.firstChild);
   }
@@ -110,6 +110,7 @@
   //   (скрит таб, зает процесор), и банерът не се появяваше. Обикновен таймер работи винаги.
   let чака = false;
   function отложено() { if (чака) return; чака = true; setTimeout(() => { чака = false; сложи(); плочки(); подзаглавие(); сънКръг(); първите(); }, 40); }
+  document.addEventListener('bl:staya', () => { сложи(); плочки(); подзаглавие(); сънКръг(); първите(); });   // 24.12 (v1057): и веднага при отваряне — преди първия кадър (helper.js)
 
   // 🌙 Таймерът за сън (референцията със съня): голям кръг над бутона „Заспа / Събуди се“ в картата
   //   „Сънят днес“ (rooms2.js). Нищо не записва — чете bl_sleep по СЪЩИТЕ правила като картата:

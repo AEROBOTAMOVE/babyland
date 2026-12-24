@@ -451,6 +451,14 @@
     набл = new MutationObserver(наПромяна);
     набл.observe(с, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] });
     облечи(с.querySelector('.prof-box'));      // веднага — без премигване на стария вид
+    // ⚡ 24.12 (СКОРОСТ): плюшените иконки (pl-ui на 60 ms, pl-plyush на 80 ms) и версията (pl-versiya на 120 ms)
+    //   идваха СЛЕД първия кадър — аватарът и иконките на редовете се сменяха пред очите. Сега още в същата микрозадача,
+    //   преди първия кадър, през техните изнесени мини()/сложи(); техните таймери после не намират нищо ново (всичко е
+    //   белязано) и не пишат. Редът pl-ui → pl-plyush е като при тях (pl-plyush.js:462). ПЪТ НАЗАД: махни четирите реда след облечи().
+    try { if (window.BL_PL_VERSIYA && BL_PL_VERSIYA.сложи) BL_PL_VERSIYA.сложи(); } catch (e) {}   // първо копчето, после го обличат
+    try { if (window.BL_PL_UI && BL_PL_UI.мини) BL_PL_UI.мини(с); } catch (e) {}
+    try { if (window.BL_PL_PLYUSH && BL_PL_PLYUSH.мини) BL_PL_PLYUSH.мини(с); } catch (e) {}
+    try { const к = с.querySelector('.prof-box'); if (к) детеНаРеда(к); } catch (e) {}
   }
   // смяна на темата отвън (app.js в 21:00) — подредът „сега: светла/тъмна“ да не лъже
   new MutationObserver(() => { if (гледан) отложено(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });

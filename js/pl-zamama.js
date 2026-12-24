@@ -219,11 +219,15 @@
     const търси = () => {
       const стая = document.getElementById('roRoom');
       const к = карта(стая, 'Днес успях да');
-      const улегнала = Date.now() - от >= 900 && стая && !стая.querySelector('.ro-skel');
+      const улегнала = стая && !стая.querySelector('.ro-skel');
       if (к && улегнала && к.offsetParent !== null) { покажи(к); return; }
       if (++опит < 40) setTimeout(търси, 150);
     };
-    setTimeout(търси, 300);
+    // ⚡ 24.12 (СКОРОСТ, bl-ekrani): стаята вече се облича синхронно (bl:staya) и няма скелет → без чакането „поне 900 мс“
+    //   (мама виждаше върха на стаята и после прескачаше). Първото търсене е в requestAnimationFrame, закачен СЛЕД open():
+    //   върви в същия кадър, след нулирането на превъртането (helper.js), преди рисуването. Опитите през 150 ms остават резерва.
+    //   ПЪТ НАЗАД: върни „Date.now() - от >= 900 &&“ и setTimeout(търси, 300).
+    requestAnimationFrame(търси);
   }
 
   // ── рисуване ──
@@ -415,6 +419,7 @@
   //   setTimeout, не requestAnimationFrame (rAF спира, когато страницата не се рисува).
   let чака = false;
   function отложено() { if (чака) return; чака = true; setTimeout(() => { чака = false; try { сложи(); } catch (e) {} }, 40); }
+  document.addEventListener('bl:staya', () => { try { сложи(); } catch (e) {} });   // 24.12 (v1057): и веднага при отваряне — преди първия кадър (helper.js)
   function върви() {
     const ов = document.getElementById('roomOverlay');
     if (!ов) return;

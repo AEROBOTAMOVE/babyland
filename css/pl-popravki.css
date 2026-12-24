@@ -12,28 +12,5 @@
    изборът на стаи, медальончето и лентите-съобщения.
    ПОПРАВКАТА: тези наслагвания и техните деца пак се движат (id/клас бие селектора в touch.css).
    ПЪТ НАЗАД: махни <link> на pl-popravki от index.html — връща се точно старото поведение. */
-@media (max-width: 599px) {
-  html.ro-otvorena body > #artOverlay, html.ro-otvorena body > #artOverlay *,
-  html.ro-otvorena body > #artOverlay *::before, html.ro-otvorena body > #artOverlay *::after,
-  html.ro-otvorena body > #searchOverlay, html.ro-otvorena body > #searchOverlay *,
-  html.ro-otvorena body > #sosOverlay, html.ro-otvorena body > #sosOverlay *,
-  /* 32 · УЛТРА-53 RD-3 (bl-ekrani, 24.12): защо — Историята ни (#riverOverlay, roIn/rvIn) и отворената капсула (#v32dCapOv, v32dCapIn),
-     отворени ОТ СТАЯ под 600 px, стояха paused на opacity .4 (проба u53_cet_rd3_predi: .rv-panel 0.4, .v32d-cap-in 0.4) и стаята прозираше.
-     .prof-overlay/.np-veil/.md-veil са само с клас (0-2-2) и губеха от touch.css (1-1-2): профилът над стаята стоеше на 0.4 —
-     с :not(#roomOverlay) стават 1-2-2, както .fx-layer по-долу.
-     ПЪТ НАЗАД: махни четирите реда с #riverOverlay/#v32dCapOv и „:not(#roomOverlay)“ от трите реда (архив u53/pl-popravki.css.u53.bak). */
-  html.ro-otvorena body > #riverOverlay, html.ro-otvorena body > #riverOverlay *,
-  html.ro-otvorena body > #riverOverlay *::before, html.ro-otvorena body > #riverOverlay *::after,
-  html.ro-otvorena body > #v32dCapOv, html.ro-otvorena body > #v32dCapOv *,
-  html.ro-otvorena body > #v32dCapOv *::before, html.ro-otvorena body > #v32dCapOv *::after,
-  html.ro-otvorena body > .prof-overlay:not(#roomOverlay), html.ro-otvorena body > .prof-overlay:not(#roomOverlay) *,
-  html.ro-otvorena body > .np-veil:not(#roomOverlay), html.ro-otvorena body > .np-veil:not(#roomOverlay) *,
-  html.ro-otvorena body > .md-veil:not(#roomOverlay), html.ro-otvorena body > .md-veil:not(#roomOverlay) *,
-  /* 32 · Б3 (22.12): конфетите и „Браво“ живеят в body > .fx-layer — без него замръзваха в стаята (paused, op .4, scale .8).
-     :not(#roomOverlay) вдига специфичността до тази в touch.css:707 (1-1-2), иначе !important там печели. */
-  html.ro-otvorena body > .fx-layer:not(#roomOverlay), html.ro-otvorena body > .fx-layer:not(#roomOverlay) *,
-  html.ro-otvorena body > .fx-layer:not(#roomOverlay) *::before, html.ro-otvorena body > .fx-layer:not(#roomOverlay) *::after,
-  html.ro-otvorena body > .fx-cheer, html.ro-otvorena body > .bo-bar, html.ro-otvorena body > #blNewVer {
-    animation-play-state: running !important;
-  }
-}
+/* 24.12 (v1057): правилото, което ги спираше (touch.css), вече го няма → и противоотровата е излишна. Стоеше със „*“ и караше
+   браузъра да преизчислява целия документ при всяко отваряне на стая. ПЪТ НАЗАД: git show 0bcc6a1:css/pl-popravki.css. */

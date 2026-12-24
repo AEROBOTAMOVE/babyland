@@ -287,7 +287,13 @@
         отвори(ст.getAttribute('data-room'));
         // 22.12 (план 32 · поправка 10): лице на помощничка или „Попитай ›“ → направо чатът, с фокус в полето. Плочката на стаята — към „Стаята“.
         //   ПЪТ НАЗАД: махни следващия ред.
-        if (ст.classList.contains('pl-per') || ст.classList.contains('pl-mira')) setTimeout(() => { try { MamaHelper.showTab('chat'); const и = document.getElementById('roInput'); if (и) и.focus({ preventScroll: true }); } catch (e2) {} }, 450);
+        // 24.12 (v1057): чатът излиза в същия кадър със стаята ('bl:staya-krai', helper.js) — беше таймер 450 ms и екранът се сменяше втори път
+        if (ст.classList.contains('pl-per') || ст.classList.contains('pl-mira')) {
+          const стая = ст.getAttribute('data-room');
+          const къмЧата = е => { document.removeEventListener('bl:staya-krai', къмЧата); if (!е.detail || е.detail.room !== стая) return;   /* отказан ПИН → друга стая си излиза с картите */ try { MamaHelper.showTab('chat'); } catch (e2) {} try { const и = document.getElementById('roInput'); if (и) и.focus({ preventScroll: true }); } catch (e2) {} };
+          document.addEventListener('bl:staya-krai', къмЧата);
+          setTimeout(() => document.removeEventListener('bl:staya-krai', къмЧата), 6000);   // не се ли отвори (ключалка) — не чака следващата стая
+        }
         // 20.12 (обиколка G0.18): „Виж всички ›“ в „Нашият ден“ водеше само до върха на стаята — сега до картата с всички записи
         //   (същият път като „Виж всички“ в самата стая: pl-bebe.js иди(…, 'всички')). ПЪТ НАЗАД: махни следващия ред.
         if (ст.classList.contains('pl-all') && ст.getAttribute('data-room') === 'Моето бебе') [900, 1900].forEach(function (мс) { setTimeout(function () { try { var р = document.getElementById('roRoom'); if (р && window.BL_PL_BEBE) BL_PL_BEBE.иди(р, 'всички', true); } catch (x) {} }, мс); });   // втори път: стаята се дорисува и връща нагоре
@@ -972,5 +978,7 @@
   if (document.readyState === 'complete') старт();
   else { document.addEventListener('DOMContentLoaded', старт); window.addEventListener('load', старт); }
   setTimeout(отметки, 4500);
-  window.BL_PL_GL20 = { стаите: стаите, напомни: напомни, подреди: всичко };
+  // 24.12 (СКОРОСТ): подредиДнес е изнесена — app.js refreshToday я вика веднага след строежа, преди първия кадър
+  //   (иначе идваше в rAF и вмъкваше заглавията след това). ПЪТ НАЗАД: махни „, подредиДнес: подредиДнес“.
+  window.BL_PL_GL20 = { стаите: стаите, напомни: напомни, подреди: всичко, подредиДнес: подредиДнес };
 })();

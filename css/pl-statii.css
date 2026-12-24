@@ -984,3 +984,19 @@ html[data-theme] #artOverlay .art-head .ro-nav[data-pl-sa-ik="star"]::before, ht
   html body #artOverlay .art-head { padding-left: 6px !important; padding-right: 6px !important; gap: 3px !important; }
   html body #artOverlay .art-head .art-fsb { width: 39px !important; min-width: 39px !important; }
 }
+
+/* ═══ 24.12 (v1057) · ЧЕТЕЦЪТ ВЛИЗА БЕЗ ПРИМИГВАНЕ („прескача и примигва като цъкам“) ═══
+   На телефон листът покрива целия екран: тъмното перде и размазването под него се виждаха само докато влиза —
+   рафтът потъмняваше и пак светваше. Сега листът изплува за 180 ms върху рафта (само opacity/transform), като стаите (touch.css).
+   ПЪТ НАЗАД: махни блока. */
+@media (max-width: 599px) {
+  html body #artOverlay { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  html body #artOverlay .art-panel { animation: plSaVliza .18s ease-out; }
+}
+@keyframes plSaVliza { from { opacity: 0; transform: translate3d(0, 10px, 0); } to { opacity: 1; transform: none; } }
+html[data-motion="reduce"] body #artOverlay .art-panel { animation: none; }
+@media (prefers-reduced-motion: reduce) { html body #artOverlay .art-panel { animation: none; } }
+/* рафтът идва цял: табелката изплуваше 580 ms, копчетата — едно след друго (home.css .art-cat, 40–160 ms закъснение), а цветът им се преливаше */
+#roArticles .pl-sa-plq { animation: none; }
+html body #roArticles .art-cat { animation: none; transition: transform .16s ease-out; }
+/* край 24.12 */

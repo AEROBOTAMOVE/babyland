@@ -222,6 +222,9 @@
     приложиРазмер();
     изчислиСъседи(a);
     монтирайСтрелки();
+    // ⚡ 24.12 (v1057): облеклото (pl-statii.js) — тук, преди първото четене на размери: статията се подрежда веднъж, вече готова.
+    //   ПЪТ НАЗАД: махни реда (наблюдателите на pl-statii.js ще я облекат в микро-такта).
+    try { if (window.BL_PL_STATII) BL_PL_STATII.четец(); if (window.BL_PL_STATII21) BL_PL_STATII21.сверка(); } catch (e) {}
 
     const body = $('artBody');
     if (body) { body.dataset.artId = id; body.scrollTop = 0; }
@@ -269,8 +272,9 @@
   }
 
   const оригОтвори = BL_ARTICLES.open;
-  BL_ARTICLES.open = function (id, раздел) {
-    оригОтвори.call(BL_ARTICLES, id, раздел);
+  BL_ARTICLES.open = function (id, раздел, отРафта) {
+    // 24.12: 'чака' = тялото още пътува, отварянето ще мине пак оттук; без това се надграждаше СТАРАТА статия
+    if (оригОтвори.call(BL_ARTICLES, id, раздел, отРафта) === 'чака') return 'чака';
     // 22.12: старото id може да е пренасочено (articles.js ПРЕНАСОЧИ) — надграждаме реално отворената.
     //   Ако пренасочването чака библиотеката, наблюдателят отдолу ще я хване, щом се смени.
     if (window._blCurArt) следЗареждане(window._blCurArt);
@@ -296,10 +300,11 @@
   const оригСписък = BL_ARTICLES.renderList;
   BL_ARTICLES.renderList = function (room, container) {
     оригСписък.call(BL_ARTICLES, room, container);
+    let поЗаглавие = null, брой = -1;   // 24.12: картата заглавие→id се строи веднъж, не при всяка промяна в рафта
     const маркирай = () => {
       const r = прочетени();
-      const поЗаглавие = {};
-      (window.BL_ARTICLES_DATA || []).forEach(a => { поЗаглавие[a.title] = a.id; });
+      const д = window.BL_ARTICLES_DATA || [];
+      if (!поЗаглавие || брой !== д.length) { поЗаглавие = {}; брой = д.length; д.forEach(a => { поЗаглавие[a.title] = a.id; }); }
       container.querySelectorAll('.art-card').forEach(c => {
         const t = c.querySelector('.art-ctitle');
         if (!t) return;
@@ -308,6 +313,8 @@
       });
     };
     маркирай();
+    // ⚡ 24.12 (v1057): рафтът излиза облечен — преди helper.js/tabs.js да прочетат размери. ПЪТ НАЗАД: махни реда.
+    try { if (window.BL_PL_STATII) BL_PL_STATII.списък(false); if (window.BL_PL_STATII21) BL_PL_STATII21.сверка(); } catch (e) {}
     if (!container._readObs) {
       container._readObs = new MutationObserver(() => маркирай());
       container._readObs.observe(container, { childList: true, subtree: true });

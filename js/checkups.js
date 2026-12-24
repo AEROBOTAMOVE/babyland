@@ -624,12 +624,16 @@
     const търси = () => {
       const стая = document.getElementById('roRoom');
       const к = стая && [...стая.querySelectorAll('.jr-card')].find(x => { const з = x.querySelector('.jr-title'); return з && /Профилактичните прегледи/.test(з.textContent); });
-      if (к && Date.now() - от >= 900 && !стая.querySelector('.ro-skel') && к.offsetParent !== null) {
+      if (к && !стая.querySelector('.ro-skel') && к.offsetParent !== null) {
         докарайК(к); return;
       }
       if (++опит < 40) setTimeout(търси, 150);
     };
-    setTimeout(търси, 300);
+    // ⚡ 24.12 (СКОРОСТ, bl-ekrani): стаята вече се облича синхронно (bl:staya) и няма скелет → без чакането „поне 900 мс“
+    //   (мама виждаше върха на стаята и после прескачаше). Първото търсене е в requestAnimationFrame, закачен СЛЕД open():
+    //   върви в същия кадър, след нулирането на превъртането (helper.js), преди рисуването. Опитите през 150 ms остават резерва.
+    //   ПЪТ НАЗАД: върни „Date.now() - от >= 900 &&“ и setTimeout(търси, 300).
+    requestAnimationFrame(търси);
   }
   function следващБлок() {
     const б = el('div', 'ck-next');

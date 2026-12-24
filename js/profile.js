@@ -435,7 +435,7 @@
     document.removeEventListener('keydown', наКлавиш);
     слой.remove(); слой = null;
     if (window.BL_НАЗАД) BL_НАЗАД.затворен('профил');   // 📱 16.11
-    try { if (фокусПреди && фокусПреди.focus) фокусПреди.focus(); } catch (e) {}
+    try { if (фокусПреди && фокусПреди.focus) фокусПреди.focus({ preventScroll: true }); } catch (e) {}   // 24.12: без превъртане (ПЪТ НАЗАД: .focus())
     фокусПреди = null;
   }
   function наКлавиш(e) {
@@ -470,7 +470,12 @@
     document.body.appendChild(слой);
     // 📱 16.11: телефонното „Назад“ затваря профила, не стаята под него (store.js, BL_НАЗАД). ПЪТ НАЗАД: махни реда и този в затвориСлоя.
     if (window.BL_НАЗАД) BL_НАЗАД.отвори('профил', затвориСлоя);
-    try { const x = кутия.querySelector('.prof-close'); if (x) x.focus(); } catch (e) {}
+    // ⚡ 24.12 (СКОРОСТ, skok.js ×4: отвори = 515 ms, от тях 281 ms насилено подреждане): focus() тук, преди първия
+    //   кадър, караше браузъра да подреди цялата още необлечена кутия (pl-profil я облича в микрозадачата след това),
+    //   после пак. Сега фокусът идва след първия кадър, без превъртане — ✕ е горе, видът е същият.
+    //   ПЪТ НАЗАД: try { const x = кутия.querySelector('.prof-close'); if (x) x.focus(); } catch (e) {}
+    const x = кутия.querySelector('.prof-close'), тоз = слой;
+    if (x) requestAnimationFrame(() => setTimeout(() => { if (слой === тоз && x.isConnected) try { x.focus({ preventScroll: true }); } catch (e) {} }, 0));
   }
   function рисувайВ(кутия) {
     кутия.innerHTML = '';
@@ -1241,12 +1246,17 @@
   function надписНаБутона() {
     const b = document.getElementById('bnProfile');
     if (!b) return;
+    // ⚡ 24.12 (СКОРОСТ): пише само при разлика — иначе всяко отваряне сменяше бутона (и снимката в него) наново.
+    //   Ключът е в самия бутон: ако някой друг препише бутона, ключът изчезва и надписът се лекува. ПЪТ НАЗАД: безусловно b.innerHTML = …
+    let нов;
     if (имаПрофил()) {
       const м = load('bl_mama', {});
-      b.innerHTML = безопаснаСнимка(м.photo)   // същият XSS-щит като аватарКод
+      нов = безопаснаСнимка(м.photo)   // същият XSS-щит като аватарКод
         ? '<span class="bn-ava"><img src="' + м.photo + '" alt=""></span>Профил'
         : '<span>' + esc(м.emoji || '👩') + '</span>Профил';
-    } else b.innerHTML = '<span>🔑</span>Вход';
+    } else нов = '<span>🔑</span>Вход';
+    if (b.__blНадпис === нов && b.querySelector('span')) return;
+    b.innerHTML = нов; b.__blНадпис = нов;
   }
   const бн = document.getElementById('bnProfile');
   if (бн) бн.addEventListener('click', e => { e.preventDefault(); отвори(); });
@@ -1259,17 +1269,20 @@
   window.BL_DANNI = {
     има: () => имаПрофил() && !!(window.BL_STORAGE && BL_STORAGE.карта) && typeof window.BL_IZTRII === 'function',
     отвори: () => {
-      try { if (window.MamaHelper && MamaHelper.close) MamaHelper.close(); } catch (e) {}
-      setTimeout(() => {
+      // 24.12 (v1057): без отворена стая — веднага, и картата е на място още в първия кадър (бяха 250 + 400 ms: профилът се виждаше отгоре и скачаше)
+      const ов = document.getElementById('roomOverlay'), стая = !!(ов && !ов.hidden);
+      if (стая) try { if (window.MamaHelper && MamaHelper.close) MamaHelper.close(); } catch (e) {}
+      const напред = () => {
         отвори();
-        setTimeout(() => {
+        requestAnimationFrame(() => {
           const к = [...document.querySelectorAll('.prof-overlay .prof-card')].find(x => /Данните ми/.test((x.querySelector('h4') || {}).textContent || ''));
           if (!к) return;
-          к.style.scrollMarginTop = '16px';   // заглавието да не е под ръба (pl-profil.js облича кутията след ~120 ms)
-          к.scrollIntoView({ block: 'start' }); к.classList.add('v32d-flash'); setTimeout(() => к.classList.remove('v32d-flash'), 1700);
+          к.style.scrollMarginTop = '64px';   // заглавието да не е под ръба (pl-profil.js облича кутията след ~120 ms)
+          к.scrollIntoView({ block: 'start' });   // 24.12: без пулс (v32d-flash) — картата е колкото екрана и целият екран примигваше два пъти
           [500, 1100].forEach(ms => setTimeout(() => { if (!к.isConnected) return; const т = к.getBoundingClientRect().top; if (т < 0 || т > 160) к.scrollIntoView({ block: 'start' }); }, ms));   // кутията още се дорисува
-        }, 400);
-      }, 250);
+        });
+      };
+      if (стая) setTimeout(напред, 250); else напред();
     },
   };
 })();

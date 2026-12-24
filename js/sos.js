@@ -186,6 +186,9 @@
       </div>`;
       ov.innerHTML = html;
       ov.hidden = false;
+      // ⚡ 24.12 (v1057): иконките идваха 60–80 ms след номерата. Сега в същия такт, преди кадъра (след бутона на garch.js —
+      //   той се закача в своя микро-такт). ПЪТ НАЗАД: махни реда.
+      queueMicrotask(() => { try { if (window.BL_PL_UI) BL_PL_UI.мини(ov); if (window.BL_PL_PLYUSH) BL_PL_PLYUSH.мини(ov); } catch (e) {} });
       document.body.style.overflow = 'hidden';
 
       // 🔴🔴 04.08 (обиколка, стая Здраве): написаното стигаше до паметта САМО

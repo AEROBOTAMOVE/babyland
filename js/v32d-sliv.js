@@ -199,12 +199,19 @@
   };
 
   // след рисуването на стаята (и след кътчетата на polish.js) — затова setTimeout, по веднъж на корен
+  const чакат = new Map();
+  document.addEventListener('bl:staya-red', () => { [...чакат.values()].forEach(f => f()); });
+  document.addEventListener('bl:staya-krai', e => { try { if (ПЛАН[e.detail.room]) брой(e.detail.kutia); } catch (er) {} });   // брои видимите → чете стил, затова след всички писания
   Object.keys(ПЛАН).forEach(стая => {
     const база = window.ROOM_FEATURES && window.ROOM_FEATURES[стая];
     if (!база) return;
     window.ROOM_FEATURES[стая] = root => {
       база(root);
-      setTimeout(() => { try { if (root.isConnected) { ПЛАН[стая](root); брой(root); } } catch (e) {} }, 0);
+      // 24.12 (v1057): при отваряне — веднага, преди първия кадър (helper.js праща 'bl:staya-red'); прерисуване отвътре — с таймера, както досега
+      let готово = false;
+      const слива = () => { if (готово) return false; готово = true; чакат.delete(root); try { if (root.isConnected) { ПЛАН[стая](root); return true; } } catch (e) {} return false; };
+      чакат.set(root, слива);
+      setTimeout(() => { if (слива()) { try { брой(root); } catch (e) {} } }, 0);
     };
   });
   // броят до заглавието на кътчето (polish.js .sec-n) — след сливането картите са по-малко

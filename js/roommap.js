@@ -167,22 +167,16 @@
     const оригТаб = MamaHelper.showTab;
     MamaHelper.showTab = function (t) {
       оригТаб.call(MamaHelper, t);
-      requestAnimationFrame(балонче);
+      if (!window.BL_TABS) requestAnimationFrame(балонче);
     };
   }
   document.addEventListener('click', e => {
-    if (e.target.closest && e.target.closest('#roTabs .ro-tab')) requestAnimationFrame(балонче);
+    if (!window.BL_TABS && e.target.closest && e.target.closest('#roTabs .ro-tab')) requestAnimationFrame(балонче);
   });
 
-  const ориг = MamaHelper.open;
-  MamaHelper.open = function (стая) {
-    ориг.call(MamaHelper, стая);
-    setTimeout(() => {
-      if (document.getElementById('roomOverlay')?.hidden) return;
-      монтирай(стая);
-      балонче();
-    }, 800);
-  };
+  // 24.12 (v1057): старият компас и балончето живееха 20 ms (800 → 820), докато tabs.js ги презапише — местеха лентата.
+  //   Истинският „Карта“ бутон е в tabs.js. Само без tabs.js се слага оттук. ПЪТ НАЗАД: git show 0bcc6a1:js/roommap.js.
+  document.addEventListener('bl:staya', e => { if (!window.BL_TABS) { монтирай(e.detail.room); балонче(); } });
 
   window.BL_ROOMMAP = { отвориКарта, балонче };
 })();
