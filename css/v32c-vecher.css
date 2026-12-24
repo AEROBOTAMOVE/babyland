@@ -190,3 +190,24 @@ html.bl-night:not([data-theme="dark"]) .v32v-gat, html.bl-night:not([data-theme=
 html.bl-night:not([data-theme="dark"]) .v32v-ov { background: linear-gradient(180deg, #fff3ea, #f6e6da); }
 html.bl-night:not([data-theme="dark"]) .v32v-vecher { background: linear-gradient(135deg, #3d2b3f, #5b4050); }
 html.bl-night:not([data-theme="dark"]) .v32v-nosht { background: linear-gradient(180deg, #2a1f2a, #3a2a1e); }
+
+/* 32 · 3.Ново1 + 3.А3 МЕЧЕТО В РИТУАЛА (bl-ekrani, 24.12, js/v32c-vecher.js плюш()/сложиМечето()): стъпката и звездата са
+   плюшени (клетката от листа, умножена върху пастелен кръг — .pl-pl от pl-plyush.css), до тях седи мечето. --d = стъпка/общо:
+   мечето се накланя и слиза; при ✔ веднъж се протяга-прозява (.v32v-zev). Намалено движение / „Спокоен екран“ — само наклонът,
+   без преход и без протягане. ПЪТ НАЗАД: махни блока (и върни js от v32c-vecher.js.mece.bak). */
+.v32v-duo { position: relative; display: flex; align-items: flex-end; justify-content: center; min-height: 132px; margin-bottom: 18px; }   /* 18px: наклоненото мече на края слизаше върху „Лека нощ“ (mece_light kray: 2552 px²) */
+/* звездата в кръга: пулсът с opacity правеше кръга кален върху нощта → само мащаб */
+.v32v-zvezda.v32v-pl { animation-name: v32vZvezdaPl; }
+@keyframes v32vZvezdaPl { 0%, 100% { transform: scale(.95); } 50% { transform: scale(1.03); } }
+@media (prefers-reduced-motion: reduce) { .v32v-zvezda.v32v-pl { animation: none; } }
+html[data-motion="reduce"] .v32v-zvezda.v32v-pl { animation: none; }
+.v32v-duo .v32v-big.v32v-pl { display: block; flex: none; width: 132px; height: 132px; overflow: hidden; font-size: 60px; line-height: 132px; }
+.v32v-mece.v32v-pl { display: block; flex: none; position: relative; z-index: 1; width: 92px; height: 92px; margin: 0 -24px -8px 0; overflow: hidden;
+  font-size: 40px; line-height: 92px; transform-origin: 50% 92%;
+  transform: translateY(calc(var(--d, 0) * 12px)) rotate(calc(var(--d, 0) * -18deg)); transition: transform .9s ease; }
+.v32v-mece.v32v-zev { animation: v32vZev 1.3s ease-in-out 1; }
+@keyframes v32vZev { 0%, 100% { scale: 1 1; } 35% { scale: .95 1.09; } 62% { scale: 1.05 .95; } }
+@media (prefers-reduced-motion: reduce) { .v32v-mece.v32v-pl { transition: none; } .v32v-mece.v32v-zev { animation: none; } }
+html[data-motion="reduce"] .v32v-mece.v32v-pl { transition: none; }
+html[data-motion="reduce"] .v32v-mece.v32v-zev { animation: none; }
+@media (max-width: 359px) { .v32v-duo .v32v-big.v32v-pl { width: 112px; height: 112px; } .v32v-mece.v32v-pl { width: 80px; height: 80px; } }
