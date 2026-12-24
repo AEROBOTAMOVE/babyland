@@ -1,5 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════════════════════
    🔑 ДОСТЪПЪТ НА МАМА · 21.10.2026 · строител Б (екраните)
+   24.12 · СОБСТВЕНИКЪТ: „14 дни безплатно“ и „пробен“ НЕ се пишат НИКЪДЕ пред мама; пише се поддръжката:
+   Instagram, Facebook и имейл. Срокът на сървъра не е пипан; мама вижда само докога е достъпът ѝ.
    Поръчката на собственика (21.10): същият модел като AERO — регистрация → веднага 14 ДНИ
    БЕЗПЛАТЕН ПРОБЕН ПЕРИОД с пълен достъп → после 15 € на месец, „колкото една салата“.
    Без карти, без „планове“, без плащане в приложението: човекът пише във Facebook, Instagram,
@@ -143,10 +145,16 @@
     if (Number.isFinite(+d.cena_eur) && +d.cena_eur > 0) цена = +d.cena_eur;
     if (Number.isFinite(+d.access_days) && +d.access_days > 0) дниПробни = Math.trunc(+d.access_days);
   }
-  const ПИШИ_НИ = 'Пиши ни — във Facebook, Instagram или на имейл.';
+  // 24.12 · поддръжката с истински връзки (същите три адреса като на babylandeu.com). ПЪТ НАЗАД: git show ae31f03:js/pl-dostap.js
+  const поддръжка = () => {
+    const в = (к, т, х) => '<a href="' + esc(х) + '"' + (к === 'email' ? '' : ' target="_blank" rel="noopener"') + '>' + т + '</a>';
+    return '<p class="bl-dg-lead bl-dg-podd">Поддръжка в ' + в('instagram', 'Instagram', контакти.instagram) + ', ' + в('facebook', 'Facebook', контакти.facebook) +
+      ' и на ' + в('email', 'имейл', 'mailto:' + контакти.email + '?subject=' + encodeURIComponent('Бейби Ленд — въпрос')) + '</p>';
+  };
+  const ПИШИ_НИ = 'Пиши ни в Instagram, Facebook или на имейл.';
   // 17.11 · решение на собственика: БЕЗ цена — само 14 дни безплатно, после ни пишат. ПЪТ НАЗАД: git show 1999437:js/pl-dostap.js
   const продължение = () => 'Ще ти удължим достъпа с радост.';
-  const текстИзтекло = u => ((u && u.proben && u.status !== 'locked') ? 'Пробният период свърши.' : 'Достъпът изтече.') + ' ' + продължение() + ' ' + ПИШИ_НИ;
+  const текстИзтекло = u => 'Достъпът изтече.' + ' ' + продължение() + ' ' + ПИШИ_НИ;
 
   // ═══ 3 · СЪСТОЯНИЕТО ═══
   let режим = 'чака';   // чака · вътре · врата · изтекло · офлайн · без-сървър
@@ -257,8 +265,8 @@
     const кратко = а => а.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '');
     const инста = (контакти.instagram.match(/instagram\.com\/([^/?#]+)/) || [])[1];
     const К = [
-      ['facebook', 'Facebook', кратко(контакти.facebook), контакти.facebook],
       ['instagram', 'Instagram', инста ? '@' + инста : кратко(контакти.instagram), контакти.instagram],
+      ['facebook', 'Facebook', кратко(контакти.facebook), контакти.facebook],
       ['email', 'Имейл', контакти.email, 'mailto:' + контакти.email + '?subject=' + тема + '&body=' + тяло],
       ['site', 'Сайтът', кратко(контакти.site), контакти.site]
     ];
@@ -293,9 +301,9 @@
       '<p class="bl-dg-kick">Бейби Ленд</p>' +
       (рег
         ? '<h2 class="bl-dg-t" id="blDgT">Пробвай платформата само с имейл регистрация</h2>' +
-          '<p class="bl-dg-lead">Поддръжка във Facebook и Instagram</p>'
+          поддръжка()
         : '<h2 class="bl-dg-t" id="blDgT">Добре дошла отново</h2>' +
-          '<p class="bl-dg-lead">Влез с имейла и паролата си.</p>') +
+          '<p class="bl-dg-lead">Влез с имейла и паролата си.</p>' + поддръжка()) +
       '<form class="bl-dg-form" novalidate autocomplete="on">' +
         '<label class="bl-dg-fld">' + икона(И.писмо) + '<span class="bl-dg-fb"><span class="bl-dg-l">Имейл</span>' +
           '<input id="blDgEmail" name="email" type="email" inputmode="email" autocomplete="' + (рег ? 'email' : 'username') + '" autocapitalize="off" spellcheck="false" maxlength="254" placeholder="ime@primer.bg"></span></label>' +
@@ -306,7 +314,7 @@
         '<button type="submit" class="bl-dg-cta pl-gel">' + (рег ? 'Регистрирай се' : 'Вход') + '</button>' +
       '</form>' +
       '<button type="button" class="bl-dg-switch" data-act="' + (рег ? 'вход-вид' : 'рег-вид') + '">' +
-        (рег ? 'Вече имам профил · <b>Вход</b>' : 'Нямам профил · <b>' + дниПробни + ' дни безплатно</b>') + '</button>' +
+        (рег ? 'Вече имам профил · <b>Вход</b>' : 'Нямам профил · <b>Регистрация</b>') + '</button>' +
       // 21.10 · „Първо разгледай“ — без профил, само за това посещение (пази())
       '<button type="button" class="bl-dg-switch bl-dg-skip" data-act="разгледай">Първо разгледай · <b>без профил</b></button>' +
       (рег ? '' :
@@ -337,7 +345,7 @@
       '<p class="bl-dg-kick">Бейби Ленд</p>' +
       '<span class="bl-dg-big-ic">' + икона(И.офлайн) + '</span>' +
       '<h2 class="bl-dg-t bl-dg-t2" id="blDgT">Свържи се с интернет</h2>' +
-      '<p class="bl-dg-lead">Нужно е само веднъж, за да започнат ' + дниПробни + '-те дни. После приложението работи и без връзка.</p>' +
+      '<p class="bl-dg-lead">Нужно е само веднъж, при влизането. После приложението работи и без връзка.</p>' +
       '<button type="button" class="bl-dg-cta pl-gel" data-act="опитай">Провери връзката</button>' +
       '<p class="bl-dg-note" role="status">' + esc(бележка) + '</p>' +
       '</div>' + sosРед();
@@ -394,13 +402,13 @@
     if (р && !р.hidden && р.getClientRects().length && /Здраве/.test((document.getElementById('roTitle') || {}).textContent || '')) return true;
     return false;
   }
-  // 21.10 · докато мама разглежда без профил — малко хапче горе „14 дни безплатно · Започни“ (не прозорец, не пречи)
+  // 21.10 · докато мама разглежда без профил — малко хапче горе „Регистрирай се · само с имейл“ (не прозорец, не пречи)
   function хапче(вкл) {
     let х = document.getElementById('blDgPill');
     if (!вкл) { if (х) х.hidden = true; return; }
     if (!х) {
       х = document.createElement('button'); х.type = 'button'; х.id = 'blDgPill'; х.className = 'bl-dg-pill';
-      х.innerHTML = '<b>' + дниПробни + ' дни безплатно</b><span>Започни ›</span>';
+      х.innerHTML = '<b>Регистрирай се</b><span>само с имейл ›</span>';
       х.addEventListener('click', () => { try { sessionStorage.removeItem('bl_razgledai'); } catch (e) {} вид = 'рег'; рисувай(); пази(); });
       document.body.appendChild(х);
     }
@@ -514,7 +522,7 @@
     else if (р.данни.user) приеми(р.данни);
     else { връщай(); кажи('Входът прекъсна. Опитай пак след малко.'); return; }
     if (режим === 'вътре') {
-      try { if (window.BL_FX && BL_FX.cheer) BL_FX.cheer(рег ? 'Добре дошла! ' + дниПробни + '-те дни започват днес.' : 'Добре дошла отново!'); } catch (x) {}
+      try { if (window.BL_FX && BL_FX.cheer) BL_FX.cheer(рег ? 'Добре дошла!' : 'Добре дошла отново!'); } catch (x) {}
     }
   }
 
@@ -548,11 +556,10 @@
     return и;
   }
   function htmlКарта(и) {
-    const БАДЖ = { proben: 'Безплатен пробен период', active: 'Активен', admin: 'Администратор', expired: 'Изтекъл', locked: 'Заключен' };
+    const БАДЖ = { proben: 'Активен', active: 'Активен', admin: 'Администратор', expired: 'Изтекъл', locked: 'Заключен' };
     let ст = '';
     if (и.s === 'admin') ст = '<p class="bl-dc-big">Без срок</p><p class="bl-dc-ln">Достъпът ти не изтича. Профилите на мамите са в „Администрация“.</p>';
-    else if (и.s === 'proben') ст = '<p class="bl-dc-big">' + и.d + ' дни безплатно</p><p class="bl-dc-ln">' + (и.n === 1 ? 'Остава <b class="bl-num">1</b> ден' : 'Остават <b class="bl-num">' + и.n + '</b> дни') + ' от безплатния пробен период.</p><p class="bl-dc-ln bl-dc-do">до <span class="bl-num">' + esc(и.до) + '</span></p>';
-    else if (и.s === 'active') ст = '<p class="bl-dc-big">Достъпът ти е активен</p><p class="bl-dc-ln">' + (и.n === 1 ? 'остава <b class="bl-num">1</b> ден' : 'остават <b class="bl-num">' + и.n + '</b> дни') + '</p><p class="bl-dc-ln bl-dc-do">до <span class="bl-num">' + esc(и.до) + '</span></p>';
+    else if (и.s === 'active' || и.s === 'proben') ст = '<p class="bl-dc-big">Достъпът ти е активен</p>' + (и.s === 'proben' ? '' : '<p class="bl-dc-ln">' + (и.n === 1 ? 'остава <b class="bl-num">1</b> ден' : 'остават <b class="bl-num">' + и.n + '</b> дни') + '</p>') + '<p class="bl-dc-ln bl-dc-do">до <span class="bl-num">' + esc(и.до) + '</span></p>';
     else {
       const м = String(и.m || '').match(/^(.+?[.!])\s+([\s\S]+)$/);
       ст = '<p class="bl-dc-big">' + esc(м ? м[1] : и.m) + '</p>' + (м ? '<p class="bl-dc-ln">' + esc(м[2]) + '</p>' : '');
@@ -560,8 +567,8 @@
     return '<h4 class="prof-h" data-pl="1"><span class="pl-hi has-art" aria-hidden="true" style="' + стилИ(И.ключ) + '"></span><span class="pl-ht">Достъп</span><span class="prof-hsub">' + esc(и.e) + '</span></h4>' +
       '<div class="bl-dc-st"><span class="bl-badge bl-b-' + и.s + '">' + БАДЖ[и.s] + '</span>' + ст + '</div>' +
       (и.s === 'admin' ? '' :
-        '<div class="bl-dc-kak"><p class="bl-dc-kh">Как продължава</p>' +
-        '<p class="bl-dc-cena">Пиши ни — във Facebook, Instagram или на имейл — и ние удължаваме достъпа.</p>' +
+        '<div class="bl-dc-kak"><p class="bl-dc-kh">Поддръжка</p>' +
+        '<p class="bl-dc-cena">Пиши ни в Instagram, Facebook или на имейл — за въпрос или за да удължим достъпа ти.</p>' +
         контактиHtml('bl-kont-dc') + '</div>') +
       (и.a ? '<button type="button" class="bl-dc-b bl-dc-adm pl-gel" data-act="админ">' + икона(И.списък) + '<span>Администрация</span><span class="bl-dg-go" aria-hidden="true">›</span></button>' : '') +
       '<button type="button" class="bl-dc-b bl-dc-out pl-soft" data-act="изход">' + икона(И.врата) + '<span>Изход</span></button>' +
@@ -733,11 +740,11 @@
   function редHtml(u) {
     const отв = адм.отворен === u.email;
     const ст = u.status === 'active' && u.proben ? 'proben' : (u.status || 'expired');
-    const надпис = ст === 'proben' ? 'пробен' : (СТАТУС_АДМ[u.status] || u.status_bg || u.status || '—');
+    const надпис = ст === 'proben' ? 'нов' : (СТАТУС_АДМ[u.status] || u.status_bg || u.status || '—');
     const n = остават(u);
     // 21.10 · главната сесия (отчетът на свързващия, кадри dostap21_*_05/06): админът показваше „до … · остават 14 дни“,
     //   а той не изтича — картата в профила вярно казва „Без срок“. ПЪТ НАЗАД: махни „(u.status === 'admin' || u.admin) ? 'без срок' :“.
-    const до = (u.status === 'admin' || u.admin) ? 'без срок' : u.access_until ? 'до <span class="bl-num">' + esc(дата(u.access_until)) + '</span>' + (u.status === 'active' ? ' · ' + (n === 1 ? 'остава 1 ден' : 'остават <span class="bl-num">' + n + '</span> дни') : '') : 'без срок';
+    const до = (u.status === 'admin' || u.admin) ? 'без срок' : u.access_until ? 'до <span class="bl-num">' + esc(дата(u.access_until)) + '</span>' + (u.status === 'active' && !u.proben ? ' · ' + (n === 1 ? 'остава 1 ден' : 'остават <span class="bl-num">' + n + '</span> дни') : '') : 'без срок';
     const id = 'blU' + Math.abs(хеш(u.email));
     let действия = '';
     if (отв) {

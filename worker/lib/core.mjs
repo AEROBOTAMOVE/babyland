@@ -32,7 +32,7 @@ export const KONTAKTI = Object.freeze({   // взети от сайта babyland
 export const CENA_SALATA = `${CENA_EUR} € на месец, колкото една салата`;
 /* 24.12: без цена, както реши собственикът на 17.11 (същият текст е в js/pl-dostap.js) */
 export const PRODALZHENIE = "Ще ти удължим достъпа с радост.";
-export const PISHI_NI = "Пиши ни — във Facebook, Instagram или на имейл.";
+export const PISHI_NI = "Пиши ни в Instagram, Facebook или на имейл.";
 /* срок до толкова дни от регистрацията (+1 час допуск) = пробният; по-дълъг = даден от админа (платен) */
 export const PROBEN_MAX_DNI = ACCESS_DAYS;
 
@@ -62,8 +62,8 @@ export const MSG = Object.freeze({
   badLogin: "Грешен имейл или парола.",
   loginTooMany: "Твърде много неуспешни опити. Опитай пак след 15 минути.",
   notLogged: "Първо влез в профила си.",
-  /* след пробния период · дословно по поръчката от 21.10 */
-  expired: `Пробният период свърши. ${PRODALZHENIE} ${PISHI_NI}`,
+  /* 24.12 · СОБСТВЕНИКЪТ: „пробен“ и „14 дни безплатно“ не се пишат никъде пред мама */
+  expired: `Достъпът изтече. ${PRODALZHENIE} ${PISHI_NI}`,
   /* платен (по-дълъг) срок, изтекъл · или заключен профил · второто изречение е същото */
   expiredPlaten: `Достъпът изтече. ${PRODALZHENIE} ${PISHI_NI}`,
   notAdmin: "Нямаш администраторски права.",

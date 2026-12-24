@@ -25,8 +25,8 @@ const { makeWorker } = await import(process.env.BL_WORKER_BUNDLE
 
 const ДЕН = 86400000;
 const АДМИН = "aaeromove@gmail.com";
-const ДОГОВОР_MSG = "Пробният период свърши. Ще ти удължим достъпа с радост. Пиши ни — във Facebook, Instagram или на имейл.";
-const ДОГОВОР_MSG_ПЛАТЕН = "Достъпът изтече. Ще ти удължим достъпа с радост. Пиши ни — във Facebook, Instagram или на имейл.";
+const ДОГОВОР_MSG = "Достъпът изтече. Ще ти удължим достъпа с радост. Пиши ни в Instagram, Facebook или на имейл.";
+const ДОГОВОР_MSG_ПЛАТЕН = "Достъпът изтече. Ще ти удължим достъпа с радост. Пиши ни в Instagram, Facebook или на имейл.";
 
 let минали = 0;
 const паднали = [];
@@ -154,7 +154,7 @@ const и0 = await заявка("/api/me", { cookie: к1 });
 const и1 = await заявка("/api/me", { cookie: к1 });
 провери("+15 дни → 200, status expired, days_left 0", и1.s === 200 && и1.j.user.status === "expired" && и1.j.user.days_left === 0, и1.j.user);
 провери("msg е без цена (решение 17.11)", typeof и1.j.msg === "string" && !/€|салата/.test(и1.j.msg), и1.j.msg);
-провери("msg = дословно «Пробният период свърши. …»", и1.j.msg === ДОГОВОР_MSG);
+провери("msg = дословно «Достъпът изтече. …»", и1.j.msg === ДОГОВОР_MSG);
 провери("proben остава true (срокът е бил пробният)", и1.j.user.proben === true);
 const и2 = await заявка("/api/login", { method: "POST", body: { email: "mama1@abv.bg", password: "парола123" } });
 провери("вход с изтекъл достъп → 200, status expired + msg (може да види съобщението)", и2.s === 200 && и2.j.user.status === "expired" && и2.j.msg === ДОГОВОР_MSG);

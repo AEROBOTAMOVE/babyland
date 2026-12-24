@@ -416,3 +416,6 @@ html.bl-dg-on .bl-dg-pill, body:has(#roomOverlay:not([hidden])) .bl-dg-pill { di
 #blDostap .bl-dg-112 > span { color: #b8475a; font-size: 13px; }
 html[data-theme="dark"] #blDostap .bl-dg-112 { background: rgba(255, 255, 255, .07); border-color: rgba(255, 190, 200, .26); color: #f1c3cc; }
 html[data-theme="dark"] #blDostap .bl-dg-112 > span { color: #f3a5b3; }
+
+/* 24.12 · поддръжката под заглавието: трите думи са връзки с удобна площ за палеца. ПЪТ НАЗАД: махни блока. */
+.bl-dg-podd a { display: inline-block; padding: 11px 3px; margin: -11px 0; color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
