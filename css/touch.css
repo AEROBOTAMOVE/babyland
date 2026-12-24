@@ -777,11 +777,34 @@ body > main, body > footer.footer { contain-intrinsic-size: auto 1200px; }
 /* 20.12 · A5 (ANIM_ODIT_NACHALO): профилът, търсенето и SOS покриват целия екран, а началото отдолу продължаваше
    с 46–75 безкрайни анимации. Както при стаите (ro-otvorena горе): под 600px фонът спира, докато са отворени.
    Ползва белега .bl-dvizhi на plavno.js. При затваряне всичко продължава оттам, където е спряло. ПЪТ НАЗАД: махни блока. */
+/* ⚡ 24.12 v1058 (СКОРОСТ, ББ: „началото да е content-visibility: hidden, докато слоят го покрива“):
+   ПРОФИЛЪТ е плътен (pl-profil.css: сцена + #f6ede3, fixed inset 0) → под него началото се скрива цяло, както под стаята
+   (горе, ro-otvorena): браузърът не го смята и само спира анимациите; превъртането остава (contain-intrinsic-size: auto горе).
+   ТЪРСЕНЕТО (rgba .5 + размазване) и SOS (rgba .82) са ПОЛУПРОЗРАЧНИ — началото се вижда през тях → скриване би сменило вида;
+   за тях паузата остава. Мерено (skok.js ×4, A = старият блок / C = този): Начало→Профил първи кадър 542 → 353 ms;
+   при Търсене/SOS махането на паузата не даде разлика в стила (шумът е по-голям) → не я пипам.
+   ПЪТ НАЗАД: git show e026182:css/touch.css (старият блок е 7 реда — един селектор за трите слоя). */
 @media (max-width: 599px) {
-  html:has(body > .prof-overlay, #searchOverlay:not([hidden]), #sosOverlay:not([hidden])) .bl-dvizhi:not(.prof-overlay *, #searchOverlay *, #sosOverlay *),
-  html:has(body > .prof-overlay, #searchOverlay:not([hidden]), #sosOverlay:not([hidden])) .bl-dvizhi:not(.prof-overlay *, #searchOverlay *, #sosOverlay *)::before,
-  html:has(body > .prof-overlay, #searchOverlay:not([hidden]), #sosOverlay:not([hidden])) .bl-dvizhi:not(.prof-overlay *, #searchOverlay *, #sosOverlay *)::after {
+  html:has(body > .prof-overlay) :is(body > main, body > footer.footer, #plHome, body > header.hero) { content-visibility: hidden; overflow-anchor: none; }
+  /* плътността не бива да чака отложените листове (profile.css / pl-profil.css идват след екрана за добре дошла):
+     същите стойности като там — нищо не се сменя на вид. Тъмното (pl-profil.css:446, 0,2,1) пак печели. */
+  html body > .prof-overlay { position: fixed; inset: 0; z-index: 240; overflow-y: auto; background-color: #f6ede3; }
+  /* профил, отворен от стая: стаята и лентата не са скрити → паузата остава само за тях (малко елементи, не цялото начало) */
+  html:has(body > .prof-overlay) :is(#roomOverlay, body > .bottom-nav) .bl-dvizhi,
+  html:has(body > .prof-overlay) :is(#roomOverlay, body > .bottom-nav) .bl-dvizhi::before,
+  html:has(body > .prof-overlay) :is(#roomOverlay, body > .bottom-nav) .bl-dvizhi::after { animation-play-state: paused !important; }
+  html:has(#searchOverlay:not([hidden]), #sosOverlay:not([hidden])) .bl-dvizhi:not(#searchOverlay *, #sosOverlay *),
+  html:has(#searchOverlay:not([hidden]), #sosOverlay:not([hidden])) .bl-dvizhi:not(#searchOverlay *, #sosOverlay *)::before,
+  html:has(#searchOverlay:not([hidden]), #sosOverlay:not([hidden])) .bl-dvizhi:not(#searchOverlay *, #sosOverlay *)::after {
     animation-play-state: paused !important;
+  }
+}
+/* стар Safari (под 18) не знае content-visibility → под профила анимациите спират по стария начин */
+@supports not (content-visibility: hidden) {
+  @media (max-width: 599px) {
+    html:has(body > .prof-overlay) .bl-dvizhi:not(.prof-overlay *),
+    html:has(body > .prof-overlay) .bl-dvizhi:not(.prof-overlay *)::before,
+    html:has(body > .prof-overlay) .bl-dvizhi:not(.prof-overlay *)::after { animation-play-state: paused !important; }
   }
 }
 

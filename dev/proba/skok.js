@@ -75,7 +75,7 @@ const УРЕД = `(() => { const Р = window.__skok = { мест: [], дълги
     if (арг.profil) { await send('Profiler.enable'); await send('Profiler.setSamplingInterval', { interval: 500 }); await send('Profiler.start'); }
     кадри = []; await send('Page.startScreencast', { format: 'jpeg', quality: 60, maxWidth: 390, maxHeight: 844, everyNthFrame: 1 }); await п(250);
     await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: к[0], y: к[1] }] }); await п(40); await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-    await п(Number(арг.vreme || 2600)); await send('Page.stopScreencast'); const вс = кадри; кадри = null; const М1 = await мет(); const мс = k => Math.round((М1[k] - М0[k]) * 1000);
+    await п(Number(арг.vreme || 2600)); await send('Page.stopScreencast'); const вс = кадри.sort((x, y) => x[0] - y[0]); кадри = null; /* 24.12: Chrome праща кадри и в разбъркан ред → лъжливо „назад“ */ const М1 = await мет(); const мс = k => Math.round((М1[k] - М0[k]) * 1000);
     if (арг.stil) {
       await new Promise(r => { след.край = r; send('Tracing.end'); setTimeout(r, 20000); }); с.сл.splice(с.сл.indexOf(след.л), 1);
       const ул = след.filter(e => e.name === 'UpdateLayoutTree' && e.dur).sort((a, b) => b.dur - a.dur); const н0 = Math.min(...след.filter(e => e.ts).map(e => e.ts));

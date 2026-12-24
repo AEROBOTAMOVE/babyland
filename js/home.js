@@ -267,7 +267,7 @@
     const ring = sec.querySelector('.horo-ring');
     const say = sec.querySelector('.horo-say');
     const ce = sec.querySelector('.horo-ce');
-    let път;
+    let път, пътТ;
     MEET.forEach(([name, badge, room, line], i) => {
       const b = el('button', 'horo-b');
       b.type = 'button';
@@ -287,12 +287,15 @@
         say.textContent = '„' + line + '“ — ' + name;
         say.classList.remove('pop'); void say.offsetWidth; say.classList.add('pop');
         if (window.BL_FX) BL_FX.buzz(8);
-        clearTimeout(път);
-        път = setTimeout(() => {
+        cancelAnimationFrame(път); clearTimeout(пътТ);
+        // ⚡ 24.12 v1058 (СКОРОСТ, ББ: „стаята да се отваря веднага“): беше 500 ms пауза преди стаята. Сега след ЕДИН
+        //   нарисуван кадър (rAF → setTimeout 0, както helper.js:7000) — допирът (значката, репликата) се вижда, после
+        //   стаята. ПЪТ НАЗАД: върни setTimeout(…, 500).
+        път = requestAnimationFrame(() => { пътТ = setTimeout(() => {
           долитаПриТеб(b, name, badge, room, line);
           // когато мама се върне от стаята, хорото вече пак се върти
           setTimeout(() => { horo.classList.remove('спряно'); b.classList.remove('on'); ce.textContent = '🎈'; }, 1800);
-        }, 500);
+        }, 0); });
       });
       ring.appendChild(b);
     });
@@ -352,6 +355,10 @@
   // Съдийски фикс: церемонията е САМО първата среща с тази помощничка —
   // после пътят е бърз (иначе всяко влизане бави с 2.6 сек).
   function долитаПриТеб(бутон, име, значка, стая, реплика) {
+    // ⚡ 24.12 v1058 (СКОРОСТ, ББ): първата среща с помощничка държеше стаята 2,1 s (балонът лети, „пише…“, реплика).
+    //   Сега стаята се отваря веднага — винаги бързият път. Репликата пак се казва на допира („say“ горе).
+    //   ПЪТ НАЗАД: махни следващия ред.
+    if (window.MamaHelper) { MamaHelper.open(стая); return; }
     const срещнати = load('bl_horo_met', {});
     if (reduce || !window.MamaHelper || document.querySelector('.долита') || срещнати[име]) {
       if (window.MamaHelper) MamaHelper.open(стая);        // бърз път
@@ -994,6 +1001,9 @@
   var чисти = 0;
   function пусни(бут) {
     if (!бут || тихо() || document.hidden) return false;
+    // ⚡ 24.12 v1058 (СКОРОСТ, ББ): на телефон (≤ 599 px) без гост — малката арка се разпъваше на цял екран, размазана,
+    //   и се разтапяше пред още неготовата стая. Стаята се показва направо. ПЪТ НАЗАД: махни следващия ред.
+    if ((window.innerWidth || 0) < 600) return false;
     var стая = бут.getAttribute('data-room');
     if (!стая || стая === 'Здраве и SOS') return false;   // спешната стая — без церемония (както порталът, Н1)
     if (стая === 'Дневник на мама' && window.BL_PIN && BL_PIN.has && BL_PIN.has() && !(BL_PIN.unlocked && BL_PIN.unlocked())) return false;   // първо ПИН-ът

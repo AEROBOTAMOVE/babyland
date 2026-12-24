@@ -173,6 +173,48 @@
     for (var k = 0; k < пусни.length; k++) пусни[k].classList.remove(КЛАС);
     спрени += спри.length - пусни.length;
   }
+  // ⚡ 24.12 (СКОРОСТ, skok.js ×4: сверѝГеометрично:150 = 286 ms): 180-те getBoundingClientRect насилваха
+  //   подреждане на още недорисуваната стая/начало точно в кадрите на смяната. Сега кутиите идват от еднократен
+  //   IntersectionObserver — браузърът ги смята сам при следващото рисуване, без насилено подреждане.
+  //   Присъдата е СЪЩАТА (същата кутия, същият запас, същото „без кутия = спри“); само идва кадър по-късно.
+  //   Синхронната сверѝГеометрично() остава за BL_ИЗВЪН.сверѝ() и за браузър без наблюдател.
+  //   ПЪТ НАЗАД: в сверѝСкоро и прегледайНовите върни сверѝГеометрично() вместо сверѝБезПодреждане().
+  var сверкаIO = null;
+  function сверѝБезПодреждане() {
+    if (document.hidden) return;
+    var живи = 0;
+    for (var i = 0; i < записаниЕл.length; i++) { var e0 = записаниЕл[i]; if (e0 && e0.isConnected) записаниЕл[живи++] = e0; }
+    записаниЕл.length = живи;
+    if (!живи) return;
+    if (сверкаIO) { try { сверкаIO.disconnect(); } catch (e) {} }
+    var чакат = живи, видени = [];
+    var наб = сверкаIO = new IntersectionObserver(function (записи) {
+      for (var j = 0; j < записи.length; j++) видени.push(записи[j]);
+      if (видени.length < чакат) return;
+      try { наб.disconnect(); } catch (e) {}
+      if (сверкаIO === наб) сверкаIO = null;
+      var H = window.innerHeight || 0, W = window.innerWidth || 0;
+      if (!H || document.hidden) return;
+      var спри = [], пусни = [];
+      for (var k = 0; k < видени.length; k++) {
+        var e = видени[k].target, r = видени[k].boundingClientRect;
+        if (!e.isConnected) continue;
+        // 24.12 (преглед): Safari и Chrome до 120 дават 0×0 за възел ВЪТРЕ в <svg> (балонът и личицето на логото) → без това
+        //   замръзваха на iPhone. Само за тях питаме истинската кутия; подреждането вече е готово, а писането е след цикъла.
+        if (!r.width && !r.height && e.ownerSVGElement) { try { r = e.getBoundingClientRect(); } catch (er) {} }
+        var извън = (r.width === 0 && r.height === 0) ||
+                    r.bottom < -ЗАПАС || r.top > H + ЗАПАС ||
+                    r.right < -ЗАПАС || r.left > W + ЗАПАС;
+        var има = e.classList.contains(КЛАС);
+        if (извън && !има) спри.push(e);
+        else if (!извън && има) пусни.push(e);
+      }
+      for (var a = 0; a < спри.length; a++) спри[a].classList.add(КЛАС);
+      for (var b = 0; b < пусни.length; b++) пусни[b].classList.remove(КЛАС);
+      спрени += спри.length - пусни.length;
+    }, { root: null, threshold: 0 });
+    for (var m = 0; m < живи; m++) наб.observe(записаниЕл[m]);
+  }
   var чакаСверка = null;
   function сверѝСкоро() {
     if (чакаСверка) return;
@@ -180,7 +222,7 @@
     //   и първото getBoundingClientRect насилваше подреждането на новото съдържание (до 184 ms). Сега чете СЛЕД
     //   кадъра (rAF → setTimeout 0): подреждането вече е готово, присъдата и класовете са същите, най-много кадър по-късно.
     //   ПЪТ НАЗАД: чакаСверка = setTimeout(function () { чакаСверка = null; сверѝГеометрично(); }, 250);
-    чакаСверка = setTimeout(function () { requestAnimationFrame(function () { setTimeout(function () { чакаСверка = null; сверѝГеометрично(); }, 0); }); }, 250);
+    чакаСверка = setTimeout(function () { чакаСверка = null; сверѝБезПодреждане(); }, 250);
   }
   // Плъзгачът е вътрешен → слушаме в ЗАХВАТ, за да чуем всеки контейнер.
   document.addEventListener('scroll', сверѝСкоро, true);
@@ -234,7 +276,15 @@
     чакаНов = null;
     последенОбход = Date.now();
     try { запиши(document.body); } catch (e) {}
-    сверѝГеометрично();   // новото съдържание веднага получава присъда
+    сверѝБезПодреждане();   // новото съдържание получава присъда при следващото рисуване (24.12: без насилено подреждане)
+  }
+  // ⚡ 24.12 (СКОРОСТ): запиши() пита document.getAnimations() — то иска готов стил на целия документ, и ако
+  //   новата стая/началото още се дорисува, стилът се смята насила посред смяната. Затова прегледът чака
+  //   празно време (requestIdleCallback, най-много 1,5 s), не просто следващия кадър. ПЪТ НАЗАД: в наблюдателя
+  //   долу върни requestAnimationFrame(… setTimeout(прегледайНовите, 0)) вместо вПразно(прегледайНовите).
+  function вПразно(f) {
+    if (window.requestIdleCallback) requestIdleCallback(function () { f(); }, { timeout: 1500 });
+    else requestAnimationFrame(function () { setTimeout(f, 0); });
   }
   try {
     new MutationObserver(function (з) {
@@ -247,7 +297,7 @@
       // ⚡ 16.11 (LoAF 360 px): прегледайНовите (getComputedStyle + getBoundingClientRect) тичаше преди кадъра на
       //   новото съдържание и насилваше стил/подреждане (100–184 ms). Сега след кадъра — същите записи и класове.
       //   ПЪТ НАЗАД: чакаНов = setTimeout(прегледайНовите, изчакай);
-      чакаНов = setTimeout(function () { requestAnimationFrame(function () { setTimeout(прегледайНовите, 0); }); }, изчакай);
+      чакаНов = setTimeout(function () { вПразно(прегледайНовите); }, изчакай);
     }).observe(document.body, { childList: true, subtree: true });
   } catch (e) {}
 
@@ -338,9 +388,9 @@
   setTimeout(закачи, 1200);
   setTimeout(закачи, 3500);
   // и три сверки по петите на трите обхода — първата присъда да не закъснее
-  setTimeout(сверѝГеометрично, 300);
-  setTimeout(сверѝГеометрично, 1500);
-  setTimeout(сверѝГеометрично, 3800);
+  setTimeout(сверѝБезПодреждане, 300);   // 24.12: без насилено подреждане (ПЪТ НАЗАД: сверѝГеометрично)
+  setTimeout(сверѝБезПодреждане, 1500);
+  setTimeout(сверѝБезПодреждане, 3800);
 
   window.BL_ИЗВЪН = {
     небе_спряно: function () { return небеСпряно; },

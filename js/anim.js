@@ -150,25 +150,65 @@
   }
 
   // подрежда: скрива под сгъвката, оставя видимите на естествения им вход
+  // ⚡ 24.12 v1058 (СКОРОСТ, skok.js ×4: arm:153 = 248 ms; ББ: „на телефон картите стоят готови“):
+  //   (1) ТЕЛЕФОН (≤ 599 px): нищо не се крие и не „долита“ — картите под сгъвката стояха на .4 с наклон и се
+  //       нагласяха пред очите при превъртане. arm() там само пуска „ти си тук“ (spy — IntersectionObserver),
+  //       без нито едно getBoundingClientRect. Числата data-cnt стоят готови от helper.js (24.12), countUp не трябва.
+  //   (2) ПО-ШИРОКО: кутиите идват от еднократен IntersectionObserver (без насилено подреждане, първо четем, после
+  //       пишем); присъдата е същата: top > innerHeight + 40 → крий и чакай скрола. Нов arm() насред чакаща партида
+  //       взима и нейните карти (иначе оставаха белязани завинаги — намерено от прегледа 24.12).
+  //   ПЪТ НАЗАД: старото тяло на arm() е в git (e026182, js/anim.js).
+  var ТЕЛЕФОН = null;
+  try { ТЕЛЕФОН = window.matchMedia ? matchMedia('(max-width: 599px)') : null; } catch (e) { ТЕЛЕФОН = null; }
+  var armIO = null, armЧакат = [];
   function arm() {
     if (reduce) return;
     var root = document.getElementById('roRoom');
-    if (!root) return;
-    var rr;
-    try { rr = root.getBoundingClientRect(); } catch (e) { return; }
-    // скрит таб (display:none → нулева височина) → мерките нямат смисъл, чакаме
-    if (root.hidden || rr.height < 1) return;
-    var ob = ensureIO();
-    // „сгъвката" е ВИДИМИЯТ екран, не дъното на #roRoom (той е висок 10000px+).
-    var bottom = window.innerHeight || rr.bottom;
-    var cards = root.querySelectorAll(CARD);
+    if (!root || root.hidden) return;
+    if (ТЕЛЕФОН && ТЕЛЕФОН.matches) { spy(root); return; }
+    if (typeof IntersectionObserver === 'undefined') { armСинхронно(root); return; }
+    var cards = root.querySelectorAll(CARD), нови = [];
     for (var i = 0; i < cards.length; i++) {
       var c = cards[i];
-      // вече обработена (при предишен arm за същата стая) → пропускаме
+      // вече обработена (при предишен arm за същата стая) или чака присъда → пропускаме
+      if (c.classList.contains('is-in') || c.classList.contains('is-pending') || c.__blArm) continue;
+      c.__blArm = 1; нови.push(c);
+    }
+    spy(root);   // „ти си тук" по секционната лента (само IntersectionObserver)
+    if (armIO) {
+      // предишната партида още чака кутиите си → прибираме нейните карти в новата
+      try { armIO.disconnect(); } catch (e) {}
+      for (var q = 0; q < armЧакат.length; q++) {
+        var s = armЧакат[q];
+        if (s.isConnected && !s.classList.contains('is-in') && !s.classList.contains('is-pending')) нови.push(s);
+        else s.__blArm = 0;
+      }
+      armIO = null; armЧакат = [];
+    }
+    if (!нови.length) return;
+    var чакат = нови.length, видени = [];
+    var наб = armIO = new IntersectionObserver(function (entries) {
+      for (var j = 0; j < entries.length; j++) видени.push(entries[j]);
+      if (видени.length < чакат) return;
+      try { наб.disconnect(); } catch (e) {}
+      if (armIO === наб) { armIO = null; armЧакат = []; }
+      присъди(видени);
+    }, { root: null, threshold: 0 });
+    armЧакат = нови;
+    for (var k = 0; k < нови.length; k++) наб.observe(нови[k]);
+  }
+  function присъди(записи) {
+    var ob = ensureIO();
+    // „сгъвката" е ВИДИМИЯТ екран, не дъното на #roRoom (той е висок 10000px+).
+    var bottom = window.innerHeight || 0;
+    // скрит таб / скрита стая (display:none → нулеви кутии) → мерките нямат смисъл, чакаме следващия arm
+    var всичкиНула = true;
+    for (var i = 0; i < записи.length; i++) { var r0 = записи[i].boundingClientRect; if (r0.width || r0.height) { всичкиНула = false; break; } }
+    for (var j = 0; j < записи.length; j++) {
+      var c = записи[j].target; c.__blArm = 0;
+      if (всичкиНула || !c.isConnected) continue;
       if (c.classList.contains('is-in') || c.classList.contains('is-pending')) continue;
-      var top;
-      try { top = c.getBoundingClientRect().top; } catch (e) { c.classList.add('is-in'); continue; }
-      if (ob && top > bottom + 40) {
+      if (ob && bottom && записи[j].boundingClientRect.top > bottom + 40) {
         // под сгъвката → крий и чакай скрола
         hide(c);
         try { ob.observe(c); } catch (e) { reveal(c); }
@@ -177,7 +217,12 @@
         c.classList.add('is-in');
       }
     }
-    spy(root);   // „ти си тук" по секционната лента
+  }
+  // старият път — само без IntersectionObserver (тогава и ensureIO е null и нищо не се крие)
+  function armСинхронно(root) {
+    var cards = root.querySelectorAll(CARD);
+    for (var i = 0; i < cards.length; i++) if (!cards[i].classList.contains('is-pending')) cards[i].classList.add('is-in');
+    spy(root);
   }
 
   // ═══════════ SCROLLSPY: „ти си тук" по секциите ═══════════
