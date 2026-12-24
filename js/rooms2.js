@@ -2727,6 +2727,7 @@
     cb.appendChild(expBtn); cb.appendChild(заклБел); cb.appendChild(медБел);
     const impLbl = el('label', 'jr-btn tl-imp', '⬆️ Възстанови от файл');
     const impInp = el('input'); impInp.type = 'file'; impInp.accept = 'application/json'; impInp.style.display = 'none';
+    impInp.addEventListener('click', () => { impInp.value = ''; });   // 24.12: същият файл да може да се избере повторно
     impInp.addEventListener('change', () => {
       const file = impInp.files[0]; if (!file) return;
       const rd = new FileReader();

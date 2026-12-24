@@ -99,7 +99,7 @@ const пауза = ms => new Promise(r => setTimeout(r, ms));
   if (арг.steps) {
     const бурканче = {};   // буркан → 'bl_s=…'
     const h = {
-      сайт: САЙТ,
+      сайт: САЙТ, send,   // 24.12: пряк CDP — истински файлове (сваляне/качване), виж v32/kopie_krag_steps.js
       api: async (буркан, метод, път, тяло) => {
         const з = { Accept: 'application/json' };
         if (бурканче[буркан]) з.Cookie = бурканче[буркан];
