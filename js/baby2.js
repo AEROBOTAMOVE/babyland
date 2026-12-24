@@ -6,8 +6,8 @@
 //
 // Точните места: 1) Профилът (главното) 2) стая „Моето бебе“ (тиха карта).
 // БЕЗОПАСНО: второто бебе получава СВОЙ профил (име, дата, пол), своя
-// възраст, свои ваксини по СВОЯ дата. Записите на стаите (тегло, сън,
-// зъбки) НЕ се пипат и не се пренасочват — нула риск за първото бебе.
+// възраст, свои ваксини по СВОЯ дата. От v1048–v1050 храненето, сънят, пелените, градусите, храните и
+// алергиите са по дете (BL_DK, „@2“); теглото, зъбките и етапите са само на първото.
 // Без обещания за „пълно разделяне после“ — казваме честно какво е.
 // ═══════════════════════════════════════════════════════════
 (function () {
@@ -31,6 +31,44 @@
   const има = () => { const в = второ(); return !!((в.name || '').trim() || в.birth || в.d); };
   const имеИли = по => ((второ().name || '').trim() || по);
   window.BL_BABY2 = { get: второ, has: има, име: имеИли };
+
+  // ── 24.12 (независим преглед): „Махни“ триеше само профила — следващото второ дете наследяваше алергиите и „без известни
+  //   алергии“ на предишното. Записите му (@2, dete: 2) се прибират под името и датата му; същото дете → връщат се.
+  //   ПЪТ НАЗАД: ред2 → localStorage.removeItem('bl_baby2') и махни върниАрхив от форма().
+  const АРХ = 'bl_baby2_arhiv', ОБЩИ = ['bl_meds', 'bl_notes_health'];
+  const същото = (а, n, b) => String(а.name || '').trim().toLowerCase() === String(n || '').trim().toLowerCase() && (а.birth || '') === (b || '');
+  // слей(старо, ново): новото печели, но нищо не се губи и ⚠️ винаги остава
+  const слей = (а, б) => { let x, y; try { x = JSON.parse(а); y = JSON.parse(б); } catch (e) { return б == null ? а : б; }
+    if (Array.isArray(x) && Array.isArray(y)) return JSON.stringify(x.concat(y.filter(n => !x.some(m => JSON.stringify(m) === JSON.stringify(n)))));
+    if (x && y && typeof x === 'object' && typeof y === 'object' && !Array.isArray(x) && !Array.isArray(y)) { const о = Object.assign({}, x, y); Object.keys(x).forEach(k => { if (String(x[k]).includes('⚠️')) о[k] = x[k]; }); return JSON.stringify(о); }
+    return б == null ? а : б; };
+  function прибери() {
+    const в = второ(), кл = {}, к2 = Object.keys(localStorage).filter(k => /^bl_.+@2$/.test(k)), общи = {};
+    к2.concat('bl_hrani_chii').forEach(k => { const v = localStorage.getItem(k); if (v != null) кл[k] = v; });
+    ОБЩИ.forEach(k => { const х = load(k, []).filter(x => x && x.dete === 2); if (х.length) общи[k] = х; });
+    const ст = load(АРХ, []).find(а => същото(а, в.name, в.birth));   // архив, който не е бил върнат → слива се, не се изхвърля
+    if (ст) { Object.keys(ст.кл || {}).forEach(k => { кл[k] = k === 'bl_hrani_chii' ? ст.кл[k] : слей(ст.кл[k], кл[k]); }); Object.keys(ст.общи || {}).forEach(k => { общи[k] = JSON.parse(слей(JSON.stringify(ст.общи[k]), JSON.stringify(общи[k] || []))); }); }
+    if (!save(АРХ, load(АРХ, []).filter(а => !същото(а, в.name, в.birth)).concat([{ name: в.name || '', birth: в.birth || '', кл, общи }]))) return false;
+    к2.forEach(k => localStorage.removeItem(k));
+    Object.keys(общи).forEach(k => save(k, load(k, []).filter(x => !(x && x.dete === 2))));
+    localStorage.removeItem('bl_baby2'); localStorage.removeItem('bl_chas_dete');
+    save('bl_hrani_chii', { отг: '1', как: 'едно-дете', t: Date.now() });
+    try { document.dispatchEvent(new CustomEvent('bl:dete', { detail: 1 })); } catch (e) {}
+    return true;
+  }
+  function върниАрхив(n, b) {
+    const а = load(АРХ, []).find(x => същото(x, n, b)); if (!а) return true;
+    const пип = {}, сложи = (k, v) => { if (!(k in пип)) пип[k] = localStorage.getItem(k); localStorage.setItem(k, v); };
+    try {
+      Object.keys(а.кл || {}).forEach(k => сложи(k, k === 'bl_hrani_chii' ? а.кл[k] : слей(а.кл[k], localStorage.getItem(k))));
+      Object.keys(а.общи || {}).forEach(k => сложи(k, слей(JSON.stringify(load(k, [])), JSON.stringify(а.общи[k]))));
+      сложи(АРХ, JSON.stringify(load(АРХ, []).filter(x => !същото(x, n, b))));
+      return true;
+    } catch (e) {
+      Object.keys(пип).reverse().forEach(k => { try { пип[k] == null ? localStorage.removeItem(k) : localStorage.setItem(k, пип[k]); } catch (e2) {} });
+      if (window.BL_ZAPIS_PADNA) BL_ZAPIS_PADNA(); return false;
+    }
+  }
 
   // ── формата: добавяне на второто съкровище (в самата карта) ──
   function форма(готово) {
@@ -64,6 +102,7 @@
         return;
       }
       греш.textContent = '';
+      if (!върниАрхив(n.slice(0, 24), дата.value || '')) { греш.textContent = 'Записах го, но предишните му записи и алергии още не са върнати — паметта е пълна. Освободи място и натисни пак.'; return; }
       fx().confetti(); fx().cheer('Добре дошло, ' + (n || 'съкровище') + '! 🎉');
       if (готово) готово();
     });
@@ -113,7 +152,7 @@
 
     // честното — без да обещаваме
     c.appendChild(el('p', 'jr-privacy',
-      'Записите в стаите (тегло, сън, зъбки, храни) са едни — не се делят по деца. Възрастта и ваксините тук са само за ' + (имеИма ? esc(b2.name) : 'второто дете') + '.'));
+      'Хранене, сън, пелени, градуси, храни и алергии се пазят отделно за всяко дете. Теглото и зъбките засега са само за първото. Възрастта и ваксините тук са за ' + (имеИма ? esc(b2.name) : 'второто дете') + '.'));
 
     const ред = el('div', 'jr-addrow');
     // ── „Промени": инлайн поле, НЕ системен prompt ──
@@ -167,7 +206,8 @@
         if (!n && !дата.value) { греш.textContent = 'Стига ми името ИЛИ датата — което вече имате 💛'; return; }
         // 🪤 запазваме ОСТАНАЛИТЕ полета (sex, d — деня на добавяне), иначе
         //    „промених само името" изтрива кога сме се запознали с него
-        save('bl_baby2', Object.assign({}, b2, { name: n.slice(0, 24), birth: дата.value || '', sex: избран }));
+        if (!save('bl_baby2', Object.assign({}, b2, { name: n.slice(0, 24), birth: дата.value || '', sex: избран }))) { греш.textContent = 'Не можах да го запазя — написаното ти остава тук. 💛'; return; }
+        if (!върниАрхив(n.slice(0, 24), дата.value || '')) { греш.textContent = 'Записах го, но предишните му записи и алергии още не са върнати — паметта е пълна. Освободи място и натисни пак.'; return; }
         fx().cheer('Записано 💜');
         c.replaceWith(картаВторо());
       });
@@ -180,9 +220,9 @@
     });
     const ред2 = el('button', 'jr-chip', '🗑 Махни'); ред2.type = 'button';
     ред2.addEventListener('click', () => {
-      const питай = window.BL_UI ? BL_UI.confirm('Да махна ли профила на ' + (b2.name || 'второто бебе') + '?', { title: 'Да махна ли профила на ' + (b2.name || 'второто бебе') + '?', emoji: '🍼', okText: 'Махни', cancelText: 'Остави', danger: true, text: 'Профилът се маха. Записите в стаите не се пипат.' })
+      const питай = window.BL_UI ? BL_UI.confirm('Да махна ли профила на ' + (b2.name || 'второто бебе') + '?', { title: 'Да махна ли профила на ' + (b2.name || 'второто бебе') + '?', emoji: '🍼', okText: 'Махни', cancelText: 'Остави', danger: true, text: 'Маха се заедно с неговите записи: хранене, сън, храни, алергии. Добавиш ли го пак със същото име и дата, те се връщат.' })
         : Promise.resolve(confirm('Да махна ли профила на ' + (b2.name || 'второто бебе') + '?'));
-      питай.then(да => { if (!да) return; localStorage.removeItem('bl_baby2'); c.replaceWith(картаВторо()); });
+      питай.then(да => { if (!да || !прибери()) return; c.replaceWith(картаВторо()); });
     });
     ред.appendChild(ред1); ред.appendChild(ред2);
     c.appendChild(ред);

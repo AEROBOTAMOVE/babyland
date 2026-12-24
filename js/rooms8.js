@@ -451,8 +451,20 @@
     ['🫘', 'Соя', 'Като всичко друго — малко и по правилото.']
   ];
 
-  function allergensCard() {
-    const c = card('Алергените 🥜 ' + sub('едно ново нещо на 2‑3 дни'));
+  function allergensCard(c0) {
+    // 24.12 (v1050 · част Б): детето се хваща ВЕДНЪЖ, при рисуване. Четене, запис, „Върни последното“, „Дадох днес“,
+    //   „Отмени“ и синхКалендар пишат все при него (кА), дори мама да смени детето междувременно. При две деца
+    //   подзаглавието казва чии са датите („за Мия“); при едно дете BL_DK връща същия ключ и текстът е същият.
+    //   ПЪТ НАЗАД: const кА = k => k; заД = '' (и махни слушателя наДете по-долу).
+    const дт = (window.BL_CHAS && BL_CHAS.има2 && BL_CHAS.има2()) ? BL_CHAS.дете() : 1;
+    const кА = k => (window.BL_DK ? BL_DK(k, дт) : k);
+    let заД = '';
+    try { if (window.BL_CHAS && BL_CHAS.има2 && BL_CHAS.има2()) заД = ' · за ' + esc(BL_CHAS.имеЗаЕкран ? BL_CHAS.имеЗаЕкран(дт) : BL_CHAS.имеДете(дт)); } catch (e) {}
+    // c0 = същата карта при смяна на детето: пълни се наново на място (заглавието с 📍/▾/сгъването на polish.js остава —
+    //   decorate() минава само при отваряне на стаята; образецът е goalCard(c0) в rooms3.js)
+    let c = c0;
+    if (c) { const сб = c.querySelector('.jr-title .jr-sub'); if (сб) сб.innerHTML = 'едно ново нещо на 2‑3 дни' + заД; [...c.children].forEach(x => { if (!x.classList.contains('jr-title')) x.remove(); }); }
+    else c = card('Алергените 🥜 ' + sub('едно ново нещо на 2‑3 дни' + заД));
     c.appendChild(el('p', 'jr-privacy',
       'Днес се знае обратното на това, което са учили бабите: <strong>отлагането не пази</strong>. Ранното въвеждане (около 6 мес., заедно с другите храни) намалява риска.'));
     const пр = el('div', 'al-rule');
@@ -461,7 +473,8 @@
     // 🔴 11.08 капанът на снимката: прочетено при РИСУВАНЕ, записвано при клик.
     //    Ако стаята е нарисувана два пъти, втората отметка записва старото си
     //    копие отгоре. Пресен прочит точно преди всеки запис.
-    let мои = load('bl_allerg', {});
+    // 24.12 (v1050 · част Б): датите на детето от картата (кА). ПЪТ НАЗАД: load('bl_allerg', {}).
+    let мои = load(кА('bl_allerg'), {});
     // ⏱ правилото на трите дни само се обещаваше — датите се пишеха, но никой не ги
     //    броеше. Тук се брои: колко дни има от последното ново. Само отброяване.
     const брояч = el('p', 'al-rule', '');
@@ -500,10 +513,12 @@
     const покажиОтмяна = т => { последно = т; отмени.hidden = !т; };
     отмени.addEventListener('click', () => {
       if (!последно) return;
-      мои = load('bl_allerg', {});   // пресен прочит ПРЕДИ записа
+      // 24.12 (v1050 · част Б): „Върни последното“ чете и пише при същото дете (кА с дт от рисуването).
+      //   ПЪТ НАЗАД: 'bl_allerg' вместо кА('bl_allerg') в двата реда.
+      мои = load(кА('bl_allerg'), {});   // пресен прочит ПРЕДИ записа
       if (последно.беше == null) delete мои[последно.име]; else мои[последно.име] = последно.беше;
       // и връщането назад: не мине ли записът, не казваме, че е върнато
-      if (!save('bl_allerg', мои)) return;
+      if (!save(кА('bl_allerg'), мои)) return;
       const върнато = последно.име;
       покажиОтмяна(null); прерисувай(); обнови(); синхКалендар(върнато); fx().buzz(6);
     });
@@ -515,16 +530,26 @@
     const синхКалендар = име => {
       const х = ХРАНА[име]; if (!х) return;
       try {
-        const тр = load('bl_tried', {}) || {}, тд = load('bl_tried_d', {}) || {};
+        // 24.12 (v1050 · част Б): Календарът на храните — на същото дете (кА); отметка за Мия не пише при Алекс.
+        //   ПЪТ НАЗАД: 'bl_tried' / 'bl_tried_d' вместо кА(...) в трите реда.
+        const тр = load(кА('bl_tried'), {}) || {}, тд = load(кА('bl_tried_d'), {}) || {};
         const днесТд = тд[х] && new Date(тд[х]).toDateString() === new Date().toDateString();
-        if (мои[име] && !тр[х]) { тр[х] = '😐 неутрално'; тд[х] = Date.now(); if (save('bl_tried', тр)) save('bl_tried_d', тд); }
-        else if (!мои[име] && тр[х] === '😐 неутрално' && днесТд) { delete тр[х]; delete тд[х]; if (save('bl_tried', тр)) save('bl_tried_d', тд); }
+        if (мои[име] && !тр[х]) { тр[х] = '😐 неутрално'; тд[х] = Date.now(); if (save(кА('bl_tried'), тр)) save(кА('bl_tried_d'), тд); }
+        else if (!мои[име] && тр[х] === '😐 неутрално' && днесТд) { delete тр[х]; delete тд[х]; if (save(кА('bl_tried'), тр)) save(кА('bl_tried_d'), тд); }
         else return;
         document.dispatchEvent(new CustomEvent('bl:tried-changed'));
       } catch (e) {}
     };
-    const наТр = () => { if (!c.isConnected) { document.removeEventListener('bl:tried-changed', наТр); return; } мои = load('bl_allerg', {}); прерисувай(); обнови(); };
+    // 24.12 (v1050 · част Б): пресният прочит след промяна в Календара — пак на детето от картата (кА).
+    //   ПЪТ НАЗАД: load('bl_allerg', {}).
+    const наТр = () => { if (!c.isConnected) { document.removeEventListener('bl:tried-changed', наТр); return; } мои = load(кА('bl_allerg'), {}); прерисувай(); обнови(); };
     document.addEventListener('bl:tried-changed', наТр);
+    // 24.12 (v1050 · част Б): смяна на детето (bl:dete) → картата се рисува наново за новото дете (ново дт, нови
+    //   ключове) на същото място. Слушателят се маха веднага; картата извън документа не прави нищо. Старите
+    //   слушатели на старата карта се махат сами (наТр — при следващото си събитие, подд — с isConnected).
+    //   ПЪТ НАЗАД: махни наДете и реда с addEventListener('bl:dete').
+    const наДете = () => { document.removeEventListener('bl:dete', наДете); document.removeEventListener('bl:tried-changed', наТр); if (!c.isConnected) return; try { allergensCard(c); } catch (e) {} };
+    if (window.BL_CHAS && BL_CHAS.има2 && BL_CHAS.има2()) document.addEventListener('bl:dete', наДете);   // при едно дете — без слушател
     обнови();
     АЛЕРГЕНИ.forEach(([e, име, бел]) => {
       // ♿ 11.08 (обиколка с четец/клавиатура): осемте реда бяха <div> със
@@ -540,7 +565,7 @@
       const освежи = () => {
         r.classList.toggle('done', !!мои[име]);
         r.setAttribute('aria-pressed', мои[име] ? 'true' : 'false');
-        r.querySelector('.al-d').textContent = мои[име] ? '✔ ' + мои[име] : '';
+        r.querySelector('.al-d').textContent = /^\d{4}-\d{2}-\d{2}$/.test(мои[име] || '') ? '✔ ' + +мои[име].slice(8) + '.' + +мои[име].slice(5, 7) + '.' + мои[име].slice(0, 4) : мои[име] ? '✔' : '';
       };
       освежи();
       // 🔁 32 · 5.Н10: поддръжка след въвеждането (ASCIA): въведеният алерген се дава редовно. Под реда —
@@ -550,36 +575,42 @@
       let поддТ = 0;
       const освежиП = (сОтмени, беше) => {
         подд.innerHTML = '';
-        if (!мои[име]) { подд.hidden = true; return; }
-        const посл = load('bl_allerg_last', {}) || {};
+        // 24.12 (v1050 · част Б): „последно: преди N дни“ — на детето от картата. ПЪТ НАЗАД: load('bl_allerg_last', {}).
+        const посл = load(кА('bl_allerg_last'), {}) || {};
         const д = [мои[име], посл[име]].filter(x => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x)).sort().pop();
         const дни = д ? Math.round((new Date(today() + 'T12:00:00') - new Date(д + 'T12:00:00')) / 864e5) : null;
-        подд.hidden = false;
-        подд.appendChild(el('span', 'v32d-alp-t', дни == null ? '' : 'последно: ' + (дни <= 0 ? 'днес' : дни === 1 ? 'вчера' : 'преди ' + дни + ' дни')));
+        const зле = window.BL_ALERGII && BL_ALERGII.заАлерген ? BL_ALERGII.заАлерген(име, дт) : [];   // 24.12: записана реакция → без „Дадох днес“ и „Да остане в менюто“
+        подд.hidden = !мои[име] && !зле.length; if (подд.hidden) return;   // предупреждението стои и при алерген без дата (ръчно вписан)
+        if (дни != null) подд.appendChild(el('span', 'v32d-alp-t', дни == null ? '' : 'последно: ' + (дни <= 0 ? 'днес' : дни === 1 ? 'вчера' : 'преди ' + дни + ' дни')));
         if (сОтмени) {
           const о = el('button', 'jr-chip', '↺ Отмени'); о.type = 'button';
-          о.addEventListener('click', () => { const п = load('bl_allerg_last', {}) || {}; if (беше) п[име] = беше; else delete п[име]; if (save('bl_allerg_last', п)) { clearTimeout(поддТ); освежиП(false); } });
+          // 24.12 (v1050 · част Б): „Отмени“ чете и пише при същото дете (кА). ПЪТ НАЗАД: 'bl_allerg_last' в двата.
+          о.addEventListener('click', () => { const п = load(кА('bl_allerg_last'), {}) || {}; if (беше) п[име] = беше; else delete п[име]; if (save(кА('bl_allerg_last'), п)) { clearTimeout(поддТ); освежиП(false); } });
           подд.appendChild(о);
           clearTimeout(поддТ); поддТ = setTimeout(() => { if (подд.isConnected) освежиП(false); }, 10000);
-        } else if (дни > 0) {
+        } else if (дни > 0 && !зле.length) {
           const б = el('button', 'jr-chip', '✔ Дадох днес'); б.type = 'button';
-          б.addEventListener('click', () => { const п = load('bl_allerg_last', {}) || {}; const стар = п[име] || null; п[име] = today(); if (save('bl_allerg_last', п)) { освежиП(true, стар); fx().buzz(6); } });
+          // 24.12 (v1050 · част Б): „Дадох днес“ — при детето от картата (кА). ПЪТ НАЗАД: 'bl_allerg_last' в двата.
+          б.addEventListener('click', () => { const п = load(кА('bl_allerg_last'), {}) || {}; const стар = п[име] || null; п[име] = today(); if (save(кА('bl_allerg_last'), п)) { освежиП(true, стар); fx().buzz(6); } });
           подд.appendChild(б);
         }
-        if (дни > 7) подд.appendChild(el('p', 'v32d-alp-n', 'Да остане в менюто — около 2 пъти седмично. Така тялото го помни.'));
+        if (зле.length) подд.appendChild(el('p', 'v32d-alp-n v32d-alp-zle', '⚠️ Има записана реакция' + (зле.every(x => x.провери) ? ' — провери за кое дете е' : '') + '. Не давай отново, преди да говориш с педиатъра.'));
+        else if (дни > 7) подд.appendChild(el('p', 'v32d-alp-n', 'Да остане в менюто — около 2 пъти седмично. Така тялото го помни.'));
       };
       освежиП(false);
       const предишно = прерисувай;
       прерисувай = () => { предишно(); освежи(); освежиП(false); };
       r.addEventListener('click', () => {
-        мои = load('bl_allerg', {});   // пресен прочит ПРЕДИ записа
+        // 24.12 (v1050 · част Б): отметката на реда — четене и запис при детето от картата (кА).
+        //   ПЪТ НАЗАД: 'bl_allerg' вместо кА('bl_allerg') тук и в save по-долу.
+        мои = load(кА('bl_allerg'), {});   // пресен прочит ПРЕДИ записа
         const беше = мои[име] == null ? null : мои[име];
         if (мои[име]) delete мои[име]; else мои[име] = today();
         // 🔴 25.08 (dev/pylna_pamet.js, пълна памет): редът показваше „✔ дата",
         //    броячът на трите дни се вдигаше и „↩ Върни последното" се появяваше —
         //    а в паметта нямаше нищо. „Кога му дадох яйце" е точно от нещата,
         //    които мама после чете пред педиатъра.
-        if (!save('bl_allerg', мои)) return;
+        if (!save(кА('bl_allerg'), мои)) return;
         освежи(); освежиП(false); обнови(); покажиОтмяна({ име, беше }); синхКалендар(име);
         fx().buzz(6);
       });

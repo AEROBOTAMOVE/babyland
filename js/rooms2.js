@@ -65,7 +65,8 @@
   // 32 · 8.6: второ дете — „Моето бебе“ (хранене, гърда, сън, пелени, денят в кръг) и чипът „Хранене преди“ в „Днес“
   //   четат и пишат в складовете на АКТИВНОТО дете: същият ключ + „@2“ (както chasovnik.js), щом bl_chas_dete = 2.
   //   Без второ дете — точно както преди. ПЪТ НАЗАД: ДЕТСКИ_К = new Set().
-  const ДЕТСКИ_К = new Set(['bl_feed', 'bl_feedlog', 'bl_sleep', 'bl_diapers', 'bl_diapers_log', 'bl_nursing', 'bl_breast', 'bl_chas']);
+  const ДЕТСКИ_К = new Set(['bl_feed', 'bl_feedlog', 'bl_sleep', 'bl_diapers', 'bl_diapers_log', 'bl_nursing', 'bl_breast', 'bl_chas',
+    'bl_tried', 'bl_tried_d', 'bl_allerg', 'bl_allerg_last', 'bl_allergy_manual', 'bl_reakcii', 'bl_ready']);   // 24.12 (v1050): + храни/алергии — същото като BL_DK
   const второДете = () => { try { return !!(window.BL_CHAS && BL_CHAS.има2 && BL_CHAS.има2() && BL_CHAS.дете && BL_CHAS.дете() === 2); } catch (e) { return false; } };
   // 33 · едно правило за целия проект: BL_DK (store.js). Собственото копие остава само като резерва, ако store.js го няма.
   const кД = k => (window.BL_DK ? BL_DK(k) : (ДЕТСКИ_К.has(k) && второДете() ? k + '@2' : k));
@@ -1634,10 +1635,13 @@
     // 20.12 (обиколка G2.26): при 9-месечно бебе, което вече яде, чеклистът за готовност беше първата разгъната карта
     //   и отлагаше календара с цял екран. От 7 (коригирани) месеца е сгънат и стои СЛЕД календара (keepOrder пази реда).
     //   ПЪТ НАЗАД: къснаГотовност = false.
-    const готовност = checklistCard('Готови ли сме за захранване? ✅', 'bl_ready', [
+    // 24.12 (v1050 · част Б): отметките „Готови ли сме“ са на детето (кД → bl_ready / bl_ready@2), ключът е хванат при
+    //   рисуване; при смяна на детето картата се строи наново (приДетеЗ). ПЪТ НАЗАД: 'bl_ready' вместо кД('bl_ready').
+    const готовностКарта = () => checklistCard('Готови ли сме за захранване? ✅', кД('bl_ready'), [
       'Бебето е около 6-месечно', 'Седи стабилно с малко опора', 'Държи главата си уверено',
       'Гледа лакомо как ядете и посяга', 'Изчезнал е рефлексът да избутва с езиче'
     ]);
+    let готовност = готовностКарта();
     // 33 · v1049: възрастта на АКТИВНОТО дете (BL_BEBE, store.js) — при активно второ календарът е по него
     const бебеЗ = () => (window.BL_BEBE ? BL_BEBE() : getBaby()) || {};
     const двеЗ = () => { try { return !!(window.BL_CHAS && BL_CHAS.има2 && BL_CHAS.има2()); } catch (e) { return false; } };
@@ -1651,7 +1655,7 @@
     const cats = ['Всички', 'Зеленчук', 'Плод', 'Белтъчини', 'Зърнени', 'Млечни', 'Алергени', 'Мои'];
     // 🔴 11.08 капанът на снимката (виж картата-бележник): това е СНИМКА при
     //    рисуване. Опреснява се във всяко рисуване и се чете ПРЯСНО преди запис.
-    let tried = load('bl_tried', {});
+    let tried = load(кД('bl_tried'), {});   // 24.12 (v1050): на активното дете
     // 🟠 11.08 (обиколка „редки състояния“): Math.round важеше и за недоносено.
     //    При 2.63 коригирани месеца филтърът казваше „подходящи за 3 месеца
     //    (коригирани)“, докато картата в „Моето бебе“ на същия ден казва
@@ -1681,10 +1685,15 @@
     const ТЕЖКИ = ['подуване около устата', 'кашлица / хрипове'];
     const СЛЕД = ['до 10 мин', '10–30 мин', '30–60 мин', '1–2 ч', 'по-късно'];
     function реакФорма(храна) {
+      // 24.12 (v1050 · част Б): реакцията е на детето, при което е отворена формата — ключът и детето се хващат ТУК
+      //   и същите се ползват за записа и за „↺ Отмени“. Нова реакция маха „без известни алергии“ на това дете.
+      //   ПЪТ НАЗАД: кР = 'bl_reakcii'.
+      const кР = кД('bl_reakcii');
+      const дР = (() => { try { return двеЗ() && BL_CHAS.дете() === 2 ? 2 : 1; } catch (e) { return 1; } })();
       рф.dataset.храна = храна; рф.innerHTML = '';
       const сп = el('p', 'v32d-reak-112', '🚨 Трудно диша, хрипти, подуват се устните или езикът, отпуснато е → <a href="tel:112" class="v32d-reak-tel">звънни на 112</a> веднага.');
       рф.appendChild(сп);
-      рф.appendChild(el('p', 'v32d-reak-h', '⚠️ Реакция към <strong>' + esc(храна) + '</strong> — запиши я, докато я виждаш.'));
+      рф.appendChild(el('p', 'v32d-reak-h', '⚠️ Реакция към <strong>' + esc(храна) + '</strong>' + (двеЗ() ? ' при ' + esc(имеЗ(дР)) : '') + ' — запиши я, докато я виждаш.'));   // v1050: при две деца — при кое
       const избр = new Set(); let мин = '', снимка = null;
       const ред = (надпис, списък, един) => {
         const р = el('div', 'jr-quick'); р.appendChild(el('span', 'jr-elabel', надпис));
@@ -1718,10 +1727,12 @@
       зап.addEventListener('click', () => {
         const t = Date.now();
         const р = { храна, t, знаци: [...избр], мин, бел: бел.value.trim() };
-        const всички = load('bl_reakcii', []); всички.push(р);
-        if (!save('bl_reakcii', всички.slice(-100))) { каз.textContent = 'Паметта е пълна — реакцията не се записа.'; return; }
+        const всички = load(кР, []); всички.push(р);
+        if (!save(кР, всички.slice(-100))) { каз.textContent = 'Паметта е пълна — реакцията не се записа.'; return; }
+        try { if (window.BL_ALERGII) BL_ALERGII.ново(дР); } catch (e) {}
         let сн = false;
-        if (снимка) { const об = load('bl_rash', []); об.push({ img: снимка, note: 'Реакция към ' + храна + (мин ? ' · ' + мин + ' след храната' : ''), ts: t }); сн = save('bl_rash', об); }
+        const чияСн = двеЗ() ? (() => { try { return ' · ' + BL_CHAS.имеЗаЕкран(дР); } catch (e) { return ''; } })() : '';   // снимките са общи → името казва чия е
+        if (снимка) { const об = load('bl_rash', []); об.push({ img: снимка, note: 'Реакция към ' + храна + (мин ? ' · ' + мин + ' след храната' : '') + чияСн, ts: t }); сн = save('bl_rash', об); }
         try { document.dispatchEvent(new CustomEvent('bl:tried-changed')); } catch (e) {}
         if (window.BL_FX) BL_FX.buzz(10);
         const опис = [р.знаци.join(', '), мин ? 'след ' + мин : ''].filter(Boolean).join(' · ');
@@ -1729,7 +1740,7 @@
         const ок = el('p', 'v32d-reak-ok', '✔ Записах: <strong>' + esc(храна) + '</strong>' + (опис ? ' — ' + esc(опис) : '') + ' · ' + String(new Date(t).getHours()).padStart(2, '0') + ':' + String(new Date(t).getMinutes()).padStart(2, '0') + (сн ? ' · със снимка' : '') + '. Влиза в Алергия-паспорта.');
         const от = el('button', 'jr-chip', '↺ Отмени'); от.type = 'button'; от.style.minHeight = '44px';
         от.addEventListener('click', () => {
-          const сега = load('bl_reakcii', []).filter(x => !(x && x.t === t && x.храна === храна)); save('bl_reakcii', сега);
+          const сега = load(кР, []).filter(x => !(x && x.t === t && x.храна === храна)); save(кР, сега);
           if (сн) save('bl_rash', load('bl_rash', []).filter(x => !(x && x.ts === t)));
           try { document.dispatchEvent(new CustomEvent('bl:tried-changed')); } catch (e) {}
           реакФорма(храна);
@@ -1744,7 +1755,7 @@
     c2.appendChild(рф);
     // /5.Н11
     function draw() {
-      tried = load('bl_tried', {});   // пресен прочит при всяко рисуване
+      tried = load(кД('bl_tried'), {});   // пресен прочит при всяко рисуване (v1050: на активното дете)
       // ageCap е devMonths = КОРИГИРАНАТА възраст (недоносени). Беше сметната и
       // забравена, а филтърът ползваше календарната — точно за най-уплашената
       // група показваше храни твърде рано (одит-флот П23, проход 2 №5).
@@ -1754,7 +1765,7 @@
         //    редът е верен, но за първия месец от захранването излизаше
         //    „подходящи за 1 месеца (коригирани)“ — и „коригирани“ виси в
         //    множествено число до едно.
-        : (a ? `Показвам${двеЗ() && бебеЗ().name ? ' за ' + String(бебеЗ().name).replace(/[&<>"']/g, '') : ''} подходящи за <strong>${window.BL_BROI ? BL_BROI(ageCap, 'месец', 'месеца') : ageCap + ' ' + (ageCap === 1 ? 'месец' : 'месеца')}${a.corr ? (ageCap === 1 ? ' (коригиран)' : ' (коригирани)') : ''}</strong> (и по-рано).` /* 22.10 · махнато „Задай рождена дата…“ — тук датата е известна */ : 'Показвам всички. Задай рождена дата в „Моето бебе“ за филтър по възраст.');
+        : (a ? `${двеЗ() && бебеЗ().name ? 'За ' + String(бебеЗ().name).replace(/[&<>"']/g, '') + ': храни,' : 'Показвам'} подходящи за <strong>${window.BL_BROI ? BL_BROI(ageCap, 'месец', 'месеца') : ageCap + ' ' + (ageCap === 1 ? 'месец' : 'месеца')}${a.corr ? (ageCap === 1 ? ' (коригиран)' : ' (коригирани)') : ''}</strong> (и по-рано).` /* 22.10 · махнато „Задай рождена дата…“ — тук датата е известна */ : 'Показвам всички. Задай рождена дата в „Моето бебе“ за филтър по възраст.');
       grid.innerHTML = '';
       const allFoods = D.foods.concat(load('bl_custom_foods', []));
       // „Алергени" маркерът е f.alrg (⚠️), не категория — старият f.cat==='Алергени'
@@ -1792,13 +1803,24 @@
                 //    си оставаше, но кодът продължаваше и чистеше пробването и
                 //    датата ѝ — оставаше „Тиквичкаа“ БЕЗ историята си.
                 if (!save('bl_custom_foods', load('bl_custom_foods', []).filter(x => !x || x.n !== f.n))) { draw(); drawTried(); return; }
-                tried = load('bl_tried', {});   // пресен прочит ПРЕДИ записа
-                if (tried[f.n] != null) { delete tried[f.n]; save('bl_tried', tried); }
-                const td = load('bl_tried_d', {});
-                if (td[f.n] != null) { delete td[f.n]; save('bl_tried_d', td); }
+                // 24.12 (v1050): своите храни са общи за двете деца → махнатата храна се чисти и при двете
+                [1, 2].forEach(дд => {
+                  const кт = window.BL_DK ? BL_DK('bl_tried', дд) : (дд === 2 ? 'bl_tried@2' : 'bl_tried'), ктд = window.BL_DK ? BL_DK('bl_tried_d', дд) : (дд === 2 ? 'bl_tried_d@2' : 'bl_tried_d');
+                  if (дд === 2 && кт === 'bl_tried') return;   // без второ дете BL_DK дава ключа на първото — веднъж стига
+                  const тр = load(кт, {});
+                  // 24.12: реакцията остава в Алергия-паспорта на същото дете, и когато храната се маха от „Мои“
+                  if (String(тр[f.n] || '').includes('⚠️')) { const км = window.BL_DK ? BL_DK('bl_allergy_manual', дд) : 'bl_allergy_manual'; const рч = load(км, []); if (!рч.some(x => String(x).toLowerCase() === f.n.toLowerCase())) { рч.push(f.n); if (!save(км, рч)) return; } }
+                  if (тр[f.n] != null) { delete тр[f.n]; save(кт, тр); }
+                  const td = load(ктд, {}); if (td[f.n] != null) { delete td[f.n]; save(ктд, td); }
+                });
+                // …и от снимката/добавеното на „чии са“ — иначе смяна на отговора я връща (при второто, без „провери“)
+                try { const о = load('bl_hrani_chii', null); if (о && (о.снимка || о.доб)) { [о.снимка, о.доб, о.пред].forEach(х => { if (х && х.bl_tried && String(х.bl_tried[f.n] || '').includes('⚠️')) х.bl_allergy_manual = (х.bl_allergy_manual || []).concat(f.n); if (х) ['bl_tried', 'bl_tried_d'].forEach(k => { if (х[k] && typeof х[k] === 'object') delete х[k][f.n]; }); }); save('bl_hrani_chii', о); } } catch (e) {}
+                tried = load(кД('bl_tried'), {});
                 draw(); drawTried();
               };
-              if (window.BL_UI && BL_UI.confirm) BL_UI.confirm('Да махна ли „' + f.n + '“ от твоите храни?', { okText: 'Махни', danger: true }).then(да => { if (да) махни(); });
+              const сАл = window.BL_ALERGII ? BL_ALERGII.всички().filter(з => з.алергии.some(x => x.храна === f.n)) : [];
+              const текстАл = сАл.length ? (сАл[0].две ? сАл.map(з => з.име).join(' и ') + ': има' : 'Има') + ' записана реакция към нея. Тя остава в Алергия-паспорта.' : '';
+              if (window.BL_UI && BL_UI.confirm) BL_UI.confirm('Да махна ли „' + f.n + '“ от твоите храни?', Object.assign({ okText: 'Махни', danger: true }, текстАл ? { title: 'Да махна ли „' + f.n + '“ от твоите храни?', text: текстАл } : {})).then(да => { if (да) махни(); });
               else махни();
             });
             wrap.appendChild(cardE); wrap.appendChild(del);
@@ -1813,31 +1835,57 @@
       ageNote.hidden = !ageNote.innerHTML;
     }
     const REACT = ['😋 хареса', '😐 неутрално', '🤢 отказа', '⚠️ реакция'];
-    // 24.12 (ББ ЛЕНД): опитаното, алергените и реакциите се пазят за ПЪРВОТО дете. При избрано второ докосването не записва
-    //   (иначе „опитахме яйце“ на малкото влиза в алергиите на голямото), а казва чии са отметките. ПЪТ НАЗАД: второЗ = () => false.
-    const второЗ = () => { try { return двеЗ() && BL_CHAS.дете() === 2; } catch (e) { return false; } };
-    const имеЗ = () => { let и = ''; try { и = BL_CHAS.имеДете(1); } catch (e) {} return /^първото$/.test(и) || !и ? 'първото дете' : и; };
-    const чииСа = el('p', 'jr-hint'); чииСа.setAttribute('role', 'status'); чииСа.hidden = true; ageNote.after(чииСа);
-    const кажиЧии = докосна => { чииСа.hidden = !второЗ(); if (второЗ()) чииСа.textContent = докосна ? 'Не го записах: отметките „опитахме“ са на ' + имеЗ() + '. ' : 'Възрастта е на избраното дете, а отметките „опитахме“ са на ' + имеЗ() + '. '; if (второЗ()) { const б = el('button', 'jr-chip', 'Покажи за ' + имеЗ()); б.type = 'button'; б.style.minHeight = '44px'; б.addEventListener('click', () => { if (!save('bl_chas_dete', 1)) return; try { document.dispatchEvent(new CustomEvent('bl:dete', { detail: 1 })); } catch (e) {} }); чииСа.appendChild(б); } };
-    const приДетеЗ = () => { if (!c2.isConnected) { document.removeEventListener('bl:dete', приДетеЗ); return; } a = ageFromBirth(бебеЗ().birth); ageCap = капЗ(); кажиЧии(false); draw(); };
-    document.addEventListener('bl:dete', приДетеЗ); кажиЧии(false);
+    // 24.12 (v1050 · част Б): предпазителят от v1049 (второто не записва) отпада — отметките вече са по дете (BL_DK).
+    //   При две деца редът казва чии са отметките. Старите записи (отпреди v1050), за които мама не е казала чии са
+    //   (BL_ALERGII.неясни), питат ВЕДНЪЖ, тук: „Тези храни и алергии чии са?“ → <първото> / <второто> / И на двете.
+    //   Отговор на мама се сменя от същия ред („смени“); решеният сам (store.js реши()) не пита и не се сменя.
+    //   ПЪТ НАЗАД: кажиЧии = () => { чииСа.hidden = true; }.
+    const имеЗ = д => { try { return BL_CHAS.имеЗаЕкран ? BL_CHAS.имеЗаЕкран(д) : (BL_CHAS.имеДете(д) || (д === 2 ? 'второто дете' : 'първото дете')); } catch (e) { return д === 2 ? 'второто дете' : 'първото дете'; } };
+    const чииСа = el('p', 'jr-hint v32d-chii'); чииСа.setAttribute('role', 'status'); чииСа.hidden = true; ageNote.after(чииСа);
+    let сменямЧии = false;
+    const кажиЧии = () => {
+      чииСа.innerHTML = ''; чииСа.hidden = !двеЗ(); if (!двеЗ()) return;
+      const А = window.BL_ALERGII, д = (() => { try { return BL_CHAS.дете() === 2 ? 2 : 1; } catch (e) { return 1; } })();
+      const пита = !!(А && А.неясни && А.неясни()), о = А && А.отговор ? А.отговор() : null;
+      const чип = (т, на) => { const б = el('button', 'jr-chip'); б.textContent = т; б.type = 'button'; б.style.minHeight = '44px'; б.addEventListener('click', на); чииСа.appendChild(б); return б; };
+      if (А && А.отговори && (пита || (сменямЧии && о && о.как === 'мама'))) {
+        чииСа.appendChild(el('span', '', 'Старите отметки за храни и алергии — чии са?'));
+        [[имеЗ(1), '1'], [имеЗ(2), '2'], ['И на двете', 'двете']].forEach(([т, отг]) => {
+          const б = чип(т, () => { if (!А.отговори(отг)) { if (window.BL_ZAPIS_PADNA) BL_ZAPIS_PADNA(); return; } сменямЧии = false; приДетеЗ(); if (window.BL_FX) BL_FX.buzz(8); });   // приДетеЗ строи наново и „Готови ли сме“ (отметките може да са се преместили)
+          б.setAttribute('aria-pressed', String(!!(о && о.отг === отг)));
+        });
+      } else if (о && о.как === 'мама' && о.отг) {
+        чииСа.appendChild(document.createTextNode('Старите отметки са ' + (о.отг === 'двете' ? 'и на двете.' : 'на ' + имеЗ(+о.отг) + '.')));
+        чип('Смени', () => { сменямЧии = true; кажиЧии(); });
+      } else чииСа.appendChild(document.createTextNode('Отметките са на ' + имеЗ(д) + '.'));
+    };
+    const приДетеЗ = () => {
+      if (!c2.isConnected) { document.removeEventListener('bl:dete', приДетеЗ); return; }
+      a = ageFromBirth(бебеЗ().birth); ageCap = капЗ(); кажиЧии(); draw(); drawTried();
+      // пълни се на място — заглавието (📍/▾/сгъване от polish.js decorate) остава; съдържанието е от новия ключ
+      if (готовност.isConnected) { const н = готовностКарта(); [...готовност.children].forEach(x => { if (!x.classList.contains('jr-title')) x.remove(); }); [...н.children].forEach(x => { if (!x.classList.contains('jr-title')) готовност.appendChild(x); }); }
+    };
+    document.addEventListener('bl:dete', приДетеЗ); кажиЧии();
     function cycleTried(name, cardE) {
-      if (второЗ()) { кажиЧии(true); try { чииСа.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} return; }
-      tried = load('bl_tried', {});   // пресен прочит ПРЕДИ записа
+      // 24.12 (v1050 · част Б): ключовете се хващат веднъж, при докосването — всичко долу пише в детето на това докосване
+      const кТ = кД('bl_tried'), кТД = кД('bl_tried_d'), кА = кД('bl_allerg');
+      const дТ = (() => { try { return двеЗ() && BL_CHAS.дете() === 2 ? 2 : 1; } catch (e) { return 1; } })();
+      tried = load(кТ, {});   // пресен прочит ПРЕДИ записа
       const cur = tried[name];
       // проход 4: първият вкус на нова храна е истински милестоун — празнува се като зъбче.
       if (!cur && window.BL_FX) { BL_FX.confetti(cardE, 16); BL_FX.buzz(14); }
       const idx = cur ? (REACT.indexOf(cur) + 1) % (REACT.length + 1) : 0;
       if (idx >= REACT.length) delete tried[name]; else tried[name] = REACT[idx];
-      save('bl_tried', tried); draw();
+      save(кТ, tried); draw();
+      try { if (tried[name] === '⚠️ реакция' && window.BL_ALERGII) BL_ALERGII.ново(дТ); } catch (e) {}   // своя алергия → „без известни“ пада
       try { if (tried[name] === '⚠️ реакция') реакФорма(name); else if (рф.dataset.храна === name) рф.hidden = true; } catch (e) {}
       drawTried();   // дневникът долу се опреснява НА ЖИВО (проход 2 №3)
-      const td = load('bl_tried_d', {}); // датата тръгва към Реката
-      if (tried[name]) { if (!td[name]) { td[name] = Date.now(); save('bl_tried_d', td); } }
+      const td = load(кТД, {}); // датата тръгва към Реката
+      if (tried[name]) { if (!td[name]) { td[name] = Date.now(); save(кТД, td); } }
       // 🥄 обиколката до края („докосни: опитахме!") чистеше реакцията, но
       //    датата оставаше и в Реката завинаги стоеше „🥄 Опитахме Ягода" с
       //    празно място отзад — спомен за нещо, което не се е случило.
-      else if (td[name]) { delete td[name]; save('bl_tried_d', td); }
+      else if (td[name]) { delete td[name]; save(кТД, td); }
       // 🛡️ 11.08: „Алергия-паспорт“ (rooms3.js) чете bl_tried и е в СЪЩАТА стая.
       //    Без известие тя маркираше „⚠️ реакция“ горе, а паспортът долу още
       //    твърдеше „нищо записано“ до следващото влизане в стаята.
@@ -1848,9 +1896,9 @@
         const КЪМ = { 'Яйце': 'Яйце', 'Риба': 'Риба', 'Кисело мляко': 'Млечно', 'Извара / сирене': 'Млечно', 'Фъстъчено масло': 'Фъстък' };
         const ал = КЪМ[name];
         if (ал) {
-          const ag = load('bl_allerg', {}) || {};
-          if (tried[name] && !ag[ал]) { ag[ал] = today(); save('bl_allerg', ag); }
-          else if (!tried[name] && ag[ал] === today() && !Object.keys(КЪМ).some(n => n !== name && КЪМ[n] === ал && tried[n])) { delete ag[ал]; save('bl_allerg', ag); }
+          const ag = load(кА, {}) || {};
+          if (tried[name] && !ag[ал]) { ag[ал] = today(); save(кА, ag); }
+          else if (!tried[name] && ag[ал] === today() && !Object.keys(КЪМ).some(n => n !== name && КЪМ[n] === ал && tried[n])) { delete ag[ал]; save(кА, ag); }
         }
       } catch (e) {}
       try { document.dispatchEvent(new CustomEvent('bl:tried-changed')); } catch (e) {}
@@ -1873,8 +1921,10 @@
     let опФилтър = '';
     const triedOut = el('div', 'fd-triedlist'); c3.appendChild(triedOut);
     function drawTried() {
-      const keys = Object.keys(load('bl_tried', {}));
-      const tr = load('bl_tried', {});
+      // 24.12 (v1050 · част Б): дневникът е на активното дете — един прочит, едно дете; при две деца името в подзаглавието
+      const tr = load(кД('bl_tried'), {}) || {};
+      const keys = Object.keys(tr);
+      try { const подД = c3.querySelector('.jr-title .jr-sub'); if (подД) подД.textContent = двеЗ() ? 'на ' + имеЗ(BL_CHAS.дете() === 2 ? 2 : 1) + ' · готов за педиатъра' : 'готов за педиатъра'; } catch (e) {}
       const сФ = window.BL_V32D_OPIT_FILTRI !== false && keys.length >= 2;
       if (опФилтър && !keys.some(k => tr[k] === опФилтър)) опФилтър = '';
       опФ.hidden = !сФ; опН.hidden = !сФ || !опФилтър; опФ.innerHTML = '';
@@ -2799,6 +2849,9 @@
             if (typeof dd[k] === 'string' && ТАГ_В_СТОЙНОСТ.test(dd[k])) { отхвърлени++; return; }
             try { localStorage.setItem(k, dd[k]); бр++; } catch (e) { недостиг++; }
           });
+          // 24.12 (v1050 · част Б): копие без bl_hrani_chii (отпреди v1050) → „чии са старите“ се решава наново при
+          //   презареждането (иначе решението на празния телефон остава и въпросът не излиза). ПЪТ НАЗАД: махни реда.
+          if (!Object.prototype.hasOwnProperty.call(dd, 'bl_hrani_chii')) { try { localStorage.removeItem('bl_hrani_chii'); } catch (e) {} }
           if (отхвърлени) {
             // Казваме ѝ. Мълчаливо изхвърляне е втората лъжа след „файлът не е разпознат".
             const б2 = el('p', 'jr-privacy tl-impwarn', '<strong>' + отхвърлени +

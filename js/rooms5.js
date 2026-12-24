@@ -289,14 +289,29 @@
   function episodeCard(root) {
     const c = card('Болничният епизод 🤒 <span class="jr-sub">температури, лекарства и бележки подред</span>');
     const box = el('div', 'ep-box');
+    // 24.12 (v1050 · част Б): при две деца линията е на ИЗБРАНОТО дете (BL_CHAS.дете()) и под едно име — градуси от
+    //   неговия ключ (BL_DK), даденото и бележките по dete (2 = второто, иначе първото), дозите от часовника само негови.
+    //   Името стои в подзаглавието („… подред · за Мия“). Едно дете → същите ключове, същото заглавие, както преди.
+    //   Картата не показва тегло/ваксини/зъбки/етапи/алергии → тук няма какво да се крие или добавя.
+    //   ПЪТ НАЗАД: двеЕ = () => false (или върни rooms5_predi_B.js).
+    const подЕ = c.querySelector('.jr-title .jr-sub');   // само подзаглавието — 📍/▾/медалът на polish.js в .jr-title остават
+    const двеЕ = () => { try { return !!(window.BL_CHAS && BL_CHAS.има2 && BL_CHAS.има2()); } catch (e) { return false; } };
     function draw() {
       const cut = Date.now() - 7 * 86400000;
+      const две = двеЕ(), дт = две && BL_CHAS.дете() === 2 ? 2 : 1;
+      const своеД = x => !две || (дт === 2 ? x && x.dete === 2 : x && x.dete !== 2);
+      if (подЕ) {
+        let заИме = '';
+        if (две) { const и = String(BL_CHAS.имеДете(дт) || ''); заИме = ' · за ' + (/^(първото|второто)$/.test(и) ? и + ' дете' : и); }
+        const нов = 'температури, лекарства и бележки подред' + заИме;
+        if (подЕ.textContent !== нов) подЕ.textContent = нов;   // едно дете → нищо не се пише
+      }
       const items = []
-        .concat(load('bl_temps', []).filter(x => x.ts > cut).map(x => ({ ts: x.ts, e: '🌡️', t: String(x.v).replace('.', ',') + '°', hot: x.v >= 38 })))   // 20.12 (G2.5): 38,4°
-        .concat(load('bl_meds', []).filter(x => x.ts > cut).map((window.BL_MEDS_IME || (x => x))).map(x => ({ ts: x.ts, e: '💊', t: x.n })))
+        .concat(load(две && window.BL_DK ? BL_DK('bl_temps', дт) : 'bl_temps', []).filter(x => x.ts > cut).map(x => ({ ts: x.ts, e: '🌡️', t: String(x.v).replace('.', ',') + '°', hot: x.v >= 38 })))   // 20.12 (G2.5): 38,4°
+        .concat(load('bl_meds', []).filter(x => x.ts > cut && своеД(x)).map((window.BL_MEDS_IME || (x => x))).map(x => ({ ts: x.ts, e: '💊', t: x.n })))
         // 25.11 (одит G-02): дозите от „⏳ Преди колко време?“ — мама, натискала на Начало, вече не носи празна линия
-        .concat((typeof window.BL_LEK_DOZI === 'function' ? window.BL_LEK_DOZI(cut) : []).map(x => ({ ts: x.ts, e: '💊', t: x.n })))
-        .concat(load('bl_notes_health', []).filter(x => x.d > cut).map(x => ({ ts: x.d, e: '📝', t: String(x.t).slice(0, 60) })))
+        .concat((typeof window.BL_LEK_DOZI === 'function' ? window.BL_LEK_DOZI(cut, две ? дт : undefined) : []).map(x => ({ ts: x.ts, e: '💊', t: x.n })))
+        .concat(load('bl_notes_health', []).filter(x => x.d > cut && своеД(x)).map(x => ({ ts: x.d, e: '📝', t: String(x.t).slice(0, 60) })))
         .sort((a, b) => b.ts - a.ts);
       if (!items.length) { box.innerHTML = '<p class="jr-privacy">Дано остане празно! При болест: мери температура, записвай даденото — линията се реди сама и я показваш на лекаря.</p>'; return; }
       box.innerHTML = items.slice(0, 14).map(x =>
@@ -314,6 +329,10 @@
     if (root && root.addEventListener) {
       root.addEventListener('click', () => setTimeout(draw, 80));
     }
+    // 24.12 (v1050 · част Б): смяна на детето (bl:dete) → линията се чете наново за новото дете, ако картата е на екрана;
+    //   откачена карта сама маха слушателя (както rooms3.js паспорта). ПЪТ НАЗАД: махни приДетеЕ и addEventListener-а.
+    const приДетеЕ = () => { if (!c.isConnected) { document.removeEventListener('bl:dete', приДетеЕ); return; } try { draw(); } catch (e) {} };
+    if (двеЕ()) setTimeout(() => document.addEventListener('bl:dete', приДетеЕ), 0);   // при едно дете bl:dete не идва → без слушател, без теч
     c.appendChild(box);
     // секционирането пренарежда картите → „Бележка за прегледа" вече е ПОД тази
     // (в „🩺 За лекаря"), не над нея (одит-флот П23, проход 2 №18)

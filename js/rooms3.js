@@ -1161,7 +1161,7 @@
     //    календара и влиза в менюто, щом дойде времето. Опитаното вече (tried)
     //    остава винаги — то е нейн факт, не наша препоръка.
     const опции = () => {
-      const tried = Object.keys(load('bl_tried', {}));
+      const tried = Object.keys(load(window.BL_DK ? BL_DK('bl_tried') : 'bl_tried', {}));   // 24.12 (v1050): опитаното на същото (активното) дете като възрастта
       const a = window.BL_AGE ? BL_AGE((window.BL_BEBE ? BL_BEBE() : getBaby()).birth) : null;   // v1049: активното дете — „Мед от 12 м.“ не за малкото
       const месеци = a ? (a.devMonths != null ? a.devMonths : a.ym) : null;
       const custom = load('bl_custom_foods', [])
@@ -1171,7 +1171,11 @@
           return tried.indexOf(f.n) >= 0 || f.from <= месеци + 0.5;
         })
         .map(f => (f && f.n) || f).filter(Boolean);
-      return [...new Set(tried.concat(custom))];
+      // v1050 (находка danni7): храна със записана реакция (и несигурна „провери“) не се предлага в менюто. ПЪТ НАЗАД: махни .filter.
+      //   Менюто е общо (bl_menu не е по дете) → алергиите и на двете деца.
+      const зле = new Set((window.BL_ALERGII ? (BL_ALERGII.заДокумент || BL_ALERGII.всички)().flatMap(з => з.алергии.map(x => x.храна)) : (() => { const т = load('bl_tried', {}) || {}; return Object.keys(т).filter(k => String(т[k] || '').includes('⚠️')); })()).map(x => String(x).toLowerCase()));
+      const засегната = x => !!(window.BL_ALERGII && BL_ALERGII.засяга && BL_ALERGII.всички().some(з => BL_ALERGII.засяга(x, з.дете).length));   // „яйца“ в паспорта скрива и „Яйце“, и „Яйчен крем“
+      return [...new Set(tried.concat(custom))].filter(x => !зле.has(String(x).toLowerCase()) && !засегната(x));
     };
     const days = ['пон', 'вт', 'ср', 'чет', 'пет', 'съб', 'нед'];
     const mon = (() => { const d = new Date(); const day = (d.getDay() + 6) % 7; d.setDate(d.getDate() - day); return d; })();
@@ -1388,16 +1392,27 @@
   function allergyPassCard() {
     const c = card('Алергия-паспорт 🛡️ <span class="jr-sub">картичка за баба и детегледачката</span>');
     // 🔴 11.08 капанът на снимката (виж dayPhotoCard горе)
-    let manual = load('bl_allergy_manual', []);
+    // 24.12 (v1050): паспортът е на ИЗБРАНОТО дете — алергиите от BL_ALERGII (store.js), ръчните в неговия ключ
+    //   (BL_DK), името в подзаглавието и на печата. Смяна на детето → прерисуване. Несигурни стари записи (две деца,
+    //   мама още не е казала чии са) излизат с „провери за кое дете е“ — не се крият.
+    //   ПЪТ НАЗАД: А = null (старата сметка по първото дете).
+    const А = window.BL_ALERGII || null;
+    let д = А ? А.заДете().дете : 1;
+    const кМ = () => (window.BL_DK ? BL_DK('bl_allergy_manual', д) : 'bl_allergy_manual');
+    let manual = load(кМ(), []);
     // 05.08 (одит г06, №211): `auto` се четеше ВЕДНЪЖ, извън draw() — реакция,
     // отбелязана в календара, не влизаше в паспорта до повторно влизане в стаята.
-    const авто = () => { const tried = load('bl_tried', {}); return Object.keys(tried).filter(k => String(tried[k] || '').includes('⚠️')); };
+    const авто = () => { if (А) return А.заДете(д).алергии.filter(x => !x.ръчна || (x.провери && д === 2)).map(x => x.храна); const tried = load('bl_tried', {}); return Object.keys(tried).filter(k => String(tried[k] || '').includes('⚠️')); };
+    const провери = a => !!(А && А.заДете(д).алергии.some(x => x.провери && x.храна === a));
     // ⚠️ 32 · 5.Н11: последната записана реакция (bl_reakcii от Календара на храните) — какво, след колко, кога.
-    const реакДет = a => { const р = load('bl_reakcii', []).filter(x => x && x.храна === a).pop(); if (!р) return '';
+    const реакДет = a => { if (А) { const x = А.заДете(д).алергии.find(y => y.храна === a); return x ? (x.детайл ? ' — ' + x.детайл : '') + (x.провери ? ' · провери за кое дете е' : '') : ''; }
+      const р = load('bl_reakcii', []).filter(x => x && x.храна === a).pop(); if (!р) return '';
       return ' — ' + [(р.знаци || []).join(', '), р.мин ? 'след ' + р.мин : '', new Date(р.t).toLocaleDateString('bg-BG', { day: 'numeric', month: 'numeric', year: 'numeric' })].filter(Boolean).join(' · '); };
     const list = el('div', 'jr-quick');
     function draw() {
-      manual = load('bl_allergy_manual', []);   // пресен прочит при всяко рисуване
+      if (А) { д = А.заДете().дете; const з = А.заДете(д); const под = c.querySelector('.jr-title .jr-sub');
+        if (под) под.textContent = з.две ? 'за ' + з.име + ' · картичка за баба и детегледачката' : 'картичка за баба и детегледачката'; }
+      manual = load(кМ(), []);   // пресен прочит при всяко рисуване
       const auto = авто();
       list.innerHTML = '';
       auto.forEach(a => list.appendChild(el('span', 'fd-pill ap-pill', '⚠️ ' + esc(a) + esc(реакДет(a)))));
@@ -1405,11 +1420,11 @@
       // нула изтривания в целия проект. Написан в паника, той оставаше завинаги
       // и на картичката за баба и детегледачката. Всяко ръчно хапче вече има ✕.
       manual.forEach((a, i) => {
-        const pill = el('span', 'fd-pill ap-pill', '⚠️ ' + esc(a) + ' ');
+        const pill = el('span', 'fd-pill ap-pill', '⚠️ ' + esc(a) + (провери(a) ? ' · провери за кое дете е' : '') + ' ');
         const x = wide(el('button', 'jr-x', '✕')); x.type = 'button';
         x.style.minHeight = '44px';
         x.setAttribute('aria-label', 'Махни „' + a + '“ от паспорта');
-        x.addEventListener('click', () => { manual = load('bl_allergy_manual', []); const k = manual.indexOf(a); if (k > -1) manual.splice(k, 1); save('bl_allergy_manual', manual); draw(); });
+        const кХ = кМ(); x.addEventListener('click', () => { manual = load(кХ, []); const k = manual.indexOf(a); if (k > -1) manual.splice(k, 1); save(кХ, manual); draw(); });
         pill.appendChild(x);
         list.appendChild(pill);
       });
@@ -1417,7 +1432,18 @@
       //    реакции — прекрасно!“. Празният екран не е доказателство: на 7 месеца
       //    половината алергени още не са опитвани изобщо. Казваме какво ЗНАЕМ
       //    (нищо не е записано), не какво ПРЕДПОЛАГАМЕ (че няма алергия).
-      if (!auto.length && !manual.length) list.appendChild(el('p', 'jr-privacy', 'Още няма записи. Празно не значи „няма алергия“, а че още не сте опитали всичко. Ако знаеш за алергия, добави я.'));
+      // 24.12 (v1050 · част Б, условие 2): „без известни“ се казва САМО изрично — един чип в празния паспорт, за това
+      //   дете, с „Върни“. Своя нова алергия/⚠️ го чисти (store.js). ПЪТ НАЗАД: махни блока „if (А && А.безИзвестни…“.
+      if (!auto.length && !manual.length) {
+        const безИзв = !!(А && А.безИзвестни && А.заДете(д).състояние === 'без-известни');
+        list.appendChild(el('p', 'jr-privacy', безИзв ? 'Без известни алергии — така отбеляза ти.' : 'Още няма записи. Празно не значи „няма алергия“, а че още не сте опитали всичко. Ако знаеш за алергия, добави я.'));
+        if (А && А.безИзвестни) {
+          const дЧ = д, ч0 = wide(el('button', 'jr-chip', безИзв ? 'Върни' : 'Няма известни алергии')); ч0.type = 'button'; ч0.style.minHeight = '44px';
+          ч0.setAttribute('aria-pressed', String(безИзв));
+          ч0.addEventListener('click', () => { if (А.безИзвестни(дЧ, !безИзв) === false) return; fx().buzz(8); draw(); });
+          list.appendChild(ч0);
+        }
+      }
     }
     const addRow = el('div', 'jr-addrow');
     const inp = el('input', 'jr-word'); inp.placeholder = 'добави алерген ръчно…'; inp.maxLength = 30;
@@ -1430,11 +1456,12 @@
       if (!v) { nudge(addRow, 'Кой алерген? Напиши го както го знаеш ти. 🛡️', inp); return; }
       if (manual.some(x => String(x).toLowerCase() === v.toLowerCase())) { nudge(addRow, 'Този вече е в паспорта. 💜', inp); return; }
       clearHint(addRow);
-      manual = load('bl_allergy_manual', []);   // пресен прочит ПРЕДИ записа
+      const кЗ = кМ(); manual = load(кЗ, []);   // пресен прочит ПРЕДИ записа (v1050: в ключа на избраното дете)
       manual.push(v);
       // 🔴 25.08: алергенът е записан В ПАНИКА. Ако записът падне, а полето се
       //    изчисти, мама вярва, че е в паспорта за бабата — а го няма.
-      if (!save('bl_allergy_manual', manual)) return;
+      if (!save(кЗ, manual)) return;
+      try { if (А && А.ново) А.ново(д); } catch (e) {}   // v1050: своя нова алергия → „без известни“ пада
       inp.value = ''; fx().buzz(8); draw();
     };
     add.addEventListener('click', добавиАл);
@@ -1442,16 +1469,20 @@
     addRow.appendChild(inp); addRow.appendChild(add);
     const pr = el('button', 'jr-btn', '🖨️ Направи картичката'); pr.type = 'button';
     pr.addEventListener('click', () => {
-      const baby = getBaby();
+      // v1050: второто — винаги СВОЕТО име (BL_BEBE(2) за още неродено връща профила на първото → картичка с чуждо име);
+      //   рождена дата само ако вече е родено. ПЪТ НАЗАД: върни BL_BEBE(д) || getBaby().
+      const baby = А && д === 2 && А.профил ? А.профил(2) : getBaby();
       const sos = load('bl_sos', {});
-      const all = авто().map(a => a + реакДет(a)).concat(manual);
+      // v1050 (находка dokumenti5): при две деца и празно име на първото — „Първото дете“, не „Бебето“. Едно дете — както преди.
+      const зП = А ? А.заДете(д) : null; const имеП = (зП && зП.две ? зП.име : '') || baby.name || '';
+      const all = авто().map(a => a + реакДет(a)).concat(manual.map(a => a + (провери(a) ? ' — провери за кое дете е' : '')));
       // 05.08 (одит г06, №118): тук се четеше `sos.doc` — ключ, който НИКОЙ не
       // записва (sos.js:15 пази pedName/pedPhone/…). Условието беше винаги false
       // и телефонът на педиатъра не се печаташе никога.
       const пед = sos.pedPhone ? ' или на педиатъра' + (sos.pedName ? ' (' + esc(sos.pedName) + ')' : '') + ': ' + esc(sos.pedPhone) : '';
       BL_EXPR.printOverlay('Алергия-паспорт',
-        `<p class="pr-big">${esc(baby.name) || 'Бебето'}${baby.birth ? ' · родено ' + new Date(baby.birth).toLocaleDateString('bg-BG') : ''}</p>
-         ${all.length ? `<p>Внимавай с:</p><ul class="pr-list">${all.map(a => `<li>⚠️ ${esc(a)}</li>`).join('')}</ul>` : '<p>Мама още няма записана реакция към нищо. Това НЕ значи „няма алергия“ — значи само, че още не всичко е опитвано. Затова: нищо ново без нейно знание.</p>'}
+        `<p class="pr-big">${esc(имеП) || 'Бебето'}${baby.birth ? ' · родено ' + new Date(baby.birth).toLocaleDateString('bg-BG') : ''}</p>
+         ${all.length ? `<p>Внимавай с:</p><ul class="pr-list">${all.map(a => `<li>⚠️ ${esc(a)}</li>`).join('')}</ul>` : (А && А.заДете(д).състояние === 'без-известни' ? '<p>Без известни алергии (така е отбелязала мама). Нищо ново без нейно знание.</p>' : '<p>Мама още няма записана реакция към нищо. Това НЕ значи „няма алергия“ — значи само, че още не всичко е опитвано. Затова: нищо ново без нейно знание.</p>')}
          <p class="pr-note">При реакция (обрив, подуване, затруднено дишане): звънни на мама${пед}. При спешност: 112.</p>`);
     });
     c.appendChild(list); c.appendChild(addRow); c.appendChild(pr);
@@ -1466,6 +1497,8 @@
       draw();
     };
     document.addEventListener('bl:tried-changed', прерисувай);
+    const приДетеП = () => { if (!c.isConnected) { document.removeEventListener('bl:dete', приДетеП); return; } draw(); };
+    if (window.BL_CHAS && BL_CHAS.има2 && BL_CHAS.има2()) document.addEventListener('bl:dete', приДетеП);   // v1050: паспортът следва избраното дете (при едно дете — без слушател)
     return c;
   }
 
@@ -1694,14 +1727,21 @@
     const btn = el('button', 'jr-btn', '🖨️ Събери бележката'); btn.type = 'button';
     // 25.11 (одит G-09): данните се събират в ЕДНА функция — печатът и „📤 Сподели“ четат едно и
     //    също, за да не се разминат. Печатът е същият; при слятата бележка има и разликата в теглото.
+    // 24.12 (v1050): при две деца бележката е за ИЗБРАНОТО дете и всичко е под неговото име — градуси (BL_DK),
+    //   даденото и бележките (dete: 2), реакциите (BL_ALERGII). Тегло и ваксини се водят само за първото → при второто
+    //   ги няма (не са чужди под това име). ПЪТ НАЗАД: двеБ = () => false.
+    const двеБ = () => { try { return !!(window.BL_CHAS && BL_CHAS.има2 && BL_CHAS.има2()); } catch (e) { return false; } };
     const събери = () => {
-      const baby = getBaby();
+      const две = двеБ(), дт = две && BL_CHAS.дете() === 2 ? 2 : 1, първо = дт === 1;
+      const своеД = x => !две || (дт === 2 ? x && x.dete === 2 : x && x.dete !== 2);
+      const baby = две && window.BL_ALERGII && BL_ALERGII.профил ? BL_ALERGII.профил(дт) : (две && window.BL_BEBE ? Object.assign({}, BL_BEBE(дт) || {}) : getBaby());   // v1050: неродено второ — не с датата на първото
+      if (две) baby.name = (BL_CHAS.имеЗаЕкран ? BL_CHAS.имеЗаЕкран(дт) : baby.name) || baby.name;
       const a = baby.birth && window.BL_AGE ? BL_AGE(baby.birth) : null;
-      const temps = load('bl_temps', []).filter(x => Date.now() - x.ts < 3 * 86400000);
-      const meds = load('bl_meds', []).filter(x => Date.now() - x.ts < 7 * 86400000).map((window.BL_MEDS_IME || (x => x)))   // 25.11 (G-02): + дозите от часовника
-        .concat(typeof window.BL_LEK_DOZI === 'function' ? window.BL_LEK_DOZI(Date.now() - 7 * 86400000) : []).sort((a, b) => a.ts - b.ts);
-      const notes = load('bl_notes_health', []).slice(-4);
-      const растеж = load('bl_growth', []);
+      const temps = load(две && window.BL_DK ? BL_DK('bl_temps', дт) : 'bl_temps', []).filter(x => Date.now() - x.ts < 3 * 86400000);
+      const meds = load('bl_meds', []).filter(x => Date.now() - x.ts < 7 * 86400000 && своеД(x)).map((window.BL_MEDS_IME || (x => x)))   // 25.11 (G-02): + дозите от часовника
+        .concat(typeof window.BL_LEK_DOZI === 'function' ? window.BL_LEK_DOZI(Date.now() - 7 * 86400000, две ? дт : undefined) : []).sort((a, b) => a.ts - b.ts);
+      const notes = load('bl_notes_health', []).filter(своеД).slice(-4);
+      const растеж = първо ? load('bl_growth', []) : [];
       const growth = растеж.slice(-1)[0];
       // 25.11 (G-09): „от предишното: +0.3 кг“ — същото правило като в „Готова за прегледа“ (checkups.js):
       //    само валидни числа, иначе редът го няма. ПЪТ НАЗАД: BL_ZA_PREGLEDA_VKL = false.
@@ -1722,12 +1762,13 @@
       //    гори, мама сяда да събере бележката — и приложението не помни, че е
       //    имало ваксина. Тук влиза само датата, гола: какво значи температура
       //    след ваксина казва лекарят, не приложението.
-      const vax = load('bl_vax_log', [])
+      const vax = (първо ? load('bl_vax_log', []) : [])
         .map(d => new Date(d).getTime())
         .filter(t => !isNaN(t) && Date.now() - t < 14 * 86400000)
         .sort((x, y) => y - x);
-      const tried = load('bl_tried', {});
-      const alrg = Object.keys(tried).filter(k => String(tried[k] || '').includes('⚠️'));
+      let alrg;
+      if (window.BL_ALERGII) alrg = BL_ALERGII.заДете(дт).алергии.map(BL_ALERGII.ред);
+      else { const tried = load('bl_tried', {}); alrg = Object.keys(tried).filter(k => String(tried[k] || '').includes('⚠️')); }
       return { baby, a, temps, meds, notes, growth, разлика, qs, vax, alrg };
     };
     const разликаТекст = р => р === null ? '' : 'от предишното: ' + (р >= 0 ? '+' : '') + р + ' кг';
@@ -2303,24 +2344,34 @@
       const a = baby.birth && window.BL_AGE ? BL_AGE(baby.birth) : null;
       const sos = load('bl_sos', {});
       const feed = load('bl_feed', null);
+      // 24.12 (v1050 · част Б): резервната картичка — алергиите по дете от BL_ALERGII (при две деца всяка до името си).
+      //   ПЪТ НАЗАД: А2 = null.
+      const А2 = window.BL_ALERGII || null;
       const tried = load('bl_tried', {});
-      const alrg = Object.keys(tried).filter(k => String(tried[k] || '').includes('⚠️')).concat(load('bl_allergy_manual', []));
+      const alrg = А2 ? ((А2.заДокумент || А2.всички)().length > 1
+        ? (А2.заДокумент || А2.всички)().map(з => з.име + ': ' + (з.алергии.length ? з.алергии.map(x => x.храна + (x.провери ? ' (провери за кое дете е)' : '')).join(', ') : А2.празно(з.състояние)))
+        : А2.заДете(1).алергии.map(x => x.храна + (x.провери ? ' (провери за кое дете е)' : '')))
+        : Object.keys(tried).filter(k => String(tried[k] || '').includes('⚠️')).concat(load('bl_allergy_manual', []));
       // 🟡 12.08: тук се вземаше ПЪРВАТА добавена песен и на листа за бабата
       //    излизаше „🎵 Любимата песничка: …“. Плейлистът няма „любима“ — това
       //    е просто най-старият запис. Приложението твърдеше нещо, което не
       //    знае, и бабата го чете като факт. Казваме какво наистина имаме.
       const song = (load('bl_playlist', [])[0] || {}).t;
-      BL_EXPR.printOverlay('Нашето бебе — наръчник за близките',
-        `<p class="pr-big">${esc(baby.name) || 'Бебето'}${a ? ' · ' + a.text : ''}</p>
+      const вс2 = А2 ? (А2.заДокумент || А2.всички)() : [];   // v1050: резервната картичка при две деца — заглавие и хранене по дете
+      BL_EXPR.printOverlay((window.BL_ALERGII && (BL_ALERGII.заДокумент || BL_ALERGII.всички)().length > 1 ? 'Нашите деца' : 'Нашето бебе') + ' — наръчник за близките',
+        `<p class="pr-big">${вс2.length > 1 ? esc(вс2.map(з => з.име).join(' и ')) : (esc(baby.name) || 'Бебето') + (a ? ' · ' + a.text : '')}</p>
          <ul class="pr-list">
-           ${feed ? `<li>🍼 Последно хранене: ${new Date(feed.t).toLocaleTimeString('bg-BG', { hour: '2-digit', minute: '2-digit' })}</li>` : ''}
+           ${вс2.length > 1 ? вс2.map(з => { const ф = load(window.BL_DK ? BL_DK('bl_feed', з.дете) : 'bl_feed', null); return ф && ф.t ? `<li>🍼 ${esc(з.име)} — последно хранене: ${new Date(ф.t).toLocaleTimeString('bg-BG', { hour: '2-digit', minute: '2-digit' })}</li>` : ''; }).join('') : ''}
+           ${вс2.length < 2 && feed ? `<li>🍼 Последно хранене: ${new Date(feed.t).toLocaleTimeString('bg-BG', { hour: '2-digit', minute: '2-digit' })}</li>` : ''}
            ${/* 🔴 04.08 (обиколка, армия Инструменти): празният списък се превеждаше
                  като ПОЛОЖИТЕЛНО твърдение за безопасност. Алергиите се пълнят само
                  от стая „Захранване“ — дете с диагностицирана алергия, която мама не
                  е въвела, получаваше „💚 Няма известни алергии“ на листа за бабата.
                  Бабата чете зелената отметка като проверен факт и черпи. Празно
                  значи „нямам записано“, не „няма“. */''}
-           ${alrg.length ? `<li>⚠️ ВНИМАВАЙ С: <strong>${alrg.map(esc).join(', ')}</strong></li>` : '<li>❔ За алергии <strong>питай мама</strong> — в приложението няма записани.</li>'}
+           ${А2 && (А2.заДокумент || А2.всички)().length > 1
+             ? (А2.заДокумент || А2.всички)().map(з => з.алергии.length ? `<li>⚠️ ${esc(з.име)} — ВНИМАВАЙ С: <strong>${з.алергии.map(x => esc(x.храна + (x.провери ? ' (провери за кое дете е)' : ''))).join(', ')}</strong></li>` : `<li>❔ ${esc(з.име)} — ${esc(А2.празно(з.състояние))}</li>`).join('')
+             : (alrg.length ? `<li>⚠️ ВНИМАВАЙ С: <strong>${alrg.map(esc).join(', ')}</strong></li>` : '<li>❔ За алергии <strong>питай мама</strong> — в приложението няма записани.</li>')}
            ${song ? `<li>🎵 Песничка от нашия списък: ${esc(song)}</li>` : ''}
            ${ta.value.trim() ? `<li>📝 ${esc(ta.value)}</li>` : ''}
            ${/* 🔴 05.08 (одит г06, №118): редът четеше `sos.doc` — ключ, който
@@ -2329,7 +2380,7 @@
                  на когото се звъни, липсваше. Истинските ключове са pedPhone /
                  fastPhone (sos.js:15). Своя номер приложението не знае — затова
                  той честно остава за ръка, не се измисля. */''}
-           <li>📞 Мама: __________ <small>(попълни на ръка)</small></li>
+           <li>📞 Мама: ${(load('bl_sos', {}) || {}).mamaPhone ? '<strong>' + esc(load('bl_sos', {}).mamaPhone) + '</strong>' : '__________ <small>(попълни на ръка)</small>'}</li>
            ${sos.pedPhone ? `<li>🩺 Педиатър${sos.pedName ? ' ' + esc(sos.pedName) : ''}: <strong>${esc(sos.pedPhone)}</strong></li>` : ''}
            ${sos.fastPhone ? `<li>⭐ Бърз номер${sos.fastName ? ' — ' + esc(sos.fastName) : ''}: <strong>${esc(sos.fastPhone)}</strong></li>` : ''}
            <li>🚨 При спешност: 112</li>
@@ -2392,47 +2443,88 @@
       const baby = getBaby();
       let a = null; try { a = baby.birth && window.BL_AGE ? BL_AGE(baby.birth) : null; } catch (e) { a = null; }
       const sos = load('bl_sos', {});
-      const tried = load('bl_tried', {});
-      const реакции = Object.keys(tried).filter(k => String(tried[k] || '').includes('⚠️'));
-      // реакциите + ръчните от Алергия-паспорт, БЕЗ повторения (старата картичка ги лепеше двойно)
-      const видени = new Set();
-      const alrg = реакции.concat(load('bl_allergy_manual', [])).map(x => String(x == null ? '' : x).trim()).filter(x => {
-        const к = x.toLowerCase(); if (!к || видени.has(к)) return false; видени.add(к); return true;
-      });
-      // последно хранене = най-новото от всички следи (рецептата на chasovnik.js вънХранене + bl_chas.hrana)
-      const ts = [];
-      const f = load('bl_feed', null); if (f && f.t) ts.push(+f.t);
-      load('bl_nursing', []).forEach(x => { if (x && x.ts) ts.push(+x.ts); });
-      load('bl_feedlog', []).forEach(x => { if (x) ts.push(+x); });
-      const хр = (load('bl_chas', {}) || {}).hrana;
-      if (хр && typeof хр === 'object') { if (хр.t) ts.push(+хр.t); if (Array.isArray(хр.hist)) хр.hist.forEach(x => { if (x) ts.push(+x); }); }
-      const сега = Date.now();
-      const добри = ts.filter(x => isFinite(x) && x > 0 && x <= сега + 60000);
-      const хранене = добри.length ? Math.max.apply(null, добри) : 0;
-      // сънят — само днешният запис (bl_sleep {d, segs:[{s,e}], open}, rooms2)
-      let сън = '';
-      const сн = load('bl_sleep', null);
-      if (сн && typeof сн === 'object' && сн.d === today()) {
-        if (сн.open && isFinite(+сн.open)) сън = 'спи от ' + час(+сн.open);
-        else {
-          const краища = (Array.isArray(сн.segs) ? сн.segs : []).map(x => x && +x.e).filter(x => isFinite(x) && x > 0);
-          if (краища.length) сън = 'последно се събуди в ' + час(Math.max.apply(null, краища));
-        }
+      // 24.12 (v1050 · част Б): алергиите — от BL_ALERGII (store.js), по дете. При две деца alrgПо носи двете деца и
+      //   всеки ред на листа/QR/екрана е „<име> — …“; дете без записи казва „още не е записано“ (не мълчи).
+      //   Нищо не се реже заради място: QR, който не се събира, не се прави, а листът носи всичко (виж опресни()).
+      //   ПЪТ НАЗАД: А = null → старата сметка по първото дете.
+      const А = window.BL_ALERGII || null;
+      let alrg, alrgПо = null, alrgСъст = 'незаписано';
+      if (А) {
+        const вс = (А.заДокумент || А.всички)();   // dokumenti3: нероденото второ без записи не влиза в листа/QR
+        alrg = вс[0].алергии.map(x => x.храна + (x.провери ? ' (провери за кое дете е)' : '')); alrgСъст = вс[0].състояние;
+        if (вс.length > 1) alrgПо = вс;
+      } else {
+        const tried = load('bl_tried', {});
+        const реакции = Object.keys(tried).filter(k => String(tried[k] || '').includes('⚠️'));
+        // реакциите + ръчните от Алергия-паспорт, БЕЗ повторения (старата картичка ги лепеше двойно)
+        const видени = new Set();
+        alrg = реакции.concat(load('bl_allergy_manual', [])).map(x => String(x == null ? '' : x).trim()).filter(x => {
+          const к = x.toLowerCase(); if (!к || видени.has(к)) return false; видени.add(к); return true;
+        });
       }
+      // 24.12 (v1050 · находка dokumenti4): храненето и сънят — ПО ДЕТЕ (ключовете на второто са с @2, BL_DK); при две
+      //   деца листът ги казва с името на всяко. ПЪТ НАЗАД: К = k => k и махни хсПо.
+      const хранСън = дд => {
+        const К = k => (window.BL_DK ? BL_DK(k, дд) : k);
+        // последно хранене = най-новото от всички следи (рецептата на chasovnik.js вънХранене + bl_chas.hrana)
+        const ts = [];
+        const f = load(К('bl_feed'), null); if (f && f.t) ts.push(+f.t);
+        load(К('bl_nursing'), []).forEach(x => { if (x && x.ts) ts.push(+x.ts); });
+        load(К('bl_feedlog'), []).forEach(x => { if (x) ts.push(+x); });
+        const хр = (load(К('bl_chas'), {}) || {}).hrana;
+        if (хр && typeof хр === 'object') { if (хр.t) ts.push(+хр.t); if (Array.isArray(хр.hist)) хр.hist.forEach(x => { if (x) ts.push(+x); }); }
+        const сега = Date.now();
+        const добри = ts.filter(x => isFinite(x) && x > 0 && x <= сега + 60000);
+        const хранене = добри.length ? Math.max.apply(null, добри) : 0;
+        // сънят — само днешният запис (bl_sleep {d, segs:[{s,e}], open}, rooms2)
+        let сън = '';
+        const сн = load(К('bl_sleep'), null);
+        if (сн && typeof сн === 'object' && сн.d === today()) {
+          if (сн.open && isFinite(+сн.open)) сън = 'спи от ' + час(+сн.open);
+          else {
+            const краища = (Array.isArray(сн.segs) ? сн.segs : []).map(x => x && +x.e).filter(x => isFinite(x) && x > 0);
+            if (краища.length) сън = 'последно се събуди в ' + час(Math.max.apply(null, краища));
+          }
+        }
+        return { хранене, сън };
+      };
+      const хс1 = хранСън(1), хранене = хс1.хранене, сън = хс1.сън;
+      const хсПо = alrgПо ? alrgПо.map(з => Object.assign({ име: з.име }, хранСън(з.дете))) : null;
       const лаб = load('bl_lab', {});
       const открития = (Array.isArray(лаб.done) ? лаб.done : []).filter(x => x && typeof x === 'object' && x.t);
       const song = (load('bl_playlist', [])[0] || {}).t;
-      return { baby, a, sos, alrg, хранене, сън, ситър: ситър(), открития, song };
+      return { baby, a, sos, alrg, alrgПо, alrgСъст, хранене, сън, хсПо, ситър: ситър(), открития, song };
     };
+    // v1050: имената и списъците на едно дете — един източник за QR, листа, споделянето и екрана
+    const алИмена = з => з.алергии.map(x => x.храна + (x.провери ? ' (провери за кое дете е)' : ''));
+    const алПразно = з => (window.BL_ALERGII ? BL_ALERGII.празно(з.състояние) : 'алергии: още не е записано');
 
+    // v1050 (dokumenti1): къси редове за две деца — „Алекс: БЕЗ Яйце,Мляко“ / „Мия: питай мама“ / „без известни алергии“;
+    //   несигурните стари (провери) — един общ ред „Алекс и Мия: провери Яйце“, ако са еднакви при двете (пести байтове),
+    //   иначе „; провери: …“ на реда на детето. Нищо не се реже: не се ли събере — квадрат няма, листът носи всичко.
+    const qrДве = вс => {
+      const нс = з => з.алергии.filter(x => x.провери).map(x => x.храна);
+      const общи = вс.length > 1 && нс(вс[0]).length && вс.every(з => нс(з).join('|') === нс(вс[0]).join('|'));
+      let р = вс.map(з => {
+        const св = з.алергии.filter(x => !x.провери).map(x => x.храна), пр = общи ? [] : нс(з);
+        if (!св.length && !пр.length) return общи ? null : з.име + ': ' + (з.състояние === 'без-известни' ? 'без известни алергии' : 'питай мама');   // при общ ред „провери“ — детето е в него
+        return з.име + ': ' + [св.length ? 'БЕЗ ' + св.join(',') : '', пр.length ? 'БЕЗ ' + пр.map(х => х + ' (чие?)').join(',') : ''].filter(Boolean).join('; ');
+      }).filter(Boolean);
+      if (общи) р.push(вс.map(з => з.име).join(' и ') + ': БЕЗ ' + нс(вс[0]).join(',') + ' (чие?)');
+      return р;
+    };
     // квадратът: само животоспасяващото (таванът е ~133 байта, кирилицата е по 2) — независимо от отметките
     const qrРедове = д => {
       const р = [];
-      if (д.baby.name) р.push(String(д.baby.name));
-      if (д.alrg.length) р.push('ВНИМАВАЙ С: ' + д.alrg.join(','));
+      if (д.alrgПо) р.push(...qrДве(д.alrgПо));
+      else {
+        if (д.baby.name) р.push(String(д.baby.name));
+        if (д.alrg.length) р.push('ВНИМАВАЙ С: ' + д.alrg.join(','));
+      }
       // бързият номер е „човекът, на когото звъниш първо“ (sos.js) — не непременно мама
       if (д.sos.fastPhone) р.push((д.sos.fastName || 'Бърз номер') + ': ' + д.sos.fastPhone);
       else if (д.sos.closePhone) р.push((д.sos.closeName || 'Близък') + ': ' + д.sos.closePhone);
+      else if (String(д.sos.mamaPhone || '').trim()) р.push('Мама: ' + String(д.sos.mamaPhone).trim());   // от „Спешна картичка“
       if (д.sos.pedPhone) р.push('Педиатър: ' + д.sos.pedPhone);
       р.push('Спешно: 112');
       return р;
@@ -2444,11 +2536,23 @@
       const ред = (h, t) => р.push({ h, t });
       if (из.alergii) {
         // празно значи „нямам записано“, не „няма“ (04.08, старата картичка) — никога зелена отметка
-        if (д.alrg.length) ред(`⚠️ ВНИМАВАЙ С: <strong>${д.alrg.map(esc).join(', ')}</strong>`, '⚠️ ВНИМАВАЙ С: ' + д.alrg.join(', '));
+        if (д.alrgПо) д.alrgПо.forEach(з => {   // v1050: всяка алергия до името на своето дете
+          if (з.алергии.length) ред(`⚠️ ${esc(з.име)} — ВНИМАВАЙ С: <strong>${алИмена(з).map(esc).join(', ')}</strong>`, '⚠️ ' + з.име + ' — ВНИМАВАЙ С: ' + алИмена(з).join(', '));
+          else if (з.състояние === 'без-известни') ред(`${esc(з.име)} — без известни алергии <small>(така е отбелязала мама)</small>`, з.име + ' — без известни алергии (така е отбелязала мама)');
+          else ред(`❔ ${esc(з.име)} — за алергии <strong>питай мама</strong>: в приложението още не е записано.`, '❔ ' + з.име + ' — за алергии питай мама: в приложението още не е записано.');
+        });
+        else if (д.alrg.length) ред(`⚠️ ВНИМАВАЙ С: <strong>${д.alrg.map(esc).join(', ')}</strong>`, '⚠️ ВНИМАВАЙ С: ' + д.alrg.join(', '));
+        else if (д.alrgСъст === 'без-известни') ред('Без известни алергии <small>(така е отбелязала мама)</small>', 'Без известни алергии (така е отбелязала мама)');
         else ред('❔ За алергии <strong>питай мама</strong> — в приложението няма записани.', '❔ За алергии питай мама — в приложението няма записани.');
       }
-      if (из.hranene && д.хранене) ред(`🍼 Последно хранене: <strong>${esc(кога(д.хранене))}</strong>`, '🍼 Последно хранене: ' + кога(д.хранене));
-      if (из.san && д.сън) ред(`😴 Сънят днес: ${esc(д.сън)}`, '😴 Сънят днес: ' + д.сън);
+      if (д.хсПо) д.хсПо.forEach(x => {   // v1050 (dokumenti4): при две деца — по дете, с името
+        if (из.hranene && x.хранене) ред(`🍼 ${esc(x.име)} — последно хранене: <strong>${esc(кога(x.хранене))}</strong>`, '🍼 ' + x.име + ' — последно хранене: ' + кога(x.хранене));
+        if (из.san && x.сън) ред(`😴 ${esc(x.име)} — сънят днес: ${esc(x.сън)}`, '😴 ' + x.име + ' — сънят днес: ' + x.сън);
+      });
+      else {
+        if (из.hranene && д.хранене) ред(`🍼 Последно хранене: <strong>${esc(кога(д.хранене))}</strong>`, '🍼 Последно хранене: ' + кога(д.хранене));
+        if (из.san && д.сън) ред(`😴 Сънят днес: ${esc(д.сън)}`, '😴 Сънят днес: ' + д.сън);
+      }
       // „Попълни веднъж“: празното поле се печата „(не съм попълнила)“ — празно ≠ „няма забрани“ (rooms8, 11.08).
       //   Ако мама не е пипнала нито едно — блокът не излиза изобщо (старата картичка го нямаше).
       const пълни = ЛБ_ПОЛЕТА.some(([п]) => п !== 'тел' && String(д.ситър[п] || '').trim());
@@ -2463,10 +2567,12 @@
         const тел = String(д.ситър.тел || '').trim();
         if (тел) ред(`📞 ${esc(тел).replace(/\n/g, '<br>')}`, '📞 ' + тел);
         // своя номер приложението не знае — честно остава за ръка (05.08, старата картичка)
-        ред('📞 Мама: __________ <small>(попълни на ръка)</small>', null);
+        { const мт = String((load('bl_sos', {}) || {}).mamaPhone || '').trim(); if (мт) ред('📞 Мама: <strong>' + esc(мт) + '</strong>', '📞 Мама: ' + мт); else ред('📞 Мама: __________ <small>(попълни на ръка)</small>', null); }   // 24.12: телефонът от „Спешна картичка“ (bl_sos.mamaPhone)
         if (д.sos.fastPhone) ред(`⭐ ${esc(д.sos.fastName || 'Бърз номер')}: <strong>${esc(д.sos.fastPhone)}</strong>`, '⭐ ' + (д.sos.fastName || 'Бърз номер') + ': ' + д.sos.fastPhone);
         if (д.sos.closePhone) ред(`💜 ${esc(д.sos.closeName || 'Близък човек')}: <strong>${esc(д.sos.closePhone)}</strong>`, '💜 ' + (д.sos.closeName || 'Близък човек') + ': ' + д.sos.closePhone);
       }
+      // без квадрат листът носи точно каквото би носил той: ЕДИН телефон, не всички (мама може да е махнала „Телефони“ нарочно)
+      if (из.едноТел) { const т = д.sos.fastPhone ? [д.sos.fastName || 'Бърз номер', д.sos.fastPhone] : д.sos.closePhone ? [д.sos.closeName || 'Близък човек', д.sos.closePhone] : д.sos.mamaPhone ? ['Мама', д.sos.mamaPhone] : null; if (т) ред('📞 ' + esc(т[0]) + ': <strong>' + esc(т[1]) + '</strong>', '📞 ' + т[0] + ': ' + т[1]); }
       if (из.lekar && д.sos.pedPhone) ред(`🩺 Педиатър${д.sos.pedName ? ' ' + esc(д.sos.pedName) : ''}: <strong>${esc(д.sos.pedPhone)}</strong>`, '🩺 Педиатър' + (д.sos.pedName ? ' ' + д.sos.pedName : '') + ': ' + д.sos.pedPhone);
       ред('🚨 При спешност: <strong>112</strong>', '🚨 При спешност: 112');
       return р;
@@ -2541,17 +2647,22 @@
     const къмSOS = el('button', 'jr-chip', '🆘 Отвори SOS-центъра'); къмSOS.type = 'button'; къмSOS.style.minHeight = '44px';
     const опресни = () => {
       const д = данни();
-      алрг.innerHTML = д.alrg.length
+      алрг.innerHTML = д.alrgПо
+        ? д.alrgПо.map(з => esc(з.име) + ': ' + (з.алергии.length ? '⚠️ <strong>' + алИмена(з).map(esc).join(', ') + '</strong>' : esc(алПразно(з)))).join('<br>') + ' <small>(от „Захранване“)</small>'
+        : д.alrg.length
         ? '⚠️ Внимавай с: <strong>' + д.alrg.map(esc).join(', ') + '</strong> <small>(от „Захранване“)</small>'
-        : '❔ Няма записани алергени. На листа ще пише „питай мама“ — не „няма алергии“.';
-      const празно = !д.sos.fastPhone && !д.sos.closePhone && !д.sos.pedPhone;
+        : (д.alrgСъст === 'без-известни' ? 'Без известни алергии — така отбеляза ти.' : '❔ Няма записани алергени. На листа ще пише „питай мама“ — не „няма алергии“.');
+      const празно = !д.sos.fastPhone && !д.sos.closePhone && !д.sos.pedPhone && !д.sos.mamaPhone;
       няма.hidden = !празно; къмSOS.hidden = !празно;
       const текст = qrРедове(д).join('\n');
       if (!window.BL_QR || !BL_QR.svg) { кутия.innerHTML = ''; изход.textContent = 'Квадратът не се зареди в момента — листът се печата и без него. Затвори и отвори стаята.'; return; }
       const s = BL_QR.svg(текст, 190);
       if (!s) {
         кутия.innerHTML = '';
-        изход.innerHTML = '⚠️ Текстът не се побира в един квадрат (' + new TextEncoder().encode(текст).length + ' от макс ' + BL_QR.MAX + ' байта). Нищо не е изпуснато — листът носи всичко. Ако искаш и квадрат, скъси името или някой от номерата.';
+        // v1050: при две деца причината почти винаги са алергиите — не съветваме да се скъсява името
+        изход.innerHTML = д.alrgПо
+          ? '⚠️ За две деца най-важното не се събира в един квадрат — затова квадрат няма. Всичко е на листа: отпечатай го или го сподели.'
+          : '⚠️ Текстът не се побира в един квадрат (' + new TextEncoder().encode(текст).length + ' от макс ' + BL_QR.MAX + ' байта). Нищо не е изпуснато — листът носи всичко. Ако искаш и квадрат, скъси името или някой от номерата.';
         return;
       }
       кутия.innerHTML = s;
@@ -2604,14 +2715,17 @@
       const д = данни(); const из = избор();
       const сQR = из.qr && window.BL_QR && BL_QR.svg;
       const s = сQR ? BL_QR.svg(qrРедове(д).join('\n'), 260) : null;
+      // v1050 (dokumenti2): квадратът носеше алергиите, телефоните и лекаря — няма ли го, те влизат в листа дори с махната
+      //   отметка (из е нов обект, паметта не се пипа). Така „Нищо не е изпуснато: всичко е в списъка“ е вярно.
+      if (из.qr && !s) { из.alergii = true; из.едноТел = !из.telefoni; из.lekar = true; }   // и когато кодерът не се е заредил
       const р = редове(д, из, ta.value.trim());
       // няма квадрат — няма и изречение за квадрат (rooms19, 11.08)
       const бележкаQR = s
         ? '<p class="pr-note">Квадратът се снима с камерата на телефона — работи и без интернет. В него е само най-важното: име, алергии, един телефон, педиатър, 112.</p>'
         : (сQR ? '<p class="pr-note">Квадрат няма — най-важното е твърде дълго за един. Нищо не е изпуснато: всичко е в списъка отгоре.</p>' : '');
-      BL_EXPR.printOverlay('Нашето бебе — наръчник за близките',
+      BL_EXPR.printOverlay((window.BL_ALERGII && (BL_ALERGII.заДокумент || BL_ALERGII.всички)().length > 1 ? 'Нашите деца' : 'Нашето бебе') + ' — наръчник за близките',
         (s ? `<div class="pr-qr">${s}</div>` : '') +
-        `<p class="pr-big">${esc(д.baby.name) || 'Бебето'}${д.a && д.a.text ? ' · ' + esc(д.a.text) : ''}</p>
+        `<p class="pr-big">${д.alrgПо ? esc(д.alrgПо.map(з => з.име).join(' и ')) : (esc(д.baby.name) || 'Бебето') + (д.a && д.a.text ? ' · ' + esc(д.a.text) : '')}</p>
          <ul class="pr-list">${р.map(x => '<li>' + x.h + '</li>').join('')}</ul>` +
         (из.otkritia && д.открития.length ? откритияHtml(д) : '') +
         бележкаQR +
@@ -2620,9 +2734,11 @@
     const сп = el('button', 'jr-btn', '📤 Сподели'); сп.type = 'button';
     сп.addEventListener('click', async () => {
       const д = данни(); const из = избор();
+      // v1050 (dokumenti2): в съобщението квадрат няма никога → каквото би носил квадратът, влиза в текста
+      if (из.qr) из.alergii = true;   // алергиите винаги; телефоните и педиатърът — по избора на мама
       const р = редове(д, из, ta.value.trim()).filter(x => x.t);
       const откр = из.otkritia && д.открития.length ? '\n\n🔬 Открития:\n' + д.открития.map(x => '• ' + x.t).join('\n') : '';
-      const text = '👵 ' + (д.baby.name || 'Бебето') + (д.a && д.a.text ? ' · ' + д.a.text : '') + '\n' +
+      const text = '👵 ' + (д.alrgПо ? д.alrgПо.map(з => з.име).join(' и ') : (д.baby.name || 'Бебето') + (д.a && д.a.text ? ' · ' + д.a.text : '')) + '\n' +
         р.map(x => x.t).join('\n') + откр + '\n\n(с обич, през Бейби Ленд 🎈)';
       // моделът на „Сподели списъка“ (extras2.js): споделяне → клипборд → текст за ръчно копиране
       if (navigator.share) { try { await navigator.share({ text }); покажи('✔ Пратих го нататък.'); return; } catch (e) { if (e && e.name === 'AbortError') { покажи('Добре — листът си стои тук. 💜'); return; } } }

@@ -126,8 +126,19 @@
     if (nur) stats.push(['🤱', nur, 'записани хранения']);
     const teeth = load('bl_teeth', []).length;
     if (teeth) stats.push(['🦷', teeth, 'зъбчета']);
+    // 24.12 (v1050 · част Б): храните се пазят отделно за всяко дете. При две деца — сборът
+    //   и разбивка по имена („опитани храни (Алекс 12 · Мия 30)“). Ключовете са литерали (не BL_DK):
+    //   книгата не следва избраното дете. Имената минават през esc — lbl се вмъква в html сурово.
+    //   Без второ дете (има2() = false) — точно както преди, остатъчен bl_tried@2 не се брои.
+    //   ПЪТ НАЗАД: върни двата реда `const tried = …` / `if (tried) stats.push(…)` от yearbook_predi_B.js.
     const tried = Object.keys(load('bl_tried', {})).length;
-    if (tried) stats.push(['🥄', tried, 'опитани храни']);
+    const Чг = window.BL_CHAS;
+    if (Чг && Чг.има2 && Чг.има2()) {
+      const tried2 = Object.keys(load('bl_tried@2', {})).length;
+      const имеГ = д => esc(Чг.имеЗаЕкран ? Чг.имеЗаЕкран(д) : Чг.имеДете(д));
+      const неясноГ = !!(window.BL_ALERGII && BL_ALERGII.неясни && BL_ALERGII.неясни());   // докато мама не е казала чии са старите — без разбивка
+      if (tried + tried2) stats.push(['🥄', tried + tried2, неясноГ ? 'опитани храни' : 'опитани храни (' + имеГ(1) + ' ' + tried + ' · ' + имеГ(2) + ' ' + tried2 + ')']);
+    } else if (tried) stats.push(['🥄', tried, 'опитани храни']);
     const ms = Object.values(load('bl_ms_done', {})).filter(Boolean).length;
     if (ms) stats.push(['🧸', ms, 'умения']);
     const river = window.BL_RIVER ? BL_RIVER.collect().length : 0;

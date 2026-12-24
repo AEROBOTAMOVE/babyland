@@ -15,7 +15,7 @@
    ДАННИТЕ — от същите ключове, по правилата на кода, който ги пише:
      · менюто = bl_menu['ГГГГ-ММ-ДД'] = низ (rooms3.js:1121, :1137); седмицата е
        понеделник…неделя на текущата — същата сметка като картата (rooms3.js:1080–1085);
-     · опитани = ключовете на bl_tried (храна → реакция; пише rooms2.js:1317–1323,
+     · опитани = ключовете на bl_tried на АКТИВНОТО дете (24.12 v1050 · част Б: BL_DK, „@2“ за второто; храна → реакция; пише rooms2.js:1317–1323,
        cycleTried; реакциите са '😋 хареса' / '😐 неутрално' / '🤢 отказа' / '⚠️ реакция');
      · любими = храните с 😋 — същото правило като „Какво обича“ (rooms14.js:229–230);
      · с реакция = съдържа '⚠️' — същото като Алергия-паспорта (rooms3.js:1280);
@@ -70,7 +70,8 @@
   // ── 📊 данните — само четене ──
   function данните() {
     const меню = обект(чети('bl_menu', {}));
-    const опит = обект(чети('bl_tried', {}));
+    // 24.12 (v1050 · част Б): опитаните са на АКТИВНОТО дете (BL_DK). ПЪТ НАЗАД: върни чети('bl_tried', {}).
+    const опит = обект(чети(window.BL_DK ? BL_DK('bl_tried') : 'bl_tried', {}));
     const имена = Object.keys(опит);
     const бел = чети('bl_notes_food', []);
     return {
@@ -534,7 +535,10 @@
     new MutationObserver(отложено).observe(ов, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] });
     отложено();
     // запис от друг раздел, връщане в приложението и полунощ (новият ден става розов)
-    window.addEventListener('storage', e => { if (!e.key || /^bl_(menu|tried|notes_food)$/.test(e.key)) опресниВсички(); });
+    // 24.12 (v1050 · част Б): ключовете на второто дете са с „@2“, смяната на детето от друг раздел е bl_chas_dete, а в същия раздел —
+    //   събитието 'bl:dete' (часовникът). ПЪТ НАЗАД: върни регекса /^bl_(menu|tried|notes_food)$/ и махни реда с 'bl:dete'.
+    window.addEventListener('storage', e => { if (!e.key || /^bl_(menu|tried|notes_food|chas_dete)(@2)?$/.test(e.key)) опресниВсички(); });
+    document.addEventListener('bl:dete', опресниВсички);
     document.addEventListener('visibilitychange', опресниВсички);
     setInterval(опресниВсички, 60000);
   }

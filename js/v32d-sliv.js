@@ -112,7 +112,9 @@
     root.querySelectorAll('.sec-nav .sec-chip').forEach(ч => { if ((ч.textContent || '').includes(надпис.replace(/^\S+\s/, ''))) ч.addEventListener('click', () => { д.open = true; д.scrollIntoView({ block: 'start' }); }, true); });
   }
   const дниДанни = () => { const fl = load('bl_feedlog', []); const д = new Set(); (Array.isArray(fl) ? fl : []).forEach(t => { if (typeof t === 'number') { const x = new Date(t); д.add(x.getFullYear() + '-' + x.getMonth() + '-' + x.getDate()); } }); return д.size; };
-  const захранени = () => { const т = load('bl_tried', {}); const n = Array.isArray(т) ? т.length : (т && typeof т === 'object' ? Object.keys(т).length : 0); if (n) return true; const б = load('bl_baby', {}) || {}; if (!б.birth) return false; return (Date.now() - new Date(б.birth + 'T12:00')) / (30.4375 * 864e5) > 8; };
+  // 24.12 (v1050 · част Б): опитаните храни и възрастта са на АКТИВНОТО дете (BL_DK, BL_BEBE) — иначе „Готови ли сме за захранване?“
+  //   се свиваше за новото второ бебе заради храните на първото. ПЪТ НАЗАД: върни load('bl_tried', {}) и load('bl_baby', {}).
+  const захранени = () => { const т = load(window.BL_DK ? BL_DK('bl_tried') : 'bl_tried', {}); const n = Array.isArray(т) ? т.length : (т && typeof т === 'object' ? Object.keys(т).length : 0); if (n) return true; const б = (window.BL_BEBE ? BL_BEBE() : load('bl_baby', {})) || {}; if (!б.birth) return false; return (Date.now() - new Date(б.birth + 'T12:00')) / (30.4375 * 864e5) > 8; };
 
   const ПЛАН = {
     'Моето бебе': root => {

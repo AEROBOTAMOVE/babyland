@@ -256,8 +256,12 @@
 
   // ═══════════ 🏆 4.3.7 ТОП 5 ЛЮБИМИ ═══════════
   function topFoodsCard() {
-    const c = card('Какво обича 😋 ' + sub('събира се от реакциите, които отбелязваш'));
-    const tried = load('bl_tried', {});
+    // 24.12 (v1050 · част Б): храните са на АКТИВНОТО дете (BL_DK); при две деца името му е в заглавието, за да не се бъркат списъците.
+    //   Името и ключът се хващат в едно и също рисуване. ПЪТ НАЗАД: върни card('Какво обича 😋 ' + sub(...)) и load('bl_tried', {}).
+    const двеД = !!(window.BL_CHAS && BL_CHAS.има2 && BL_CHAS.има2());
+    // името е в отделен span: ключът на картата (polish.js cardKey = първият текстов възел) остава „Какво обича 😋“ — закачане/сгъване не се губят
+    const c = card('Какво обича 😋 ' + (двеД ? '<span>· ' + esc(BL_CHAS.имеЗаЕкран ? BL_CHAS.имеЗаЕкран() : BL_CHAS.имеДете()) + '</span> ' : '') + sub('събира се от реакциите, които отбелязваш'));
+    const tried = load(window.BL_DK ? BL_DK('bl_tried') : 'bl_tried', {});
     const харесани = Object.keys(tried).filter(k => /😋/.test(tried[k] || ''));
     const отказани = Object.keys(tried).filter(k => /🤢/.test(tried[k] || ''));
     if (!харесани.length && !отказани.length) {

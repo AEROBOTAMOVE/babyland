@@ -273,11 +273,21 @@
     function рисувай() {
       кутия.innerHTML = '';
       let имаНещо = false;
+      // 24.12 (v1050): при две деца числата са на ИЗБРАНОТО дете и всичко е под едно име — градуси, пелени и дадено
+      //   по неговите ключове (BL_DK, dete: 2). Тегло, ваксини, зъбки и етапи се водят само за първото дете
+      //   (baby2.js: „записите в стаите не се делят“) → при второто тези редове ги няма, а не са чужди.
+      //   ПЪТ НАЗАД: две = false.
+      const две = (function () { try { return !!(window.BL_CHAS && BL_CHAS.има2 && BL_CHAS.има2()); } catch (e) { return false; } })();
+      const дт = две && BL_CHAS.дете() === 2 ? 2 : 1;
+      const кД = k => (две && window.BL_DK ? BL_DK(k, дт) : k);
+      const своеД = x => !две || (дт === 2 ? x.dete === 2 : x.dete !== 2);
+      const първо = дт === 1;
+      if (две) { const и = BL_CHAS.имеЗаЕкран ? BL_CHAS.имеЗаЕкран(дт) : BL_CHAS.имеДете(дт); кутия.appendChild(el('p', 'jr-hint ck-za', 'Числата на <strong>' + esc(и) + '</strong>')); }
 
       // тегло — последно измерване
       // 🔴 26.08 (ИЗМЕРЕНО): крив запис даваше „Тегло последно: undefined кг"
       //    в картата, която мама показва НА ЛЕКАРЯ. По-добре редът да липсва.
-      const g = load('bl_growth', []).filter(x => x && x.w != null && x.w !== '' && isFinite(Number(x.w)));
+      const g = (първо ? load('bl_growth', []) : []).filter(x => x && x.w != null && x.w !== '' && isFinite(Number(x.w)));
       if (g.length) {
         имаНещо = true;
         const last = g[g.length - 1];
@@ -293,7 +303,7 @@
       }
 
       // температури — последните няколко
-      const t = load('bl_temps', []);
+      const t = load(кД('bl_temps'), []);
       if (t.length) {
         имаНещо = true;
         // 🔴 26.08 (ИЗМЕРЕНО, dev/kriv_zapis.js): при крив bl_temps тук се
@@ -312,8 +322,8 @@
       if (о9.лекарства) {
         const от7 = Date.now() - 7 * 86400000;
         const чч = ts => { const d = new Date(ts); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
-        const лек = load('bl_meds', []).filter(x => x && x.n && isFinite(x.ts) && x.ts >= от7).map((window.BL_MEDS_IME || (x => x)))
-          .concat(typeof window.BL_LEK_DOZI === 'function' ? (function () { try { return window.BL_LEK_DOZI(от7) || []; } catch (e) { return []; } })() : [])
+        const лек = load('bl_meds', []).filter(x => x && x.n && isFinite(x.ts) && x.ts >= от7 && своеД(x)).map((window.BL_MEDS_IME || (x => x)))
+          .concat(typeof window.BL_LEK_DOZI === 'function' ? (function () { try { return window.BL_LEK_DOZI(от7, две ? дт : undefined) || []; } catch (e) { return []; } })() : [])
           .filter(x => x && x.n && isFinite(x.ts))
           .sort((a2, b2) => a2.ts - b2.ts).slice(-5).reverse();
         if (лек.length) {
@@ -326,7 +336,7 @@
       //    ключът се четеше само в собствената си карта. Тази карта е точно
       //    „числата ти, събрани на едно място“ — датата на ваксината е едно от
       //    тях. Гола дата, без тълкуване: какво значи тя казва лекарят.
-      const vx = load('bl_vax_log', []).map(d => new Date(d).getTime()).filter(t => !isNaN(t)).sort((a2, b2) => a2 - b2);
+      const vx = (първо ? load('bl_vax_log', []) : []).map(d => new Date(d).getTime()).filter(t => !isNaN(t)).sort((a2, b2) => a2 - b2);
       if (vx.length) {
         имаНещо = true;
         const посл = vx[vx.length - 1];
@@ -337,16 +347,16 @@
       }
 
       // зъбки
-      const z = load('bl_teeth', []);
+      const z = първо ? load('bl_teeth', []) : [];
       if (z.length) { имаНещо = true; кутия.appendChild(ред('🦷', 'Зъбки', 'изникнали: <strong>' + z.length + '</strong>')); }
 
       // етапи — колко отметнати
-      const ms = load('bl_ms_done', {});
+      const ms = първо ? load('bl_ms_done', {}) : {};
       const бр = Object.keys(ms).filter(k => ms[k]).length;
       if (бр) { имаНещо = true; кутия.appendChild(ред('🌱', 'Етапи', 'отметнати: <strong>' + бр + '</strong> (виж „Развитие“)')); }
 
       // пелени днес — знак за хранене/хидратация
-      const dp = load('bl_diapers', {});
+      const dp = load(кД('bl_diapers'), {});
       const днес = (function () { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();
       if (dp[днес]) {
         имаНещо = true;
@@ -358,6 +368,8 @@
       }
     }
     рисувай();
+    const приДетеЧ = () => { if (!кутия.isConnected) { document.removeEventListener('bl:dete', приДетеЧ); return; } рисувай(); };
+    if (window.BL_CHAS && BL_CHAS.има2 && BL_CHAS.има2()) setTimeout(() => document.addEventListener('bl:dete', приДетеЧ), 0);   // v1050: смяна на детето → неговите числа (при едно дете — без слушател)
     return { кутия: кутия, рисувай: рисувай };
   }
   window.BL_ZA_PREGLEDA_CHISLA = снапшотКутия;

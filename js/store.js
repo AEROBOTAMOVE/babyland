@@ -352,7 +352,7 @@
   // ПЪТ НАЗАД: махни `СЛУЖЕБНИ`, `броиНейни` и реда в window.BL_STORE; върни
   //   в js/profile.js локалния `ПРОПУСНИ` цикъл от git HEAD.
   // ══════════════════════════════════════════════════════════════
-  const СЛУЖЕБНИ = /^(bl_tiho_trevoga|bl_theme|bl_sounds|bl_onboard|bl_onboarded|bl_font|bl_pin|bl_pin_h|bl_pin_set|bl_seen_cards|bl_carduse|bl_folds|bl_folddefaults|bl_pins|bl_agent_miss|bl_lib_open|bl_lib_opens|bl_tz|bl_vax_schema|bl_backup_last|bl_backup_partial_last|bl_tour_done|bl_room_asked|bl_room_visited|bl_day1|bl_hero_toured|bl_art_merged|bl_heavy_day|bl_fskeep_fix|bl_rainbow|bl_wm_visits|bl_wm_ritual|bl_qped_merged|bl_level_seen|bl_streak_best|bl_demo_keys|bl_blkey_mig_2112|bl_v32x_otvoreni|bl_v32_vazhen|bl_kadar_nap|bl_backup_ids|bl_temi_vrata|bl_room_visits|bl_nosht_visits|bl_ready_k|bl_bag_hospital_k|bl_chk_.+_k)$/;
+  const СЛУЖЕБНИ = /^(bl_tiho_trevoga|bl_theme|bl_sounds|bl_onboard|bl_onboarded|bl_font|bl_pin|bl_pin_h|bl_pin_set|bl_seen_cards|bl_carduse|bl_folds|bl_folddefaults|bl_pins|bl_agent_miss|bl_lib_open|bl_lib_opens|bl_tz|bl_vax_schema|bl_backup_last|bl_backup_partial_last|bl_tour_done|bl_room_asked|bl_room_visited|bl_day1|bl_hero_toured|bl_art_merged|bl_heavy_day|bl_fskeep_fix|bl_rainbow|bl_wm_visits|bl_wm_ritual|bl_qped_merged|bl_level_seen|bl_streak_best|bl_demo_keys|bl_blkey_mig_2112|bl_v32x_otvoreni|bl_v32_vazhen|bl_kadar_nap|bl_backup_ids|bl_temi_vrata|bl_room_visits|bl_nosht_visits|bl_ready_k|bl_ready@2_k|bl_hrani_chii|bl_bag_hospital_k|bl_chk_.+_k)$/;
   // 23.12 (v1048): + бройките на влизанията и на темите (helper.js ПОСЕЩ/НОЩ_ПОСЕЩ/ТЕМИ_КЛЮЧ), напомнянето и снимката на
   //   албумите при копие (polish.js 2.С4/С5) и „<чеклист>_k“ = '1' „преносът е минал“ (rooms2.js checklistCard). Самите отметки
   //   (bl_chk_<име>, bl_ready) остават нейни. ПЪТ НАЗАД: махни от „|bl_kadar_nap“ до „bl_chk_.+_k“ от израза.
@@ -455,8 +455,10 @@
   //   v1049: и bl_temps — чатът съветваше по възрастта на активното дете, а записваше градусите при първото. Стаята „Здраве“
   //   (дневникът, бележката за лекаря, лекарствата) остава на първото дете и чете bl_temps направо.
   //   ПЪТ НАЗАД: window.BL_DK = k => k;
+  //   v1050: и храните, алергиите и реакциите (bl_tried, bl_tried_d, bl_allerg, bl_allerg_last, bl_allergy_manual,
+  //   bl_reakcii, bl_ready) — всяко дете своите. Старите записи остават на първото (ключът без „@2“).
   window.BL_DK = function (k, дете) {
-    if (!/^bl_(feed|feedlog|sleep|diapers|diapers_log|nursing|breast|chas|temps)$/.test(k)) return k;
+    if (!/^bl_(feed|feedlog|sleep|diapers|diapers_log|nursing|breast|chas|temps|tried|tried_d|allerg|allerg_last|allergy_manual|reakcii|ready)$/.test(k)) return k;
     try { const Ч = window.BL_CHAS; if (!Ч || !Ч.има2 || !Ч.има2()) return k; return (дете || Ч.дете()) === 2 ? k + '@2' : k; } catch (e) { return k; }
   };
   // 23.12 (v1049): ПРОФИЛЪТ на активното дете — име, рожден ден, пол. Възрастта решава съвета, затова чатът, статиите и
@@ -468,6 +470,184 @@
     try { const Ч = window.BL_CHAS; if (Ч && Ч.има2 && Ч.има2() && (дете || Ч.дете()) === 2) { const в = чети('bl_baby2'), роден = в.birth && new Date(в.birth + 'T00:00:00') <= new Date(); if (роден || (!в.birth && в.sex !== 'wait')) return Object.assign({}, в, { birth: роден ? в.birth : '', name: String(в.name || '').trim() || 'второто дете' }); } } catch (e) {}
     return чети('bl_baby');
   };
+  // 24.12 (v1050): АЛЕРГИИТЕ НА ЕДНО ДЕТЕ — една сметка за всички документи (паспорт, бележка за прегледа, досие,
+  //   спешна картичка, листа и QR за бабата). Досега всеки документ ги смяташе сам от bl_tried (⚠️) + bl_allergy_manual
+  //   + последната реакция от bl_reakcii. Правила (ББ ЛЕНД, 24.12):
+  //   • „няма записи“ НЕ е „без известни“ → състояние 'незаписано'; 'без-известни' само при изрична отметка
+  //     (bl_allergy_none: true за детето — днес няма копче, затова на практика никога).
+  //   • при две деца и стари записи, за които мама още не е казала чии са (bl_hrani_chii няма) — записите без „@2“
+  //     излизат И при двете деца с провери: true („провери за кое дете е“). Не се крият.
+  //   ПЪТ НАЗАД: махни блока — документите падат на старите си сметки (виж „ПЪТ НАЗАД“ във всеки).
+  window.BL_ALERGII = (function () {
+    const ч = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
+    const две = () => { try { return !!(window.BL_CHAS && BL_CHAS.има2 && BL_CHAS.има2()); } catch (e) { return false; } };
+    const кое = дете => { try { return две() && (дете || BL_CHAS.дете()) === 2 ? 2 : 1; } catch (e) { return 1; } };
+    const име = д => {
+      try { if (две() && BL_CHAS.имеЗаЕкран) return BL_CHAS.имеЗаЕкран(д); } catch (e) {}
+      if (д === 2) { const в = ч('bl_baby2', {}) || {}; return String(в.name || '').trim() || 'Второто дете'; }
+      return String((ч('bl_baby', {}) || {}).name || '').trim();
+    };
+    const дата = t => { const d = new Date(t); return isNaN(d) ? '' : d.toLocaleDateString('bg-BG', { day: 'numeric', month: 'numeric', year: 'numeric' }); };
+    // събериОт(чети, провери(храна)) — една сметка за всеки източник: localStorage (с/без „@2“) или снимката на старите
+    function събериОт(чт, пров) {
+      const tried = чт('bl_tried', {}) || {}, ръчни = чт('bl_allergy_manual', []), реак = чт('bl_reakcii', []);
+      const рк = Array.isArray(реак) ? реак : [];
+      const детайл = храна => { const р = рк.filter(x => x && x.храна === храна).pop(); if (!р) return '';
+        return [(р.знаци || []).join(', '), р.мин ? 'след ' + р.мин : '', р.t ? дата(р.t) : ''].filter(Boolean).join(' · '); };
+      const out = [];
+      Object.keys(tried && typeof tried === 'object' ? tried : {}).forEach(k => { if (String(tried[k] || '').includes('⚠️')) out.push({ храна: k, детайл: детайл(k), ръчна: false, провери: пров(k) }); });
+      (Array.isArray(ръчни) ? ръчни : []).forEach(a => { a = String(a || '').trim(); if (a && !out.some(x => x.храна.toLowerCase() === a.toLowerCase())) out.push({ храна: a, детайл: '', ръчна: true, провери: пров(a) }); });
+      return out;
+    }
+    const отЛС = суф => (k, d) => ч(k + суф, d);
+    // ── Чии са старите записи (v1050 · част Б, условие 1 на ББ ЛЕНД) ──
+    //   bl_hrani_chii = { отг: null | '1' | '2' | 'двете', как, t, снимка?, доб? }.
+    //   Сам (= първото, без въпрос), когато: а) няма стари записи; б) второто дете идва, след като v1050 вече работи
+    //   (тогава при зареждане има едно дете); в) второто е под 4 месеца / още неродено, или е родено след последната
+    //   дата в bl_tried_d. Иначе — отг: null + СНИМКА на старите записи в този миг: само те са „провери за кое дете е“;
+    //   каквото се запише след това, е на детето, при което е записано (нова алергия на Алекс НЕ отива при Мия).
+    //   Въпросът е един, в календара на Захранване. „Мия“ мести снимката към @2, „И на двете“ я копира веднъж;
+    //   смяна → първо връща точно добавеното/махнатото (доб), после прилага новото — без дубли. Сменя се само отговор
+    //   на мама (как: 'мама'). ПЪТ НАЗАД: localStorage.removeItem('bl_hrani_chii') → решава се наново при зареждане.
+    const К_ВЪПРОС = ['bl_tried', 'bl_tried_d', 'bl_allerg', 'bl_allerg_last', 'bl_allergy_manual', 'bl_reakcii', 'bl_ready'];
+    const пиши = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+    const има2С = () => { const в = ч('bl_baby2', {}) || {}; return !!(String(в.name || '').trim() || в.birth || в.d); };   // = baby2.js има()
+    const празен = v => v == null || v === '' || (Array.isArray(v) ? !v.length : (typeof v === 'object' ? !Object.keys(v).length : false));
+    const снимайСтари = () => К_ВЪПРОС.reduce((о, k) => { const v = ч(k, null); if (!празен(v)) о[k] = v; return о; }, {});
+    // в) второто е малко / още неродено: под 4 месеца, рождена дата напред, „🤰 чакаме го“ без дата, или родено след
+    //   последната дата в bl_tried_d (само истински числа — повредено копие с true/низ не решава нищо само).
+    //   24.12 (независим преглед): гледа ВСИЧКИ дати (и реакциите, и „Алергените“); ръчната алергия няма дата → пита се.
+    const второМалко = (сн, от) => {
+      const в = ч('bl_baby2', {}) || {};
+      if (!в.birth && в.sex === 'wait') return true;
+      const р = в.birth ? new Date(в.birth + 'T12:00').getTime() : NaN;
+      if (!isFinite(р)) return false;
+      if (р > Date.now() || (от && р > от)) return true;   // още неродено, или родено след снимката
+      if (!празен(сн.bl_allergy_manual)) return false;
+      if (Date.now() - р < 122 * 864e5) return true;
+      const ст = о => (о && typeof о === 'object' ? Object.keys(о).map(k => о[k]) : []);
+      const дни = ст(сн.bl_allerg).concat(ст(сн.bl_allerg_last)).filter(v => /^\d{4}-\d{2}-\d{2}$/.test(v)).map(v => new Date(v + 'T12:00').getTime());
+      const посл = Math.max(0, ...ст(сн.bl_tried_d).concat(ст(сн.bl_reakcii).map(x => x && x.t), дни).filter(v => typeof v === 'number' && isFinite(v) && v > 0));
+      return посл > 0 && р > посл;
+    };
+    let вПамет = null;   // въпросът, когато паметта е пълна: пак се пита и пак се казва „провери“
+    function реши() {
+      try {
+        if (ч('bl_hrani_chii', null)) return;
+        let как = '';
+        const сн = снимайСтари();
+        if (!има2С()) как = 'едно-дете';
+        else if (!Object.keys(сн).length) как = 'без-стари';
+        else if (второМалко(сн)) как = 'второто-малко';
+        if (как) пиши('bl_hrani_chii', { отг: '1', как, t: Date.now() });
+        else { const з = { отг: null, как: 'пита', t: Date.now(), снимка: сн }; вПамет = пиши('bl_hrani_chii', з) ? null : з; }
+      } catch (e) {}
+    }
+    реши();   // при зареждане: тук се хваща б) — и снимката, ако ще се пита
+    const отговор = () => ч('bl_hrani_chii', null) || вПамет;
+    const неясни = () => {
+      if (!две()) return false; if (!отговор()) реши(); const о = отговор();
+      // въпросът виси, а второто междувременно се оказа малко (дата „вчера“, ново дете на 3 дни) → старите са на първото
+      //   (само при четене, без запис — сбъркана и после поправена дата връща въпроса)
+      if (о && !о.отг && второМалко(о.снимка || {}, о.t)) return false;
+      return !!(о && !о.отг);
+    };
+    const еднакви = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    // добави(к, части) → какво наистина добави (за връщане); своето на второто дете печели, не се презаписва
+    //   …освен реакция: ⚠️ винаги печели над „😋“ (независим преглед: алергията изчезваше и от двете деца); старото се пази в „бивши“
+    const сРеак = v => String(v || '').includes('⚠️');
+    function добави(к, ч2, п = пиши, бивши) {
+      if (празен(ч2)) return null;
+      const сега = ч(к, null); const доб = Array.isArray(ч2) ? [] : {};
+      if (Array.isArray(ч2)) { const м = Array.isArray(сега) ? сега : []; ч2.forEach(x => { if (!м.some(y => еднакви(x, y))) { м.push(x); доб.push(x); } }); if (доб.length) п(к, м); return доб.length ? доб : null; }
+      const о = сега && typeof сега === 'object' && !Array.isArray(сега) ? сега : {};
+      Object.keys(ч2).forEach(x => {
+        if (!(x in о)) { о[x] = ч2[x]; доб[x] = ч2[x]; }
+        else if (сРеак(ч2[x]) && !сРеак(о[x])) { if (бивши) бивши[x] = о[x]; о[x] = ч2[x]; доб[x] = ч2[x]; }
+      });
+      if (Object.keys(доб).length) п(к, о); return Object.keys(доб).length ? доб : null;
+    }
+    function махни(к, ч2, п = пиши, старР) {
+      if (празен(ч2)) return;
+      const сега = ч(к, null); if (сега == null) return;
+      if (Array.isArray(ч2)) { if (!Array.isArray(сега)) return; п(к, сега.filter(y => !ч2.some(x => еднакви(x, y)))); return; }
+      if (typeof сега !== 'object' || Array.isArray(сега)) return;
+      // своя НОВА реакция (не е от снимката) → ⚠️ и датата остават при това дете, и при смяна на отговора
+      const рк = /^bl_tried(_d)?(@2)?$/.test(к) ? ч(к.replace(/^bl_tried(_d)?/, 'bl_reakcii'), []) : [];
+      const нова = x => Array.isArray(рк) && рк.some(р => р && р.храна === x && !(Array.isArray(старР) ? старР : []).some(y => еднакви(y, р)));
+      Object.keys(ч2).forEach(x => { if (x in сега && еднакви(сега[x], ч2[x]) && !нова(x)) delete сега[x]; }); п(к, сега);
+    }
+    function отговори(отг) {
+      if (!['1', '2', 'двете'].includes(отг) || !две()) return false;
+      const сега = отговор();
+      if (сега && сега.отг && сега.как !== 'мама') return false;          // решеният сам не се сменя
+      if (сега && сега.отг === отг) return true;
+      const снимка = (сега && сега.снимка) || снимайСтари();
+      // всичко или нищо: пълна памет насред преместването → връща всеки пипнат ключ както беше; запис не се губи
+      const пип = {};
+      const пишиТ = (k, v) => { if (!(k in пип)) пип[k] = localStorage.getItem(k); if (!пиши(k, v)) throw new Error('пълно'); };
+      try {
+        if (сега && сега.отг) {                                           // назад: точно каквото предишният отговор направи
+          К_ВЪПРОС.forEach(k => { if (сега.доб && сега.доб[k]) махни(k + '@2', сега.доб[k], пишиТ, снимка.bl_reakcii); if (сега.пред && сега.пред[k]) добави(k + '@2', сега.пред[k], пишиТ); if (сега.отг === '2') добави(k, снимка[k], пишиТ); });
+        }
+        const доб = {}, пред = {};
+        if (отг !== '1') К_ВЪПРОС.forEach(k => { const б = {}, д = добави(k + '@2', снимка[k], пишиТ, б); if (д) доб[k] = д; if (Object.keys(б).length) пред[k] = б; if (отг === '2') махни(k, снимка[k], пишиТ, снимка.bl_reakcii); });
+        пишиТ('bl_hrani_chii', { отг, как: 'мама', t: Date.now(), снимка, доб, пред });
+        вПамет = null;
+      } catch (e) {
+        Object.keys(пип).reverse().forEach(k => { try { пип[k] == null ? localStorage.removeItem(k) : localStorage.setItem(k, пип[k]); } catch (e2) {} });
+        return false;
+      }
+      try { document.dispatchEvent(new CustomEvent('bl:tried-changed')); } catch (e) {}
+      return true;
+    }
+    // ── „Няма известни алергии“ (условие 2): изрична отметка на мама за това дете; своя нова алергия я чисти ──
+    const кН = д => 'bl_allergy_none' + (д === 2 ? '@2' : '');
+    function безИзвестни(дете, да) { const д = кое(дете); if (да) return пиши(кН(д), true); try { localStorage.removeItem(кН(д)); } catch (e) {} return true; }
+    const ново = дете => безИзвестни(дете, false);
+    function заДете(дете) {
+      const д = кое(дете), н = неясни();
+      const сн = н ? ((отговор() || {}).снимка || {}) : {};
+      const отСн = (k, d) => (сн[k] == null ? d : сн[k]);
+      const вСн = храна => н && събериОт(отСн, () => true).some(x => x.храна.toLowerCase() === String(храна).toLowerCase());
+      let ал = д === 2 ? събериОт(отЛС('@2'), () => false) : събериОт(отЛС(''), вСн);
+      if (д === 2 && н) събериОт(отСн, () => true).forEach(x => { if (!ал.some(y => y.храна.toLowerCase() === x.храна.toLowerCase())) ал.push(x); });
+      let явно = !!(ч(кН(д), false));
+      if (явно && ал.some(x => !x.провери)) { безИзвестни(д, false); явно = false; }   // своя алергия → отметката пада завинаги
+      return { дете: д, име: име(д), две: две(), алергии: ал, състояние: ал.length ? 'има' : (явно ? 'без-известни' : 'незаписано') };
+    }
+    // „яйце (обрив · след 20 мин · 1.12.2026)“; „провери“ се казва при всяка несигурна
+    const ред = x => x.храна + (x.детайл ? ' (' + x.детайл + ')' : '') + (x.провери ? ' — провери за кое дете е' : '');
+    const празно = с => с === 'без-известни' ? 'без известни алергии' : 'алергии: още не е записано';
+    // кратко(з) — за тесни места (QR, споделяне): „яйце, мляко (провери)“; празното казва състоянието, не мълчи.
+    //   сИме: при две деца „Алекс: …“. Никога не реже алергия — който няма място, казва го на екрана (rooms3/rooms19).
+    const кратко = (з, сИме) => (сИме && з.две ? з.име + ': ' : '') + (з.алергии.length ? з.алергии.map(x => x.храна + (x.провери ? ' (провери)' : '')).join(', ') : празно(з.състояние));
+    // профил(д) — името и рождената дата за ДОКУМЕНТ на детето: второто винаги със своето име, дата само ако вече е
+    //   родено (BL_BEBE(2) за още неродено връща първото — заради съветите по възраст; в документ това е чуждо дете).
+    function профил(дете) {
+      const д = кое(дете);
+      if (д !== 2) return Object.assign({}, ч('bl_baby', {}) || {});
+      const в = ч('bl_baby2', {}) || {}; const роден = !!(в.birth && new Date(в.birth + 'T00:00:00') <= new Date());
+      return { name: заДете(2).име, birth: роден ? в.birth : '', sex: в.sex === 'wait' ? '' : (в.sex || '') };
+    }
+    // алерген от списъка („Яйце“, „Млечно“…) ↔ записани реакции и ръчни думи — за да не съветваме храна, към която е реагирало
+    // 24.12 (втори преглед): „Овесени ядки“ са глутен, не ядки; „белтък на кравето мляко“ е млечно, не яйце; „кокосово мляко“ не е млечно
+    const АЛ_ДУМИ = { 'Яйце': /яйц|яйч|омлет|белтъ|жълтъ|майонез/, 'Фъстък': /фъстъ/, 'Глутен': /глутен|пшени|ечемик|ръж|овес|хляб|макарон|паста|спагет|булгур|кускус|грис|брашно|козунак|бисквит/, 'Риба': /риб(?!из)|сьомг|хек(?!ан)|пъстърв|скумри|треска|лаврак|ципура|(^|[^а-я])тон(?![а-я])/, 'Млечно': /мляк|млеч|извара|сирене|кашкавал|йогурт|кефир|сметан|лактоз|казеин|бкм|краве масло|^масло$/, 'Ядки': /ядк|орех|бадем|лешник|кашу|шамфъст/, 'Морски дарове': /морск|скарид|миди|калмар|октопод|(^|[^а-я])(рак|раци)(?![а-я])/, 'Соя': /соя|соев/ };
+    const чиста = х => String(х || '').toLowerCase().replace(/(овесен[а-я]*) ядк[а-я]*/g, '$1').replace(/(мускатов|кокосов)[а-я]* орех[а-я]*/g, '$1')
+      .replace(/(кокосов|соев|бадемов|оризов|овесен|лешников)[а-я]* (кисело )?мляко/g, '$1').replace(/(оризов|царевич|нахут|бадемов)[а-я]* брашно/g, '$1')
+      .replace(/белтъ[а-я]* (на|от) (?=крав|мляк|млеч|соя|соев)/g, '').replace(/(млечен|млечни[а-я]*|соев[а-я]*) белтъ[а-я]*/g, '$1')
+      .replace(/доматен[а-я]* паста|паста за зъби/g, '').replace(/морск[а-я]* (?=риб)|морск[а-я]* сол/g, '');
+    const група = х => { const ч1 = чиста(х); return Object.keys(АЛ_ДУМИ).filter(а => АЛ_ДУМИ[а].test(ч1)); };
+    const заАлерген = (ал, дете) => заДете(дете).алергии.filter(x => група(x.храна).includes(ал));
+    const корен = х => String(х || '').toLowerCase().split(/[^а-яa-z]+/).filter(Boolean).map(д => (д.length > 3 ? д.replace(/[аеиоуъюя]+$/, '') : д)).join(' ');   // „ягоди“ = „Ягода“
+    // засяга(храна, дете) — записана реакция към същата храна или към групата ѝ („яйца“ ↔ „Яйчен крем“): за предложения, не за запис
+    const засяга = (храна, дете) => { const х = String(храна || ''), г = група(х); return заДете(дете).алергии.filter(x => x.храна.toLowerCase() === х.toLowerCase() || (корен(х) && корен(x.храна) === корен(х)) || г.some(а => група(x.храна).includes(а))); };
+    // заДокумент() — децата за лист/картичка: още нероденото без записи не излиза (половината картички бяха за него)
+    const своиЗаписи2 = () => ['bl_feed', 'bl_feedlog', 'bl_nursing', 'bl_sleep', 'bl_diapers', 'bl_diapers_log', 'bl_chas', 'bl_temps', 'bl_tried', 'bl_reakcii'].some(k => !празен(ч(k + '@2', null)));   // родило се е преди мама да смени датата
+    const чакамеГо = () => { const в = ч('bl_baby2', {}) || {}; return в.birth ? new Date(в.birth + 'T00:00:00') > new Date() : в.sex === 'wait'; };
+    const заДокумент = () => { const вс = (две() ? [1, 2] : [1]).map(заДете); return вс.length > 1 && чакамеГо() && !вс[1].алергии.length && !своиЗаписи2() ? [вс[0]] : вс; };
+    return { заАлерген, засяга, заДокумент, заДете, всички: () => (две() ? [1, 2] : [1]).map(заДете), ред, празно, кратко, неясни, отговори, отговор, безИзвестни, ново, реши, профил };
+  })();
   window.BL_STORE = {
     init, mediaDump, mediaRestore, usage, wipe, MEDIA_KEYS, броиНейни,
     isReady: () => ready,

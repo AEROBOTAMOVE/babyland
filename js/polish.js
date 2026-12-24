@@ -422,7 +422,7 @@
     if (new Date().getDate() === 1 && window.BL_RIVER) {
       const мин = new Date(); мин.setMonth(мин.getMonth() - 1, 1); мин.setHours(0, 0, 0, 0);
       const край = new Date(); край.setDate(1); край.setHours(0, 0, 0, 0);
-      const мигове = BL_RIVER.collect().filter(x => x.ts >= мин.getTime() && x.ts < край.getTime());
+      const мигове = BL_RIVER.collect().filter(x => x.ts >= мин.getTime() && x.ts < край.getTime() && x.дете !== 2);   // v1050: „месецът на <първото>“ — без миговете на второто
       const големи = мигове.filter(x => x.big).length;
       // 🟡 12.08 (единиците): при един-единствен запечатан миг за месеца редът
       //    излизаше „месецът ви: 1 мига, от тях 1 големи“.
@@ -535,7 +535,7 @@
     //    е същият, измерен на изтрит телефон, който пази и качването на копие
     //    (profile.js:391, rooms2.js:1391) + bl_baby_stage (стъпалото на
     //    аватара, което се пише само от rooms2.js:1719).
-    const СЛУЖЕБНИ = /^(bl_theme|bl_sounds|bl_onboard|bl_onboarded|bl_font|bl_pin|bl_pin_h|bl_pin_set|bl_pins|bl_seen_cards|bl_carduse|bl_folds|bl_folddefaults|bl_agent_miss|bl_lib_open|bl_lib_opens|bl_tz|bl_vax_schema|bl_baby_stage|bl_backup_last|bl_backup_partial_last|bl_tour_done|bl_room_asked|bl_room_visited|bl_day1|bl_hero_toured|bl_art_merged|bl_heavy_day|bl_fskeep_fix|bl_rainbow|bl_wm_visits|bl_wm_ritual)$/;
+    const СЛУЖЕБНИ = /^(bl_theme|bl_sounds|bl_onboard|bl_onboarded|bl_font|bl_pin|bl_pin_h|bl_pin_set|bl_pins|bl_seen_cards|bl_carduse|bl_folds|bl_folddefaults|bl_agent_miss|bl_lib_open|bl_lib_opens|bl_tz|bl_vax_schema|bl_baby_stage|bl_backup_last|bl_backup_partial_last|bl_tour_done|bl_room_asked|bl_room_visited|bl_day1|bl_hero_toured|bl_art_merged|bl_heavy_day|bl_fskeep_fix|bl_rainbow|bl_wm_visits|bl_wm_ritual|bl_hrani_chii|bl_baby2_arhiv)$/;
     const мои = Object.keys(localStorage).filter(k => {
       if (k.indexOf('bl_') !== 0 || СЛУЖЕБНИ.test(k) || k === 'bl_backup_ids' || k === 'bl_kadar_nap') return false;   // 32: служебните на 2.С4/С5
       const v = localStorage.getItem(k);
@@ -568,7 +568,7 @@
       let записи = 0;
       try {
         const сл = (к, п) => { const в = load(к, []); if (Array.isArray(в)) в.forEach(x => { const t = typeof x === 'number' ? x : x && (typeof x[п] === 'number' ? x[п] : typeof x.d === 'number' ? x.d : x.t); if (typeof t === 'number' && t > отКога) записи++; }); };   // bl_notes_health е и {t:текст,d:час}
-        сл('bl_feedlog@2', 't'); сл('bl_nursing@2', 'ts'); сл('bl_diapers_log@2', 't');
+        сл('bl_feedlog@2', 't'); сл('bl_nursing@2', 'ts'); сл('bl_diapers_log@2', 't'); сл('bl_temps@2', 'ts'); сл('bl_reakcii@2', 't');
         сл('bl_feedlog', 't'); сл('bl_nursing', 'ts'); сл('bl_diapers_log', 't'); сл('bl_temps', 'ts'); сл('bl_notes_health', 't'); сл('bl_reakcii', 't');
       } catch (e) {}
       let снимки = 0; try { if (window.BL_ALBUMI && BL_ALBUMI.всички) снимки = BL_ALBUMI.всички().length; } catch (e) {}

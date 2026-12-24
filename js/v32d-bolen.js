@@ -69,7 +69,7 @@
     const р = [];
     (load(кД('bl_temps', д), []) || []).forEach(x => { if (x && x.ts > откога) р.push({ ts: x.ts, e: '🌡️', t: String(x.v).replace('.', ',') + '°', гор: x.v >= 38 }); });
     лекарства(откога, д).forEach(x => р.push({ ts: x.ts, e: '💊', t: x.n }));
-    (load(кД('bl_diapers_log', д), []) || []).forEach(x => { if (x && x.t > откога) р.push({ ts: x.t, e: x.k === 'wet' ? '💧' : '💩', t: x.k === 'wet' ? 'мокра пелена' : 'пелена с изхождане' }); });
+    (load(кД('bl_diapers_log', д), []) || []).forEach(x => { if (x && x.t > откога) р.push({ ts: x.t, e: '🧷', t: x.k === 'wet' ? 'мокра пелена' : 'пелена с изхождане' }); });
     (load('bl_notes_health', []) || []).forEach(x => { if (x && typeof x.d === 'number' && x.d > откога && (!двеДеца() || ((д || детеСега()) === 2 ? x.dete === 2 : x.dete !== 2))) р.push({ ts: x.d, e: '📝', t: String(x.t || '').slice(0, 80) }); });
     return р.sort((a, b) => b.ts - a.ts);
   }
@@ -144,7 +144,7 @@
       const шест = Date.now() - 6 * 3600000;
       const мокри = (load(кД('bl_diapers_log', д), []) || []).filter(x => x && x.k === 'wet' && x.t > шест).length;
       const пБ = el('div', 'v32d-bd-blok v32d-bd-dve');
-      const пЛ = el('div', '', '<p class="v32d-bd-h">💧 Мокри пелени · 6 ч</p><p class="v32d-bd-chislo">' + мокри + '</p>');
+      const пЛ = el('div', '', '<p class="v32d-bd-h">🧷 Мокри · 6 ч</p><p class="v32d-bd-chislo">' + мокри + '</p>');
       if (window.BL_NACHALO32 && BL_NACHALO32.запис) { const б = el('button', 'jr-chip', '+ мокра'); б.type = 'button'; б.addEventListener('click', () => { const з = BL_NACHALO32.запис.пелена('wet'); if (з) { съоб(з.текст, () => { з.върни(); рисувай(); return true; }); рисувай(); } }); пЛ.appendChild(б); }
       const пД = el('div', '', '<p class="v32d-bd-h">🥤 Пие ли?</p>');
       const пиеРед = el('div', 'jr-quick');

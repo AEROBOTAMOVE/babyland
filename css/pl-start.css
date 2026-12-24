@@ -861,3 +861,28 @@ html[data-theme="dark"] body .ch-row .ch-kolko.ch-prazno { color: #b9b3cc; }
   html body #roomOverlay .ro-panel #roRoom#roRoom#roRoom .sec-nav .sec-chip:not(:nth-child(3n+2):last-child) .pl-tl { font-size: min(var(--bl-t-s), 3.2vw) !important; letter-spacing: -.15px !important; }
   html body #roomOverlay .ro-panel #roRoom#roRoom#roRoom .sec-nav .sec-chip[data-pl]:not(:nth-child(3n+2):last-child) { padding-left: 3px !important; padding-right: 3px !important; }
 }
+
+/* 32 · v1050 т.2 (bl-ekrani, 24.12, мерено pr39_tab на 320 px): ТАБОВЕТЕ ГОРЕ на ≤389 px — лентата беше 152 px за 3 дяла + „Карта“ 44:
+   дяловете по 30 px, а надписите 38–44 → „Стаята“ се скриваше под „Статии“ (лилавото хапче на съседа лягаше върху буквите).
+   Същите елементи, без нов ред: ръбът на главата 12 → 6 px (← и × остават 44 px), лентата 54→218 (164 px), отстъпите в нея 2/1 px,
+   надписът 10 px; хапчето зад надписа остава само на избрания дял. Мерено: 0 застъпване, 3,7 px между думите, светло и тъмно.
+   360 px и нагоре — без промяна. ПЪТ НАЗАД: махни блока. */
+@media (max-width: 389px) {   /* 374 → 389 (375: „СтатииМалина“ на 0,9 px); 359 → 374 (ББ ЛЕНД: и 360, най-честата ширина — там хапчетата се сливаха); 340 → 359: на 341 и 350 px хапчето на „Малина“ закриваше края на „Статии“ (pr39_tabF_341/350) */
+  html body #roomOverlay .ro-panel .ro-head { padding-left: 6px !important; padding-right: 6px !important; column-gap: 4px !important; }
+  html body #roomOverlay .ro-panel .ro-head #roSos { margin-right: 0 !important; }   /* 375–389: правилото за ≤374 px (по-горе) тук не важи → SOS беше под лентата */
+  html body #roomOverlay .ro-panel #roTabs#roTabs { left: 54px !important; right: 102px !important; padding: 2px !important; gap: 1px !important; }
+  html body #roomOverlay .ro-panel #roTabs#roTabs .st-segs { gap: 1px !important; }
+  html body #roomOverlay #roTabs#roTabs .st-seg { padding-left: 0 !important; padding-right: 0 !important; }
+  html body #roomOverlay #roTabs#roTabs .st-seg .st-n.st-n { font-size: 10px !important; letter-spacing: -.25px !important; padding-left: 2px !important; padding-right: 2px !important; }
+  html body #roomOverlay #roTabs#roTabs .st-seg:not(.on) .st-n.st-n { background: transparent !important; }
+}
+/* 32 · v1050 т.2б (bl-ekrani, 24.12, мерено pr39_tabH): на 375–412 px лилавите хапчета на неизбраните табове се сливаха
+   (застъпване до 15 px в „Захранване“ на 375, 2,7 px на 412) → фонът остава само на избрания, нищо друго. ПЪТ НАЗАД: махни блока. */
+@media (min-width: 375px) and (max-width: 412px) {
+  html body #roomOverlay #roTabs#roTabs .st-seg:not(.on) .st-n.st-n { background: transparent !important; }
+}
+/* 32 · v1050 т.2в (bl-ekrani, 24.12, ББ ЛЕНД): на 360–389 px въздухът между надписите е 17–20 px, а 10 px е дребно за уморени очи →
+   тук надписът е 11,5 px (10 px остава само под 360). ПЪТ НАЗАД: махни блока. */
+@media (min-width: 360px) and (max-width: 389px) {
+  html body #roomOverlay #roTabs#roTabs .st-seg .st-n.st-n { font-size: 11.5px !important; }
+}

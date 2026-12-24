@@ -430,7 +430,7 @@
   function имаДемоБутон() {
     // само за нова мама: почти нищо записано
     const данни = Object.keys(localStorage).filter(k => k.startsWith('bl_') &&
-      !['bl_day1', 'bl_q30', 'bl_baby', 'bl_theme', 'bl_hero_toured', 'bl_room_visited', 'bl_demo_keys'].includes(k));
+      !['bl_day1', 'bl_q30', 'bl_baby', 'bl_theme', 'bl_hero_toured', 'bl_room_visited', 'bl_demo_keys', 'bl_hrani_chii'].includes(k));   // 24.12 (v1050): bl_hrani_chii се пише сам при зареждане — не е „нейн запис“
     return данни.length < 6 && !load(ДЕМО, []).length;
   }
   function пусниДемо() {

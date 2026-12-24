@@ -21,7 +21,7 @@
   'use strict';
   // 23.12 (план 32 · одит 8.6): при активно второ дете (bl_chas_dete = 2) денят в разговора се чете и пише в неговите складове
   //   („@2“, както chasovnik.js, rooms2.js, v32d-nachalo.js); при две деца отговорът казва и за кого е. ПЪТ НАЗАД: ДЕТСКИ_К = /^$/.
-  const ДЕТСКИ_К = /^bl_(feed|feedlog|sleep|diapers|diapers_log|nursing|breast|chas|temps)$/;
+  const ДЕТСКИ_К = /^bl_(feed|feedlog|sleep|diapers|diapers_log|nursing|breast|chas|temps|tried|tried_d|allerg|allerg_last|allergy_manual|reakcii|ready)$/;   // v1050: + храните и алергиите
   const две = () => { try { return !!(window.BL_CHAS && BL_CHAS.има2 && BL_CHAS.има2()); } catch (e) { return false; } };
   let избраноДете = 0;   // 1|2, докато се отговаря за дете, назовано във въпроса; 0 = активното
   const детеСега = () => избраноДете || BL_CHAS.дете();
@@ -29,6 +29,8 @@
   const кД = к => (ДЕТСКИ_К.test(к) && две() && детеСега() === 2 ? к + '@2' : к);
   const чиеДете = () => { try { if (!две()) return ''; const и = BL_CHAS.имеДете(детеСега()); return ' · ' + esc(/^(първото|второто)$/.test(и) ? и + ' дете' : и); } catch (e) { return ''; } };
   const чети = (к, д) => { try { const в = JSON.parse(localStorage.getItem(кД(к))); return в == null ? д : в; } catch (e) { return д; } };
+  const суро = (к, д) => { try { const в = JSON.parse(localStorage.getItem(к)); return в == null ? д : в; } catch (e) { return д; } };   // v1050: по готов ключ
+  const суроП = (к, в) => { try { localStorage.setItem(к, JSON.stringify(в)); return true; } catch (e) { if (window.BL_ZAPIS_PADNA) BL_ZAPIS_PADNA(); return false; } };
   const пиши = (к, в) => { try { localStorage.setItem(кД(к), JSON.stringify(в)); return true; } catch (e) { if (window.BL_ZAPIS_PADNA) BL_ZAPIS_PADNA(); return false; } };
   const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const ниско = т => String(т || '').toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();
@@ -116,6 +118,7 @@
     const др = второСега() ? 1 : 2;   // v1049: „другото“ е неактивното, не винаги второто
     const в = (window.BL_BEBE ? BL_BEBE(др) : BL_BABY2.get()) || {}; const и2 = String(в.name || '').trim(); if (!в.birth || и2.length < 2 || и2 === 'второто дете') return null;
     const т = ниско(текст); if (!заИме(и2).test(т)) return null;
+    if (стая === 'Захранване' && опитанаХрана(т)) return null;   // „Мия хапна яйце“ е запис (ново 6), не въпрос
     const и1 = String(((др === 1 ? BL_BABY2.get() : чети('bl_baby', {})) || {}).name || '').trim();
     if ((и1 && ниско(и1) === ниско(и2)) || (и1.length >= 2 && заИме(и1).test(т))) return null;
     if (/на \d+ ?(седмиц|месец|г|годин)/.test(т) || /днес|досега|до сега|преди колко|за последно|запиши|записах|нахран|току[- ]що/.test(т)) return null;
@@ -763,22 +766,30 @@
 
   // ═══ ново 6 · „опитахме тиквичка“ → Календар на храните ═══
   const РЕАКЦИИ = [['😋 Хареса', '😋 хареса'], ['😐 Така-така', '😐 неутрално'], ['🙅 Отказа', '🤢 отказа']];
+  function опитанаХрана(т) {
+    if (!/(опитахме|опита|пробвахме|пробва|хапна|изяде) /.test(т) || /(може ли|кога|как|колко|защо|трябва ли)/.test(т)) return null;
+    return ((window.BL_DATA || {}).foods || []).find(ф => { const к = ниско(ф.n).slice(0, Math.max(4, ниско(ф.n).length - 2)); return к.length >= 3 && т.includes(к); }) || null;
+  }
   ЖИВИ.push(function (текст, стая) {
     if (стая !== 'Захранване') return null;
-    const т = ниско(текст);
-    if (!/(опитахме|опита|пробвахме|пробва|хапна|изяде) /.test(т) || /(може ли|кога|как|колко|защо|трябва ли)/.test(т)) return null;
-    const храни = ((window.BL_DATA || {}).foods || []);
-    const х = храни.find(ф => { const к = ниско(ф.n).slice(0, Math.max(4, ниско(ф.n).length - 2)); return к.length >= 3 && т.includes(к); });
+    const т = ниско(текст), х = опитанаХрана(т);
     if (!х) return null;
+    // 24.12 (независим преглед): „Мия хапна яйце“ се записваше при активното дете и „Хареса“ изтриваше записана реакция
+    const чий = коеДете(т), имеЕ = n => (BL_CHAS.имеЗаЕкран ? BL_CHAS.имеЗаЕкран(n) : BL_CHAS.имеДете(n));
+    if (чий < 0) return { html: '<b>' + esc(х.n) + '</b> — за кое дете да я запиша?', chips: [1, 2].map(n => ({ label: имеЕ(n), ask: имеЕ(n) + ' опита ' + ниско(х.n) })) };
+    const кой = две() ? (чий || детеСега()) : 0, заКого = кой ? ' за ' + имеЕ(кой) : '';
+    const има = window.BL_ALERGII ? (BL_ALERGII.заДете(кой || 1).алергии.find(x => ниско(x.храна) === ниско(х.n)) || (BL_ALERGII.засяга ? BL_ALERGII.засяга(х.n, кой || 1).find(x => x.ръчна) : null)) : null;
+    if (има) return { html: '⚠️ Към <b>' + esc(има.храна) + '</b> вече има записана реакция' + esc(заКого) + (има.провери ? ' — провери за кое дете е' : '') + '. Не я сменям. Говори с педиатъра, преди да дадеш пак. Ако записът е сбъркан, поправи го в „' + (има.ръчна && !има.провери ? 'Алергия-паспорт' : 'Календар на храните') + '“.', chips: [има.ръчна && !има.провери ? { label: '🛡️ Алергия-паспорт', karta: ['Захранване', /Алергия-паспорт/] } : { label: '📖 Календар на храните', karta: ['Захранване', /Календар на храните/] }] };
     return {
-      html: '<b>' + esc(х.n) + '</b> — записвам ли я в Календара на храните? Как мина?',
+      html: '<b>' + esc(х.n) + '</b> — записвам ли я' + esc(заКого) + ' в Календара на храните? Как мина?',
       chips: РЕАКЦИИ.map(([надпис, стойност]) => ({
-        label: надпис, fn: () => {
-          const тр = чети('bl_tried', {}) || {}; const беше = тр[х.n];
-          тр[х.n] = стойност; if (!пиши('bl_tried', тр)) return { ok: false, text: 'Паметта е пълна.' };
-          const бр = Object.keys(тр).length;
-          return { ok: true, text: 'Записах · опитахте ' + мн(бр, 'храна', 'храни'), undo: () => { const т2 = чети('bl_tried', {}) || {}; if (беше == null) delete т2[х.n]; else т2[х.n] = беше; пиши('bl_tried', т2); } };
-        }
+        label: надпис, fn: () => заДете(кой, () => {
+          // v1050: ключът на детето се хваща при докосването — „Върни“ маха при него, и при сменено дете
+          const кТ = кД('bl_tried'); const тр = суро(кТ, {}) || {}; const беше = тр[х.n];
+          тр[х.n] = стойност; if (!суроП(кТ, тр)) return { ok: false, text: 'Паметта е пълна.' };
+          const бр = Object.keys(тр).length; const заК = кТ !== 'bl_tried' || две() ? ' за ' + (BL_CHAS.имеЗаЕкран ? BL_CHAS.имеЗаЕкран(кТ === 'bl_tried' ? 1 : 2) : '') : '';
+          return { ok: true, text: 'Записах' + заК + ' · опитахте ' + мн(бр, 'храна', 'храни'), undo: () => { const т2 = суро(кТ, {}) || {}; if (беше == null) delete т2[х.n]; else т2[х.n] = беше; суроП(кТ, т2); } };
+        })
       }))
     };
   });

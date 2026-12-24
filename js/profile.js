@@ -177,6 +177,14 @@
     ? '<img class="' + кл + ' prof-photo" src="' + мама.photo + '" alt="аватар">'
     : '<span class="' + кл + '">' + esc(мама.emoji || '🌸') + '</span>';
 
+  // 24.12 (v1050 · част Б): храните се пазят отделно за всяко дете. XP, седмичната цел „2 нови
+  //   храни“ и „В числа“ броят опитаните храни на ДВЕТЕ деца: bl_tried + bl_tried@2 (литерали,
+  //   не BL_DK — нивото не скача при смяна на детето и първото не се брои два пъти). Второто се
+  //   брои само при BL_CHAS.има2() — остатъчен bl_tried@2 от махнато второ дете не вдига числата.
+  //   Целта е „delta“: базата (при избора) и сегашното се мерят със СЪЩАТА функция.
+  //   ПЪТ НАЗАД: на трите места (точки, ЦЕЛИ food2, „В числа“) върни
+  //   `Object.keys(load('bl_tried', {})).length` и махни опитаниХрани.
+  const опитаниХрани = () => { const Ч = window.BL_CHAS; return Object.keys(load('bl_tried', {})).length + ((Ч && Ч.има2 && Ч.има2()) ? Object.keys(load('bl_tried@2', {})).length : 0); };
   // ═══════════ НИВОТО ═══════════
   function точки() {
     let xp = 0;
@@ -187,7 +195,7 @@
     xp += Object.keys(load('bl_walk_days', {})).length * 6;
     xp += load('bl_wm_mirror', []).length * 8;
     xp += load('bl_wm_compl', []).length * 10;
-    xp += Object.keys(load('bl_tried', {})).length * 8;
+    xp += опитаниХрани() * 8;   // 24.12 (v1050 · част Б): двете деца. ПЪТ НАЗАД: виж опитаниХрани.
     xp += load('bl_lab_timeline', []).length * 5;
     xp += load('bl_goal_stickers', []).length * 25;
     xp += Object.keys(load('bl_water_hist', {})).length * 3;
@@ -244,7 +252,9 @@
     { id: 'mirror2', e: '🪞', n: '2 пъти „днес се харесах“', цел: 2, type: 'week', mer: () => load('bl_wm_mirror', []).filter(x => x && вСедмицата(x.d)).length },
     { id: 'ritual3', e: '🕯️', n: 'Ритуалът 3 дни подред', цел: 3, type: 'week', mer: () => { const s = load('bl_wm_ritual_streak', { n: 0, last: '' }); return (вСедмицата(s.last) ? (s.n || 0) : 0); } },
     { id: 'water3', e: '💧', n: '3 дни по 6+ чаши вода', цел: 3, type: 'week', mer: () => { const h = load('bl_water_hist', {}); let n = Object.keys(h).filter(d => вСедмицата(d) && h[d] >= 6).length; const ж = load('bl_water', {}); if (ж && ж.d === today() && ж.n >= 6) n++; return n; } },
-    { id: 'food2', e: '🍎', n: '2 нови храни', цел: 2, type: 'delta', mer: () => Object.keys(load('bl_tried', {})).length },
+    // 24.12 (v1050 · част Б): двете деца, същата функция за базата и за сегашното. ПЪТ НАЗАД: виж опитаниХрани.
+    // „И на двете“ копира старите храни при второто — копията не са „нови храни“ (store.js bl_hrani_chii.доб); при „Мия“ се местят, не се броят двойно.
+    { id: 'food2', e: '🍎', n: '2 нови храни', цел: 2, type: 'delta', mer: () => { const ч = load('bl_hrani_chii', {}) || {}, Ч = window.BL_CHAS; const копия = (Ч && Ч.има2 && Ч.има2() && ч.отг === 'двете' && ч.доб && ч.доб.bl_tried && typeof ч.доб.bl_tried === 'object') ? Object.keys(ч.доб.bl_tried).length : 0; return опитаниХрани() - копия; } },
     { id: 'first1', e: '⭐', n: 'Запиши 1 „първи път“', цел: 1, type: 'delta', mer: () => Object.keys(load('bl_firsts', {})).length },
     { id: 'compl1', e: '💌', n: 'Запиши 1 комплимент', цел: 1, type: 'delta', mer: () => load('bl_wm_compl', []).length },
     { id: 'trace2', e: '🕵️', n: '2 следи в лабораторията', цел: 2, type: 'delta', mer: () => load('bl_lab_timeline', []).length },
@@ -692,6 +702,9 @@
             if (typeof dd[k] === 'string' && ТАГ_В_СТОЙНОСТ.test(dd[k])) { отхвърлени++; return; }
             try { localStorage.setItem(k, dd[k]); бр++; } catch (e) { недостиг++; }
           });
+          // 24.12 (v1050 · част Б): копие без bl_hrani_chii (отпреди v1050) → „чии са старите“ се решава наново при
+          //   презареждането (иначе решението на празния телефон остава и въпросът не излиза). ПЪТ НАЗАД: махни реда.
+          if (!Object.prototype.hasOwnProperty.call(dd, 'bl_hrani_chii')) { try { localStorage.removeItem('bl_hrani_chii'); } catch (e) {} }
           if (отхвърлени) {
             вход.appendChild(el('p', 'prof-warn', '<strong>' + отхвърлени +
               (отхвърлени === 1 ? ' нещо не влезе' : ' неща не влязоха') +
@@ -942,7 +955,8 @@
       ['🌷', Object.keys(load('bl_checkins', {})).length, 'минутка за теб', 'минутки за теб'],
       ['⭐', Object.keys(load('bl_firsts', {})).length, 'първи път', 'първи пъти'],
       ['🔬', ((load('bl_lab', { done: [] }).done) || []).length, 'завършен опит', 'завършени опита'],
-      ['🍎', Object.keys(load('bl_tried', {})).length, 'опитана храна', 'опитани храни'],
+      // 24.12 (v1050 · част Б): сбор на двете деца — картата е на мама. ПЪТ НАЗАД: виж опитаниХрани.
+      ['🍎', опитаниХрани(), 'опитана храна', 'опитани храни'],
       ['🪞', load('bl_wm_mirror', []).length, 'ден „харесах се“', 'дни „харесах се“'],
       ['😴', Object.keys(load('bl_sleep_hist', {})).length, 'измерена нощ', 'измерени нощи'],
       ['💧', Object.keys(load('bl_water_hist', {})).length, 'ден с броени чаши', 'дни с броени чаши'],

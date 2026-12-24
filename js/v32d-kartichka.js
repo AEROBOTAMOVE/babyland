@@ -20,25 +20,40 @@
   const ТОКС = '02 9154 233';
   const ЗАГЛАВИЕ = /Спешна картичка/;
 
-  function данни() {
-    const б = load('bl_baby', {}) || {};
+  // 24.12 (v1050): данни(д) — за едно дете. При две деца картичката е ПО ДЕТЕ (своето име, рождена дата и алергии от
+  //   BL_ALERGII / ключовете @2); на листа 8 = по 4 от всяко. Празно е „още не е записано“, не „няма известни“
+  //   („няма известни“ само при изрична отметка на мама). Несигурните стари записи — „провери за кое дете е“.
+  //   ПЪТ НАЗАД: А = null (старото: едно дете, bl_tried + bl_allergy_manual).
+  function данни(дете) {
+    const А = window.BL_ALERGII || null;
+    const з = А ? А.заДете(дете) : null;
+    const б = з && з.две && А.профил ? А.профил(з.дете) : (з && з.две && window.BL_BEBE ? (BL_BEBE(з.дете) || {}) : (load('bl_baby', {}) || {}));   // v1050: неродено второ — без датата на първото
     const с = load('bl_sos', {}) || {};
-    const tried = load('bl_tried', {}) || {};
-    const ал = Object.keys(tried).filter(k => String(tried[k] || '').includes('⚠️'));
-    const ръчни = load('bl_allergy_manual', []);
-    (Array.isArray(ръчни) ? ръчни : []).forEach(a => { if (a && !ал.includes(a)) ал.push(a); });
+    let ал;
+    // 24.12 (v1050 · находка dokumenti0): картичката е 85×55 мм → само ИМЕНАТА на храните, без признаци и дати (както
+    //   преди v1050); несигурните стари — накрая, с едно „провери за кое дете е: …“. ПЪТ НАЗАД: ал = з.алергии.map(А.ред).
+    if (з) { ал = з.алергии.filter(x => !x.провери).map(x => x.храна); const нс = з.алергии.filter(x => x.провери).map(x => x.храна); if (нс.length) ал.push('провери за кое дете е: ' + нс.join(', ')); }
+    else {
+      const tried = load('bl_tried', {}) || {};
+      ал = Object.keys(tried).filter(k => String(tried[k] || '').includes('⚠️'));
+      const ръчни = load('bl_allergy_manual', []);
+      (Array.isArray(ръчни) ? ръчни : []).forEach(a => { if (a && !ал.includes(a)) ал.push(a); });
+    }
     const рд = б.birth ? new Date(б.birth + 'T12:00') : null;
     return {
-      име: б.name || '', рождена: рд && !isNaN(рд) ? рд.toLocaleDateString('bg-BG', { day: 'numeric', month: 'numeric', year: 'numeric' }) : '',
-      алергии: ал, пед: [с.pedName, с.pedPhone].filter(Boolean).join(' · '), мама: с.mamaPhone || '', адрес: с.addr || ''
+      пол: б.sex || '', име: (з && з.две ? з.име : '') || б.name || '', рождена: рд && !isNaN(рд) ? рд.toLocaleDateString('bg-BG', { day: 'numeric', month: 'numeric', year: 'numeric' }) : '',
+      алергии: ал, празно: з ? (з.състояние === 'без-известни' ? 'няма известни' : 'още не е записано') : 'още не е записано',
+      пед: [с.pedName, с.pedPhone].filter(Boolean).join(' · '), мама: с.mamaPhone || '', адрес: с.addr || ''
     };
   }
+  // dokumenti3: нероденото второ без записи не получава картичка (BL_ALERGII.заДокумент; без него — всички)
+  const децата = () => (window.BL_ALERGII ? (BL_ALERGII.заДокумент ? BL_ALERGII.заДокумент() : BL_ALERGII.всички()).map(з => данни(з.дете)) : [данни()]);
   // една картичка — html (за екрана и за листа)
   function картичка(д) {
     const ред = (е, к, в, клас) => в ? `<p class="v32d-kk-r${клас ? ' ' + клас : ''}"><span>${е} ${к}</span><b>${esc(в)}</b></p>` : '';
     return `<div class="v32d-kk">` +
-      `<p class="v32d-kk-h">🆘 ${д.име ? esc(д.име) : 'Бебето'}${д.рождена ? ' <small>· роден(а) ' + esc(д.рождена) + '</small>' : ''}</p>` +
-      `<p class="v32d-kk-r v32d-kk-al"><span>⚠️ Алергии</span><b>${д.алергии.length ? esc(д.алергии.join(', ')) : 'няма известни'}</b></p>` +
+      `<p class="v32d-kk-h">🆘 ${д.име ? esc(д.име) : 'Бебето'}${д.рождена ? ' <small>· ' + (д.пол === 'girl' ? 'родена' : д.пол === 'boy' ? 'роден' : 'роден(а)') + ' ' + esc(д.рождена) + '</small>' : ''}</p>` +
+      `<p class="v32d-kk-r v32d-kk-al"><span>⚠️ Алергии</span><b>${д.алергии.length ? esc(д.алергии.join(', ')) : esc(д.празно || 'още не е записано')}</b></p>` +
       ред('🩺', 'Педиатър', д.пед) + ред('📞', 'Мама', д.мама) + ред('📍', 'Адрес', д.адрес) +
       `<p class="v32d-kk-sp"><b>112</b> спешна помощ · <b>${ТОКС}</b> отрови</p></div>`;
   }
@@ -57,8 +72,8 @@
     const дол = el('div', 'jr-quick');
     const печ = el('button', 'jr-btn', '🖨️ Принтирай (8 на лист)'); печ.type = 'button';
     печ.addEventListener('click', () => {
-      const д = данни(); const h = картичка(д);
-      const лист = `<div class="v32d-kk-list">${Array.from({ length: 8 }, () => h).join('')}</div>`;
+      const дд = децата().map(картичка);
+      const лист = `<div class="v32d-kk-list">${Array.from({ length: 8 }, (_, i) => дд[i % дд.length]).join('')}</div>`;
       if (window.BL_EXPR && BL_EXPR.печатЛист) BL_EXPR.печатЛист('Спешна картичка', лист, { page: 'A4', margin: '10mm', cls: 'v32d-kk-print' });
     });
     const сос = el('button', 'jr-chip', '✏️ Педиатър и адрес'); сос.type = 'button';
@@ -66,12 +81,12 @@
     дол.appendChild(печ); дол.appendChild(сос); c.appendChild(дол);
     c.appendChild(el('p', 'jr-privacy', 'Педиатърът и адресът са от „🆘 Спешни номера“ (✏️ Настрой), алергиите — от Алергия-паспорта. Всичко е само на този телефон.'));
     function рисувай() {
-      const д = данни(); преглед.innerHTML = картичка(д);
+      const д = данни(); преглед.innerHTML = децата().map(картичка).join('');
       const л = []; if (!д.пед) л.push('педиатър'); if (!д.мама) л.push('твоя телефон'); if (!д.адрес) л.push('адрес');
       липси.textContent = л.length ? 'Още липсва: ' + л.join(', ') + '.' : ''; липси.hidden = !л.length;
     }
     рисувай();
-    window.addEventListener('storage', e => { if (!e.key || /^bl_(sos|baby|tried|allergy_manual)$/.test(e.key)) рисувай(); });
+    window.addEventListener('storage', e => { if (!e.key || /^bl_(sos|baby2?|tried|allergy_manual|reakcii|hrani_chii)(@2)?$/.test(e.key)) рисувай(); });
     c._v32dKk = рисувай;
     return c;
   }

@@ -53,7 +53,8 @@
       return ч ? '💜 Днес вече помисли за себе си ✔' : null;
     }
     if (стая === 'Захранване') {
-      const н = Object.keys(load('bl_tried', {})).length;
+      // 24.12 (v1050 · част Б): броят е на АКТИВНОТО дете (BL_DK), както стаята „Захранване“. ПЪТ НАЗАД: върни load('bl_tried', {}).
+      const н = Object.keys(load(window.BL_DK ? BL_DK('bl_tried') : 'bl_tried', {})).length;
       return н ? '🥄 ' + н + ' опитани храни дотук' : null;
     }
     if (стая === 'Жената в мен') {

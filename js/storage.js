@@ -77,7 +77,10 @@
           const kk = localStorage.key(i);
           if (kk && kk.indexOf(ключ) === 0) b += (localStorage.getItem(kk) || '').length;
         }
-      } else b = (localStorage.getItem(ключ) || '').length;
+      // 24.12 (v1050 · част Б): точният ключ брои и близнака на второто дете (ключ + '@2') — покрит() ги вади от „Друго“,
+      //   значи без това байтовете на bl_reakcii@2, bl_allerg_last@2 (и bl_feedlog@2, bl_sleep@2…) не стояха никъде.
+      //   ПЪТ НАЗАД: махни „ + (localStorage.getItem(ключ + '@2') || '').length“.
+      } else b = (localStorage.getItem(ключ) || '').length + (localStorage.getItem(ключ + '@2') || '').length;
     } catch (e) {}
     if (window.BL_STORE && BL_STORE.MEDIA_KEYS && BL_STORE.MEDIA_KEYS.includes(ключ)) {
       // за медийните — приблизителна оценка от кеша, ако е достъпен
