@@ -350,7 +350,20 @@
     // 24.12 (v1057): затоплена, но НЕразкодирана — бебето изскачаше ~230 ms след листа (skok.js sosts, ×4). Сега снимката се
     //   държи, а докосването на входа я разкодира, докато пръстът още е на екрана. ПЪТ НАЗАД: върни „const и = new Image()“ и махни pointerdown.
     let сцена = null;
-    const затопли = () => { try { if (!сцена) { сцена = new Image(); сцена.src = 'img/scene/tarsene.webp'; } if (сцена.decode) сцена.decode().catch(() => {}); } catch (e) {} };
+    // 24.12 (v1058): Chrome рисува големия CSS фон „после“ — бебето идваше ~65 ms след листа. Същата снимка стои и като <img
+    //   decoding="sync"> точно върху фона (.pl-ts-scena в css/pl-tarsene.css) и излиза в кадъра на листа. Падне ли снимката, фонът си остава.
+    //   ПЪТ НАЗАД: git show e026182:js/pl-tarsene.js (и махни .pl-ts-scena от css-а).
+    const затопли = () => { try {
+      if (!сцена) {
+        сцена = new Image(); сцена.decoding = 'sync'; сцена.alt = ''; сцена.setAttribute('aria-hidden', 'true'); сцена.draggable = false;
+        сцена.className = 'pl-ts-scena';
+        сцена.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none';   // падне ли css-ът, да не избута листа
+        сцена.onload = () => ов.setAttribute('data-pl-ts-sc', '1');   // чак тогава фонът отдолу се маха
+        сцена.onerror = () => { ов.removeAttribute('data-pl-ts-sc'); if (сцена) сцена.remove(); сцена = null; };
+        сцена.src = 'img/scene/tarsene.webp'; ов.insertBefore(сцена, ов.firstChild);
+      }
+      if (сцена.decode) сцена.decode().catch(() => {});
+    } catch (e) {} };
     document.addEventListener('pointerdown', е => { if (е.target.closest && е.target.closest('[data-pl="find"], #searchTrigger, .art-everywhere')) затопли(); }, { passive: true, capture: true });
     // ⚡ 18.11 (trace на живия старт): празен ход на ГЛАВНАТА НИШКА идва, докато мрежата още сваля първия екран — и
     //   затоплянето (67 KB) му отнемаше линията. Сега чака стартовият екран (#blSplash) да се махне, после празен ход.

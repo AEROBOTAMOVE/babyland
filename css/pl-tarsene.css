@@ -50,6 +50,15 @@ html body #searchOverlay[data-pl-ts] {
 @media (min-aspect-ratio: 3/4) {
   html body #searchOverlay[data-pl-ts] { background-size: auto 100%; --pl-ts-top: clamp(64px, 23vh, calc(100vh - 520px)); }
 }
+/* 24.12 (v1058): същата снимка като <img> точно върху фона — рисува се в кадъра на листа, фонът идваше после (затопли() в js/pl-tarsene.js) */
+html body #searchOverlay[data-pl-ts] > .pl-ts-scena {
+  position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; margin: 0; z-index: -1;
+  object-fit: cover; object-position: 50% 0; pointer-events: none;
+}
+@media (min-aspect-ratio: 3/4) { html body #searchOverlay[data-pl-ts] > .pl-ts-scena { object-fit: contain; } }
+html body #searchOverlay[data-pl-ts][data-pl-ts-sc] { background-image: none; }
+html body #searchOverlay[data-pl-ts]:not([data-pl-ts-sc]) > .pl-ts-scena { visibility: hidden; }   /* докато се тегли, стои само фонът — нощем иначе се умножават двойно */
+html[data-theme="dark"] body #searchOverlay[data-pl-ts] > .pl-ts-scena { mix-blend-mode: multiply; }   /* като background-blend-mode долу */
 /* 🌙 бутонът за темата виси над всичко (dark.css:5) — в стаите се крие (dark.css:24); тук също,
    мястото горе вдясно е на 112 */
 body:has(#searchOverlay[data-pl-ts]:not([hidden])) .theme-toggle { display: none; }
@@ -398,11 +407,10 @@ html body #searchOverlay[data-pl-ts] { transition: padding-top .25s ease; }
 html body #searchOverlay[data-pl-ts].pl-ts-pisane { --pl-ts-top: 96px; }
 @media (prefers-reduced-motion: reduce) { html body #searchOverlay[data-pl-ts] { transition: none; } }
 
-/* ═══ 24.12 (v1057) · ТЪРСЕНЕТО ВЛИЗА БЕЗ ПРИМИГВАНЕ ═══
-   Листът се уголемяваше 400 ms полупрозрачен (onbIn). Сега влиза за 180 ms като стаите и четеца — само opacity/transform.
-   ПЪТ НАЗАД: махни блока. */
-html body #searchOverlay[data-pl-ts] .search-panel { animation: plTsVliza .18s ease-out; }
-@keyframes plTsVliza { from { opacity: 0; transform: translate3d(0, 10px, 0); } to { opacity: 1; transform: none; } }
-html[data-motion="reduce"] body #searchOverlay[data-pl-ts] .search-panel { animation: none; }
-@media (prefers-reduced-motion: reduce) { html body #searchOverlay[data-pl-ts] .search-panel { animation: none; } }
+/* ═══ 24.12 (v1058) · ТЪРСЕНЕТО Е ЦЯЛО В ПЪРВИЯ КАДЪР ═══
+   v1057 влизаше от прозрачно за 180 ms: на бавен телефон първият кадър беше празен беж екран или стая без лист, а листът идваше
+   ~220 ms по-късно (skok.js tarsene, ×4). Сега листът и поздравът (jrIn 400 ms, mega.css .sf-bub) стоят готови веднага, като SOS.
+   Отговорите в разговора пазят своето влизане. ПЪТ НАЗАД: git show e026182:css/pl-tarsene.css. */
+html body #searchOverlay[data-pl-ts] .search-panel,
+html body #searchOverlay[data-pl-ts] .sf-greet .sf-bub { animation: none; }
 /* край 24.12 */
