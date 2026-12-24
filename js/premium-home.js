@@ -59,10 +59,14 @@
       return { име: име || 'Нашето бебе', ред: бр ? 'очакваме те с любов' : 'разкажи ми за бебето', знак: бр ? '🤰' : '👶', бр: !!бр };
     }
     const р = new Date(б.birth), д = new Date();
-    let м = (д.getFullYear() - р.getFullYear()) * 12 + (д.getMonth() - р.getMonth());
-    if (д.getDate() < р.getDate()) м--;
+    // v1054 (MS6): възрастта е СЪЩАТА като в стаите — BL_AGE; собствената сметка е резерва. ПЪТ НАЗАД: premium-home_predi.js (p32/u53).
+    const аВ = window.BL_AGE ? BL_AGE(б.birth) : null;
+    if (!аВ && р > д) return { име: име || 'Нашето бебе', ред: 'очакваме те с любов', знак: '🤰', бр: true };
+    let м, дниВ;
+    if (аВ) { м = аВ.ym; дниВ = аВ.totalDays; }
+    else { м = (д.getFullYear() - р.getFullYear()) * 12 + (д.getMonth() - р.getMonth()); if (д.getDate() < р.getDate()) м--; дниВ = Math.max(0, Math.floor((д - р) / 864e5)); }
     let ред;
-    if (м < 1) { const дни = Math.max(0, Math.floor((д - р) / 864e5)); ред = дни + (дни === 1 ? ' ден' : ' дни'); }
+    if (м < 1) { const дни = дниВ; ред = дни + (дни === 1 ? ' ден' : ' дни'); }
     else if (м < 24) ред = м + (м === 1 ? ' месец' : ' месеца');
     else { const г = Math.floor(м / 12); ред = г + (г === 1 ? ' година' : ' години'); }
     return { име: име || 'Бебето', ред, знак: б.sex === 'girl' ? '👧' : б.sex === 'boy' ? '👦' : '👶' };

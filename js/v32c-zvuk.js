@@ -342,14 +342,26 @@
     };
   } catch (x) {}
   // родният плейър (<audio controls>, напр. „Звукови мигове“) не минава през play() на страницата → и събитието „play“ (capture)
-  document.addEventListener('play', е => { const а = е.target; if (!(а instanceof HTMLAudioElement) || звуци.has(а)) return; [...звуци.values()].forEach(з => { if (з.о.заСън) сприОтвън(з); }); }, true);
+  // 32 · УЛТРА-53 RD-5 (bl-ekrani, 24.12): защо — родният плейър (audio[controls]: „Звукови мигове“, „Гласът ти“) не минава през play() на
+  //   страницата, затова белият шум/дъждът/сърцето (BL_SOUNDS) и другите плейъри свиреха отгоре (проба u53_zvuk_rd5: 2 плейъра + „white“).
+  //   Сега ▶ на един плейър спира звука за сън и слага на пауза другите плейъри — един звук наведнъж. Нищо не тръгва само.
+  //   ПЪТ НАЗАД: махни блока `if (а.controls) {…}` — остава само спирането на песните за сън, както преди.
+  document.addEventListener('play', е => { const а = е.target; if (!(а instanceof HTMLAudioElement) || звуци.has(а)) return; [...звуци.values()].forEach(з => { if (з.о.заСън) сприОтвън(з); });
+    if (а.controls) {
+      try { if (window.BL_SOUNDS && BL_SOUNDS.playing()) BL_SOUNDS.stop(); } catch (x) {}
+      document.querySelectorAll('audio[controls]').forEach(д => { if (д !== а && !д.paused) try { д.pause(); } catch (x) {} });
+    }
+  }, true);
   // връщане в стаята: новата карта намира своя звук за сън (о.ключ) и го поема — бутонът ⏹, таймерът, лентата се крие
   function сън(ключ) { for (const з of звуци.values()) if (з.о.заСън && (!ключ || з.о.ключ === ключ)) return { a: з.a, до: з.до }; return null; }
   function котва(a, бут, наСп) { const з = a ? звуци.get(a) : null; if (!з) return false; з.о.котва = бут || null; if (наСп) (з.доп = з.доп || []).push(наСп); if (лентаНа === з) лента(з); return true; }
   // преглед 23.12: запис с микрофона, докато свири песен за сън → микрофонът хваща песента. Всеки запис (всички стаи) минава оттук.
   try {
     const md = navigator.mediaDevices;
-    if (md && md.getUserMedia) { const гум = md.getUserMedia.bind(md); md.getUserMedia = function (о) { try { if (о && о.audio) сприВсички(); } catch (x) {} return гум(о); }; }
+    // 32 · УЛТРА-53 RD-4 (bl-ekrani, 24.12): защо — белият шум, дъждът и сърцето (BL_SOUNDS, extras.js) не са в BL_SVIRI и продължаваха
+    //   по време на записа, микрофонът ги хващаше (проба u53_zvuk_rd4: „⏹ Спри · 59 с“ и playing() = „white“). Сега спират и те; не се връщат сами.
+    //   ПЪТ НАЗАД: махни `if (window.BL_SOUNDS …) BL_SOUNDS.stop();` — остава само сприВсички(), както преди.
+    if (md && md.getUserMedia) { const гум = md.getUserMedia.bind(md); md.getUserMedia = function (о) { try { if (о && о.audio) { сприВсички(); if (window.BL_SOUNDS && BL_SOUNDS.playing()) BL_SOUNDS.stop(); } } catch (x) {} return гум(о); }; }
   } catch (x) {}
   window.BL_SVIRI = { пусни, спри, сила, до, сприВсички, вън, сън, котва, _брой: () => звуци.size, _силаСеМени: () => меняСеСилата() };
 

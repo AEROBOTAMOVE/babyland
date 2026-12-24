@@ -99,10 +99,16 @@
     // без рожден ден: „Бебето · разкажи ми …“ се режеше на 390px (снимка ag_bebe_e1) — само покана
     if (!р || isNaN(р)) return { име: име || 'Разкажи ми за бебето', ред: '', има: false };
     const д = new Date();
-    let м = (д.getFullYear() - р.getFullYear()) * 12 + (д.getMonth() - р.getMonth());
-    if (д.getDate() < р.getDate()) м--;
+    // v1054 (MSM2): очакваното второ („🤰 чакаме го“, термин в бъдещето) не е „0 дни“.
+    if (б.sex === 'wait' || р > д) return { име: име || 'Бебето', ред: 'още го чакаме', има: true };
+    // v1054 (MS6): възрастта е СЪЩАТА като в стаята — BL_AGE (клампнатите месечнини, местна дата); собствената сметка е резерва.
+    //   ПЪТ НАЗАД: pl-bebe_predi.js (p32/u53).
+    const аВ = window.BL_AGE ? BL_AGE(б.birth) : null;
+    let м, дниВ;
+    if (аВ) { м = аВ.ym; дниВ = аВ.totalDays; }
+    else { м = (д.getFullYear() - р.getFullYear()) * 12 + (д.getMonth() - р.getMonth()); if (д.getDate() < р.getDate()) м--; дниВ = Math.max(0, Math.floor((д - р) / 864e5)); }
     let ред;
-    if (м < 1) { const дни = Math.max(0, Math.floor((д - р) / 864e5)); ред = дни + (дни === 1 ? ' ден' : ' дни'); }
+    if (м < 1) { const дни = дниВ; ред = дни + (дни === 1 ? ' ден' : ' дни'); }
     else if (м < 24) ред = м + (м === 1 ? ' месец' : ' месеца');
     else { const г = Math.floor(м / 12); ред = г + (г === 1 ? ' година' : ' години'); }
     return { име: име || 'Бебето', ред, има: true };

@@ -518,7 +518,10 @@ window.BL_DATA = {
 // ═══════════════════════════════════════════════════════════
 window.BL_DATE = {
   addMonths: function (date, n) {
-    const x = new Date(date);
+    // v1054 (MS5): „ГГГГ-ММ-ДД“ е местна дата — new Date(низ) я четеше като полунощ по Гринуич и западно от него
+    //   (Ню Йорк) всичко отиваше с ден по-рано. ПЪТ НАЗАД: data_predi.js (p32/u53).
+    const мм = typeof date === 'string' ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(date) : null;
+    const x = мм ? new Date(+мм[1], +мм[2] - 1, +мм[3]) : new Date(date);
     if (isNaN(x)) return x;
     const day = x.getDate();
     x.setDate(1);                       // първо на 1-во — така месецът не прелива

@@ -30,7 +30,8 @@ export const KONTAKTI = Object.freeze({   // взети от сайта babyland
   site: "https://babylandeu.com",
 });
 export const CENA_SALATA = `${CENA_EUR} € на месец, колкото една салата`;
-export const PRODALZHENIE = `За продължение — ${CENA_SALATA}.`;
+/* 24.12: без цена, както реши собственикът на 17.11 (същият текст е в js/pl-dostap.js) */
+export const PRODALZHENIE = "Ще ти удължим достъпа с радост.";
 export const PISHI_NI = "Пиши ни — във Facebook, Instagram или на имейл.";
 /* срок до толкова дни от регистрацията (+1 час допуск) = пробният; по-дълъг = даден от админа (платен) */
 export const PROBEN_MAX_DNI = ACCESS_DAYS;
@@ -38,7 +39,9 @@ export const PROBEN_MAX_DNI = ACCESS_DAYS;
 export const SESSION_DAYS = 30;           // сесията живее 30 дни
 export const DAY_MS = 86400000;
 export const LOGIN_WINDOW_MS = 15 * 60 * 1000;
-export const LOGIN_MAX_FAILS = 10;        // 10 грешни опита за имейл за 15 мин
+export const LOGIN_MAX_FAILS = 10;        // 10 грешни опита за имейл ОТ ЕДИН АДРЕС за 15 мин
+export const LOGIN_MAX_PER_IP = 50;       // от един адрес към всички имейли за 15 мин
+export const LOGIN_MAX_PER_EMAIL = 100;   // за един имейл от всички адреси за 15 мин
 export const REG_WINDOW_MS = 60 * 60 * 1000;
 export const REG_MAX_PER_IP = 5;          // 5 регистрации от един адрес за час
 export const PASSWORD_MIN = 8;

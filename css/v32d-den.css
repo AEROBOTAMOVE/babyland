@@ -244,12 +244,12 @@ html body .v32d-kal-h { display: flex; align-items: center; justify-content: spa
 html body .v32d-kal-h .jr-chip { min-width: 44px; min-height: 44px; }
 html body .v32d-kal-h .jr-chip:disabled { opacity: .35; }
 html body .v32d-kal-g { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
-html body .v32d-kal-wd { font-size: 10.5px; text-align: center; opacity: .65; }
+html body .v32d-kal-wd { font-size: 10.5px; text-align: center; }   /* 32 · УЛТРА-53 RD-10 (bl-ekrani, 24.12): защо — opacity .65 = 3.02 денем / 2.94 нощем (проба u53_cet_rd10_predi_den/_nosht, по пиксели, нужни 4.5). ПЪТ НАЗАД: върни opacity: .65 */
 html body .v32d-kal-d { aspect-ratio: 1; display: grid; place-items: center; border-radius: 8px; padding: 0; border: 0; background: transparent; }
 html body .v32d-kal-d i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .3; }
 html body .v32d-kal-s { overflow: hidden; cursor: zoom-in; min-height: 40px; }
 html body .v32d-kal-s img { width: 100%; height: 100%; object-fit: cover; }
-html body .v32d-kal-c { margin: 6px 0 0; font-size: 12px; opacity: .75; text-align: center; }
+html body .v32d-kal-c { margin: 6px 0 0; font-size: 12px; text-align: center; }   /* 32 · УЛТРА-53 RD-10 (bl-ekrani, 24.12): защо — opacity .75 = 3.58 денем / 3.46 нощем (проба u53_cet_rd10_predi_den/_nosht, по пиксели, нужни 4.5). ПЪТ НАЗАД: върни opacity: .75 */
 /* 2.Н26 · имен ден в профила */
 html body .v32d-imen { display: flex; gap: 8px; }
 html body .v32d-imen input { width: 84px; min-height: 44px; }
@@ -425,7 +425,7 @@ html body .v32d-pp-praz .jr-chip { min-height: 44px; }
 html body .v32d-otp-r h5 { margin: 6px 0; font-size: 15px; }
 html body .v32d-otp-s { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 html body .v32d-otp-c { display: grid; gap: 4px; justify-items: center; text-align: center; }
-html body .v32d-otp-c small { font-size: 12px; opacity: .8; }
+html body .v32d-otp-c small { font-size: 12px; }   /* 32 · УЛТРА-53 RD-10 (bl-ekrani, 24.12): защо — opacity .8 = 4.17 денем / 4.06 нощем (проба u53_cet_rd10_predi_den/_nosht, по пиксели, нужни 4.5). ПЪТ НАЗАД: върни opacity: .8 */
 html body .v32d-otp-img { width: 100%; aspect-ratio: 1; border-radius: 16px; border: 2px dashed rgba(232, 160, 190, .55); background: rgba(255, 255, 255, .06); padding: 0; overflow: hidden; display: grid; place-items: center; font-size: 26px; cursor: pointer; }
 html body .v32d-otp-img img { width: 100%; height: 100%; object-fit: cover; }
 html body .v32d-otp-cm { width: 100%; min-height: 44px; text-align: center; }
@@ -608,9 +608,11 @@ html[data-theme="dark"] body .v32d-sliv-tab[aria-selected="true"] { background: 
 html body #roomOverlay section.jr-card.v32d-sliv-vatr { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
 html body #roomOverlay section.jr-card.v32d-sliv-vatr > .jr-title { display: none; }
 /* 23.12 (ББ ЛЕНД): premium.css и pl-*.css връщаха рамката, шевчето и заглавието на вложената карта → текстът опираше в ръба */
-html body #roomOverlay:not(#x1):not(#x2):not(#x3) .v32d-sliv .v32d-sliv-pan > section.jr-card.v32d-sliv-vatr { padding: 0 !important; margin: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; outline: 0 !important; }
-html body #roomOverlay:not(#x1):not(#x2):not(#x3) .v32d-sliv .v32d-sliv-pan > section.jr-card.v32d-sliv-vatr::before, html body #roomOverlay:not(#x1):not(#x2):not(#x3) .v32d-sliv .v32d-sliv-pan > section.jr-card.v32d-sliv-vatr::after { display: none !important; }
-html body #roomOverlay:not(#x1):not(#x2):not(#x3) .v32d-sliv .v32d-sliv-pan > section.jr-card.v32d-sliv-vatr > :is(.jr-title, .fold-btn, .pin-btn) { display: none !important; }
+/* 32 · УЛТРА-53 OBH-4/OBH-5/RD-7 (bl-ekrani, 24.12): + вградената карта (.v32d-sliv-vgr, „Как се мери правилно“) и border-radius 0 —
+   радиусът 26px при content-visibility: auto режеше първата буква в ъгъла („Гегло (кг)“, „‹атегория“). ПЪТ НАЗАД: махни „, html body #roomOverlay:not(#x1):not(#x2):not(#x3) .v32d-sliv-vgr > section.jr-card.v32d-sliv-vatr…“ и border-radius. */
+html body #roomOverlay:not(#x1):not(#x2):not(#x3) .v32d-sliv .v32d-sliv-pan > section.jr-card.v32d-sliv-vatr, html body #roomOverlay:not(#x1):not(#x2):not(#x3) .v32d-sliv-vgr > section.jr-card.v32d-sliv-vatr { padding: 0 !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; outline: 0 !important; }
+html body #roomOverlay:not(#x1):not(#x2):not(#x3) .v32d-sliv .v32d-sliv-pan > section.jr-card.v32d-sliv-vatr::before, html body #roomOverlay:not(#x1):not(#x2):not(#x3) .v32d-sliv .v32d-sliv-pan > section.jr-card.v32d-sliv-vatr::after, html body #roomOverlay:not(#x1):not(#x2):not(#x3) .v32d-sliv-vgr > section.jr-card.v32d-sliv-vatr::before, html body #roomOverlay:not(#x1):not(#x2):not(#x3) .v32d-sliv-vgr > section.jr-card.v32d-sliv-vatr::after { display: none !important; }
+html body #roomOverlay:not(#x1):not(#x2):not(#x3) .v32d-sliv .v32d-sliv-pan > section.jr-card.v32d-sliv-vatr > :is(.jr-title, .fold-btn, .pin-btn), html body #roomOverlay:not(#x1):not(#x2):not(#x3) .v32d-sliv-vgr > section.jr-card.v32d-sliv-vatr > :is(.jr-title, .fold-btn, .pin-btn) { display: none !important; }
 html body #roomOverlay section.jr-card.v32d-sliv-vatr > .fold-btn { display: none; }
 html body #roomOverlay section.jr-card.v32d-sliv-chaka { display: none; }
 html body .v32d-sliv-oshte { margin-top: 12px; }

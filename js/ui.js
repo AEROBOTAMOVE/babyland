@@ -32,6 +32,7 @@
       const край = стойност => {
         if (разреши) return; разреши = true;
         document.removeEventListener('keydown', наКлавиш);
+        if (window.BL_НАЗАД) BL_НАЗАД.затворен('диалог');   // УЛТРА-53 OBH-M2/RD-2 (виж долу при отвори)
         слой.classList.remove('on');
         setTimeout(() => { try { слой.remove(); } catch (e) {} try { if (фокусПреди && фокусПреди.focus) фокусПреди.focus(); } catch (e) {} }, 240);
         resolve(стойност);
@@ -61,6 +62,11 @@
       }
       слой.addEventListener('click', e => { if (e.target === слой) край(opts.confirm ? false : true); });
       document.addEventListener('keydown', наКлавиш);
+      // 32 · УЛТРА-53 OBH-M2/RD-2 (bl-ekrani, 24.12): „Назад“ на телефона над „Да махна ли…?“ затваряше СТАЯТА, а въпросът
+      //   оставаше над началото; Escape затваряше и двете (проба u53_nf_sloeve_predi: след Назад {ui:true, стая:false}).
+      //   Сега въпросът е в BL_НАЗАД (store.js): Назад/Escape = „Откажи“ (при съобщение — „Добре“), стаята остава.
+      //   ПЪТ НАЗАД: махни този ред и реда с BL_НАЗАД.затворен в край().
+      if (window.BL_НАЗАД) BL_НАЗАД.отвори('диалог', () => край(opts.confirm ? false : true));
       document.body.appendChild(слой);
       requestAnimationFrame(() => слой.classList.add('on'));
       try { (редБут.querySelector('.bl-ui-ok') || редБут.querySelector('.md-ok') || редБут.querySelector('button')).focus(); } catch (e) {}

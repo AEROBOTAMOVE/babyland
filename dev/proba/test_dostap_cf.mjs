@@ -25,8 +25,8 @@ const { makeWorker } = await import(process.env.BL_WORKER_BUNDLE
 
 const ДЕН = 86400000;
 const АДМИН = "aaeromove@gmail.com";
-const ДОГОВОР_MSG = "Пробният период свърши. За продължение — 15 € на месец, колкото една салата. Пиши ни — във Facebook, Instagram или на имейл.";
-const ДОГОВОР_MSG_ПЛАТЕН = "Достъпът изтече. За продължение — 15 € на месец, колкото една салата. Пиши ни — във Facebook, Instagram или на имейл.";
+const ДОГОВОР_MSG = "Пробният период свърши. Ще ти удължим достъпа с радост. Пиши ни — във Facebook, Instagram или на имейл.";
+const ДОГОВОР_MSG_ПЛАТЕН = "Достъпът изтече. Ще ти удължим достъпа с радост. Пиши ни — във Facebook, Instagram или на имейл.";
 
 let минали = 0;
 const паднали = [];
@@ -153,7 +153,7 @@ const и0 = await заявка("/api/me", { cookie: к1 });
 сега = НАЧАЛО + 15 * ДЕН;
 const и1 = await заявка("/api/me", { cookie: к1 });
 провери("+15 дни → 200, status expired, days_left 0", и1.s === 200 && и1.j.user.status === "expired" && и1.j.user.days_left === 0, и1.j.user);
-провери("msg съдържа «15 € на месец, колкото една салата»", typeof и1.j.msg === "string" && и1.j.msg.includes("15 € на месец, колкото една салата"), и1.j.msg);
+провери("msg е без цена (решение 17.11)", typeof и1.j.msg === "string" && !/€|салата/.test(и1.j.msg), и1.j.msg);
 провери("msg = дословно «Пробният период свърши. …»", и1.j.msg === ДОГОВОР_MSG);
 провери("proben остава true (срокът е бил пробният)", и1.j.user.proben === true);
 const и2 = await заявка("/api/login", { method: "POST", body: { email: "mama1@abv.bg", password: "парола123" } });
@@ -301,6 +301,12 @@ for (let i = 0; i < 11; i++) последен = await заявка("/api/login",
 провери("11-ият грешен вход за 15 мин → 429", последен.s === 429 && последен.j.error === core.MSG.loginTooMany, последен.s);
 const вярна = await заявка("/api/login", { method: "POST", body: { email: "mama3@abv.bg", password: "начална-1" } });
 провери("…и вярната парола чака (429) до края на прозореца", вярна.s === 429);
+{ // 24.12: чужд човек с имейла ѝ не заключва мама — от нейния адрес влиза
+  const нейна = await заявка("/api/login", { method: "POST", ip: "10.9.9.9", body: { email: "mama3@abv.bg", password: "начална-1" } });
+  провери("същата мама от своя адрес влиза, докато чуждият е спрян", нейна.s === 200, нейна.s);
+  let посл = null; for (let i = 0; i < 52; i++) посл = await заявка("/api/login", { method: "POST", ip: "10.8.8.8", body: { email: "x" + i + "@abv.bg", password: "greshna-parola" } });
+  провери("един адрес към много имейли → 429 след 50", посл.s === 429, посл.s);
+}
 сега = сега + 16 * 60000;
 const вярна2 = await заявка("/api/login", { method: "POST", body: { email: "mama3@abv.bg", password: "начална-1" } });
 провери("след 16 минути вярната парола минава → 200", вярна2.s === 200);

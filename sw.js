@@ -1,5 +1,5 @@
 // Baby Land — service worker: кешира приложението за офлайн работа
-const CACHE = 'babyland-v1053';   // 21.10 · достъп: v873 → v874 · ПЪТ НАЗАД: sw.js.PREDI_DOSTAP
+const CACHE = 'babyland-v1054';   // 21.10 · достъп: v873 → v874 · ПЪТ НАЗАД: sw.js.PREDI_DOSTAP
 const ASSETS = [
   '.',
   'index.html',
@@ -354,7 +354,7 @@ function отровен(req, res) {
   if (res.redirected) return true;
   const път = String(req.url || req).split(/[?#]/)[0];
   const тип = (res.headers && res.headers.get('content-type')) || '';
-  return /\.(js|css|json|webmanifest|woff2?|png|svg)$/i.test(път) && /text\/html/i.test(тип);
+  return /\.(js|css|json|webmanifest|woff2?|png|svg|webp|jpe?g|mp3)$/i.test(път) && /text\/html/i.test(тип);
 }
 
 async function кеширайПоединично(c, адреси) {
@@ -448,6 +448,9 @@ async function пренеси(нов, версии) {
         // 🔢 15.09 (т.14): безверсийното копие на файл, който страницата иска С ?v=,
         //   не пътува напред — точният адрес се пренася/тегли отделно.
         if (версии && номерНаВерсията(req.url) < 0 && версии.has(относителен(req.url))) { изхвърлени++; continue; }
+        // 24.12 (REL-1): статия пътува напред само с ТОЧНИЯ отпечатък; старият файл не бива да „печели“ по номер
+        if (версии && /^lib\/[\w.-]+\.json$/.test(относителен(req.url)) && версии.has(относителен(req.url)) &&
+            относителен(req.url) + new URL(req.url).search !== версии.get(относителен(req.url))) { изхвърлени++; continue; }
         let път;
         try { път = new URL(req.url).pathname; } catch (e) { път = req.url; }
         const в = номерНаВерсията(req.url);
@@ -504,8 +507,11 @@ async function версииОтСтраницата(c) {
     if (lib) {
       const res = await fetch(lib);
       if (res.ok && !отровен({ url: lib }, res)) {
-        const lv = /const LV\s*=\s*'(\d+)'/.exec(await res.clone().text());
-        if (lv) for (const a of ASSETS) if (/^lib\/[\w.-]+\.json$/.test(a)) карта.set(a, a + '?v=' + lv[1]);
+        const код = await res.clone().text();
+        const lv = /const LV\s*=\s*'(\d+)'/.exec(код);
+        // 24.12 (REL-1): статиите се искат с отпечатък по файл (LVF), не с LV — без това офлайн се отваряха СТАРИТЕ, без поправките за 112
+        let lvf = {}; try { lvf = JSON.parse((/const LVF\s*=\s*(\{[^}]*\})/.exec(код) || [])[1] || '{}'); } catch (e) { lvf = {}; }
+        if (lv) for (const a of ASSETS) if (/^lib\/[\w.-]+\.json$/.test(a)) карта.set(a, a + '?v=' + (lvf[a.slice(4)] || lv[1]));
         try { await c.put(lib, res); } catch (e) {}
       }
     }

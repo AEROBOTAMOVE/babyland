@@ -469,6 +469,11 @@
       з.t = d.getTime(); з.hist = h.sort((a, b) => a - b).slice(-60); вс[р.id] = з;
       if (!save(КЛЮЧ(), вс)) { под.innerHTML = '<span class="ch-red">😕 Паметта е пълна — поправката НЕ е записана.</span>'; return; }
       // 25.11 (G-07): храненето се мести и в bl_feedlog/bl_feed; ако е ново (празна история) — влиза в дневника
+      // 24.12 (MS7): поправен е часът на температурата → мести се и самият запис, иначе дневникът и „от колко часа“ остават със стария
+      if (р.id === 'temp' && старо != null) {
+        const т = load(ТЕМП(), []); const има = т.filter(x => x && isFinite(x.v) && Math.abs((+x.ts) - старо) <= 120000).pop(); if (има) има.ts = d.getTime();   // същото мерене, както се показва горе (±2 мин)
+        if (има) { т.sort((a, b) => (+a.ts || 0) - (+b.ts || 0)); if (save(ТЕМП(), т)) { try { window.BL_TEMPS_REDRAW && BL_TEMPS_REDRAW(); window.BL_EPISODE_REDRAW && BL_EPISODE_REDRAW(); } catch (e) {} } }
+      }
       if (р.id === 'hrana') { if (старо != null) храненеПоправи(старо, d.getTime(), дете()); else храненеВДневника(d.getTime(), дете()); }
       поправка.hidden = true; fx().buzz(8); опресни();
     });

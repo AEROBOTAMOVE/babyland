@@ -1509,7 +1509,12 @@
     const c = card('Температурен дневник 🌡️ <span class="jr-sub">епизодът като графика — за прегледа</span>');
     // проход 3 T28: let + чети наново при add — иначе запис от „Температурен ориентир"
     // (rooms2) в същата сесия се претрива при добавяне тук (stale-array).
-    let items = load('bl_temps', []);
+    // v1054 (MS1): градусите са на ИЗБРАНОТО дете — ключът се взема при всяко действие (BL_DK: 'bl_temps' / 'bl_temps@2'),
+    //   „↺ Върни“ пази ключа от записа, при две деца името е в подзаглавието и картата следва смяната на детето.
+    //   ПЪТ НАЗАД: rooms3_predi.js (scratchpad p32/u53).
+    const кТ = () => (window.BL_DK ? BL_DK('bl_temps') : 'bl_temps');
+    const подТ = c.querySelector('.jr-title .jr-sub'), подТ0 = подТ ? подТ.textContent : '';
+    let items = load(кТ(), []);
     const row = el('div', 'jr-addrow');
     // 20.12 (обиколка G2.5): десетичната е запетая — „37,2“, както подсказва и часовникът. Полето е текстово с
     //   цифрова клавиатура: type=number на английски телефон не приема запетая. ПЪТ НАЗАД: type = 'number', step 0.1.
@@ -1523,15 +1528,15 @@
     //   10 s след запис стои „↺ Върни“, както в часовника (chasovnik.js покажиВърни). ПЪТ НАЗАД: махни върниТ и покажиВърниТ.
     const върниТ = el('div', 'jr-quick tp-undo'); върниТ.hidden = true; върниТ.setAttribute('aria-live', 'polite');
     let таймерТ = null;
-    function покажиВърниТ(з) {
+    function покажиВърниТ(з, кЗ) {
       const час = new Date(з.ts).toLocaleTimeString('bg-BG', { hour: '2-digit', minute: '2-digit' });
       върниТ.innerHTML = '';
       const б = el('button', 'jr-chip', '↺ Върни (махни ' + гр(з.v) + ' от ' + час + ')'); б.type = 'button';
       б.addEventListener('click', () => {
         clearTimeout(таймерТ); върниТ.hidden = true;
-        items = load('bl_temps', []);
-        const i = items.findIndex(x => x && x.ts === з.ts && x.v === з.v);
-        if (i > -1) { items.splice(i, 1); save('bl_temps', items); }
+        const св = load(кЗ, []);
+        const i = св.findIndex(x => x && x.ts === з.ts && x.v === з.v);
+        if (i > -1) { св.splice(i, 1); save(кЗ, св); }
         draw(); fx().buzz(8);
         try { if (typeof window.BL_EPISODE_REDRAW === 'function') window.BL_EPISODE_REDRAW(); } catch (e) {}
       });
@@ -1542,15 +1547,18 @@
       const v = parseFloat(String(inp.value || '').replace(',', '.'));
       if (isNaN(v) || v < 34 || v > 43) { hint(row, 'Въведи в градуси (напр. 37,2).'); return; }
       clearHint(row);
-      items = load('bl_temps', []);
+      const к = кТ();
+      items = load(к, []);
       const нов = { v, ts: Date.now() };
       items.push(нов);
       // 🔴 25.08: температурата се мери, за да се покаже на лекаря. Тихо паднал
       //    запис + изчистено поле = дупка точно в дните на болестта.
-      if (!save('bl_temps', items.slice(-80))) return;
-      inp.value = ''; fx().buzz(10); draw(); покажиВърниТ(нов);
+      if (!save(к, items.slice(-80))) return;
+      inp.value = ''; fx().buzz(10); draw(); покажиВърниТ(нов, к);
     });
     function draw() {
+      items = load(кТ(), []);
+      if (подТ) подТ.textContent = (window.BL_CHAS && BL_CHAS.има2 && BL_CHAS.има2() ? BL_CHAS.имеЗаЕкран(BL_CHAS.дете()) + ' · ' : '') + подТ0;
       const last = items.filter(x => Date.now() - x.ts < 7 * 86400000).slice(-20);
       if (!last.length) { box.innerHTML = '<p class="jr-privacy">Записвай всяко мерене. Графиката показва дали спада, или се качва.</p>'; return; }
       const min = 36, max = 41;
@@ -1568,7 +1576,9 @@
     // „✔ Записано — посоката е в дневника“, а дневникът точно под него оставаше
     // с „Записвай при мерене…“ до презареждане — изглеждаше все едно не се е
     // записало. Оставяме една кука (не слушател → не се трупа при всяко влизане).
-    window.BL_TEMPS_REDRAW = () => { items = load('bl_temps', []); draw(); };
+    window.BL_TEMPS_REDRAW = () => { draw(); };
+    const приДетеТ = () => { if (!c.isConnected) { document.removeEventListener('bl:dete', приДетеТ); return; } clearTimeout(таймерТ); върниТ.hidden = true; draw(); };
+    if (window.BL_CHAS && BL_CHAS.има2 && BL_CHAS.има2()) document.addEventListener('bl:dete', приДетеТ);
     return c;
   }
 

@@ -75,8 +75,22 @@
       </div>`;
     document.body.appendChild(слой);
     requestAnimationFrame(() => слой.classList.add('on'));
+    // 32 · УЛТРА-53 RD-11 (bl-ekrani, 24.12): изборът нямаше aria-modal и не поемаше фокуса — Tab обикаляше стаята отдолу
+    //   (14 от 14). Мек капан като в профила (profile.js:443), плюс: фокус извън кутията → влиза в нея; фокус на първата стая.
+    //   ПЪТ НАЗАД: махни реда с aria-modal, наТаб, двата реда с addEventListener/removeEventListener('keydown', наТаб) и focus.
+    const бокс = слой.querySelector('.np-box'); бокс.setAttribute('aria-modal', 'true');
+    const наТаб = e => {
+      if (e.key !== 'Tab' || !слой.isConnected) return;
+      const ф = [...бокс.querySelectorAll('button')], първи = ф[0], последен = ф[ф.length - 1], а = document.activeElement;
+      if (!първи) return;
+      if (!бокс.contains(а)) { e.preventDefault(); (e.shiftKey ? последен : първи).focus(); }
+      else if (e.shiftKey && а === първи) { e.preventDefault(); последен.focus(); }
+      else if (!e.shiftKey && а === последен) { e.preventDefault(); първи.focus(); }
+    };
+    document.addEventListener('keydown', наТаб);
+    try { бокс.querySelector('.np-b').focus({ preventScroll: true }); } catch (e) {}
     // 📱 16.11: телефонното „Назад“ затваря избирача, не стаята под него (store.js, BL_НАЗАД). ПЪТ НАЗАД: махни двата израза с BL_НАЗАД.
-    const махни = () => { слой.classList.remove('on'); setTimeout(() => слой.remove(), 220); if (window.BL_НАЗАД) BL_НАЗАД.затворен('избирачът'); };
+    const махни = () => { document.removeEventListener('keydown', наТаб); слой.classList.remove('on'); setTimeout(() => слой.remove(), 220); if (window.BL_НАЗАД) BL_НАЗАД.затворен('избирачът'); };
     if (window.BL_НАЗАД) BL_НАЗАД.отвори('избирачът', махни);
     слой.addEventListener('click', e => { if (e.target === слой) махни(); });
     слой.querySelectorAll('.np-b').forEach(b => b.addEventListener('click', () => {

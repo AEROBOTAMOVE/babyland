@@ -464,13 +464,23 @@
       timeLeft--; timeEl.textContent = timeLeft;
       if (timeLeft <= 0) end();
     }, 1000);
+    // 32 · УЛТРА-53 OBH-M2 (bl-ekrani, 24.12): „Назад“ на телефона над балончетата затваряше СТАЯТА (Дневник), а играта
+    //   оставаше над началото (проба u53_nf_sloeve_predi: {bub:true, стая:false}). Сега играта е в BL_НАЗАД (store.js):
+    //   Назад/Escape спират и скриват само нея. ПЪТ НАЗАД: махни скрий, реда с отвори и върни стария onclick на „Готово“.
+    const скрий = () => {
+      if (alive) { alive = false; clearInterval(spawner); clearInterval(ticker); }
+      ov.querySelectorAll('.bub, .bub-done').forEach(b => b.remove());
+      ov.hidden = true;
+      if (window.BL_НАЗАД) BL_НАЗАД.затворен('балончета');
+    };
+    if (window.BL_НАЗАД) BL_НАЗАД.отвори('балончета', скрий);
     function end() {
       if (!alive) return;
       alive = false; clearInterval(spawner); clearInterval(ticker);
       ov.querySelectorAll('.bub').forEach(b => b.remove());
       const done = el('div', 'bub-done', `<p>${score ? '🎈 ' + score + (score === 1 ? ' пукнато балонче!' : ' пукнати балончета!') : '🎈 Само гледахме балончетата — и това е почивка.'}</p><p class="bub-sub">По-леко ли е? 😊</p><button class="jr-btn" type="button">Готово 💜</button>`);
       ov.appendChild(done);
-      done.querySelector('button').onclick = () => { ov.hidden = true; done.remove(); };
+      done.querySelector('button').onclick = скрий;   // УЛТРА-53 OBH-M2: скрива и маха мястото в „Назад“
     }
   }
   function bubbleCard() {

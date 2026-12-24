@@ -902,7 +902,7 @@
   function notebookCard() {
     const st = getSt();
     const done = st.done || [];
-    const c = card('Какво знам за ' + esc(babyName()) + ' 📓' + sub('какво е вярно точно за него'));
+    const c = card('Какво знам за ' + esc(babyName()) + ' 📓' + sub('какво е вярно точно за ' + ((load('bl_baby', {}) || {}).sex === 'girl' ? 'нея' : 'него')));
     if (!done.length) {
       c.appendChild(el('p', 'jr-privacy', 'Още е празна. Първият завършен опит влиза тук. 📓'));
       // 05.08 (одит г04, №149): утешителният ред стоеше СЛЕД този ранен изход,

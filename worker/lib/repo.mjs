@@ -112,7 +112,8 @@ export function makeRepo(db) {
     },
 
     async clearAttempts(subject, kind) {
-      await run(`DELETE FROM login_attempts WHERE subject = ? AND kind = ?`, subject, kind);
+      /* 24.12: и двойките „имейл|адрес“ — смяна на паролата отключва мама отвсякъде */
+      await run(`DELETE FROM login_attempts WHERE kind = ? AND (subject = ? OR substr(subject, 1, length(?) + 1) = ? || '|')`, kind, subject, subject, subject);
     },
 
     /** чистене при вход: изтекли сесии и опити по-стари от ден */
@@ -188,7 +189,7 @@ export function makeRepoVPamet() {
     async deleteUserSessions(userId) { for (const [h, s] of sessions) if (s.user_id === userId) sessions.delete(h); },
     async countAttempts(subject, kind, since) { return attempts.filter((a) => a.subject === subject && a.kind === kind && t(a.at) > t(since)).length; },
     async addAttempt(subject, kind, at) { attempts.push({ subject, kind, at: new Date(at) }); },
-    async clearAttempts(subject, kind) { attempts = attempts.filter((a) => !(a.subject === subject && a.kind === kind)); },
+    async clearAttempts(subject, kind) { attempts = attempts.filter((a) => !(a.kind === kind && (a.subject === subject || a.subject.startsWith(subject + "|")))); },
     async cleanup(now) {
       for (const [h, s] of sessions) if (t(s.expires_at) < t(now)) sessions.delete(h);
       attempts = attempts.filter((a) => t(a.at) >= t(now) - 86400000);

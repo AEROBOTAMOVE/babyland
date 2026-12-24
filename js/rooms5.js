@@ -70,6 +70,8 @@
     const out = [];
     const now = new Date(); now.setHours(0, 0, 0, 0);
     const until = new Date(now.getTime() + (days || 30) * 86400000);
+    // v1054 (MS5): „ГГГГ-ММ-ДД“ се чете като местна полунощ (иначе в Ню Йорк днешният преглед изчезваше, а датите бяха с ден по-рано)
+    const мДата = s => (typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s)) ? new Date(s + 'T00:00:00') : new Date(s);
     const baby = getBaby();
     // ваксини (неотметнатите, по възрастта)
     if (baby.birth && window.BL_VACCINES) {
@@ -115,16 +117,15 @@
     }
     // месечнини и годишнини
     if (baby.birth) {
-      const b = new Date(baby.birth);
       for (let m = 1; m <= 36; m++) {
-        const d = BL_DATE.addMonths(b, m);
+        const d = BL_DATE.addMonths(baby.birth, m);   // v1054 (MS5): самият низ — местна дата
         if (d >= now && d <= until) out.push({ d, e: '🎂', t: (baby.name || 'Бебето') + ': ' + (m % 12 === 0 ? (m / 12) + (m / 12 === 1 ? ' годинка!' : ' годинки!') : m + '-месечнина') });
       }
     }
     // изтичащи от аптечката
     load('bl_pharmacy', []).forEach(x => {
       if (!x.exp) return;
-      const d = new Date(x.exp);
+      const d = мДата(x.exp);   // v1054 (MS5)
       if (d >= now && d <= until) out.push({ d, e: '🧰', t: 'Изтича: ' + x.n });
       // 32 · 5.Нг7: изтеклото се открива точно в нощта, когато трябва → изтеклото през последните 60 дни стои
       //    най-горе (с днешна дата) като „Изтекло — смени го“. ПЪТ НАЗАД: махни реда.
@@ -132,7 +133,7 @@
     });
     // собствени дати (прегледи, гости, басейн…)
     load('bl_events', []).forEach(x => {
-      const d = new Date(x.d);
+      const d = мДата(x.d);   // v1054 (MS5)
       if (d >= now && d <= until) out.push({ d, e: x.e || '📌', t: x.t, own: true, id: x.id });
     });
     out.sort((a, b) => a.d - b.d);

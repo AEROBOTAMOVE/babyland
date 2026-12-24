@@ -209,7 +209,10 @@
   var БЗ_ДНЕС = /(^|[^а-яА-Я])днес|Сега при|Този месец/i;   // днешните карти (без \b — не работи с кирилица)
   function бзЧети(к) { try { var v = JSON.parse(localStorage.getItem(к)); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } }
   function бзИме(t) { return [].slice.call(t.childNodes).filter(function (n) { return n.nodeType === 3; }).map(function (n) { return n.textContent; }).join('').trim(); }
-  function бзКлюч(c) { return c.dataset.blkey || (c.dataset.sliv ? 'sliv:' + c.dataset.sliv : ''); }
+  // 32 · УЛТРА-53 OBH-1 (bl-ekrani, 24.12): „Календарчето на прегледите“, „Отпускът по бременност“, „Спомен на седмицата“ нямат
+  //   data-blkey/data-sliv → ключът беше празен и стрелката не разгъваше. Резервен ключ от заглавието (zag:…), чете се само тук.
+  //   ПЪТ НАЗАД: върни „return c.dataset.blkey || (c.dataset.sliv ? 'sliv:' + c.dataset.sliv : '');“.
+  function бзКлюч(c) { var t = c.querySelector(':scope > .jr-title'); return c.dataset.blkey || (c.dataset.sliv ? 'sliv:' + c.dataset.sliv : (t && бзИме(t) ? 'zag:' + бзИме(t) : '')); }
   // ── 32 · ПР38б 8.9 (bl-ekrani, 23.12): КОИ 12 ОСТАВАТ ОТВОРЕНИ — ПО НУЖДАТА ЗА ВЪЗРАСТТА ──
   //   Собственикът: „полезно, не претрупано. Сгъването е добре, но първите отворени карти да са най-нужните за възрастта,
   //   и нищо спешно да не се сгъва.“ ПРЕДИ (pr38b_visochina_steps.js): „Моето бебе“ беше ЕДНАКВО на 0, 9, 24 и 36 м. —

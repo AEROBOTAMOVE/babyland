@@ -19,7 +19,7 @@
 }
 .rv-head { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1.5px solid #eee4f6; }
 .rv-head h3 { font-family: 'Comfortaa', 'Comfortaa-fallback', sans-serif; font-size: 17px; color: var(--ink); flex: 1; }
-.rv-count { font-size: 12px; font-weight: 800; color: var(--pink-deep); background: #fdeef6; padding: 3px 10px; border-radius: 999px; }
+.rv-count { font-size: 12px; font-weight: 800; color: #b03a6a; background: #fdeef6; padding: 3px 10px; border-radius: 999px; }   /* 32 · УЛТРА-53 RD-10 (bl-ekrani, 24.12): защо — #e56ba4 върху #fdeef6 = 2.69 денем / 2.66 нощем; по-тъмен розов от същата гама, тъмната тема пази стария цвят (проба u53_cet_rd10_predi_den/_nosht, по пиксели, нужни 4.5). ПЪТ НАЗАД: color: var(--pink-deep) и махни color от [data-theme=dark] .rv-count */
 .rv-close { border: none; background: #f3ebfb; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 14px; color: var(--ink); }
 .rv-scroll { flex: 1; overflow-y: auto; padding: 6px 18px 22px; scrollbar-width: thin; }
 .rv-month {
@@ -525,7 +525,7 @@ html:has(.bl-lamp:not([hidden])) body > :not(.bl-lamp) *::after { animation-play
 
 [data-theme="dark"] .rv-panel { background: linear-gradient(180deg, #221d3a, #1a1630); }
 [data-theme="dark"] .rv-head { border-color: #342f4e; }
-[data-theme="dark"] .rv-count { background: #342f4e; }
+[data-theme="dark"] .rv-count { background: #342f4e; color: #ffc2d6; }   /* 32 · УЛТРА-53 RD-10 (bl-ekrani, 24.12): в тъмно #e56ba4 върху #342f4e = 4.19 по пиксели (u53_cet_rd10_sled2_dark); #ffc2d6 е розовият на тъмната тема от pl-shrift.css (.md-kicker). ПЪТ НАЗАД: махни color */
 [data-theme="dark"] .rv-close { background: #342f4e; color: #ece8f5; }
 [data-theme="dark"] .rv-row::before { background: #3a3355; }
 [data-theme="dark"] .tm-card { background: #2a2542; border-color: #4a4270; }
@@ -652,6 +652,8 @@ html[data-motion="reduce"] body #roomOverlay .jr-card.toc-flash::before, html[da
 
 /* Ш1: сгъване + закачане */
 .jr-title.foldable { cursor: pointer; user-select: none; position: relative; padding-right: 54px; }
+/* 32 · УЛТРА-53 OBH-2 (bl-ekrani, 24.12): стрелката на свитите от roomfx (.v32x-bz-btn) лягаше върху заглавието — „Календарчето на прегле▸е“. ПЪТ НАЗАД: махни реда. */
+html body #roomOverlay #roRoom .jr-card > .jr-title:has(> .v32x-bz-btn) { padding-right: 54px !important; }
 /* 15.09: стрелката е истински бутон (.fold-btn, js/polish.js), не ::after —
    иначе заглавието трябваше да е бутон с 📍 вътре (axe: вложени контроли).
    Стои на същото място; 📍 е отгоре (z-index), за да печели при допир, както преди. */
@@ -917,7 +919,7 @@ html body #roomOverlay #roRoom .jr-card.folded > .jr-title > .nr-night { display
 /* 🚗 Столчето */
 .cs-row { display: grid; grid-template-columns: 82px 1fr; gap: 4px 8px; padding: 8px 10px; border-radius: 10px; background: var(--soft, #faf6fb); margin-top: 6px; }
 .cs-g { font-weight: 700; font-size: .82rem; }
-.cs-kg { font-size: .78rem; opacity: .8; }
+.cs-kg { font-size: .78rem; }   /* 32 · УЛТРА-53 RD-10 (bl-ekrani, 24.12): защо — opacity .8 = 4.30 денем / 4.06 нощем (проба u53_cet_rd10_predi_den/_nosht, по пиксели, нужни 4.5). ПЪТ НАЗАД: върни opacity: .8 */
 .cs-h { grid-column: 1 / -1; font-size: .82rem; font-weight: 600; }
 .cs-rules { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(247, 168, 203, .1); border: 1px solid rgba(247, 168, 203, .3); }
 .cs-rules ul { margin: 0; padding-left: 18px; }
@@ -965,7 +967,7 @@ html body #roomOverlay #roRoom .jr-card.folded > .jr-title > .nr-night { display
    трикракия ред там, а абсолютният маркер там свиваше този ред до 2px. */
 .rgz-row { display: grid; grid-template-columns: 62px 1fr; gap: 8px; padding: 8px 10px; border-radius: 10px; background: var(--soft, #faf6fb); margin-top: 6px; }
 .rgz-row.rgz-now { border: 1px solid #f7a8cb; background: rgba(247, 168, 203, .14); }
-.rgz-row.rgz-past { opacity: .5; }
+.rgz-row.rgz-past { opacity: .9; }   /* 32 · УЛТРА-53 RD-10 (bl-ekrani, 24.12): защо — минал етап с opacity .5 = 2.32 денем / 2.28 нощем (цял абзац); с .8 мерено 4.37 / 4.16 (u53_cet_rd10_sled_*) — още под прага, затова .9 (проба u53_cet_rd10_predi_den/_nosht, по пиксели, нужни 4.5). ПЪТ НАЗАД: opacity: .5 */
 .rg-m { font-weight: 700; font-size: .8rem; }
 .rg-t { font-size: .81rem; line-height: 1.5; }
 .rg-hit { font-size: .86rem; margin: 10px 0 0; padding: 9px 11px; border-radius: 10px; background: rgba(247, 168, 203, .14); border: 1px solid #f7a8cb; }
@@ -1014,7 +1016,7 @@ html body #roomOverlay #roRoom .jr-card.folded > .jr-title > .nr-night { display
    в .sz-table; без това фонът и розовата рамка „това си ти сега“ свършваха на
    ръба на екрана, а последната колона висеше гола отвън. */
 .sz-head, .sz-row { display: grid; grid-template-columns: 76px 62px 66px 62px 1fr; gap: 4px; padding: 6px 8px; font-size: .75rem; width: max-content; min-width: 100%; box-sizing: border-box; }
-.sz-head { font-weight: 700; opacity: .7; border-bottom: 1px solid var(--line, #e8e0ea); }
+.sz-head { font-weight: 700; border-bottom: 1px solid var(--line, #e8e0ea); }   /* 32 · УЛТРА-53 RD-10 (bl-ekrani, 24.12): защо — opacity .7 = 3.35 денем / 3.25 нощем (проба u53_cet_rd10_predi_den/_nosht, по пиксели, нужни 4.5). ПЪТ НАЗАД: върни opacity: .7 */
 .sz-row { border-radius: 8px; }
 .sz-row:nth-child(odd) { background: var(--soft, #faf6fb); }
 .sz-row.sz-now { background: rgba(247, 168, 203, .18); border: 1px solid #f7a8cb; font-weight: 700; }

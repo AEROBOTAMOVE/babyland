@@ -183,7 +183,8 @@
       });
     });
     row.appendChild(undo);
-    function draw() { big.innerHTML = `<strong>${data.n}</strong> мл днес`; }
+    // 32 · УЛТРА-53 MSM3 (bl-ekrani, 24.12): bl_ml е едно число за двете деца — при второ дете го казваме. ПЪТ НАЗАД: върни реда без „общо за двете деца“.
+    function draw() { big.innerHTML = `<strong>${data.n}</strong> мл днес` + (window.BL_CHAS && BL_CHAS.има2 && BL_CHAS.има2() ? ' <small class="ml-dve">общо за двете деца</small>' : ''); }
     draw();
     c.appendChild(big); c.appendChild(row); c.appendChild(бележка);
     // проход 3 T25: изравнено с решението в базата (kb mb-kolko-mliako / zh-milk-qty),

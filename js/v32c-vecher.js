@@ -256,7 +256,7 @@
     сп.addEventListener('click', e => {
       const б = e.target.closest('.v32v-tiho-go'); if (!б || !window.BL_PL_IGRI) return;
       const р = ТИХИ[+б.dataset.i]; if (!р) return;
-      BL_PL_IGRI.отвориЛист({ t: р[3], x: р[4] + ' Играйте 10 мин, без бързане — после лека нощ.', need: 'нищо', a0: р[0], a1: р[1] }, б);
+      BL_PL_IGRI.отвориЛист({ t: р[3], x: р[4] + ' Играйте 10 мин, без бързане — после лека нощ.', need: /фенерч/i.test(р[4]) ? 'фенерче' : /кутия|мечет/i.test(р[4]) ? '' : 'нищо', a0: р[0], a1: р[1] }, б);   // 32 · УЛТРА-53 OBH-6: не „Нищо не ви трябва“ над фенерчето/мечето
       const п = document.querySelector('.pl-ig-sheet .pl-ig-hero-t p'); if (п) п.innerHTML = 'Тиха игра преди сън <i aria-hidden="true">🌙</i>';
       const фиг = ТИХИ_ФИГ[р[3]];   // 32 · 3.Ново8 (24.12)
       if (фиг) document.querySelectorAll('.pl-ig-sheet .pl-ig-steps .pl-ig-sfig > .pl-ig-i').forEach((е, j) => { const ф = фиг[j]; if (ф) { е.style.backgroundImage = 'url(img/art/' + ф[0] + '.webp)'; е.style.backgroundPosition = (ф[2] * 100 / 3) + '% ' + (ф[1] * 100 / 3) + '%'; } });

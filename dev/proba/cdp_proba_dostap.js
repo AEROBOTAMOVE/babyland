@@ -28,7 +28,7 @@ const арг = {}; { const a = process.argv.slice(2); for (let i = 0; i < a.leng
 const ИМЕ = арг.out || 'proba', ТЕМА = арг.theme || 'light', ПРОФИЛ_ТИП = арг.profile || 'baby';
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const ПАПКА = path.join(__dirname, 'snimki'); fs.mkdirSync(ПАПКА, { recursive: true });
-const ПРОФИЛ = path.join(__dirname, 'chrome_pr_' + Date.now() + '_' + Math.floor(Math.random() * 1e6));
+const { нов: новПрофил, махни: махниПрофил } = require('./profil.js'); const ПРОФИЛ = новПрофил();
 const ПОРТ = 9200 + Math.floor(Math.random() * 700);
 const пауза = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
@@ -135,7 +135,7 @@ const пауза = ms => new Promise(r => setTimeout(r, ms));
     console.log('грешки: ' + грешки.length + (грешки.length ? '\n  ' + грешки.slice(0, 8).join('\n  ') : ''));
     console.log('конзола (error): ' + конзола.length + (конзола.length ? '\n  ' + конзола.slice(0, 8).join('\n  ') : ''));
     try { ws.close(); } catch (e) {} try { ch.kill(); } catch (e) {}
-    try { fs.rmSync(ПРОФИЛ, { recursive: true, force: true }); } catch (e) {}
+    махниПрофил(ПРОФИЛ);
     process.exit(0);
   }
   await пауза(Number(арг.wait || 700));
@@ -146,6 +146,6 @@ const пауза = ms => new Promise(r => setTimeout(r, ms));
   const файл = path.join(ПАПКА, ИМЕ + '.png'); fs.writeFileSync(файл, Buffer.from(р.result.data, 'base64'));
   console.log('📸 ' + файл + ' · грешки: ' + грешки.length + (грешки.length ? '\n  ' + грешки.slice(0, 5).join('\n  ') : ''));
   try { ws.close(); } catch (e) {} try { ch.kill(); } catch (e) {}
-  try { fs.rmSync(ПРОФИЛ, { recursive: true, force: true }); } catch (e) {}
+  махниПрофил(ПРОФИЛ);
   process.exit(0);
 })().catch(e => { console.log('🔴 ' + e.message); process.exit(3); });

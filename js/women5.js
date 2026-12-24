@@ -120,7 +120,7 @@
       нови.forEach(x => st.own.push(x));
       if (запази('own') === false) { нови.forEach(() => st.own.pop()); знПр.кажи(НЕ_СЕ_ПОБРА_ПР, 7000); return; }
       сп.рисувай(); обновиХапче(); fx().buzz(8);
-      знПр.кажи('Добавих ' + нови.length + ' въпроса. Отметни „питах“, щом ги кажеш в кабинета.');
+      знПр.кажи('Добавих ' + (window.BL_BROI ? BL_BROI(нови.length, 'въпрос', 'въпроса') : нови.length + (нови.length === 1 ? ' въпрос' : ' въпроса')) + '. Отметни „питах“, щом ' + (нови.length === 1 ? 'го' : 'ги') + ' кажеш в кабинета.');
     });
     обновиХапче();
     c.appendChild(хапчеП);
@@ -386,7 +386,7 @@
       тойНазад.addEventListener('click', () => { const о = load('bl_wm_night_on', {}); if (!о[д]) return; о[д] -= 1; if (!о[д]) delete о[д]; save('bl_wm_night_on', о); рисД(); fx().buzz(8); });
       тап.addEventListener('click', () => setTimeout(рисД, 0)); назад.addEventListener('click', () => setTimeout(рисД, 0));
       прати.addEventListener('click', () => {
-        const т = 'Нощната смяна за последните 7 дни: аз ставах ' + сбор('bl_wm_night') + ' пъти, ти — ' + сбор('bl_wm_night_on') + '. Да поговорим как да я делим?';
+        const т = 'Нощната смяна за последните 7 дни: аз ставах ' + (н => window.BL_BROI ? BL_BROI(н, 'път', 'пъти') : н + (н === 1 ? ' път' : ' пъти'))(сбор('bl_wm_night')) + ', ти — ' + сбор('bl_wm_night_on') + '. Да поговорим как да я делим?';
         if (navigator.share) { navigator.share({ text: т }).catch(() => {}); return; }
         try { navigator.clipboard.writeText(т).then(() => знД.кажи('Копирах го — постави го в съобщение.', 5000), () => знД.кажи(т, 12000)); } catch (e) { знД.кажи(т, 12000); }
       });

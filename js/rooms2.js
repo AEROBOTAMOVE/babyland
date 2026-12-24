@@ -217,7 +217,7 @@
     const now = денНула(днес === undefined || днес === null || днес === '' ? new Date() : днес);
     if (isNaN(b) || isNaN(now) || b > now) return null;
     const totalDays = дниМежду(b, now);
-    const months = totalDays / 30.4375;
+    let months = totalDays / 30.4375;
     let ym = now.getFullYear() * 12 + now.getMonth() - (b.getFullYear() * 12 + b.getMonth());
     // 🔴 19.08 (ИЗМЕРЕНО, 153 сблъсъка): броят месеци се сваляше по ГОЛИЯ ден
     //    от календара (`now.getDate() < b.getDate()`), а месечнината в банера
@@ -235,6 +235,9 @@
         })();
     if (наДен(ym) > now) ym--;
     if (ym < 0) ym = 0;
+    // 33 · v1054 (ББ ЛЕНД, видяно от session): в деня на 3-тата месечнина 91 дни / 30.4375 = 2,99 → „Днешното четиво · за Ева (2 месеца)“ точно над
+    //   „Направи снимката за месеца · 3 м.“. Дробното вече не пресича календарния месец: цялата му част винаги е ym. ПЪТ НАЗАД: махни реда.
+    if (Math.floor(months) !== ym) months = months < ym ? ym : ym + 0.999;
     // 🚨 22.07 (армия, RED): котвата преливаше. `new Date(2026, 1, 31)` НЕ се
     //   клампва — става 3 март. За бебе, родено на 31-во число, разликата
     //   ставаше ОТРИЦАТЕЛНА и мама четеше „1 месец и -2 дни“ — на началния
@@ -386,6 +389,7 @@
     const имРед = el('div', 'v32d-imen');
     const имД = document.createElement('input'); имД.type = 'number'; имД.min = 1; имД.max = 31; имД.inputMode = 'numeric'; имД.placeholder = 'ден'; имД.setAttribute('aria-label', 'Имен ден — ден');
     const имМ = document.createElement('select'); имМ.setAttribute('aria-label', 'Имен ден — месец');
+    имД.className = 'jr-word'; имМ.className = 'jr-word';   // v1054 (OBH-8): като rod.js:157-158, не голи браузърни
     ['месец', 'януари', 'февруари', 'март', 'април', 'май', 'юни', 'юли', 'август', 'септември', 'октомври', 'ноември', 'декември'].forEach((н, i) => { const о = document.createElement('option'); о.value = i ? String(i) : ''; о.textContent = н; имМ.appendChild(о); });
     const имБел = el('p', 'jr-sub v32d-imen-b');
     const имПокажи = () => {
@@ -1369,7 +1373,7 @@
         `<div class="pg-sub">${tri} триместър · термин&nbsp;${edd.toLocaleDateString('bg-BG').replace(/\s*г\.$/, '\u00a0г.')}</div></div></div>` +
         `<p class="pg-size">Бебето е горе-долу колкото <strong>${fruit[0]}</strong>.</p>` +
         `<div class="pg-note"><p>👶 <strong>Бебето:</strong> ${note.baby}</p><p>🌸 <strong>Ти:</strong> ${note.mama}</p>${note.tip ? `<p>💡 <strong>Съвет:</strong> ${note.tip}</p>` : ''}</div>` +
-        `<p class="pg-left">${left > 0 ? 'Остават около <strong><span data-cnt="' + left + '">' + left + '</span> дни</strong> 🎈' : 'Терминът мина — бебето идва всеки момент! 💜'}</p>`;
+        `<p class="pg-left">${left > 0 ? (left === 1 ? 'Остава около <strong>1 ден</strong> 🎈' : 'Остават около <strong><span data-cnt="' + left + '">' + left + '</span> дни</strong> 🎈') : 'Терминът мина — бебето идва всеки момент! 💜'}</p>`;
       if (window.BL_FX) BL_FX.countUp(out); // седмицата и дните отброяват
     }
     lmpI.addEventListener('change', calc); calc();
@@ -1779,7 +1783,7 @@
       allFoods.filter(f => f && (curCat === 'Всички' || (curCat === 'Алергени' ? !!f.alrg : f.cat === curCat)) && (curCat === 'Мои' || !a || f.from <= ageCap + 0.5))
         .forEach(f => {
           const done = tried[f.n];
-          const cardE = el('button', 'fd-card' + (done ? ' tried' : ''));
+          const cardE = el('button', 'fd-card' + (done ? ' tried' : '') + (tried[f.n] === '⚠️ реакция' ? ' reak' : ''));   // v1054 (OBH-10): цветът е в css (bl-ekrani)
           cardE.type = 'button';
           // 🔒 22.07 (армия, RED): в този списък влизат и храните, които МАМА
           // сама е добавила („Добави своя храна“ → bl_custom_foods) — тоест
@@ -1870,6 +1874,17 @@
       // 24.12 (v1050 · част Б): ключовете се хващат веднъж, при докосването — всичко долу пише в детето на това докосване
       const кТ = кД('bl_tried'), кТД = кД('bl_tried_d'), кА = кД('bl_allerg');
       const дТ = (() => { try { return двеЗ() && BL_CHAS.дете() === 2 ? 2 : 1; } catch (e) { return 1; } })();
+      // v1054 (MS2): едно докосване махаше записаната реакция (и алергията от картичката) без въпрос и без „Върни“.
+      //   Сега първо питаме; ключовете са хванати горе, bl_tried се чете наново след отговора. ПЪТ НАЗАД: rooms2_predi.js (p32/u53).
+      const ст = (load(кТ, {}) || {})[name];
+      if (String(ст || '').includes('⚠️') && window.BL_UI && BL_UI.confirm) {
+        BL_UI.confirm('Да махна ли записаната реакция към „' + name + '“?', { okText: 'Махни', cancelText: 'Остави', danger: true })
+          .then(да => { if (да && (load(кТ, {}) || {})[name] === ст) стъпкаТ(name, cardE, кТ, кТД, кА, дТ); });
+        return;
+      }
+      стъпкаТ(name, cardE, кТ, кТД, кА, дТ);
+    }
+    function стъпкаТ(name, cardE, кТ, кТД, кА, дТ) {
       tried = load(кТ, {});   // пресен прочит ПРЕДИ записа
       const cur = tried[name];
       // проход 4: първият вкус на нова храна е истински милестоун — празнува се като зъбче.
@@ -3048,7 +3063,9 @@
       //    „наближава!“ на майка с бебе на 11 дни — само защото отметката е
       //    празна, а тя се пълни единствено с нейно докосване. Празно поле не
       //    е доказателство: родилният прием не се подсеща.
-      const near = a && !isDone && v.m > 0 && Math.abs(a.months - v.m) < 1;
+      // v1054 (OBH-3): „наближава!“ само ПРЕДИ датата на реда (0–30 дни), не и месец след нея. ПЪТ НАЗАД: върни Math.abs(a.months - v.m) < 1.
+      const доПриема = baby.birth ? дниМежду(денНула(new Date()), BL_DATE.addMonths(денНула(baby.birth), v.m)) : null;
+      const near = a && !isDone && v.m > 0 && доПриема !== null && доПриема >= 0 && доПриема <= 30;
       const row = el('button', 'vx-row' + (isDone ? ' done' : '') + (near ? ' near' : ''));
       row.type = 'button';
       row.innerHTML = `<span class="jr-check">${isDone ? '✔' : ''}</span>` +
@@ -3193,7 +3210,7 @@
       //    Мама в 3 ч. през нощта мери на всеки час точно за да види ПОСОКАТА;
       //    заключеният бутон ѝ отнемаше и втория опит.
       if (!save(кТ, arr.slice(-80))) return;  // същия shape/cap като rooms3 tempCard
-      tSave.dataset.saved = String(t); tSave.disabled = true; tSave.textContent = !двеДецаТ() ? '✔ Записано — посоката е в дневника 🌡️' : '✔ Записано за ' + (бебеТ().name || (детеТ() === 2 ? 'второто дете' : 'първото дете')) + (кТ === 'bl_temps' ? ' — в дневника 🌡️' : ' — в „Нощта с болно дете“ 🌡️');
+      tSave.dataset.saved = String(t); tSave.disabled = true; tSave.textContent = !двеДецаТ() ? '✔ Записано — посоката е в дневника 🌡️' : '✔ Записано за ' + (бебеТ().name || (детеТ() === 2 ? 'второто дете' : 'първото дете')) + ' — в дневника 🌡️';   // v1054 (MS1): дневникът вече е по дете
       // …и дневникът наистина да го покаже СЕГА, а не чак след презареждане
       if (typeof window.BL_TEMPS_REDRAW === 'function') { try { window.BL_TEMPS_REDRAW(); } catch (e) { } }
       if (window.BL_FX) BL_FX.buzz(10);
@@ -3588,7 +3605,7 @@
     } else if (bd.getDate() === now.getDate() && a.ym >= 1) { празнуваме = true; мес = a.ym; }
     if (празнуваме) {
       const label = мес % 12 === 0 ? (мес / 12) + (мес / 12 === 1 ? ' годинка' : ' годинки') : мес + '-месечнина';
-      banner = `<div class="td-cheer">🎉 Днес ${esc(nm)} празнува <strong>${esc(label)}</strong>! Прегърни го от нас. 💜${клампнато ? '<br><small>Днес е ' + now.getDate() + '-и, защото този месец е по-къс — месечнината не се губи. 😉</small>' : ''}</div>`;
+      banner = `<div class="td-cheer">🎉 Днес ${esc(nm)} празнува <strong>${esc(label)}</strong>! Прегърни ${baby.sex === 'girl' ? 'я' : 'го'} от нас. 💜${клампнато ? '<br><small>Днес е ' + now.getDate() + '-и, защото този месец е по-къс — месечнината не се губи. 😉</small>' : ''}</div>`;
       if (load('bl_cheer_day', '') !== today()) { saveТихо('bl_cheer_day', today()); setTimeout(() => window.BL_FX && BL_FX.confetti(), 700); }
     }
 
@@ -3680,15 +3697,22 @@
       if (e && e.detail && e.detail.key === ключ) draw();
     };
     document.addEventListener('bl:notes', _освежи);
+    // v1054 (MSM1): здравните бележки са по дете — при две деца записът на второто получава dete: 2 (както „Болен ден“ и чатът),
+    //   името стои в подзаглавието (за кого пишеш сега) и до всеки ред. ПЪТ НАЗАД: rooms2_predi.js (p32/u53).
+    const двеЗБ = () => ключ === 'bl_notes_health' && !!(window.BL_CHAS && BL_CHAS.има2 && BL_CHAS.има2());
+    const подЗБ = c.querySelector('.jr-title .jr-sub'), подЗБ0 = подЗБ ? подЗБ.textContent : '';
+    const приДетеЗБ = () => { if (!list.isConnected) { document.removeEventListener('bl:dete', приДетеЗБ); return; } draw(); };
+    if (key === 'bl_notes_health' && window.BL_CHAS && BL_CHAS.има2 && BL_CHAS.има2()) document.addEventListener('bl:dete', приДетеЗБ);
     function draw() {
       notes = load(ключ, []);            // пресен прочит при всяко рисуване
+      if (подЗБ) подЗБ.textContent = (двеЗБ() ? BL_CHAS.имеЗаЕкран(BL_CHAS.дете()) + ' · ' : '') + подЗБ0;
       list.innerHTML = notes.length ? '' : '<p class="jr-privacy">Твоето бяло поле — пиши каквото искаш, колкото искаш. 🤍</p>';
       // 🔴 26.08 (ИЗМЕРЕНО): `[null]` тук гърмеше на `n.t` и убиваше БЯЛОТО
       //    ПОЛЕ — картата, в която мама пише свободно. Едно и също място
       //    обслужва СЕДЕМ стаи, тоест един крив запис гасеше седем карти.
       notes.filter(x => x && x.t != null).slice().reverse().forEach((n, ri) => {
         const row = el('div', 'nt-row');
-        row.innerHTML = `<div class="nt-txt">${esc(n.t)}</div><div class="nt-meta"><span>${new Date(n.d).toLocaleDateString('bg-BG')}</span><button class="nt-del" type="button" aria-label="Изтрий">🗑</button></div>`;
+        row.innerHTML = `<div class="nt-txt">${esc(n.t)}</div><div class="nt-meta"><span>${двеЗБ() ? esc(BL_CHAS.имеЗаЕкран(n.dete === 2 ? 2 : 1)) + ' · ' : ''}${new Date(n.d).toLocaleDateString('bg-BG')}</span><button class="nt-del" type="button" aria-label="Изтрий">🗑</button></div>`;
         const кР = ключ;   // 25.11 (одит G-12): редът трие от ключа, от който е нарисуван
         // 32 · 2.Н14: ⭐ „за книгата“ — само на свободната страница (поле кн в същия запис). ПЪТ НАЗАД: махни този блок.
         if (кР === 'bl_freepage') {
@@ -3727,7 +3751,9 @@
       шът.hidden = true;
       const кЗ = ключ;                   // 25.11 (одит G-12): пише в избрания етикет, старата форма {t, d:число}
       const сега = load(кЗ, []);       // пресен прочит ПРЕДИ записа (виж капана горе)
-      сега.push({ t: v, d: Date.now() });
+      const новЗ = { t: v, d: Date.now() };
+      if (двеЗБ() && BL_CHAS.дете() === 2) новЗ.dete = 2;   // v1054 (MSM1)
+      сега.push(новЗ);
       // 🔴🔴 25.08 (ИЗМЕРЕНО): тази карта стои в ШЕСТ стаи. При пълна памет
       //    записът падаше мълчаливо, полето се изчистваше и бутонът пишеше
       //    „✔ Запазено“. Тоест написаното от мама изчезваше от екрана И от

@@ -7,8 +7,12 @@
 .ask-last-x:hover, .ask-last-x:focus-visible { opacity: 1; background: rgba(0,0,0,.05); }
 /* Б2: „Изчисти разговора“ — тих, горе вдясно в чата */
 .v32-chisti { align-self: flex-end; margin: 4px 8px 0 auto; display: block; min-height: 44px; padding: 8px 14px;   /* 22.12: 44 px — раздел 8 */
-  border: 0; border-radius: 22px; background: rgba(0,0,0,.05); color: inherit; font: inherit; font-size: 13px;
-  opacity: .75; cursor: pointer; }
+  border: 0; border-radius: 22px; background: rgba(255,253,248,.92); color: inherit; font: inherit; font-size: 13px;
+  opacity: 1; cursor: pointer; }
+/* 32 · УЛТРА-53 RD-8 (bl-ekrani, 24.12): защо — с opacity .75 и фон rgba(0,0,0,.05) текстът стоеше направо върху снимката
+   на стаята: по пиксели 2.67 нощем / 2.70 денем (p10 2.20) при нужни 4.5 (проба u53_cet_rd8_predi). Плътен светъл фон и пълна
+   плътност; тъмната тема пази своя фон от правилото по-долу. ПЪТ НАЗАД: върни background: rgba(0,0,0,.05) и opacity: .75
+   (архив u53/v32a.css.u53.bak). */
 .v32-chisti:hover, .v32-chisti:focus-visible { opacity: 1; }
 .v32-chisti[hidden] { display: none; }
 .v32-chisto { margin: 10px auto; padding: 8px 14px; max-width: 90%; text-align: center; font-size: 13px;

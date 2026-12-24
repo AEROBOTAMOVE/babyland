@@ -107,6 +107,24 @@
     ['soul', '🤍', 'За душата', 'психолог · доверен човек · линия за подкрепа — ти избираш']
   ];
 
+  // 32 · УЛТРА-53 RD-12 (bl-ekrani, 24.12): изнесено беше само open → garch.js:167 викаше несъществуващ close и „SOS“
+  //   оставаше в BL_НАЗАД без нищо на екрана (проба u53_nf_rd1_predi: след ✕ на брояча стек ["SOS"], първото Назад — нищо).
+  //   Пази се затварянето на последното рисуване. ПЪТ НАЗАД: махни текущоЗатвори, реда в draw() и close в BL_SOS_CENTER.
+  let текущоЗатвори = null;
+  // 32 · УЛТРА-53 RD-11 (bl-ekrani, 24.12): Tab обикаляше стаята отдолу (14 от 14). Мек капан като в профила (profile.js:443),
+  //   плюс: фокус извън панела → влиза в него. Слуша, само докато номерата са отворени. ПЪТ НАЗАД: махни функцията и реда с наТаб.
+  function наТаб(e) {
+    const ov = document.getElementById('sosOverlay');
+    if (e.key !== 'Tab' || !ov || ov.hidden) return;
+    const ф = [...ov.querySelectorAll('button, a[href], input, textarea')].filter(x => !x.hidden && !x.disabled && x.getClientRects().length);
+    if (!ф.length) return;
+    const първи = ф[0], последен = ф[ф.length - 1], а = document.activeElement;
+    if (!ov.contains(а)) { e.preventDefault(); (e.shiftKey ? последен : първи).focus(); }
+    else if (e.shiftKey && а === първи) { e.preventDefault(); последен.focus(); }
+    else if (!e.shiftKey && а === последен) { e.preventDefault(); първи.focus(); }
+  }
+  document.addEventListener('keydown', наТаб);
+
   function open() {
     let ov = document.getElementById('sosOverlay');
     if (!ov) { ov = el('div', 'sos-ov'); ov.id = 'sosOverlay'; document.body.appendChild(ov); }
@@ -176,6 +194,11 @@
       //    не казва нищо. В нощта, когато номерът наистина ѝ трябва, го няма.
       //    Сега се пази на всяко писане И на всеки изход от екрана.
       const close = () => { if (editMode) collect(); ov.hidden = true; document.body.style.overflow = ''; if (window.BL_НАЗАД) BL_НАЗАД.затворен('SOS'); };
+      текущоЗатвори = close;   // RD-12
+      // 32 · УЛТРА-53 RD-11 (bl-ekrani, 24.12): панелът се обявява като диалог и поема фокуса (✕), ако фокусът е извън него.
+      //   ПЪТ НАЗАД: махни двата реда.
+      { const пн = ov.querySelector('.sos-panel'); if (пн) { пн.setAttribute('role', 'dialog'); пн.setAttribute('aria-modal', 'true'); пн.setAttribute('aria-label', 'Спешни номера'); } }
+      if (!ov.contains(document.activeElement)) { try { ov.querySelector('.sos-x').focus({ preventScroll: true }); } catch (e) {} }
       // 📱 16.11: телефонното „Назад“ затваря номерата, не стаята под тях (store.js, BL_НАЗАД); при
       //   прерисуване (✏️ Настрой) отвори() само подменя затварянето. ПЪТ НАЗАД: махни двата израза с BL_НАЗАД.
       if (window.BL_НАЗАД) BL_НАЗАД.отвори('SOS', close);
@@ -238,5 +261,8 @@
     if (roSos) върже(roSos, false);
   });
 
-  window.BL_SOS_CENTER = { open };
+  window.BL_SOS_CENTER = { open, close: () => {   // RD-12: затваря номерата и маха „SOS“ от „Назад“
+    const ов = document.getElementById('sosOverlay');
+    if (ов && !ов.hidden && текущоЗатвори) текущоЗатвори(); else if (window.BL_НАЗАД) BL_НАЗАД.затворен('SOS');
+  } };
 })();

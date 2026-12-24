@@ -98,7 +98,7 @@
         if (с.епизоди.length) { const п = с.епизоди[с.епизоди.length - 1]; тяло.appendChild(el('p', 'jr-hint', 'Последният болен ден: ' + [...new Set([п.от, п.до].map(x => new Date(x).toLocaleDateString('bg-BG', { day: 'numeric', month: 'long' })))].join(' – ') + ' · пази се за прегледа.'));
           // 24.12 (преглед): лентата от последния епизод — при второто дете „Бележка за прегледа“ още е само за първото
           const ст = лента(п.от, д).filter(x => x.ts <= п.до);
-          if (ст.length) { const пд = el('details', 'v32d-bd-lenta'); const см = el('summary', '', '🧾 Лентата от тогава'); см.style.cssText = 'min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700'; пд.appendChild(см);
+          if (ст.length) { const пд = el('details', 'v32d-bd-lenta'); const см = el('summary', '', '🧾 Лентата оттогава'); см.style.cssText = 'min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700'; пд.appendChild(см);
             пд.appendChild(el('div', '', ст.slice(0, 40).map(x => '<div class="ep-row' + (x.гор ? ' hot' : '') + '"><span class="ep-e">' + x.e + '</span><span class="ep-t">' + esc(x.t) + '</span><span class="ep-d">' + new Date(x.ts).toLocaleString('bg-BG', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) + '</span></div>').join(''))); тяло.appendChild(пд); } }
         скрийДубли(false);
         return;

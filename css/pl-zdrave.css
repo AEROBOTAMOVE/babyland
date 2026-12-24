@@ -578,6 +578,7 @@ html.bl-night[data-theme="dark"] #roomOverlay .ro-panel.ro-green #roRoom .av-h ~
    „📞 112“ и „Затвори“ залепено вляво. Текстът не се пипа — само картата, шрифтът и цветовете.
    112 става ЧЕРВЕНИЯТ ГЕЛ на стаята, на цял ред, 22 px — не по-малък, не скрит. */
 #faOverlay {
+  z-index: 9250 !important;   /* 32 · УЛТРА-53 OBH-M1 (bl-ekrani, 24.12): лентата на звука за сън (.v32d-snd-pill, 9200) лягаше върху 112. ПЪТ НАЗАД: махни реда. */
   background: rgba(22, 28, 62, .84) !important; padding: 12px;
   font-family: Nunito, 'Nunito-fallback', system-ui, sans-serif; color: var(--pl-ink, #3b3f5c);
   -webkit-text-size-adjust: 100%;

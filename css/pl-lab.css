@@ -706,7 +706,7 @@ html[data-theme="dark"] .lb-krehka { background: #4a3a1c; color: #ffe2a8; }
 #roRoom .ck-next-row { display: flex; gap: 10px; align-items: flex-start; padding: 9px 11px; border-radius: 14px; background: rgba(255,255,255,.7); border: 1px solid rgba(214,180,160,.45); }
 #roRoom .ck-next-e { font-size: 22px; line-height: 1; flex: none; }
 #roRoom .ck-next-t { line-height: 1.4; }
-#roRoom .ck-next-t small { display: block; opacity: .72; margin-top: 2px; }
+#roRoom .ck-next-t small { display: block; margin-top: 2px; }   /* 32 · УЛТРА-53 RD-10 (bl-ekrani, 24.12): защо — opacity .72 = 3.61 денем / 3.40 нощем (проба u53_cet_rd10_predi_den/_nosht, по пиксели, нужни 4.5). ПЪТ НАЗАД: върни opacity: .72 */
 #roRoom .ck-next-act { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 #roRoom .ck-next-und { margin-top: 6px; }
 html[data-theme="dark"] #roRoom .ck-next-row { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.16); }

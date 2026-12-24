@@ -191,7 +191,7 @@
         const row = реже(el('button', 'jr-win' + (it.done ? ' done' : '')));
         row.type = 'button';
         row.innerHTML = '<span class="jr-check">' + (it.done ? '✔' : '') + '</span> ' + esc(it.t) +
-          (it.d ? '<small class="wm-when"> · ' + esc(it.d) + '</small>' : '');
+          (it.d ? '<small class="wm-when"> · ' + esc(/^\d{4}-\d{2}-\d{2}$/.test(String(it.d)) ? new Date(it.d + 'T12:00').toLocaleDateString('bg-BG') : it.d) + '</small>' : '');   // 32 · УЛТРА-53 OBH-M3
         row.addEventListener('click', () => {
           const cur = чети();                                   // ПРЯСНО
           const x = cur.find(y => y.t === it.t);

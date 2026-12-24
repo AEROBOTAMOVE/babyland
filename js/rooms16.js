@@ -386,6 +386,8 @@
     const c = card('Първият път с прибор 🍽️ ' + sub('чашка · лъжица · вилица'));
     // 🔴 11.08 капанът на снимката (виж списъка за пазар горе)
     let st = load('bl_utensils', {});
+    // 32 · УЛТРА-53 OBH-M3 (bl-ekrani, 24.12): на екрана „24.12.2026 г.“, не „2026-12-24“; записаното не се пипа. ПЪТ НАЗАД: esc(d) на двете места.
+    const датаБг = d => /^\d{4}-\d{2}-\d{2}$/.test(String(d)) ? new Date(d + 'T12:00').toLocaleDateString('bg-BG') : d;
     const list = el('div', 'jr-wins');
     const рисувай = () => {
       st = load('bl_utensils', {});   // пресен прочит при всяко рисуване
@@ -394,11 +396,11 @@
         const d = st[п.id];
         const row = el('button', 'jr-win' + (d ? ' done' : '')); row.type = 'button';
         row.innerHTML = `<span class="jr-check">${d ? '✔' : ''}</span>
-          <span class="ut-n">${п.e} ${esc(п.н)}<small>${d ? 'първи път: ' + esc(d) : esc(п.кога)}</small></span>`;
+          <span class="ut-n">${п.e} ${esc(п.н)}<small>${d ? 'първи път: ' + esc(датаБг(d)) : esc(п.кога)}</small></span>`;
         row.addEventListener('click', () => {
           // проход 4: повторен тап по завършен „първи път" ТРИЕШЕ датата без питане.
           if (st[п.id]) {
-            (window.BL_UI ? BL_UI.confirm('Да махна ли „първи път“ за „' + п.н + '“? Датата ' + esc(d) + ' ще се загуби.', { emoji: п.e, okText: 'Махни', cancelText: 'Остави', danger: true })
+            (window.BL_UI ? BL_UI.confirm('Да махна ли „първи път“ за „' + п.н + '“? Датата ' + esc(датаБг(d)) + ' ще се загуби.', { emoji: п.e, okText: 'Махни', cancelText: 'Остави', danger: true })
               : Promise.resolve(confirm('Да махна ли отметката?'))).then(да => {
               if (да) { st = load('bl_utensils', {}); delete st[п.id]; if (!save('bl_utensils', st)) { рисувай(); return; } рисувай(); fx().buzz(8); }
             });

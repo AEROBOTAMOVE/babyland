@@ -576,7 +576,9 @@
         <p class="br-count" id="brCount"></p>
         <button class="jr-btn br-close" id="brClose" type="button">Затвори</button></div>`;
       document.body.appendChild(ov);
-      ov.querySelector('#brClose').addEventListener('click', () => { ov.hidden = true; clearTimeout(ov._t); });
+      // v1054 (OBH-M2): „Назад“ на телефона затваря дишането, а не стаята под него (BL_НАЗАД, store.js). ПЪТ НАЗАД: extras_predi.js (p32/u53).
+      ov._затвори = () => { ov.hidden = true; clearTimeout(ov._t); if (window.BL_НАЗАД) BL_НАЗАД.затворен('дишане'); };
+      ov.querySelector('#brClose').addEventListener('click', () => ov._затвори());
     }
     // 🔴 11.08 (обиколка като майка, ИЗМЕРЕНО): mega.css дефинира ВТОРИ
     //    `.br-circle` — за „Дишай с формата“ (calm.js), който стои върху БЯЛА
@@ -597,6 +599,7 @@
     //    върху същия кръг. Всяка верига държи точно един чакащ таймер и той е
     //    в ov._t — изгасяме го, преди да почнем наново.
     clearTimeout(ov._t);
+    if (window.BL_НАЗАД) BL_НАЗАД.отвори('дишане', () => ov._затвори());   // пак отворено → BL_НАЗАД не слага второ състояние
     ov.hidden = false;
     const circ = ov.querySelector('#brCircle'), txt = ov.querySelector('#brText'), cnt = ov.querySelector('#brCount');
     let round = 0;
@@ -1319,7 +1322,7 @@
       // 32 · 2.Н19: има ли месечна снимка — картата е с нея; няма ли — „📸 Снимай я сега“ води до слота във Фото-лентата
       const иМаСн = !!(load('bl_photos', {}) || {})[a.ym];
       html += иМаСн ? `<button class="td-chip td-accent" data-x="bday">📤 Сподели месечнината 🎂</button>`
-        : `<button class="td-chip td-accent" data-x="bday">📸 Снимай я сега · ${a.ym} м. 🎂</button>`;
+        : `<button class="td-chip td-accent" data-x="bday">📸 Направи снимката за месеца · ${a.ym} м. 🎂</button>`;
     }
     // 3.3.3: веднъж, само ако мама е зървала стая 8, но не си е дала датата
     const посетени = load('bl_room_visited', {});

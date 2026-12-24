@@ -21,7 +21,7 @@
    Промените (register, login, admin/user) искат Content-Type: application/json (CSRF пазачът).
    ───────────────────────────────────────────────────────────── */
 import {
-  MSG, SESSION_DAYS, LOGIN_WINDOW_MS, LOGIN_MAX_FAILS, REG_WINDOW_MS, REG_MAX_PER_IP,
+  MSG, SESSION_DAYS, LOGIN_WINDOW_MS, LOGIN_MAX_FAILS, LOGIN_MAX_PER_IP, LOGIN_MAX_PER_EMAIL, REG_WINDOW_MS, REG_MAX_PER_IP,
   PASSWORD_MAX, ACCESS_DAYS, CENA_EUR, KONTAKTI, TOKEN_RE, STATUS_BG,
   normEmail, validEmail, passwordProblem, validDays, parseUntil,
   hashPassword, verifyPassword, newToken, hashToken,
@@ -131,7 +131,7 @@ export function makeApi({ repo, adminEmails, now = () => new Date() }) {
   });
 
   /* ── POST /api/login ── и с изтекъл достъп (тогава user.status "expired" + msg) ── */
-  const login = guard(async (req) => {
+  const login = guard(async (req, ctx) => {
     const p = await postJson(req);
     if (p.res) return p.res;
     const email = normEmail(p.body.email);
@@ -139,7 +139,13 @@ export function makeApi({ repo, adminEmails, now = () => new Date() }) {
     if (!validEmail(email) || !pw || pw.length > PASSWORD_MAX) return json(401, { error: MSG.badLogin });
     const n = now();
     /* опитът се записва ПРЕДИ проверката на паролата; успешният вход го чисти */
-    if (!(await takeSlot(email, "login", new Date(n.getTime() - LOGIN_WINDOW_MS), LOGIN_MAX_FAILS, n))) {
+    /* 24.12: броят по имейл + адрес, за да не може чужд човек да заключи мама само с имейла ѝ;
+       отделно таван за адреса и висок таван за имейла (опити от много адреси) */
+    const ip = ctx && ctx.ip ? String(ctx.ip) : "";
+    const от = new Date(n.getTime() - LOGIN_WINDOW_MS), двойка = ip ? `${email}|${ip}` : email;
+    if (!(await takeSlot(двойка, "login", от, LOGIN_MAX_FAILS, n)) ||
+        (ip && !(await takeSlot(ip, "login_ip", от, LOGIN_MAX_PER_IP, n))) ||
+        (ip && !(await takeSlot(email, "login_vs", от, LOGIN_MAX_PER_EMAIL, n)))) {
       return json(429, { error: MSG.loginTooMany }, { "Retry-After": "900" });
     }
     const user = await repo.getUserByEmail(email);
@@ -147,7 +153,7 @@ export function makeApi({ repo, adminEmails, now = () => new Date() }) {
     if (user) ok = await verifyPassword(pw, user.pass_hash);
     else await verifyPassword(pw, await dummy()); // същото време с и без такъв имейл
     if (!ok) return json(401, { error: MSG.badLogin }); // опитът вече е записан от takeSlot
-    await repo.clearAttempts(email, "login");
+    await repo.clearAttempts(двойка, "login");
     await repo.touchLogin(user.id, n);
     user.last_login = n;
     await repo.cleanup(n);

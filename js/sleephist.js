@@ -77,7 +77,7 @@
     //    голия `save(K, h)` накрая.
     let ново = null;                                 // какво да стане с живия ключ
     if (typeof s.open === 'number') {
-      const вчера = localDate(new Date(Date.now() - 86400000));
+      const в = new Date(); в.setDate(в.getDate() - 1); const вчера = localDate(в);   // v1054 (MS9): денят с 23 часа (лятното време) — „сега − 24 ч“ даваше онзи ден
       const полунощ = new Date(today() + 'T00:00:00').getTime();
       if (s.d === вчера && s.open < полунощ) {
         if (полунощ - s.open <= ТАВАН) {

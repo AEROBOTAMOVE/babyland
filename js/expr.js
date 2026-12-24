@@ -339,6 +339,7 @@
       върнато = null; отмяна.hidden = true; clearTimeout(отмяна._t);
       draw(); fx().buzz(8); знак(бележка, '✔ Върнах записа');
     });
+    let детеЗ = 1;
     recB.addEventListener('click', async () => {
       if (mr) { mr.stop(); return; }
       // 🔴🔴 11.08 (жива обиколка, измерено): между докосването и позволението за
@@ -354,6 +355,8 @@
         return;
       }
       зает = true;
+      // v1054 (MS4): звуците на второто дете — детето се хваща при натискането (dete: 2), за да ги намери „Гласът расте“. ПЪТ НАЗАД: expr_predi.js (p32/u53).
+      детеЗ = (key === 'bl_baby_sounds' && window.BL_CHAS && BL_CHAS.има2 && BL_CHAS.има2() && BL_CHAS.дете() === 2) ? 2 : 1;
       recB.textContent = '🎙️ Чакам позволение…';
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -379,7 +382,8 @@
           const rd = new FileReader();
           rd.onload = () => {
             items = load(key, []);   // пресен прочит ПРЕДИ записа
-            items.push({ a: rd.result, label, ts: Date.now() });
+            const нов = { a: rd.result, label, ts: Date.now() }; if (детеЗ === 2) нов.dete = 2;
+            items.push(нов);
             if (!save(key, items)) { items.pop(); знак(бележка, '😕 Паметта се напълни — изтрий стар запис.', 5000); fx().cheer('Паметта се напълни — изтрий стар запис. 😕'); }
             else { fx().buzz(12); fx().confetti(recB, 12); знак(бележка, '✔ Записът е прибран'); }
             draw();

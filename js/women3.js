@@ -905,7 +905,7 @@
       items.slice().reverse().forEach((it, ri) => {
         const i = items.length - 1 - ri;
         const row = реже(el('div', 'wm-cbub'));
-        row.innerHTML = '<p>„' + esc(it.t) + '“</p><small>— ' + esc(it.w || 'някой') + ' · ' + esc(it.d || '') + '</small>';
+        row.innerHTML = '<p>„' + esc(it.t) + '“</p><small>— ' + esc(it.w || 'някой') + ' · ' + esc(/^\d{4}-\d{2}-\d{2}$/.test(String(it.d || '')) ? new Date(it.d + 'T12:00').toLocaleDateString('bg-BG') : (it.d || '')) + '</small>';   // 32 · УЛТРА-53 OBH-M3
         const del = el('button', 'jr-x', '✕'); del.type = 'button'; пръст(del);
         del.setAttribute('aria-label', 'Махни комплимента от ' + (it.w || 'някой'));
         del.addEventListener('click', () => {

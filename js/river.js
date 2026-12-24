@@ -164,7 +164,8 @@
       const lbl = { motor: 'едро моторно', fine: 'фино моторно', speech: 'говор', social: 'социално' }[id.split('_')[1]] || 'умение';
       R.push({ ts, e: '🧸', txt: 'Ново умение разцъфна (' + lbl + ', ~' + id.split('_')[0] + ' м.)' });
     });
-    load('bl_baby_sounds', []).forEach(x => x && x.ts && R.push({ ts: x.ts, au: x.a, e: '🎙️', txt: 'Звуков миг: ' + (x.label || 'запис') + ' на ' + nm }));
+    // v1054 (MS4): звукът на второто дете носи dete: 2 — под неговото име
+    load('bl_baby_sounds', []).forEach(x => x && x.ts && R.push({ ts: x.ts, au: x.a, e: '🎙️', txt: 'Звуков миг: ' + (x.label || 'запис') + ' на ' + (x.dete === 2 && window.BL_CHAS && BL_CHAS.има2 && BL_CHAS.има2() ? (BL_CHAS.имеЗаЕкран ? BL_CHAS.имеЗаЕкран(2) : BL_CHAS.имеДете(2)) : nm) }));
 
     // храната
     // 24.12 (v1050 · част Б): храните се пазят отделно за всяко дете (bl_tried_d / bl_tried_d@2).
@@ -241,9 +242,8 @@
 
     // месечнините — синтетични, от рождената дата
     if (baby.birth) {
-      const b = new Date(baby.birth);
       for (let m = 1; m <= 36; m++) {
-        const dd = BL_DATE.addMonths(b, m);
+        const dd = BL_DATE.addMonths(baby.birth, m);   // v1054 (MS5): самият низ — местна дата
         if (dd > new Date()) break;
         // 32 · 2.Съкр4: месечнината вече е значка в заглавието на месеца („Декември 2026 · 9 месеца“) и не пълни
         //    реката — броячът брои само истински мигове. Рождените дни остават. ПЪТ НАЗАД: махни реда с continue.
@@ -266,7 +266,7 @@
     if (!ov) { ov = el('div', 'rv-overlay'); ov.id = 'riverOverlay'; document.body.appendChild(ov); }
     const R = collectСвеж(); кешR = R.slice(); кешДо = Date.now() + 1000;
     const baby = getBaby();
-    let html = `<div class="rv-panel"><div class="rv-head"><h3>🌊 Историята ни</h3>
+    let html = `<div class="rv-panel" role="dialog" aria-modal="true" aria-label="Историята ни"><div class="rv-head"><h3>🌊 Историята ни</h3>
       <span class="rv-count">${window.BL_BROI ? BL_BROI(R.length, 'миг', 'мига') : R.length + ' ' + (R.length === 1 ? 'миг' : 'мига')}</span><button class="rv-close" type="button" aria-label="Затвори реката">✕</button></div>
       <div class="rv-add">
         <div class="rv-addrow">
@@ -394,9 +394,25 @@
     ov.hidden = false;
     document.body.style.overflow = 'hidden';
     // 32 · 2.П1: телефонното „Назад“ и Esc затварят само реката — стаята под нея остава (BL_НАЗАД, store.js).
-    const close = () => { if (ov._v32спри) ov._v32спри(); ov.hidden = true; document.body.style.overflow = ''; if (window.BL_НАЗАД) BL_НАЗАД.затворен('река'); };
+    // v1054 (RD-11): фокусът влиза в реката (✕), Tab обикаля само в нея (мекият капан на profile.js наКлавиш),
+    //    при затваряне се връща там, откъдето е отворена. ПЪТ НАЗАД: махни редовете с _v53 и края на close след затворен('река').
+    if (!ov._v53отворена) { ov._v53отворена = true; ov._v53преди = document.activeElement; }
+    const close = () => { if (ov._v32спри) ov._v32спри(); ov.hidden = true; document.body.style.overflow = ''; if (window.BL_НАЗАД) BL_НАЗАД.затворен('река'); ov._v53отворена = false; const п = ov._v53преди; ov._v53преди = null; try { if (п && п.focus && document.contains(п)) п.focus(); } catch (e) {} };
     if (window.BL_НАЗАД) BL_НАЗАД.отвори('река', close);
     ov.querySelector('.rv-close').onclick = close;
+    if (!ov._v53капан) {
+      ov._v53капан = true;
+      document.addEventListener('keydown', e => {
+        if (e.key !== 'Tab' || ov.hidden) return;
+        const ф = [...ov.querySelectorAll('button, input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])')].filter(x => !x.disabled && x.getClientRects().length);
+        if (!ф.length) return;
+        const първи = ф[0], последен = ф[ф.length - 1];
+        if (!ov.contains(document.activeElement)) { e.preventDefault(); първи.focus(); return; }
+        if (e.shiftKey && document.activeElement === първи) { e.preventDefault(); последен.focus(); }
+        else if (!e.shiftKey && document.activeElement === последен) { e.preventDefault(); първи.focus(); }
+      });
+    }
+    try { ov.querySelector('.rv-close').focus({ preventScroll: true }); } catch (e) {}
     ov.onclick = e => { if (e.target === ov) close(); };
 
     // 👆 12.08 (обиколка на телефона, ИЗМЕРЕНО с getBoundingClientRect):

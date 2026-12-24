@@ -92,7 +92,12 @@
       document.body.appendChild(с);
       const п1 = с.querySelector('.pw-1'), п2 = с.querySelector('.pw-2'), гр = с.querySelector('.pw-err');
       setTimeout(() => п1.focus(), 60);
-      const затвори = р => { с.remove(); готово(р); };
+      // 32 · УЛТРА-53 RD-2 (bl-ekrani, 24.12): „Назад“ на телефона (и Escape) над паролата затваряше ПРОФИЛА отдолу, а
+      //   паролата оставаше над началото (проба u53_nf_sloeve_predi: {pw:true, prof:false}). Сега е в BL_НАЗАД (store.js):
+      //   Назад/Escape = „Откажи“, профилът остава. ПЪТ НАЗАД: върни „const затвори = р => { с.remove(); готово(р); };“ и махни реда с отвори.
+      let затворено = false;
+      const затвори = р => { if (затворено) return; затворено = true; с.remove(); if (window.BL_НАЗАД) BL_НАЗАД.затворен('парола'); готово(р); };
+      if (window.BL_НАЗАД) BL_НАЗАД.отвори('парола', () => затвори(null));
       const грешка = т => { гр.textContent = т; гр.hidden = false; };
       с.querySelector('.pw-no').addEventListener('click', () => затвори(null));
       с.addEventListener('click', e => { if (e.target === с) затвори(null); });
