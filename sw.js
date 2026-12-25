@@ -1,5 +1,5 @@
 // Baby Land — service worker: кешира приложението за офлайн работа
-const CACHE = 'babyland-v1059';   // 21.10 · достъп: v873 → v874 · ПЪТ НАЗАД: sw.js.PREDI_DOSTAP
+const CACHE = 'babyland-v1060';   // 21.10 · достъп: v873 → v874 · ПЪТ НАЗАД: sw.js.PREDI_DOSTAP
 const ASSETS = [
   '.',
   'index.html',
@@ -259,6 +259,15 @@ const ASSETS = [
   'lib/modern-2.json',
   'lib/sezoni-1.json',
   'lib/igri-1.json',
+  'lib/women-34.json',
+  'lib/feed-34.json',
+  'lib/dev-34.json',
+  'lib/tools-34.json',
+  'lib/preg-34.json',
+  'lib/health-34.json',
+  'lib/baby-34.json',
+  'lib/lab-34.json',
+  'lib/mama-34.json',
   'manifest.webmanifest',
   'img/art/hero-home.webp',
   // 17.11: махнати 11 картинки, които нищо не зарежда (img/logo.png + 10× img/art/rb-*), ~703 KB при всяко първо
