@@ -649,16 +649,16 @@ html[data-theme="dark"] #faOverlay :focus-visible { outline-color: #fff; }
    (#fbd3e6→#b9a7e0) със светещо лилаво — старият стил. Става кремаво-розова перла със златен
    ръб; думите — серифни тъмносини (и нощем: кръгът остава светъл, затова мастилото не се обръща —
    dark.css даваше почти бяло върху светлия кръг). Само когато е отворена тази стая. */
-html:has(#roomOverlay .ro-panel.ro-green) #breathOverlay { background: rgba(23, 27, 75, .84); }
-html:has(#roomOverlay .ro-panel.ro-green) #breathOverlay .br-circle {
+html.h-zelena:is(*, #bl-x.bl-x) #breathOverlay { background: rgba(23, 27, 75, .84); }
+html.h-zelena:is(*, #bl-x.bl-x) #breathOverlay .br-circle {
   background: radial-gradient(circle at 36% 30%, #ffffff 0, #fff3f8 30%, #fee5f0 58%, #fd96c0 100%);
   box-shadow: 0 0 0 2px rgba(243, 205, 128, .9), 0 0 0 12px rgba(254, 229, 240, .10), 0 0 64px rgba(253, 150, 192, .45);
 }
-html:has(#roomOverlay .ro-panel.ro-green) #breathOverlay .br-circle span {
+html.h-zelena:is(*, #bl-x.bl-x) #breathOverlay .br-circle span {
   font-family: var(--pl-serif, Georgia, serif) !important; font-weight: 700;
   color: var(--pl-navy, #1d3483) !important; -webkit-text-fill-color: var(--pl-navy, #1d3483); text-shadow: none !important;
 }
-html:has(#roomOverlay .ro-panel.ro-green) #breathOverlay .br-count { color: #fee5f0; font-size: 14px; font-weight: 800; }
+html.h-zelena:is(*, #bl-x.bl-x) #breathOverlay .br-count { color: #fee5f0; font-size: 14px; font-weight: 800; }
 /* край 06.10 */
 
 /* ═══════════════════════════════════════════════════════════════════════════════
@@ -792,7 +792,7 @@ html[data-theme="dark"] #roomOverlay .ro-panel.ro-green #roRoom .nt-meta { color
        getComputedStyle: „radial-gradient(circle at 35% 30%, rgb(251, 211, 230), rgb(185…“). Тук — с !important.
        И: при „Вдишай“ кръгът расте ×1.7 (mega.css:1047) върху реда „кръг 1 от 4“ и опира в „Затвори“ —
        мястото под него става 78 px (160 × 0.35 = 56 px растеж + дъх). */
-html:has(#roomOverlay .ro-panel.ro-green) #breathOverlay #brCircle {
+html.h-zelena:is(*, #bl-x.bl-x) #breathOverlay #brCircle {
   background: radial-gradient(circle at 36% 30%, #ffffff 0, #fff3f8 30%, #fee5f0 58%, #fd96c0 100%) !important;
   margin: 60px auto 78px !important;
 }

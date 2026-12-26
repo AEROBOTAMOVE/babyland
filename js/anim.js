@@ -58,6 +58,7 @@
     if (layer && layer.isConnected) return layer;
     layer = document.createElement('div');
     layer.className = 'bl-anim-layer';
+    if (window.BL_RMX_TAP) layer.style.setProperty('--rmx-tap', window.BL_RMX_TAP);   // цветът на стаята (roomfx.js)
     (document.body || document.documentElement).appendChild(layer);
     return layer;
   }

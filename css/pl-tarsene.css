@@ -61,7 +61,7 @@ html body #searchOverlay[data-pl-ts]:not([data-pl-ts-sc]) > .pl-ts-scena { visib
 html[data-theme="dark"] body #searchOverlay[data-pl-ts] > .pl-ts-scena { mix-blend-mode: multiply; }   /* като background-blend-mode долу */
 /* 🌙 бутонът за темата виси над всичко (dark.css:5) — в стаите се крие (dark.css:24); тук също,
    мястото горе вдясно е на 112 */
-body:has(#searchOverlay[data-pl-ts]:not([hidden])) .theme-toggle { display: none; }
+.h-tarsene-ts:is(*, #bl-x.bl-x) body .theme-toggle { display: none; }
 
 /* ═══ 2 · ЛИСТЪТ — .pl-felt (pl-ui.css) + „подвързията“ със заглавието ═══ */
 html body #searchOverlay[data-pl-ts] .search-panel.pl-felt {

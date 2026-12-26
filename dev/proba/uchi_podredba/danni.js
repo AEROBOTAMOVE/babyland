@@ -1,0 +1,7 @@
+// признаци от самия двигател → jsonl. node danni.js AR|S дял от общо
+const {A,R,w,ДОБ}=require('./stend.js');const fs=require('fs');const [,,вид,н='0',от='1']=process.argv;
+const ред=(x,s)=>{const v=w(x.profil||'bebe'),D=v.__D,r=x.stai==='Дневник'?'Дневник на мама':x.stai;const ст=D.findEntryС(x.q,r),фр=D.фраза,сл=D.слабо;if(D.смРазговор(x.q,r))return null;const K=D.смКанд(x.q,r,ст,фр,сл);if(!K)return null;return{s,n:x.n,q:x.q,id:x.id,c:K.map(k=>({ok:x.id.includes(k.e.id)?1:0,id:k.e.id,d:+k.дял.toFixed(3),f:k.f.map(y=>+y.toFixed(4))}))}};
+const о=[];const т=Date.now();
+if(вид==='A'){for(const x of A)о.push(ред(x,'A'));}else if(вид==='R'){R.forEach((x,i)=>{if(i%+от===+н)о.push(ред(x,'R'))});}
+else{const E=w('bebe').KB.entries;const СТАИ=['Моето бебе','Захранване','Здраве и SOS','Развитие и игри','Жената в мен','Инструменти'];let i=0;for(const e of E){const d=ДОБ[e.id];if(!d)continue;i++;if(i%+от!==+н)continue;const k=(i%2?e.id.length%8:(e.id.length+3)%8);const q=d[k];if(!q)continue;const бр=e.room==='Бременност';const m=e.от!=null||e.до!=null?((e.от??0)+(e.до??36))/2:null;const p=бр?'brem':m==null?['bebe','novo','malko'][i%3]:m<4?'novo':m<16?'bebe':'malko';о.push(ред({q,id:[e.id],profil:p,stai:i%4===0?(бр?'Здраве и SOS':СТАИ[i%6]):e.room,n:'s'+i},'S'));}}
+fs.writeFileSync(__dirname+'/'+(process.env.PRE||'d_')+вид+н+'.jsonl',о.filter(Boolean).map(x=>JSON.stringify(x)).join('\n'));console.log(вид,н,о.length,'без правило',о.filter(Boolean).length,Date.now()-т,'ms');

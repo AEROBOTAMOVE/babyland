@@ -220,6 +220,7 @@ function zaredi(patch, опции) {
   // 🎂 28.10: BL_AGE от rooms2.js — виж възрастОтRooms2() горе
   if (!(опции && опции.безВъзраст)) new vm.Script(възрастОтRooms2(), { filename: 'rooms2.js#BL_AGE' }).runInContext(W);
   new vm.Script(kb, { filename: 'kb.js' }).runInContext(W);
+  { const в = path.join(ROOT, 'js/kbq.js'); if (fs.existsSync(в) && !(опции && опции.безВъпроси)) new vm.Script(fs.readFileSync(в, 'utf8'), { filename: 'kbq.js' }).runInContext(W); }   // 26.12: истинските въпроси към картите
   new vm.Script(hp, { filename: 'helper.js' }).runInContext(W);
   // отказва ШУМНО: уред, който продължи без BL_MATCH, ще брои нули и ще ги
   // обяви за чисто

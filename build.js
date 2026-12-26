@@ -37,19 +37,33 @@ function изтрий(п) {
 }
 // 20.10 · kb.js → window.KB = JSON.parse('…') (виж при копирай). Връща новия текст или null, ако
 //   самопроверката не мине: изпълнява и двата варианта в празен контекст и сравнява JSON-а буква по буква.
+// 26.12 (v1066) · МЕРЕНО: от 23.12 kb.js има и КОД накрая (възрастта, BL_KB_VYZR) → проверката падаше тихо и на живо
+//   отиваше бавният литерал (8,6 MB). Сега данните и кодът се делят: данните → JSON на парчета (всяко в своя задача,
+//   екранът диша между тях), кодът върви след тях дословно, а window.KB се появява чак когато всичко е готово
+//   (всички го чакат — kb.js е async от 14.11). Не мине ли проверката, сборката СПИРА, не минава мълчаливо.
+//   ПЪТ НАЗАД: git show 1755d55:build.js
+const KB_ПАРЧЕ = 420000;   // знаци в едно парче ≈ един кадър работа на телефон
 function kbКатоJson(текст) {
   try {
     const vm = require('vm');
-    const изпълни = код => { const к = { window: {} }; к.self = к.window; vm.createContext(к); vm.runInContext(код, к); return к.window; };
-    const стар = изпълни(текст);
-    if (Object.keys(стар).join() !== 'KB') return null;            // kb.js слага САМО window.KB
-    const json = JSON.stringify(стар.KB);
-    const литерал = "'" + json.replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "'";
-    const нов = '/* Бейби Ленд · знанието (dist: JSON.parse — по-бързо от JS литерал) */\nwindow.KB = JSON.parse(' + литерал + ');\n';
-    const пак = изпълни(нов);
-    if (Object.keys(пак).join() !== 'KB' || JSON.stringify(пак.KB) !== json) return null;
+    const изпълни = (код, бебе) => { const опашка = []; const к = { setTimeout: f => { опашка.push(f); return 1; }, localStorage: { getItem: x => x === 'bl_baby' && бебе ? бебе : null } }; к.window = к.self = к; vm.createContext(к);
+      if (бебе) vm.runInContext('window.BL_AGE = function () { return { devMonths: 5 }; };', к);
+      vm.runInContext(код, к); while (опашка.length) опашка.shift()(); return JSON.stringify(к.KB); };
+    const рез = текст.search(/^\(function \(\) \{/m);
+    const данни = рез < 0 ? текст : текст.slice(0, рез), код = рез < 0 ? '' : текст.slice(рез).trim();
+    const к0 = { window: {} }; vm.createContext(к0); vm.runInContext(данни, к0);
+    if (Object.keys(к0.window).join() !== 'KB') return null;            // данните слагат САМО window.KB
+    const KB = к0.window.KB, глава = Object.assign({}, KB, { entries: [] });
+    const лит = o => "'" + JSON.stringify(o).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029') + "'";
+    const парчета = []; let сега = [], тежи = 0;
+    for (const e of KB.entries) { const n = JSON.stringify(e).length; if (сега.length && тежи + n > KB_ПАРЧЕ) { парчета.push(сега); сега = []; тежи = 0; } сега.push(e); тежи += n; }
+    if (сега.length) парчета.push(сега);
+    const нов = '/* Бейби Ленд · знанието (dist: JSON на парчета — виж build.js) */\n(function () {\n  var K = JSON.parse(' + лит(глава) + '), i = 0, П = [\n' + парчета.map(лит).join(',\n') + '\n];\n'
+      + '  function край() {\n    window.KB = K;\n' + код + '\n  }\n'
+      + '  function следващо() {\n    K.entries.push.apply(K.entries, JSON.parse(П[i])); П[i++] = 0;\n    if (i < П.length) setTimeout(следващо, 0); else край();\n  }\n  setTimeout(следващо, 0);\n})();\n';
+    for (const бебе of [null, '{"birth":"2026-07-20"}']) if (изпълни(текст, бебе) !== изпълни(нов, бебе)) return null;   // без дете и с дете на 5 месеца
     return нов;
-  } catch (e) { return null; }
+  } catch (e) { console.log('   ⚠️ kb.js: ' + e.message); return null; }
 }
 const БЕЗ_КОМЕНТАРИ = /\.css$/i;                                 // кои файлове тръгват без коментари
 const ЦЕЛОРЕДОВ_КОМЕНТАР = /^[ \t]*\/\*[\s\S]*?\*\/[ \t]*\r?\n?/gm;
@@ -88,7 +102,7 @@ function копирай(от, до) {
     if (path.basename(от) === 'kb.js') {
       const н = kbКатоJson(р.текст);
       if (н) { fs.writeFileSync(до, н); return; }
-      console.log('   ⚠️ kb.js: JSON.parse самопроверката не мина — остава JS литералът');
+      console.error('🔴 kb.js: самопроверката на JSON парчетата не мина — на живо щеше да тръгне бавният литерал'); process.exit(1);
     }
     fs.writeFileSync(до, р.текст);
     if (р.защо) console.log('   ⚠️ ' + path.basename(от) + ': ' + р.защо);
@@ -449,6 +463,11 @@ function главна() {
     if (пт.status !== 0) { console.log('🔴 ТЪРСАЧКАТА спря строежа'); process.exit(1); }
     const п14 = require('child_process').spawnSync(process.execPath, [path.join(КОРЕН, 'dev', 'proba', 'bez14_pazach.js')], { cwd: КОРЕН, stdio: 'inherit' });   // 24.12 собственикът: без „14 дни безплатно“
     if (п14.status !== 0) { console.log('🔴 „14 ДНИ БЕЗПЛАТНО“ се върна — спря строежа'); process.exit(1); }
+    // 26.12 (v1066): знанието на JSON парчета (иначе на живо тръгва бавният литерал) и смлените въпроси да са пресни
+    { const { безопасноРежи } = require('./dev/rezhi_js_komentari.js'); const ф = path.join(КОРЕН, 'js', 'kb.js');
+      if (!kbКатоJson(безопасноРежи(fs.readFileSync(ф, 'utf8'), ф).текст)) { console.log('🔴 kb.js: самопроверката на JSON парчетата не мина'); process.exit(1); } console.log('   ✅ kb.js минава на JSON парчета'); }
+    const пв2 = require('child_process').spawnSync(process.execPath, [path.join(КОРЕН, 'dev', 'kbq_stroi.js'), '--proveri'], { cwd: КОРЕН, stdio: 'inherit' });
+    if (пв2.status !== 0) { console.log('🔴 ВЪПРОСИТЕ КЪМ КАРТИТЕ са остарели — спря строежа'); process.exit(1); }
   } // /пазач
   // 23.12 (план 32 · гл.4 Ново 11, bl-info; собственикът каза „да“): ПУБЛИЧНИЯТ БЛОГ — 120 статии като страници без JS
   //   в dist/statii/, плюс sitemap.xml и robots.txt. Адресът (canonical) е заковано babyland — og:url в index.html е старият netlify.

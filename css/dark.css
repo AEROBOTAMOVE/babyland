@@ -21,9 +21,9 @@
    с z-index 200 ТОЧНО върху ✕ „Затвори“ на стаята — докосването сменяше темата, стаята
    оставаше отворена. Докато стая е отворена, копчето не се показва (темата се сменя от началния
    екран). Браузър без :has() запазва старото поведение — нищо не се чупи. */
-body:has(#roomOverlay:not([hidden])) .theme-toggle { display: none; }
+.h-staya:is(*, #bl-x) body .theme-toggle { display: none; }
 /* 24.12 (ББ ЛЕНД): същото и при статия, отворена от Начало или търсачката („Твоите статии“) — копчето покриваше „Сподели статията“ */
-body:has(#artOverlay:not([hidden])) .theme-toggle { display: none; }
+.h-statiya:is(*, #bl-x) body .theme-toggle { display: none; }
 
 /* ═══ 32 · 7.Надгр.3 (bl-ekrani, 23.12): смяната ден/нощ без бял удар ═══
    app.js слага html.v32c-tema само докато трае document.startViewTransition → двете снимки на корена преливат 280 ms (само opacity).

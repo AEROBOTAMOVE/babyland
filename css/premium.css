@@ -296,13 +296,13 @@ html.pl-on .d24-svg.dsky-dusk text.pl-chas-vreme, html.pl-on .d24-svg.dsky-night
 html.pl-on .d24-svg.dsky-dusk text.pl-chas-chast, html.pl-on .d24-svg.dsky-night text.pl-chas-chast { fill: #ffb3cd; }
 /* 25.11 (одит G-19): докато полетата „Числата от кутията“ са отворени, „+“ се прибира (както при „Добави момент“, pl-cta-vis) —
    стоеше върху „Така е на кутията“ на 360. Бутонът не се мести. ПЪТ НАЗАД: махни реда. */
-html:has(.ch-row .ch-set:not([hidden])) #blPlus .plus-btn:not(.open) { opacity: 0 !important; transform: scale(.6) !important; pointer-events: none !important; }
+html.h-kutiya:is(*, .bl-x.bl-x) #blPlus .plus-btn:not(.open) { opacity: 0 !important; transform: scale(.6) !important; pointer-events: none !important; }
 #plHome .pl-preg-w .pl-preg-t { margin: 6px 4px 2px; font-size: 15px; line-height: 1.45; color: inherit; }
 /* 20.12 (обиколка G1.7): „Седмица 27 · цветно зеле · още 87 дни“ стоеше два пъти — в картата горе (#plHome .pl-preg-w)
    и в „Днес“ (rooms2.js renderToday, .td-wpreg). Щом горната я има, долната се скрива. ПЪТ НАЗАД: махни реда. */
 /* 21.12 (преглед v1010): криеше ЦЯЛАТА секция — и спешния ред „чантата готова ли е?“ (big-now), и скока на „Начало“. Сега: само повтореното. */
-html body:has(#plHome .pl-preg-w) #todaySection > .td-wpreg > :not(.big-now) { display: none !important; }
-html body:has(#plHome .pl-preg-w) #todaySection:has(> .td-wpreg):not(:has(.big-now)) { display: none !important; }
+html.h-sedmitsa:is(*, #bl-x) body #todaySection > .td-wpreg > :not(.big-now) { display: none !important; }
+html.h-sedmitsa:is(*, #bl-x) body #todaySection:has(> .td-wpreg):not(:has(.big-now)) { display: none !important; }
 /* ── 25.11 · ВЪЛНА 2 (одит) — повторенията. Всичко е скриване (DOM-ът и действията остават); ПЪТ НАЗАД: махни реда. ── */
 /* A-22 „Как си днес?“ на началото: остава „Как да говорим днес?“; акордеонът „А ти как си днес? — пет личица“ се скрива */
 html.pl-on main > #дневник { display: none !important; }

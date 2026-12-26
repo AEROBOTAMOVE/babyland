@@ -1,0 +1,11 @@
+const fs=require('fs');const чети=f=>fs.existsSync(__dirname+'/'+f)?fs.readFileSync(__dirname+'/'+f,'utf8').split('\n').filter(Boolean).map(JSON.parse):[];
+const ИМ='бм,бмАбс,титулОбр,ключМакс,ключТочен,qМакс,qОбщо,ключОбщо,друго,ядро,стая,видСтая,бремПроф,бремКарта,детПриБрем,извън,възрИма,стар,старФр,старСл,ранг1,биграма,край,азДете,детеМама'.split(',');const N=ИМ.length;
+const БЕЗ=(process.argv[3]||'').split(',').filter(Boolean),ПАПКА=process.argv[4]||'d_';const Д=fs.readdirSync(__dirname).filter(f=>f.startsWith(ПАПКА)&&/_[ARS]\d\.jsonl$/.test(f)).flatMap(чети);for(const x of Д)for(const c of x.c)for(const б of БЕЗ)c.f[ИМ.indexOf(б)]=0;const ТЕГ={A:3,R:1.5,S:+(process.argv[2]||.5)};
+const sc=(W,f)=>{let s=0;for(let i=0;i<N;i++)s+=W[i]*f[i];return s};
+function учи(Д,L2=.01,ит=250,lr=.35){const W=new Float64Array(N),G2=new Float64Array(N).fill(1e-6);Д=Д.filter(x=>x.c.some(c=>c.ok));for(let t=0;t<ит;t++){const g=new Float64Array(N);let ww=0;for(const x of Д){const w=ТЕГ[x.s];ww+=w;const s=x.c.map(c=>sc(W,c.f));let m=-1e9;for(const v of s)if(v>m)m=v;let Z=0,P=0;const e=s.map((v,i)=>{const z=Math.exp(v-m);Z+=z;if(x.c[i].ok)P+=z;return z});for(let i=0;i<e.length;i++){const k=w*((x.c[i].ok?e[i]/P:0)-e[i]/Z);if(k){const f=x.c[i].f;for(let j=0;j<N;j++)g[j]+=k*f[j]}}}for(let j=0;j<N;j++){const d=g[j]/ww-L2*W[j]*.1;G2[j]+=d*d;W[j]+=lr*d/Math.sqrt(G2[j])}}return W}
+const топ=(W,x)=>{let b=null,m=-1e9;for(const c of x.c){const s=sc(W,c.f);if(s>m){m=s;b=c}}return b};
+Д.forEach((x,i)=>x.k=i%5);const r={},t={};for(let k=0;k<5;k++){const W=учи(Д.filter(x=>x.k!==k));for(const x of Д)if(x.k===k){t[x.s]=(t[x.s]||0)+1;if(топ(W,x).ok)r[x.s]=(r[x.s]||0)+1}}
+for(const s in t)console.log(s,'кръстосано',r[s],'/',t[s],(100*r[s]/t[s]).toFixed(1)+'%');const W=учи(Д);
+// увереност
+const б=[];for(const x of Д)if(x.s!=='S'){const s=x.c.map(c=>sc(W,c.f)),m=Math.max(...s);const Z=s.reduce((a,v)=>a+Math.exp(v-m),0);б.push([1/Z,топ(W,x).ok])}for(const[a,b]of[[0,.12],[.12,.18],[.18,.25],[.25,.35],[.35,.5],[.5,.75],[.75,1.01]]){const y=б.filter(z=>z[0]>=a&&z[0]<b);console.log('увереност',a+'–'+b,'въпроси',y.length,'верни',y.length?Math.round(100*y.filter(z=>z[1]).length/y.length)+'%':'')}
+console.log(ИМ.map((n,i)=>n+' '+W[i].toFixed(2)).join(' · '));fs.writeFileSync(__dirname+'/tegla.json',JSON.stringify([...W].map(x=>+x.toFixed(3))));

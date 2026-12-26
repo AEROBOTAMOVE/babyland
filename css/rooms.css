@@ -1592,8 +1592,8 @@
 /* 15.09 (E2E „трудни случаи“, T5): при пълна памет лентата стоеше долу ВЪРХУ „По-късно“ (а вече
    и върху залепналото „Готово“) — точно изхода, който самото съобщение обещава. Докато
    запознаването е отворено, лентата слиза отгоре. Браузър без :has() — както преди. */
-body:has(#onbOverlay:not([hidden])) .bo-bar { top: 12px; bottom: auto; transform: translateY(-140%); }
-body:has(#onbOverlay:not([hidden])) .bo-bar.on { transform: none; }
+.h-onb:is(*, #bl-x) body .bo-bar { top: 12px; bottom: auto; transform: translateY(-140%); }
+.h-onb:is(*, #bl-x) body .bo-bar.on { transform: none; }
 
 /* ── 12.9: реката — търсене, рафтове, лента, разказ ── */
 .rv-tools { padding: 8px 14px 2px; }

@@ -430,7 +430,8 @@
       // 24.12 (v1057): завесата („портал“) закриваше целия екран след вече показаната стая → не се пуска. ПЪТ НАЗАД: върни „try { портал(room); } catch (e) {}“.
       try { нишка(room); } catch (e) {}
       // А4: кръгчето на допира се обагря по стаята (слоят е на body → варът на корена)
-      try { document.documentElement.style.setProperty('--rmx-tap', ТАПЦВЯТ[room] || 'rgba(150,130,180,.28)'); } catch (e) {}
+      //   26.12 (v1066): върху самия слой, не върху <html> — променлива на корена караше ЦЯЛАТА страница да се смята наново при всяко отваряне
+      try { window.BL_RMX_TAP = ТАПЦВЯТ[room] || 'rgba(150,130,180,.28)'; var слойТ = document.querySelector('.bl-anim-layer'); if (слойТ) слойТ.style.setProperty('--rmx-tap', window.BL_RMX_TAP); } catch (e) {}
     };
   });
 })();

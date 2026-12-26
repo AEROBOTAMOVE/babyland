@@ -216,11 +216,16 @@
   });
   // броят до заглавието на кътчето (polish.js .sec-n) — след сливането картите са по-малко
   function брой(root) {
+    // ⚡ 26.12 (v1066): първо се чете за всички заглавия, после се пише — смесено всяко заглавие караше страницата да се смята наново.
+    const за = [];
     root.querySelectorAll(':scope > .sec-head, :scope > details > .sec-head').forEach(г => {
       const н = г.querySelector('.sec-n'); if (!н) return;
       if (г.hidden) return;   // скритото заглавие в сгънатото кътче — броят е в summary
       let к = 0; for (let е = г.nextElementSibling; е && !(е.classList.contains('sec-head') && !е.hidden); е = е.nextElementSibling) if (!е.hidden) if (е.matches('section.jr-card, details.v32d-sliv-sam') && getComputedStyle(е).display !== 'none') к++;
-      н.textContent = к;
+      за.push([г, н, к]);
+    });
+    за.forEach(([г, н, к]) => {
+      if (н.textContent !== String(к)) н.textContent = к;
       // 26.12: при дете над 12 м. картите на „Днес на масата“ се местят най-горе и заглавието оставаше само, с брой 0 → скрива се
       //   с плочката си, докато пак има карта. ПЪТ НАЗАД: махни трите реда и правило 12 в pl-start.css.
       г.classList.toggle('bl-kat-prazno', !к);

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="bg">
+<html lang="bg" class="h-splash">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -95,9 +95,9 @@ html[data-theme="dark"] #blSplash .bls-sos{color:#ffd0dc;background:rgba(255,255
 <!-- ⚡ 17.11 (чат „екрани“) · ПЪРВИЯТ ЕКРАН: 21 листа само за стаите/прозорците (0 правила за видимото начало и прозорците на първото пускане — мерено q_css_use.js, двете теми) се теглят с preload и стават stylesheet при onload — не спират първото рисуване; редът им в каскадата е същият (мястото на <link> не се мени). pl-dostap.css (вратата) остава блокиращ. ПЪТ НАЗАД: върни rel="stylesheet" на редовете с onload. -->
 <link rel="stylesheet" href="css/fonts.css?v=3">
 <link rel="stylesheet" href="css/style.css?v=64">
-<link rel="stylesheet" href="css/rooms.css?v=105">
+<link rel="stylesheet" href="css/rooms.css?v=106">
 <link rel="x-sled-ekrana" data-sled-ekrana href="css/extras.css?v=9">
-<link rel="stylesheet" href="css/dark.css?v=28">
+<link rel="stylesheet" href="css/dark.css?v=29">
 <link rel="stylesheet" href="css/mega.css?v=57">
 <link rel="stylesheet" href="css/home.css?v=27">
 <link rel="x-sled-ekrana" data-sled-ekrana href="css/hero.css?v=23">
@@ -105,10 +105,10 @@ html[data-theme="dark"] #blSplash .bls-sos{color:#ffd0dc;background:rgba(255,255
 <link rel="stylesheet" href="css/women.css?v=13">
 <link rel="stylesheet" href="css/lab.css?v=9">
 <link rel="x-sled-ekrana" data-sled-ekrana href="css/profile.css?v=11">
-<link rel="stylesheet" href="css/touch.css?v=39">
+<link rel="stylesheet" href="css/touch.css?v=40">
 <link rel="stylesheet" href="css/anim.css?v=25">
 <link rel="stylesheet" href="css/tier.css?v=10">
-<link rel="stylesheet" href="css/premium.css?v=76">
+<link rel="stylesheet" href="css/premium.css?v=77">
   <link rel="stylesheet" href="css/pl-ui.css?v=28">
   <link rel="x-sled-ekrana" data-sled-ekrana href="css/pl-popravki.css?v=4">
   <link rel="x-sled-ekrana" data-sled-ekrana href="css/pl-versiya.css?v=5">
@@ -127,7 +127,7 @@ html[data-theme="dark"] #blSplash .bls-sos{color:#ffd0dc;background:rgba(255,255
   <link rel="x-sled-ekrana" data-sled-ekrana href="css/pl-rastezh.css?v=5">
   <link rel="x-sled-ekrana" data-sled-ekrana href="css/pl-dnevnik.css?v=10">
   <link rel="stylesheet" href="css/pl-dobavi.css?v=6">
-  <link rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'" href="css/pl-tarsene.css?v=7">
+  <link rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'" href="css/pl-tarsene.css?v=8">
   <link rel="stylesheet" href="css/pl-figuri.css?v=11">
   <link rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'" href="css/pl-san.css?v=4">
   <link rel="x-sled-ekrana" data-sled-ekrana href="css/pl-bremennost.css?v=6">
@@ -136,10 +136,10 @@ html[data-theme="dark"] #blSplash .bls-sos{color:#ffd0dc;background:rgba(255,255
   <link rel="x-sled-ekrana" data-sled-ekrana href="css/pl-instrumenti.css?v=7">
   <link rel="x-sled-ekrana" data-sled-ekrana href="css/pl-igri.css?v=10">
   <link rel="x-sled-ekrana" data-sled-ekrana href="css/pl-profil.css?v=4">
-  <link rel="x-sled-ekrana" data-sled-ekrana href="css/pl-zdrave.css?v=11">
+  <link rel="x-sled-ekrana" data-sled-ekrana href="css/pl-zdrave.css?v=12">
   <link rel="x-sled-ekrana" data-sled-ekrana href="css/pl-bebe.css?v=11">
-  <link rel="stylesheet" href="css/pl-start.css?v=36">
-  <link rel="stylesheet" href="css/pl-dostap.css?v=10"><!-- 21.10 · достъп: врата, „Достъп“, изтекло, админ · ПЪТ НАЗАД: махни този ред (и index.html.PREDI_DOSTAP) -->
+  <link rel="stylesheet" href="css/pl-start.css?v=37">
+  <link rel="stylesheet" href="css/pl-dostap.css?v=11"><!-- 21.10 · достъп: врата, „Достъп“, изтекло, админ · ПЪТ НАЗАД: махни този ред (и index.html.PREDI_DOSTAP) -->
   <link rel="stylesheet" href="css/v32d-den.css?v=20"><!-- 22.12 план 32 · дял d (session) · ПЪТ НАЗАД: махни реда -->
   <link rel="stylesheet" href="css/v32a.css?v=6"><!-- 22.12 план 32 · дял a · ПЪТ НАЗАД: махни този ред -->
   <link rel="stylesheet" href="css/v32c-vecher.css?v=8"><!-- 23.12 план 32 · гл.3 вечерта (bl-ekrani) · ПЪТ НАЗАД: махни реда -->
@@ -1637,6 +1637,7 @@ html[data-theme="dark"] #blSplash .bls-sos{color:#ffd0dc;background:rgba(255,255
     <p class="art-disc" id="artDisc"></p>
   </article>
 </div>
+  <script src="js/stanie.js?v=1" defer></script>
   <script src="js/redna.js?v=2" defer></script>
   <script src="js/broi.js?v=1" defer></script>
 
@@ -1644,7 +1645,8 @@ html[data-theme="dark"] #blSplash .bls-sos{color:#ffd0dc;background:rgba(255,255
 <script src="js/sleephist.js?v=10" defer></script>
 <script src="js/expect.js?v=1" defer></script>
 <!-- ⚡ 14.11: знанието (1,55 МБ) е async — не спира старта; помощничката го изчаква (helper.js respond). ПЪТ НАЗАД: defer вместо async. -->
-<script src="js/kb.js?v=369" async onerror="window.BL_KB_PADNA=1"></script>
+<script src="js/kb.js?v=370" async onerror="window.BL_KB_PADNA=1"></script>
+<script src="js/kbq.js?v=1" async onerror="window.BL_KBQ_PADNA=1"></script>
 <script src="js/data.js?v=26" defer></script>
 <script src="js/rooms.js?v=39" defer></script>
 <!-- 🛡️ ТОЧНО ТУК: след създателя на ROOM_FEATURES (rooms.js), преди всички
@@ -1717,7 +1719,7 @@ html[data-theme="dark"] #blSplash .bls-sos{color:#ffd0dc;background:rgba(255,255
 <script src="js/sos.js?v=25" defer></script>
 <script src="js/smalltalk.js?v=16" defer></script>
 <script src="js/smalltalk2.js?v=12" defer></script>
-<script src="js/helper.js?v=284" defer></script>
+<script src="js/helper.js?v=285" defer></script>
 <script src="js/guard.js?v=4" defer></script>
 <script src="js/journal.js?v=3" defer></script>
 <script src="js/dev.js?v=25" defer></script>
@@ -1733,10 +1735,10 @@ html[data-theme="dark"] #blSplash .bls-sos{color:#ffd0dc;background:rgba(255,255
 <script src="js/roomhero.js?v=20" defer></script>
 <script src="js/roommap.js?v=8" defer></script>
 <script src="js/tabs.js?v=3" defer></script>
-<script src="js/anim.js?v=7" defer></script>
+<script src="js/anim.js?v=8" defer></script>
 <!-- 🔥 15.11: затоплянето на картите в безделие (чат „екрани“, анализ 2). ПЪТ НАЗАД: махни този ред. -->
-<script src="js/pl-topla.js?v=1" defer></script>
-<script src="js/roomfx.js?v=13" defer></script>
+<script src="js/pl-topla.js?v=2" defer></script>
+<script src="js/roomfx.js?v=14" defer></script>
 <script src="js/firstday.js?v=15" defer></script>
 <script src="js/today8.js?v=4" defer></script>
 <script src="js/nightrecap.js?v=7" defer></script>
@@ -1764,7 +1766,7 @@ html[data-theme="dark"] #blSplash .bls-sos{color:#ffd0dc;background:rgba(255,255
 <script src="js/v32d-bolen.js?v=4" defer></script><!-- 23.12 план 32 · гл.5 Болен ден (session) · ПЪТ НАЗАД: махни реда -->
 <script src="js/premium-rooms.js?v=20" defer></script>
 <script src="js/pl-versiya.js?v=2" defer></script>
-    <script src="js/pl-plyush.js?v=55" defer></script>
+    <script src="js/pl-plyush.js?v=56" defer></script>
   <script src="js/pl-statii.js?v=15" defer></script>
 <script src="js/pl-mira.js?v=5" defer></script>
 <script src="js/pl-lab.js?v=2" defer></script>
@@ -1794,7 +1796,7 @@ html[data-theme="dark"] #blSplash .bls-sos{color:#ffd0dc;background:rgba(255,255
   <script src="js/pl-profil.js?v=9" defer></script>
   <script src="js/pl-zdrave.js?v=9" defer></script>
   <script src="js/pl-bebe.js?v=8" defer></script>
-  <script src="js/v32d-sliv.js?v=8" defer></script><!-- 23.12 план 32 · гл.5 сливанията (session) — НАЙ-НАКРАЯ, след rooms*/order4/polish/checkups/pl-bebe · ПЪТ НАЗАД: махни реда -->
+  <script src="js/v32d-sliv.js?v=9" defer></script><!-- 23.12 план 32 · гл.5 сливанията (session) — НАЙ-НАКРАЯ, след rooms*/order4/polish/checkups/pl-bebe · ПЪТ НАЗАД: махни реда -->
   <script src="js/pl-ui.js?v=8" defer></script>
   <script src="js/pl-dostap.js?v=13" defer></script><!-- 21.10 · достъп: регистрация, поддръжка, админ · ПЪТ НАЗАД: махни този ред (и index.html.PREDI_DOSTAP) -->
 <script src="js/plavno.js?v=7" defer></script>

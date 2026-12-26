@@ -326,9 +326,30 @@
     if (е.closest(БЕЗ)) return null;
     return [е, р, т];
   }
-  function едри(списък) {
-    const за = [];
+  // ⚡ 26.12 (v1066) МЕРЕНО (skok --put dnevnik --profil, ×4): 361 ms от отварянето на „Дневник на мама“ бяха тук. Картите под екрана са
+  //   content-visibility:auto (браузърът ги прескача), но getComputedStyle вътре в тях го кара да им сметне стила наведнъж. Сега: първите
+  //   4 карти веднага, останалите — на празен ход, а стигне ли я мама преди това, наблюдателят я догонва 700 px по-рано.
+  //   ПЪТ НАЗАД: махни блока до „/късни“ и реда с „отдели“.
+  const КЪСНИ = new Set(); let къснИО = null, къснЧака = false;
+  function догони(к) { if (!КЪСНИ.delete(к)) return; if (къснИО) къснИО.unobserve(к); if (к.isConnected) едри(к.querySelectorAll('span, i, em, strong'), true); }
+  function къснПусни() {
+    if (къснЧака) return; къснЧака = true;
+    const f = д => { къснЧака = false; for (const к of КЪСНИ) { if (!к.isConnected) { КЪСНИ.delete(к); if (къснИО) къснИО.unobserve(к); continue; } if (д && д.timeRemaining && !д.didTimeout && д.timeRemaining() < 8) break; догони(к); break; } if (КЪСНИ.size) къснПусни(); };
+    setTimeout(() => { if ('requestIdleCallback' in window) requestIdleCallback(f, { timeout: 2500 }); else f(); }, 60);
+  }
+  function отдели(за) {
+    const стая = document.getElementById('roRoom'); if (!стая || стая.scrollTop > 0 || !('IntersectionObserver' in window)) return за;
+    const горе = new Set(); for (const к of стая.children) if (к.classList.contains('jr-card')) { горе.add(к); if (горе.size === 4) break; }
+    return за.filter(([е]) => {
+      const к = е.closest('#roRoom > .jr-card'); if (!к || горе.has(к)) return true;
+      if (!КЪСНИ.has(к)) { КЪСНИ.add(к); if (!къснИО) къснИО = new IntersectionObserver(з => { for (const x of з) if (x.isIntersecting) догони(x.target); }, { rootMargin: '700px 0px' }); къснИО.observe(к); къснПусни(); }
+      return false;
+    });
+  }   // /късни
+  function едри(списък, веднага) {
+    let за = [];
     for (const е of списък) { const к = едроКандидат(е); if (к) за.push(к); }
+    if (!веднага && за.length > 6) за = отдели(за);
     if (!за.length) return;
     const размери = за.map(([е]) => parseFloat(getComputedStyle(е).fontSize) || 0);   // фаза 1 · само четем
     за.forEach(([е, р, т], i) => {                                                     // фаза 2 · само пишем
@@ -464,5 +485,5 @@
     new MutationObserver(отложено).observe(document.body, { childList: true, subtree: true });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', върви); else върви();
-  window.BL_PL_PLYUSH = { мини, К, ЛИСТ, ДВЕРЕДНИ };   // ЛИСТ/ДВЕРЕДНИ трябват на pl-chas.js за рисунките в SVG
+  window.BL_PL_PLYUSH = { мини, догони, К, ЛИСТ, ДВЕРЕДНИ };   // ЛИСТ/ДВЕРЕДНИ трябват на pl-chas.js за рисунките в SVG
 })();

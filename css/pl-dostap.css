@@ -405,7 +405,7 @@ html[data-theme="dark"] #blDostap .bl-dg-vit-l small { color: #c9cbe3; }
 .bl-dg-pill, .bl-dg-pill b, .bl-dg-pill span { white-space: nowrap; }
 .bl-dg-pill span { opacity: .92; }
 .bl-dg-pill[hidden] { display: none !important; }
-html.bl-dg-on .bl-dg-pill, body:has(#roomOverlay:not([hidden])) .bl-dg-pill { display: none; }
+html.bl-dg-on .bl-dg-pill, .h-staya:is(*, #bl-x) body .bl-dg-pill { display: none; }
 /* край витрина */
 
 /* 17.11 · собственикът: „SOS 112 много нападателен, дразнещ, постоянно виси“ → ТИХ: не закован (качва се с листа),

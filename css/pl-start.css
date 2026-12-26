@@ -713,7 +713,7 @@ html:not([data-theme="dark"]) body #roomOverlay .ro-lav #roRoom :is(p.jr-privacy
    Мерено заедно: най-голямо оформяне 313 → 169 ms, всички 1008 → 488 ms, стил 929 → 465 ms.
    Безопасно: падне ли js, стартовият екран се маха от резервата → :has вече не съвпада → <main> се показва.
    ПЪТ НАЗАД: махни раздела до „край 22“. */
-html:has(> body > #blSplash) body > main { content-visibility: hidden; contain-intrinsic-size: auto 1200px; }
+html:where(.h-splash):is(*, b#bl-x) body > main { content-visibility: hidden; contain-intrinsic-size: auto 1200px; }
 /* мястото до първото рисуване = мерените височини на 360 (сгънатите редове „Още за Бейби Ленд“ 65–86 px, „Едно денонощие“ 689) —
    иначе празното място скача при превъртане; „auto“ после помни истинската височина */
 body > main > section:not(#todaySection), body > main > h2 { content-visibility: auto; contain-intrinsic-size: auto 72px; }

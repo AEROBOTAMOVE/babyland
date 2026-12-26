@@ -51,6 +51,7 @@
     var к = следваща(р);
     if (!к) return;                                   // всичко под видимото е затоплено
     к.dataset.blTopla = '1';
+    try { if (window.BL_PL_PLYUSH && BL_PL_PLYUSH.догони) BL_PL_PLYUSH.догони(к); } catch (e) {}   // 26.12: първо рисунките, после се помни височината
     к.classList.add(КЛАС);
     requestAnimationFrame(function () { requestAnimationFrame(function () { к.classList.remove(КЛАС); планирай(); }); });
   }
