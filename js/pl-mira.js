@@ -155,6 +155,7 @@
   //   статичния #roomOverlay с поддърво; таймер, не requestAnimationFrame (той спира без рисуване)
   let чака = false;
   function отложено() { if (чака) return; чака = true; setTimeout(() => { чака = false; сверка(); }, 40); }
+  document.addEventListener('bl:obvivka-chat', () => { сверка(); });   // 26.12: обвивката на чата
   document.addEventListener('bl:staya', () => { сверка(); });   // 24.12 (v1057): и веднага при отваряне — преди първия кадър (helper.js)
   function върви() {
     const ов = $('roomOverlay');

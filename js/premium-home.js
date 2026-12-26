@@ -168,7 +168,7 @@
       '</span>').join('<i class="pl-li-d" aria-hidden="true"></i>');
   }
   // ⏱️ 24.10: натискът показва панела веднага, съдържанието идва кадър по-късно (helper.js · BL_OTVORI_BARZO)
-  function отвори(стая) { try { if (window.BL_OTVORI_BARZO) BL_OTVORI_BARZO(стая); else if (window.MamaHelper && MamaHelper.open) MamaHelper.open(стая); } catch (e) {} }
+  function отвори(стая, таб) { try { if (window.BL_OTVORI_BARZO) BL_OTVORI_BARZO(стая, таб); else if (window.MamaHelper && MamaHelper.open) MamaHelper.open(стая); } catch (e) {} }
   // 🪤 22.09: беше getElementById('plus-btn') — а бутонът е <button class="plus-btn"> в #blPlus (polish.js:314),
   //   без id. „Добави момент“ не правеше НИЩО от етап 1 насам; хванато при сверката с референцията.
   function добави() { const б = document.querySelector('#blPlus .plus-btn') || document.querySelector('.plus-btn'); if (б) б.click(); }
@@ -284,7 +284,7 @@
       if (e.target.closest('#plNapomni')) { if (window.BL_PL_GL20) BL_PL_GL20.напомни(); return; }
       const ст = e.target.closest('[data-room]');
       if (ст) {
-        отвори(ст.getAttribute('data-room'));
+        отвори(ст.getAttribute('data-room'), ст.classList.contains('pl-per') || ст.classList.contains('pl-mira') ? 'chat' : undefined);   // 26.12: и първият кадър е чатът, не „Стаята“
         // 22.12 (план 32 · поправка 10): лице на помощничка или „Попитай ›“ → направо чатът, с фокус в полето. Плочката на стаята — към „Стаята“.
         //   ПЪТ НАЗАД: махни следващия ред.
         // 24.12 (v1057): чатът излиза в същия кадър със стаята ('bl:staya-krai', helper.js) — беше таймер 450 ms и екранът се сменяше втори път

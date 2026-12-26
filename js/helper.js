@@ -7114,7 +7114,9 @@ function findEntry0(text, room, exclude) {
   function табоветеВеднага(room, p, таб) { try { if (window.BL_TABS && BL_TABS.веднага) BL_TABS.веднага(room, p.name, таб); } catch (e) {} }
   let обвитаСтая = null;
   let изходТаймер = 0;   // 32 · 7.Надгр.4: тече ли плавният изход на стаята (виж close())
-  function обвивка(room) {
+  // 26.12: „Попитай ›“ и лицата на помощничките отиват в чата, а обвивката рисуваше таб „Стаята“ и празен екран → за миг се
+  //   виждаше друга страница. Сега обвивката знае целта (таб). ПЪТ НАЗАД: махни втория аргумент тук и в BL_OTVORI_BARZO.
+  function обвивка(room, таб) {
     const p = PERSONAS[room], ov = $('roomOverlay');
     if (!p || !ov || !ov.hidden) return false;
     if (room === 'Дневник на мама' && window.BL_PIN && BL_PIN.has && BL_PIN.has() && !(BL_PIN.unlocked && BL_PIN.unlocked())) return false;
@@ -7131,11 +7133,15 @@ function findEntry0(text, room, exclude) {
     $('roRoom').innerHTML = '';   // 24.12: без скелет (кутиите идваха и си отиваха)
     $('roNote').hidden = !!feats;
     // табовете на ТАЗИ стая (иначе за миг стоят тези на предишната) — без setTab (той насилва подреждане)
-    const първи = buildTabs(room, p);
+    const основен = buildTabs(room, p), първи = таб && CONTENT[таб] ? таб : основен;
+    ov.querySelector('.ro-panel').dataset.tab = първи;
     Object.keys(CONTENT).forEach(k => { $(CONTENT[k]).hidden = k !== първи; });
     $('roTabs').querySelectorAll('.ro-tab').forEach(b => b.classList.toggle('on', b.dataset.tab === първи));
     ov.hidden = false;
     табоветеВеднага(room, p, първи);
+    // името на помощничката да е на ТАЗИ стая (pl-mira.js) · фокусът е още тук, в самия допир: заглавието се прибира при писане
+    //   (pl-mira.css :focus-within) и иначе се мяркаше за половин секунда; а iPhone вдига клавиатурата само при фокус в допира
+    if (първи === 'chat') { document.dispatchEvent(new CustomEvent('bl:obvivka-chat')); try { $('roInput').focus({ preventScroll: true }); } catch (e) {} }
     document.body.style.overflow = 'hidden';
     document.documentElement.classList.add('ro-otvorena');
     return true;
@@ -7158,11 +7164,11 @@ function findEntry0(text, room, exclude) {
     else if (e.target && e.target.closest && e.target.closest('#bnProfile') && фонС !== 'профил') { фонС = 'профил'; фонИ = new Image(); фонИ.src = 'img/scene/profil.webp'; if (фонИ.decode) фонИ.decode().catch(() => {}); }
   }, { capture: true, passive: true });
   let бързоЧака = false, фокусОтНачалото = null;
-  window.BL_OTVORI_BARZO = function (стая) {
+  window.BL_OTVORI_BARZO = function (стая, таб) {
     if (!window.MamaHelper || !MamaHelper.open) return;
     if (бързоЧака) return;                       // двоен допир — една стая
     фокусОтНачалото = document.activeElement;   // 24.12: обвивката скрива началото и то губи фокуса, преди open() да го запомни
-    let обвита = false; try { обвита = обвивка(стая); } catch (e) { обвита = false; }
+    let обвита = false; try { обвита = обвивка(стая, таб); } catch (e) { обвита = false; }
     if (!обвита) { MamaHelper.open(стая); return; }   // заключено / вече отворено → както досега
     бързоЧака = true;
     requestAnimationFrame(() => setTimeout(() => { бързоЧака = false; MamaHelper.open(стая); }, 0));
@@ -7239,7 +7245,7 @@ function findEntry0(text, room, exclude) {
     // 24.12 (v1057): модулите, които обличат стаята, работеха със свои таймери (120–1400 ms) и я местеха пред очите на мама.
     //   Сега им се казва СИНХРОННО, преди кадъра: 'bl:staya' (обличане), после 'bl:staya-krai' (подредба върху облеченото).
     табоветеВеднага(room, p, пренесен ? 'chat' : first);
-    roФокусПреди = document.activeElement && document.activeElement !== document.body ? document.activeElement : фокусОтНачалото; фокусОтНачалото = null;   // ♿ откъде дойде мама — ПРЕДИ събитията: те може да сложат фокуса в полето на чата
+    roФокусПреди = document.activeElement && document.activeElement !== document.body && !(фокусОтНачалото && ov.contains(document.activeElement)) ? document.activeElement : фокусОтНачалото; фокусОтНачалото = null;   // ♿ откъде дойде мама — ПРЕДИ събитията: те може да сложат фокуса в полето на чата
     // сливане на карти → обличане → стикери → рисунки → подредба
     for (const вид of ['bl:staya-red', 'bl:staya', 'bl:staya-ui', 'bl:staya-plyush', 'bl:staya-krai']) { try { document.dispatchEvent(new CustomEvent(вид, { detail: { room, kutia: $('roRoom') } })); } catch (e) {} }
     document.body.style.overflow = 'hidden';
