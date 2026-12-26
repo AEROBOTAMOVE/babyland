@@ -1060,6 +1060,7 @@
       const d = am ? (am.devMonths != null ? am.devMonths : am.months) : 6;
       if (d < 3) return [45, 60]; if (d < 6) return [60, 120]; if (d < 12) return [120, 180]; return [180, 240];
     }
+    const нощенСън = () => { const ч = new Date().getHours(); return ч >= 19 || ч < 6; };
     const fmtЧ = m => (m >= 60 ? Math.floor(m / 60) + 'ч ' : '') + (m % 60) + 'м';
     function refreshSleep() {
       const s = sleepData();
@@ -1078,7 +1079,7 @@
       const [lo, hi] = прозорец(am);
       if (s.open) {
         const мин = Math.floor((Date.now() - s.open) / 60000);
-        sleepWin.innerHTML = `🌙 ${esc(бТр.name || 'Бебето')} спи вече <strong>${fmtЧ(мин)}</strong> · дрямките обикновено са ~${lo}–${hi} мин`;
+        sleepWin.innerHTML = `🌙 ${esc(бТр.name || 'Бебето')} спи вече <strong>${fmtЧ(мин)}</strong> ${нощенСън() ? '' : ' · ' + (hi >= 180 && lo >= 180 ? 'дрямката на тази възраст често е 1–3 часа' : 'една дрямка е от половин час до два часа')}`;   // 26.12 (v1067): тук стоеше прозорецът на БУДНОСТ като дължина на дрямката („120–180 мин“ на 6–12 м.)
       } else {
         const котва = s.segs.length ? s.segs[s.segs.length - 1].e : null;
         if (!котва) {
@@ -1679,6 +1680,22 @@
     c2.appendChild(filterRow);
     const ageNote = el('p', 'fd-agenote', ''); c2.appendChild(ageNote);
     c2.appendChild(grid);
+    // 26.12 (v1067): мрежата беше почти четири екрана. Първо 12 храни: неопитаните, най-новите за възрастта отпред; другите са под
+    //   един бутон. Редът се смята веднъж за филтър + дете + възраст → при отмятане нищо не бяга под пръста.
+    //   ПЪТ НАЗАД: ПЪРВИ = Infinity и подредиХрани = сп => сп.
+    const ПЪРВИ = 12; let всичкиХрани = false; const редХрани = {};
+    const ощеХ = el('button', 'jr-chip fd-oshte', ''); ощеХ.type = 'button'; ощеХ.hidden = true; ощеХ.style.cssText = 'min-height:44px;margin:16px auto 4px';
+    ощеХ.addEventListener('click', () => {
+      всичкиХрани = !всичкиХрани; draw();
+      if (всичкиХрани) { const ц = grid.children[ПЪРВИ]; const к = ц && (ц.matches('button') ? ц : ц.querySelector('button')); if (к) к.focus({ preventScroll: true }); }
+      else filterRow.scrollIntoView({ block: 'center' });
+    });
+    c2.appendChild(ощеХ);
+    const подредиХрани = сп => {
+      const кл = кД('bl_tried') + '|' + curCat + '|' + ageCap; let р = редХрани[кл];
+      if (!р || сп.some(f => !р.has(f.n))) р = редХрани[кл] = new Map(сп.map((f, i) => [f, i]).sort(([f, i], [g, j]) => (!!tried[f.n] - !!tried[g.n]) || (g.from - f.from) || (i - j)).map(([f], i) => [f.n, i]));
+      return сп.slice().sort((f, g) => р.get(f.n) - р.get(g.n));
+    };
     // ⚠️ 32 · 5.Н11: „⚠️ реакция“ вече не е само етикет. Отваря мини-форма: какво видя, след колко минути,
     //    снимка, бележка. Горе — червеното правило за 112. Записът: bl_reakcii = [{ храна, t, знаци, мин, бел }]
     //    (нов ключ, без снимки); снимката отива в bl_rash (медиен, „Фото на обрив“). Алергия-паспортът чете
@@ -1780,7 +1797,10 @@
       //    годинката — тоест еднопосочната врата остава отворена точно за
       //    случая, който я откри. Календарът по възраст („Всички" и
       //    категориите) си остава непокътнат — там нищо не изгрява по-рано.
-      allFoods.filter(f => f && (curCat === 'Всички' || (curCat === 'Алергени' ? !!f.alrg : f.cat === curCat)) && (curCat === 'Мои' || !a || f.from <= ageCap + 0.5))
+      const показани = подредиХрани(allFoods.filter(f => f && (curCat === 'Всички' || (curCat === 'Алергени' ? !!f.alrg : f.cat === curCat)) && (curCat === 'Мои' || !a || f.from <= ageCap + 0.5)));
+      const крия = curCat !== 'Мои' && показани.length > ПЪРВИ + 3;
+      ощеХ.hidden = !крия; ощеХ.style.display = крия ? 'block' : 'none'; ощеХ.textContent = всичкиХрани ? 'Покажи само първите ' + ПЪРВИ : 'Виж още ' + (показани.length - ПЪРВИ) + ' храни'; ощеХ.setAttribute('aria-expanded', String(всичкиХрани));
+      (крия && !всичкиХрани ? показани.slice(0, ПЪРВИ) : показани)
         .forEach(f => {
           const done = tried[f.n];
           const cardE = el('button', 'fd-card' + (done ? ' tried' : '') + (tried[f.n] === '⚠️ реакция' ? ' reak' : ''));   // v1054 (OBH-10): цветът е в css (bl-ekrani)

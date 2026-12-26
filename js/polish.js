@@ -158,6 +158,7 @@
 
   // 📌 + сгъване върху всяка карта
   // карта БЕЗ действен контрол (само текст) = справочна → „четат се веднъж"
+  const ДЪЛГИ = /Аптечката вкъщи|Бележка за прегледа|Картичка за бабата|Печатаемата кутия|Кога „обикновено“/;
   const NO_FOLD = /🚨|спешно|сос|😱|опасн|кърви|кръв|линейк|112|веднага|задав|не диша|посиня|гърч|отров|изгаряне|припад/i;
   function decorate(card, room, big) {
     const title = card.querySelector('.jr-title');
@@ -208,6 +209,12 @@
         фикс[key] = 1; save('bl_fskeep_fix', фикс);
         if (foldMap[key]) { delete foldMap[key]; save('bl_folds', foldMap); }
       }
+    }
+    // 26.12 (v1067): дългите справочни листове идват сгънати ВЕДНЪЖ (и при вече посетена стая), после мама решава.
+    //   Нищо спешно не е тук. ПЪТ НАЗАД: махни блока; bl_folddefaults[key] = 2 е само белег.
+    if (key && ДЪЛГИ.test(title.textContent || '')) {
+      const виж = load('bl_folddefaults', {});
+      if (виж[key] !== 2) { виж[key] = 2; save('bl_folddefaults', виж); foldMap[key] = 1; save('bl_folds', foldMap); }
     }
     const folded = foldMap[key];
     if (folded) card.classList.add('folded');

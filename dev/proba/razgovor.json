@@ -597,7 +597,8 @@
   "id": [
    "zh-otkaz",
    "zh-sito",
-   "zh-kolko"
+   "zh-kolko",
+   "z28-ne-iska-lazhica-samo-ratse"
   ]
  },
  {
@@ -871,7 +872,8 @@
   "stai": "Захранване",
   "q": "колко време седи пюрето в хладилника",
   "id": [
-   "zh-hladilnik"
+   "zh-hladilnik",
+   "z28-plodovo-pyure-hladilnik"
   ]
  },
  {
@@ -2840,7 +2842,8 @@
   "stai": "Бременност",
   "q": "каква количка да взема че живеем на 4 етаж без асансьор",
   "id": [
-   "in-stroller"
+   "in-stroller",
+   "y4-kolichka-po-zhivota"
   ]
  },
  {

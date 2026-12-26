@@ -49,6 +49,7 @@
       const cards = [...document.querySelectorAll('#roRoom .jr-card:not(.toc-card)')];
       const target = cards.find(c => { const t = c.querySelector('.jr-title'); return t && п.match.test(t.textContent); });
       if (!target) return false;
+      if (target.classList.contains('folded')) { const ф = target.querySelector('.fold-btn'); if (ф) ф.click(); else target.classList.remove('folded'); }   // 26.12 (v1067): листът идва сгънат
       намерена = target;
       target.scrollIntoView({ behavior: 'auto', block: 'start' });
       return true;
