@@ -31,8 +31,8 @@ html.pl-on .room-card[data-pl-st] {
   padding: 0 0 16px;
   border: 0;
   border-radius: 28px;
-  background: var(--pl-felt-bg, #fffaf3);
-  box-shadow: 0 14px 30px rgba(120, 88, 70, .13), inset 0 1px 0 rgba(255, 255, 255, .8);
+  background: var(--pl-felt-bg, #fff9fc);
+  box-shadow: 0 14px 30px rgba(134, 111, 176, .13), inset 0 1px 0 rgba(255, 255, 255, .8);
   overflow: hidden;
   transition: transform .45s var(--bl-ease-vhod), box-shadow .45s ease;
   animation: plStBreath 7.5s ease-in-out infinite;
@@ -41,7 +41,7 @@ html.pl-on .room-card[data-pl-st] {
 html.pl-on .room-card[data-pl-st]::after {           /* шевът по ръба */
   content: '';
   position: absolute; inset: 9px;
-  border: 2px dashed rgba(196, 150, 120, .38);
+  border: 2px dashed rgba(200, 156, 176, .38);
   border-radius: 21px;
   pointer-events: none;
 }
@@ -51,14 +51,14 @@ html.pl-on .room-card[data-pl-st]::after {           /* шевът по ръба
 }
 html.pl-on .room-card[data-pl-st]:focus-visible {
   transform: translateY(-8px) scale(1.012);
-  box-shadow: 0 22px 44px rgba(120, 88, 70, .2), inset 0 1px 0 rgba(255, 255, 255, .9);
+  box-shadow: 0 22px 44px rgba(134, 111, 176, .2), inset 0 1px 0 rgba(255, 255, 255, .9);
   animation-play-state: paused;
 }
 /* 32 · 7.П6: само за мишка, на телефон не залепва */
 @media (hover: hover) and (pointer: fine) {
 html.pl-on .room-card[data-pl-st]:hover {
   transform: translateY(-8px) scale(1.012);
-  box-shadow: 0 22px 44px rgba(120, 88, 70, .2), inset 0 1px 0 rgba(255, 255, 255, .9);
+  box-shadow: 0 22px 44px rgba(134, 111, 176, .2), inset 0 1px 0 rgba(255, 255, 255, .9);
   animation-play-state: paused;
 }
 }
@@ -82,8 +82,8 @@ html.pl-on .room-card[data-pl-st] .pl-st-img {
   z-index: 2;
   transform: scale(1.02);
   transition: transform .6s var(--bl-ease-vhod);
-  -webkit-mask-image: radial-gradient(120% 110% at 50% 45%, #000 68%, transparent 100%);
-  mask-image: radial-gradient(120% 110% at 50% 45%, #000 68%, transparent 100%);
+  -webkit-mask-image: radial-gradient(120% 110% at 50% 45%, #000000 68%, transparent 100%);
+  mask-image: radial-gradient(120% 110% at 50% 45%, #000000 68%, transparent 100%);
 }
 /* 32 · 7.П6 */ @media (hover: hover) and (pointer: fine) { html.pl-on .room-card[data-pl-st]:hover .pl-st-img { transform: scale(1.07) translateY(-4px); } }
 html.pl-on .room-card[data-pl-st] .scene {           /* старата жива сцена: мек фон */
@@ -103,14 +103,14 @@ html.pl-on .room-card[data-pl-st] h3 {
   font-family: var(--pl-serif, Georgia, serif);
   font-size: 22px;
   font-weight: 700;
-  color: var(--pl-ink, #2b3a67);
+  color: var(--pl-ink, #2e468c);
   letter-spacing: .01em;
 }
 html.pl-on .room-card[data-pl-st] p {
   margin: 0 18px 12px;
   font-size: 13.5px;
   line-height: 1.55;
-  color: rgba(70, 60, 75, .82);
+  color: rgba(71, 59, 76, .82);
   min-height: 62px;
 }
 /* МЕРЕНО (stai_karti.png): старият .room-badge е absolute и лягаше ВЪРХУ текста */
@@ -124,11 +124,11 @@ html.pl-on .room-card[data-pl-st] .room-badge {
   min-height: 40px;
   border-radius: 999px;
   font-size: 13px; font-weight: 800;
-  color: #7a2f52;
-  background: linear-gradient(180deg, #ffd7e6 0%, #ffbcd4 100%);
-  box-shadow: 0 6px 14px rgba(224, 122, 160, .3), inset 0 1px 0 rgba(255, 255, 255, .85);
+  color: #822351;
+  background: linear-gradient(180deg, #ffd7e8 0%, #febcd7 100%);
+  box-shadow: 0 6px 14px rgba(241, 118, 173, .3), inset 0 1px 0 rgba(255, 255, 255, .85);
 }
-html.pl-on .room-card[data-pl-st] .rr-go { opacity: 1; color: #6d2646; }   /* .85 гаснеше върху гела */
+html.pl-on .room-card[data-pl-st] .rr-go { opacity: 1; color: #741a47; }   /* .85 гаснеше върху гела */
 /* 32 · 7.П6 (22.12): на телефон :hover остава след докосване — стрелката подскачаше безкрайно. Само за мишка. */
 @media (hover: hover) and (pointer: fine) { html.pl-on .room-card[data-pl-st]:hover .rr-go { animation: plStGo 1.1s ease-in-out infinite; } }
 @keyframes plStGo { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(4px); } }
@@ -179,11 +179,11 @@ html.pl-on .room-card[data-pl-st] .pl-st-fey {
   width: 62px; height: 62px;
   z-index: 3;
   border-radius: 50%;
-  background-color: rgba(255, 252, 247, .86);
+  background-color: rgba(255, 251, 253, .86);
   background-size: 92%;
   background-position: center;
   background-repeat: no-repeat;
-  box-shadow: 0 6px 14px rgba(120, 88, 70, .22), inset 0 0 0 2px rgba(255, 255, 255, .7);
+  box-shadow: 0 6px 14px rgba(134, 111, 176, .22), inset 0 0 0 2px rgba(255, 255, 255, .7);
   animation: plStFey 4.8s ease-in-out infinite;
   animation-delay: calc(var(--st-i, 0) * .37s);
 }
@@ -212,20 +212,20 @@ html[data-theme="dark"].pl-on .room-card[data-pl-st] .pl-st-fey {
    ═══════════════════════════════════════════════════════════════════════════════ */
 html.pl-gl20 #plHome .pl-shelf {
   position: relative; margin: 24px 12px 0; padding: 16px 14px 18px;
-  border-radius: 30px; border: 1px solid rgba(214, 186, 158, .55);
-  background: #fffaf3 url(../img/art/felt.webp) 0 0 / 160px 160px; background-blend-mode: multiply;
-  box-shadow: 0 16px 32px -8px rgba(110, 76, 52, .2);
+  border-radius: 30px; border: 1px solid rgba(232, 186, 206, .55);
+  background: #fff9fc url(../img/art/felt.webp) 0 0 / 160px 160px; background-blend-mode: multiply;
+  box-shadow: 0 16px 32px -8px rgba(122, 99, 163, .2);
 }
 html.pl-gl20 #plHome .pl-shelf::before {             /* златната нишка — като кант на кутия за бижута */
-  content: ''; position: absolute; inset: 7px; border-radius: 24px; border: 1px solid rgba(217, 185, 143, .6); pointer-events: none;
+  content: ''; position: absolute; inset: 7px; border-radius: 24px; border: 1px solid rgba(233, 195, 118, .6); pointer-events: none;
 }
 html.pl-gl20 #plHome .pl-panel-h { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 4px 14px 8px; }
 html.pl-gl20 #plHome .pl-ph { margin: 0; font-family: var(--pl-serif); font-weight: 700; font-size: 21px; line-height: 1.15; color: var(--pl-navy); }
 html.pl-gl20 #plHome .pl-vse {
   z-index: 1; margin: 16px auto 0; flex: none; display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px;
-  border-radius: 999px; border: 1px solid rgba(217, 185, 143, .8); background: #fffdf8; cursor: pointer;
+  border-radius: 999px; border: 1px solid rgba(233, 195, 118, .8); background: #fffcfe; cursor: pointer;
   font: 800 13px/1 Nunito, Nunito-fallback, sans-serif; color: #7a5328;
-  box-shadow: 0 2px 6px rgba(110, 76, 52, .1);
+  box-shadow: 0 2px 6px rgba(122, 99, 163, .1);
 }
 html.pl-gl20 #plHome .pl-vse::after { content: ''; position: absolute; inset: -4px 0; }      /* пръстът: ≥ 44 px */
 html.pl-gl20 #plHome .pl-vse { position: relative; }
@@ -245,7 +245,7 @@ html.pl-gl20 #plHome .pl-rooms .pl-room::after { content: none !important; displ
 html.pl-gl20 #plHome .pl-rooms .pl-arch {
   width: 100%; height: auto; aspect-ratio: 1 / 1.04; border-radius: 999px 999px 20px 20px;
   animation: none !important;
-  box-shadow: 0 0 0 3px #fffaf3, 0 0 0 4.5px rgba(217, 185, 143, .9), 0 6px 12px rgba(110, 76, 52, .16);
+  box-shadow: 0 0 0 3px #fff9fc, 0 0 0 4.5px rgba(233, 195, 118, .9), 0 6px 12px rgba(122, 99, 163, .16);
   transition: transform .3s var(--bl-ease-vhod);
 }
 html.pl-gl20 #plHome .pl-rooms .pl-arch img { transform: scale(1.04); transition: transform .5s var(--bl-ease-vhod); }
@@ -258,7 +258,7 @@ html.pl-gl20 #plHome .pl-rooms .pl-room > span:not(.pl-arch) {
 /* проблясъкът: един лъч злато минава през рафта за 2 s, после 7 s покой */
 html.pl-gl20 #plHome .pl-rooms::after {
   content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 42%; z-index: 2; pointer-events: none;
-  background: linear-gradient(105deg, rgba(255, 246, 222, 0) 0, rgba(255, 246, 222, .5) 50%, rgba(255, 246, 222, 0) 100%);
+  background: linear-gradient(105deg, rgba(255, 246, 223, 0) 0, rgba(255, 246, 223, .5) 50%, rgba(255, 246, 223, 0) 100%);
   transform: translate3d(-130%, 0, 0) skewX(-12deg);
   /* 32 · 7.П12 (22.12): лъчът минаваше вечно на 9 s — сега веднъж, щом рафтът влезе в кадър (.pl-vh, premium-home.js:860).
      ПЪТ НАЗАД: „animation: plGlSjaj 9s cubic-bezier(.45, 0, .25, 1) 2.2s infinite;“ */
@@ -272,14 +272,14 @@ html.pl-gl20 #plHome .pl-shelf.pl-vh .pl-rooms::after { animation: plGlSjaj 9s v
    Сега чакат на .4 (преходът до 1 си е същият). ПЪТ НАЗАД: върни „opacity: 0“. */
 html.pl-gl20-io #plHome .pl-shelf:not(.pl-vh) .pl-rooms .pl-room { opacity: .4; transform: translate3d(0, 12px, 0); }
 /* отметките на firstday.js върху арките: „сега е времето“ (злато) и „спи до раждането“ */
-html.pl-gl20 #plHome .pl-rooms .pl-room.pl-sega .pl-arch { box-shadow: 0 0 0 3px #fffaf3, 0 0 0 5.5px #e2b765, 0 0 18px rgba(226, 183, 101, .5), 0 6px 12px rgba(110, 76, 52, .16); }
+html.pl-gl20 #plHome .pl-rooms .pl-room.pl-sega .pl-arch { box-shadow: 0 0 0 3px #fff9fc, 0 0 0 5.5px #e5b659, 0 0 18px rgba(229, 182, 89, .5), 0 6px 12px rgba(122, 99, 163, .16); }
 html.pl-gl20 #plHome .pl-rooms .pl-room.pl-sega::before, html.pl-gl20 #plHome .pl-rooms .pl-room.pl-spi-st::before {
   position: absolute; top: -6px; right: -2px; z-index: 3; padding: 3px 8px; border-radius: 999px;
-  font: 800 11.5px/1.1 Nunito, Nunito-fallback, sans-serif; box-shadow: 0 3px 8px rgba(110, 76, 52, .2);
+  font: 800 11.5px/1.1 Nunito, Nunito-fallback, sans-serif; box-shadow: 0 3px 8px rgba(122, 99, 163, .2);
 }
-html.pl-gl20 #plHome .pl-rooms .pl-room.pl-sega::before { content: 'сега'; background: linear-gradient(180deg, #f8e2b3, #e9c37f); color: #4e3210; }
+html.pl-gl20 #plHome .pl-rooms .pl-room.pl-sega::before { content: 'сега'; background: linear-gradient(180deg, #f8d285, #ecc276); color: #502b40; }
 /* 20.12 (обиколка G1.21): „спи“ не казваше дали бебето спи или стаята е заключена → „по-късно“ (кратко — арката е ~100 px на 360) */
-html.pl-gl20 #plHome .pl-rooms .pl-room.pl-spi-st::before { content: 'по-късно'; background: #eef0fb; color: #3b4170; white-space: nowrap; }
+html.pl-gl20 #plHome .pl-rooms .pl-room.pl-spi-st::before { content: 'по-късно'; background: #e9ecfc; color: #375096; white-space: nowrap; }
 html.pl-gl20 #plHome .pl-rooms .pl-room.pl-spi-st .pl-arch img { opacity: .62; }
 /* нощем */
 html[data-theme="dark"].pl-gl20 #plHome .pl-shelf { background: rgba(31, 43, 92, .96); border-color: rgba(255, 255, 255, .14); box-shadow: 0 16px 32px -8px rgba(0, 0, 0, .45); }
@@ -305,10 +305,10 @@ html.pl-on .room-card[data-pl-st] .scene { display: none; }
 }
 /* 🌙 тихите часове (html.bl-night, js/night.js, 22–6 ч.) потъмняваха големите карти И В СВЕТЛА тема —
    мерено 20.10 (gl20_c1): тъмни плочки сред светли карти. В светла тема остават светли; в тъмна — нощните. */
-html:not([data-theme="dark"]).pl-gl20 .room-card[data-pl-st] { background: var(--pl-felt-bg, #fffaf3); box-shadow: 0 14px 30px rgba(120, 88, 70, .13), inset 0 1px 0 rgba(255, 255, 255, .8); }
-html:not([data-theme="dark"]).pl-gl20 .room-card[data-pl-st]::after { border-color: rgba(196, 150, 120, .38); }
-html:not([data-theme="dark"]).pl-gl20 .room-card[data-pl-st] h3 { color: var(--pl-ink, #2b3a67); }
-html:not([data-theme="dark"]).pl-gl20 .room-card[data-pl-st] p { color: rgba(70, 60, 75, .82); }
+html:not([data-theme="dark"]).pl-gl20 .room-card[data-pl-st] { background: var(--pl-felt-bg, #fff9fc); box-shadow: 0 14px 30px rgba(134, 111, 176, .13), inset 0 1px 0 rgba(255, 255, 255, .8); }
+html:not([data-theme="dark"]).pl-gl20 .room-card[data-pl-st]::after { border-color: rgba(200, 156, 176, .38); }
+html:not([data-theme="dark"]).pl-gl20 .room-card[data-pl-st] h3 { color: var(--pl-ink, #2e468c); }
+html:not([data-theme="dark"]).pl-gl20 .room-card[data-pl-st] p { color: rgba(71, 59, 76, .82); }
 html:not([data-theme="dark"]).pl-gl20 .room-card[data-pl-st] .pl-st-img { filter: none; }
-html:not([data-theme="dark"]).pl-gl20 .room-card[data-pl-st] .pl-st-fey { background-color: rgba(255, 252, 247, .86); box-shadow: 0 6px 14px rgba(120, 88, 70, .22), inset 0 0 0 2px rgba(255, 255, 255, .7); }
+html:not([data-theme="dark"]).pl-gl20 .room-card[data-pl-st] .pl-st-fey { background-color: rgba(255, 251, 253, .86); box-shadow: 0 6px 14px rgba(134, 111, 176, .22), inset 0 0 0 2px rgba(255, 255, 255, .7); }
 /* край 20.10 */

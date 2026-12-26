@@ -23,7 +23,7 @@
 #blPlus[data-pl-dv] .plus-menu { display: none !important; }
 /* „+“ отваря диалог — ✕-ът на завъртяния бутон се крие под пердето, листът има свой */
 #blPlus[data-pl-dv] .plus-btn { width: 56px; height: 56px; font-size: 30px; }
-#blPlus[data-pl-dv] .plus-btn:focus-visible { outline: 3px solid #1d2a5c; outline-offset: 3px; }
+#blPlus[data-pl-dv] .plus-btn:focus-visible { outline: 3px solid #1d3483; outline-offset: 3px; }
 
 /* докато листът е отворен, страницата отдолу не се скролва (класът е на <html>, не
    body.style.overflow — стаята и лампата си пишат там и не бива да ги развалим) */
@@ -33,12 +33,12 @@ html.pl-dv-lock { overflow: hidden !important; }
 .pl-dv {
   position: fixed; inset: 0; z-index: 210;   /* 🪤 над .theme-toggle (dark.css:8, z 200) — иначе стоеше ВЪРХУ ✕ на листа (снимка ag_dobavi_svetlo) */
   font-family: 'Nunito', 'Nunito-fallback', system-ui, sans-serif;
-  color: #1d2a5c;
+  color: #1d3483;
   -webkit-tap-highlight-color: transparent;
 }
 .pl-dv-veil {
   position: absolute; inset: 0;
-  background: rgba(58, 40, 62, .30);
+  background: rgba(59, 39, 64, .30);
   -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
   opacity: 0; transition: opacity .26s ease;
   touch-action: none;
@@ -53,7 +53,7 @@ html body .pl-dv > .pl-dv-sheet.pl-felt {
   display: flex; flex-direction: column;
   border-radius: 30px 30px 0 0 !important;
   border-bottom: 0 !important;
-  box-shadow: 0 -16px 44px rgba(90, 60, 70, .28), 0 -2px 8px rgba(110, 76, 52, .10), inset 0 2px 0 rgba(255, 255, 255, .9) !important;
+  box-shadow: 0 -16px 44px rgba(79, 55, 115, .28), 0 -2px 8px rgba(122, 99, 163, .10), inset 0 2px 0 rgba(255, 255, 255, .9) !important;
   padding-bottom: env(safe-area-inset-bottom, 0px);
   transform: translateY(104%);
   transition: transform .32s var(--bl-ease-vhod);
@@ -69,17 +69,17 @@ html body .pl-dv.is-open > .pl-dv-sheet.pl-felt { transform: none; }
 /* ── горе: дръжка + заглавие (и двете теглят листа надолу) ── */
 .pl-dv-top { position: relative; z-index: 1; touch-action: none; cursor: grab; flex: none; }
 .pl-dv-grip { display: grid; place-items: center; height: 26px; }
-.pl-dv-grip i { display: block; width: 48px; height: 6px; border-radius: 3px; background: #dcc3ab; box-shadow: inset 0 1px 1px rgba(110, 76, 52, .25), 0 1px 0 #fff; }
+.pl-dv-grip i { display: block; width: 48px; height: 6px; border-radius: 3px; background: #f0c3d7; box-shadow: inset 0 1px 1px rgba(122, 99, 163, .25), 0 1px 0 #ffffff; }
 .pl-dv-head { display: flex; align-items: flex-start; gap: 12px; padding: 0 16px 2px 22px; }
 .pl-dv-head > div { flex: 1 1 auto; min-width: 0; }
 .pl-dv-head h2 {
   margin: 2px 0 0;
   font-family: var(--pl-serif, Georgia, 'Noto Serif', serif);
   font-weight: 700; font-size: 27px; line-height: 1.1; letter-spacing: -.3px;
-  color: #1d2a5c;
+  color: #1d3483;
 }
-.pl-dv-head h2 span { color: #e56d99; font-weight: 400; }
-.pl-dv-head p { margin: 5px 0 0; font-size: 14px; font-weight: 700; color: #5d596f; }   /* #5d596f върху #fffaf3 = 6.4:1 (изчислено) */
+.pl-dv-head h2 span { color: #f05fa1; font-weight: 400; }
+.pl-dv-head p { margin: 5px 0 0; font-size: 14px; font-weight: 700; color: #5d5872; }   /* #5d596f върху #fffaf3 = 6.4:1 (изчислено) */
 html body .pl-dv .pl-dv-x.pl-soft {
   flex: none; width: 46px; height: 46px; margin-top: 2px; padding: 0;
   display: grid; place-items: center;
@@ -105,9 +105,9 @@ html body .pl-dv .pl-dv-x.pl-soft {
   margin: 8px 4px 7px;
   font-family: var(--pl-serif, Georgia, 'Noto Serif', serif);
   font-size: 18px; font-weight: 700; letter-spacing: -.2px; line-height: 1.2;
-  color: #1d2a5c;
+  color: #1d3483;
 }
-.pl-dv-gh::after { content: ''; flex: 1; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #dcc3ab, rgba(220, 195, 171, 0)); }
+.pl-dv-gh::after { content: ''; flex: 1; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #f0c3d7, rgba(240, 195, 215, 0)); }
 
 /* ═══ ШКАФЪТ С ТРИТЕ КУПОЛА (реф. 8, „Днес“): табелка, лъскави прозорци, лавица, висящо „+“ ═══ */
 .pl-dv-shelf {
@@ -115,9 +115,9 @@ html body .pl-dv .pl-dv-x.pl-soft {
   margin: 18px 0 2px;
   padding: 26px 10px 8px;
   border-radius: 36px 36px 24px 24px;
-  background: linear-gradient(180deg, #fbf3e8 0, #f4e6d4 100%);
-  border: 1px solid rgba(206, 172, 136, .6);
-  box-shadow: 0 12px 24px rgba(110, 76, 52, .16), inset 0 0 0 4px #fffaf3, inset 0 0 0 5.5px rgba(214, 186, 158, .55);
+  background: linear-gradient(180deg, #fbf1f6 0, #fae7f1 100%);
+  border: 1px solid rgba(218, 174, 194, .6);
+  box-shadow: 0 12px 24px rgba(122, 99, 163, .16), inset 0 0 0 4px #fff9fc, inset 0 0 0 5.5px rgba(232, 186, 206, .55);
 }
 /* табелката отгоре — кремав филц, сериф, златни звездички от двете страни */
 .pl-dv-plaque {
@@ -125,13 +125,13 @@ html body .pl-dv .pl-dv-x.pl-soft {
   margin: 0; padding: 5px 16px 6px;
   display: flex; align-items: center; gap: 7px; white-space: nowrap;
   border-radius: 999px;
-  background-color: #fffaf3; background-image: var(--ui-felt, none); background-size: 160px 160px; background-blend-mode: multiply;
-  border: 1.5px solid #e9d6c3;
-  box-shadow: 0 3px 0 #dcc3ab, 0 7px 14px rgba(110, 76, 52, .16), inset 0 1px 0 #fff;
+  background-color: #fff9fc; background-image: var(--ui-felt, none); background-size: 160px 160px; background-blend-mode: multiply;
+  border: 1.5px solid #fed4e6;
+  box-shadow: 0 3px 0 #f0c3d7, 0 7px 14px rgba(122, 99, 163, .16), inset 0 1px 0 #ffffff;
   font-family: var(--pl-serif, Georgia, 'Noto Serif', serif);
-  font-size: 16px; font-weight: 700; line-height: 1.2; color: #1d2a5c;
+  font-size: 16px; font-weight: 700; line-height: 1.2; color: #1d3483;
 }
-.pl-dv-plaque::before, .pl-dv-plaque::after { content: '★'; font-size: 12px; line-height: 1; color: #d9a441; text-shadow: 0 1px 0 #b98a2e; }
+.pl-dv-plaque::before, .pl-dv-plaque::after { content: '★'; font-size: 12px; line-height: 1; color: #dda22d; text-shadow: 0 1px 0 #b98a2e; }
 
 .pl-dv-arches {
   position: relative;
@@ -142,17 +142,17 @@ html body .pl-dv .pl-dv-x.pl-soft {
   content: ''; position: absolute; z-index: 0; left: -6px; right: -6px; top: 97px; height: 15px;
   border-radius: 5px;
   background:
-    radial-gradient(circle at 9px 50%, #f3d58e 0, #d9a441 3.2px, #b98a2e 4.2px, rgba(185, 138, 46, 0) 4.8px),
-    radial-gradient(circle at calc(100% - 9px) 50%, #f3d58e 0, #d9a441 3.2px, #b98a2e 4.2px, rgba(185, 138, 46, 0) 4.8px),
-    linear-gradient(180deg, #f6e6cf 0, #e8cea9 45%, #d6b48a 100%);
-  box-shadow: 0 5px 8px rgba(110, 76, 52, .24), inset 0 1.5px 0 rgba(255, 255, 255, .7), inset 0 -2px 0 rgba(150, 105, 60, .25);
+    radial-gradient(circle at 9px 50%, #f6d485 0, #dda22d 3.2px, #b98a2e 4.2px, rgba(185, 138, 46, 0) 4.8px),
+    radial-gradient(circle at calc(100% - 9px) 50%, #f6d485 0, #dda22d 3.2px, #b98a2e 4.2px, rgba(185, 138, 46, 0) 4.8px),
+    linear-gradient(180deg, #f9e5c8 0, #f8d285 45%, #e4be72 100%);
+  box-shadow: 0 5px 8px rgba(122, 99, 163, .24), inset 0 1.5px 0 rgba(255, 255, 255, .7), inset 0 -2px 0 rgba(155, 131, 198, .25);
 }
 .pl-dv-a {
   position: relative; z-index: 1;
   display: flex; flex-direction: column; align-items: center;
   min-width: 0; padding: 0 0 2px; margin: 0;
   border: 0; background: none; cursor: pointer;
-  font: inherit; color: #1d2a5c;
+  font: inherit; color: #1d3483;
   transition: transform .2s ease;
 }
 .pl-dv-a:active { transform: scale(.95); }
@@ -166,9 +166,9 @@ html body .pl-dv .pl-dv-x.pl-soft {
     radial-gradient(85% 55% at 32% 10%, rgba(255, 255, 255, .72) 0, rgba(255, 255, 255, .18) 45%, rgba(255, 255, 255, 0) 62%),
     linear-gradient(180deg, var(--t1) 0, var(--t2) 100%);
   box-shadow:
-    inset 0 0 0 5px #fffaf3, inset 0 0 0 6.5px rgba(214, 186, 158, .6),
-    inset 0 -14px 18px rgba(110, 76, 52, .10),
-    0 5px 10px rgba(110, 76, 52, .16);
+    inset 0 0 0 5px #fff9fc, inset 0 0 0 6.5px rgba(232, 186, 206, .6),
+    inset 0 -14px 18px rgba(122, 99, 163, .10),
+    0 5px 10px rgba(122, 99, 163, .16);
 }
 .pl-dv-arch .pl-dv-i {
   position: absolute; left: 50%; top: 11px; margin-left: -29px;
@@ -181,10 +181,10 @@ html body .pl-dv .pl-dv-x.pl-soft {
   position: absolute; z-index: 2; left: 5px; right: 5px; top: 70px;
   padding: 4px 4px 5px;
   border-radius: 999px;
-  background: #fffaf3;
-  box-shadow: 0 2px 5px rgba(110, 76, 52, .18), inset 0 0 0 1.5px #ecd7bd;
+  background: #fff9fc;
+  box-shadow: 0 2px 5px rgba(122, 99, 163, .18), inset 0 0 0 1.5px #fed4e6;
   font-family: var(--pl-serif, Georgia, 'Noto Serif', serif);
-  font-weight: 700; font-size: 15px; line-height: 1.2; text-align: center; color: #1d2a5c;
+  font-weight: 700; font-size: 15px; line-height: 1.2; text-align: center; color: #1d3483;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 /* висящото „+“ — бяло копче с розов кант (както трите под „Днес“ в реф. 8); кръстът е от два ленти */
@@ -192,15 +192,15 @@ html body .pl-dv .pl-dv-x.pl-soft {
   position: relative; display: block; flex: none;
   width: 34px; height: 34px; margin-top: 7px; border-radius: 50%;
   background:
-    linear-gradient(#d95a8e, #d95a8e) center / 14px 3px no-repeat,
-    linear-gradient(#d95a8e, #d95a8e) center / 3px 14px no-repeat,
-    radial-gradient(circle at 50% 30%, #fff 0, #fff5f8 100%);
-  box-shadow: 0 0 0 2.5px #f3b3cb, 0 3px 0 #e7a0bd, 0 6px 10px rgba(200, 69, 122, .22);
+    linear-gradient(#de4290, #de4290) center / 14px 3px no-repeat,
+    linear-gradient(#de4290, #de4290) center / 3px 14px no-repeat,
+    radial-gradient(circle at 50% 30%, #ffffff 0, #fff5f8 100%);
+  box-shadow: 0 0 0 2.5px #f9afcf, 0 3px 0 #ed9bc2, 0 6px 10px rgba(211, 48, 134, .22);
 }
 .pl-dv-s {
   display: block; max-width: 100%; min-height: 16px; margin-top: 5px;
   font-size: 11.5px; font-weight: 800; line-height: 16px; text-align: center;
-  color: #5d596f;                     /* върху шкафа (#f4e6d4) = 5.4:1 (изчислено) */
+  color: #5d5872;                     /* върху шкафа (#f4e6d4) = 5.4:1 (изчислено) */
   font-variant-numeric: tabular-nums;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
@@ -217,18 +217,18 @@ html body .pl-dv .pl-dv-t.pl-soft {
   font: 800 13px/1.15 'Nunito', 'Nunito-fallback', system-ui, sans-serif;
   text-align: center; cursor: pointer;
 }
-.pl-dv-t::after { content: ''; position: absolute; inset: 4px; border-radius: 18px; pointer-events: none; border: 1.5px dashed rgba(196, 160, 124, .5); }
+.pl-dv-t::after { content: ''; position: absolute; inset: 4px; border-radius: 18px; pointer-events: none; border: 1.5px dashed rgba(206, 162, 182, .5); }
 .pl-dv-t .pl-dv-i {
   width: 52px; height: 52px; border-radius: 50%;
-  background-color: var(--t, #fde6ef);
+  background-color: var(--t, #fee5f0);
   background-blend-mode: multiply;    /* като кръговете на кътчетата (premium.css .pl-ti.has-art) */
-  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .85), 0 2px 4px rgba(110, 76, 52, .14);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .85), 0 2px 4px rgba(122, 99, 163, .14);
 }
 .pl-dv-t .pl-dv-l { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 100%; }
 .pl-dv-i { display: block; flex: none; background-repeat: no-repeat; background-size: 400% 400%; }
 
 .pl-dv-a:focus-visible, html body .pl-dv .pl-dv-t.pl-soft:focus-visible, html body .pl-dv .pl-dv-x.pl-soft:focus-visible, .pl-dv-112:focus-visible {
-  outline: 3px solid #1d2a5c; outline-offset: 2px;
+  outline: 3px solid #1d3483; outline-offset: 2px;
 }
 .pl-dv-a:focus-visible { border-radius: 20px; }
 /* поисканата плочка (BL_PL_DOBAVI.открий('сън')) — мек розов пулс, два пъти */
@@ -239,13 +239,13 @@ html body .pl-dv .pl-dv-t.pl-soft {
    (… 0 0 0 0 → 0 0 0 7px rgba(229,109,153,.30)) и plDvHiT { 50% { outline: 4px solid rgba(229,109,153,.45); outline-offset: 3px; } }. */
 .pl-dv [data-pl-dv-hi] .pl-dv-arch::after {
   content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  box-shadow: 0 0 0 7px rgba(229, 109, 153, .30); opacity: 0;
+  box-shadow: 0 0 0 7px rgba(247, 102, 169, .30); opacity: 0;
   animation: plDvHi 1s ease-in-out 2;
 }
 @keyframes plDvHi { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
 html body .pl-dv .pl-dv-t.pl-soft[data-pl-dv-hi]::before {
   content: ''; position: absolute; inset: -3px; border-radius: 25px; pointer-events: none;
-  box-shadow: 0 0 0 4px rgba(229, 109, 153, .45); opacity: 0;
+  box-shadow: 0 0 0 4px rgba(247, 102, 169, .45); opacity: 0;
   animation: plDvHiT 1s ease-in-out .4s 2;
 }
 @keyframes plDvHiT { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
@@ -263,22 +263,22 @@ html[data-motion="reduce"] body .pl-dv [data-pl-dv-hi] .pl-dv-arch::after, html[
   flex: none;
   display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
   margin: 0 12px; padding: 10px 6px 14px;
-  border-top: 1.5px dashed rgba(196, 160, 124, .6);
+  border-top: 1.5px dashed rgba(206, 162, 182, .6);
 }
 .pl-dv-112 {
   display: inline-flex; align-items: center; gap: 8px;
   min-height: 44px; padding: 0 16px 0 7px;
   border-radius: 999px; text-decoration: none;
-  background: #fde6ef; box-shadow: inset 0 0 0 1.5px #f3b3cb, 0 2px 0 #e7a0bd;
+  background: #fee5f0; box-shadow: inset 0 0 0 1.5px #f9afcf, 0 2px 0 #ed9bc2;
   color: #a3243c; font-weight: 800; font-size: 14px;
 }
 .pl-dv-112 i {
   width: 32px; height: 32px; border-radius: 50%; flex: none;
-  background: #fff url(../img/art/ico-a.webp) 0% 100% / 400% 400% no-repeat;
-  box-shadow: 0 0 0 1.5px #f3b3cb;
+  background: #ffffff url(../img/art/ico-a.webp) 0% 100% / 400% 400% no-repeat;
+  box-shadow: 0 0 0 1.5px #f9afcf;
 }
 .pl-dv-112 b { font-size: 16px; font-variant-numeric: tabular-nums; }
-.pl-dv-foot small { flex: 1 1 140px; font-size: 12px; font-weight: 700; line-height: 1.35; color: #5d596f; }
+.pl-dv-foot small { flex: 1 1 140px; font-size: 12px; font-weight: 700; line-height: 1.35; color: #5d5872; }
 
 /* ── вход: плочките излизат една след друга.
    🪤 fill `backwards`, не `both`: със `both` крайният кадър (transform: none) остава завинаги и бие
@@ -302,7 +302,7 @@ html[data-motion="reduce"] body .pl-dv [data-pl-dv-hi] .pl-dv-arch::after, html[
 /* ── целевата карта в стаята: мека розова рамка за 2.6 с, докато мама я намери ── */
 html section.jr-card[data-pl-dv-spot] {
   scroll-margin-top: 12px;
-  box-shadow: 0 0 0 3px #f59cbb, 0 0 0 9px rgba(229, 109, 153, .16), 0 10px 28px rgba(170, 118, 118, .14) !important;
+  box-shadow: 0 0 0 3px #fd96c0, 0 0 0 9px rgba(247, 102, 169, .16), 0 10px 28px rgba(143, 120, 185, .14) !important;
   transition: box-shadow .3s ease;
 }
 
@@ -359,7 +359,7 @@ html[data-theme="dark"] section.jr-card[data-pl-dv-spot] { box-shadow: 0 0 0 3px
    · числото под купола („преди 40 мин“) 11.5 → 12 px — етикет, събира се в колоната (мерено след).
    Всичко е под .pl-dv; нищо не е вързано за html.bl-night.
    ПЪТ НАЗАД: махни този блок. */
-.pl-dv-head h2 span { color: #d95a8e; }
+.pl-dv-head h2 span { color: #e44a93; }
 .pl-dv-foot small { font-size: 13px; }
 .pl-dv-s { font-size: 12px; }
 /* край 21.10 */

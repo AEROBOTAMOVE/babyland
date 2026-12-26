@@ -61,7 +61,7 @@
 .rm-item:focus-visible,
 .toc-b:focus-visible,
 .plus-item:focus-visible {
-  outline: 3px solid rgba(242, 145, 189, .5);
+  outline: 3px solid rgba(250, 138, 196, .5);
   outline-offset: 2px;
 }
 
@@ -321,10 +321,10 @@
   width: 100%;
   margin-top: 8px;
   padding: 11px 14px;
-  border: 1.5px solid rgba(229, 107, 164, .5);
+  border: 1.5px solid rgba(250, 97, 170, .5);
   border-radius: 14px;
-  background: rgba(255, 236, 244, .9);
-  color: var(--pink-text, #b23a70);
+  background: rgba(255, 236, 245, .9);
+  color: var(--pink-text, #bd2273);
   font: inherit;
   font-weight: 700;
   text-align: center;
@@ -335,7 +335,7 @@
 .rh-lab-honest:active { transform: scale(.97); }
 @media (hover: hover) and (pointer: fine) {
   .rh-sos-jump:hover,
-  .rh-lab-honest:hover { background: rgba(255, 224, 236, 1); }
+  .rh-lab-honest:hover { background: rgba(255, 224, 237, 1); }
 }
 :root[data-theme="dark"] .rh-sos-jump,
 [data-theme="dark"] .rh-sos-jump,
@@ -350,15 +350,15 @@
 /* ═══════════ 🎨 АКЦЕНТЪТ НА СТАЯТА — една азбука за всичко ново ═══════════
    Персона-класът е вече на .ro-panel (helper.js:1117) → децата наследяват.
    Всяка нова украса чете var(--rmx-a)/var(--rmx-b) и се обагря по стаята БЕЗ JS. */
-.ro-peach  { --rmx-a: #f7a8cb; --rmx-b: #fde8d8; }
-.ro-sky    { --rmx-a: #8fc0e8; --rmx-b: #d9eaf8; }
-.ro-carrot { --rmx-a: #f7b98d; --rmx-b: #fde3c8; }
-.ro-green  { --rmx-a: #9fd8c6; --rmx-b: #ddf3ec; }
-.ro-lav    { --rmx-a: #cbbcec; --rmx-b: #eae3f7; }
-.ro-sun    { --rmx-a: #f5d47e; --rmx-b: #fdf3d7; }
-.ro-mint   { --rmx-a: #9fd8c6; --rmx-b: #e2f4ee; }
-.ro-rose   { --rmx-a: #f291bd; --rmx-b: #fde8f1; }
-.ro-cork   { --rmx-a: #d9bd90; --rmx-b: #f5ecdc; }
+.ro-peach  { --rmx-a: #fda3d1; --rmx-b: #fee8d7; }
+.ro-sky    { --rmx-a: #88c1ee; --rmx-b: #cee7fb; }
+.ro-carrot { --rmx-a: #fbb786; --rmx-b: #fee3c6; }
+.ro-green  { --rmx-a: #98dac5; --rmx-b: #d1f2e8; }
+.ro-lav    { --rmx-a: #ccbbf1; --rmx-b: #e8ddfa; }
+.ro-sun    { --rmx-a: #f8d373; --rmx-b: #fff3d2; }
+.ro-mint   { --rmx-a: #98dac5; --rmx-b: #d8f2ea; }
+.ro-rose   { --rmx-a: #fa8ac4; --rmx-b: #fee7f2; }
+.ro-cork   { --rmx-a: #ebc579; --rmx-b: #ffecf6; }
 /* тъмна тема: акцентът остава жив, мекият фон потъмнява по стаята */
 [data-theme="dark"] .ro-peach  { --rmx-b: #3e2a35; }
 [data-theme="dark"] .ro-sky    { --rmx-b: #232f45; }
@@ -378,13 +378,13 @@
 }
 .rmx-half {
   position: absolute; left: 0; width: 100%; height: 52%;
-  background: linear-gradient(180deg, var(--rmx-b, #fde8f1), var(--rmx-a, #f7a8cb));
+  background: linear-gradient(180deg, var(--rmx-b, #fee7f2), var(--rmx-a, #fda3d1));
   animation: rmxPartTop 720ms var(--bl-ease-soft) 120ms forwards;
 }
 .rmx-top { top: 0; transform-origin: 50% 0; }
 .rmx-bot {
   bottom: 0; transform-origin: 50% 100%;
-  background: linear-gradient(0deg, var(--rmx-b, #fde8f1), var(--rmx-a, #f7a8cb));
+  background: linear-gradient(0deg, var(--rmx-b, #fee7f2), var(--rmx-a, #fda3d1));
   animation-name: rmxPartBot;
 }
 @keyframes rmxPartTop { to { transform: translateY(-104%) rotateX(38deg); } }
@@ -400,7 +400,7 @@
     radial-gradient(1.6px 1.6px at 62% 22%, rgba(255,255,255,.8), transparent),
     radial-gradient(2px 2px at 84% 64%, rgba(255,255,255,.85), transparent),
     radial-gradient(1.4px 1.4px at 38% 76%, rgba(255,255,255,.7), transparent),
-    linear-gradient(180deg, var(--rmx-b, #eae3f7), var(--rmx-a, #cbbcec));
+    linear-gradient(180deg, var(--rmx-b, #e8ddfa), var(--rmx-a, #ccbbf1));
 }
 /* печатът на помощничката: изгрява със спринг и се разтваря */
 .rmx-seal {
@@ -581,13 +581,13 @@
 .rmx-thread {
   position: absolute; top: 0; left: 0; width: 100%; height: 4px;
   z-index: 40; pointer-events: none;
-  background: rgba(120, 100, 150, .12);
+  background: rgba(121, 98, 155, .12);
   transition: opacity var(--bl-t-soft) ease;
 }
 .rmx-fill {
   position: absolute; inset: 0;
   transform: scaleX(0); transform-origin: left center;
-  background: linear-gradient(90deg, var(--rmx-b, #fde8f1), var(--rmx-a, #f291bd));
+  background: linear-gradient(90deg, var(--rmx-b, #fee7f2), var(--rmx-a, #fa8ac4));
   transition: transform .18s linear;   /* коприненото догонване */
 }
 .rmx-walker {
@@ -608,10 +608,10 @@ html.pl-on .rmx-thread { display: none; }
 /* ═══════════ 📱 ДОЛНАТА ЛЕНТА ОЖИВЯВА (П5, брифът на арт-директора) ═══════════
    Най-докосваният елемент: активното грейва с цвета НА СВОЯТА стая (азбуката),
    иконата пружинира, SOS има собствен тих пулс-ореол. Само transform/opacity. */
-.bn-item { --bn-a: #f291bd; }
-.bn-item[data-room="Моето бебе"]      { --bn-a: #8fc0e8; }
-.bn-item[data-room="Дневник на мама"] { --bn-a: #cbbcec; }
-.bn-item[data-room="Здраве и SOS"]    { --bn-a: #9fd8c6; }
+.bn-item { --bn-a: #fa8ac4; }
+.bn-item[data-room="Моето бебе"]      { --bn-a: #88c1ee; }
+.bn-item[data-room="Дневник на мама"] { --bn-a: #ccbbf1; }
+.bn-item[data-room="Здраве и SOS"]    { --bn-a: #98dac5; }
 .bn-item { position: relative; }
 .bn-item span { transition: transform var(--bl-t-press) var(--bl-ease-spring); }
 .bn-item:active span { transform: scale(.8); }
@@ -659,7 +659,7 @@ html.pl-on .rmx-thread { display: none; }
 }
 /* кръгчето на допира (инжектирано от anim.js) — цветът на стаята;
    .bl-anim-layer .bl-ripple (0,2,0) бие инжектираното .bl-ripple (0,1,0) */
-.bl-anim-layer .bl-ripple { background: var(--rmx-tap, rgba(150, 130, 180, .28)); }
+.bl-anim-layer .bl-ripple { background: var(--rmx-tap, rgba(151, 128, 185, .28)); }
 [data-theme="dark"] .rmx-spark { filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .5)); }
 
 /* ═══ 🌌 АВРОРАТА НА СТАЯТА — фонът диша в цвета на стаята (П5-Д B1) ═══
@@ -675,15 +675,15 @@ html.pl-on .rmx-thread { display: none; }
 .rmx-blob {
   position: absolute; width: 62%; aspect-ratio: 1; border-radius: 50%;
   will-change: transform;
-  background: radial-gradient(circle, var(--rmx-a, #f7a8cb) 0%, transparent 70%);
-  background: radial-gradient(circle at 50% 50%, var(--rmx-a, #f7a8cb) 0%,
-    color-mix(in srgb, var(--rmx-a, #f7a8cb) 40%, transparent) 38%, transparent 70%);
+  background: radial-gradient(circle, var(--rmx-a, #fda3d1) 0%, transparent 70%);
+  background: radial-gradient(circle at 50% 50%, var(--rmx-a, #fda3d1) 0%,
+    color-mix(in srgb, var(--rmx-a, #fda3d1) 40%, transparent) 38%, transparent 70%);
 }
 .rmx-blob.b1 { top: -14%; left: -10%; opacity: calc(.16 + var(--rmx-scroll, 0) * .18); animation: rmxDrift1 26s ease-in-out infinite; }
 .rmx-blob.b2 { bottom: -18%; right: -12%; opacity: calc(.24 + var(--rmx-scroll, 0) * .14); animation: rmxDrift2 32s ease-in-out infinite;
-  background: radial-gradient(circle, var(--rmx-b, #fde8f1) 0%, transparent 72%);
-  background: radial-gradient(circle at 50% 50%, var(--rmx-b, #fde8f1) 0%,
-    color-mix(in srgb, var(--rmx-b, #fde8f1) 45%, transparent) 40%, transparent 72%); }
+  background: radial-gradient(circle, var(--rmx-b, #fee7f2) 0%, transparent 72%);
+  background: radial-gradient(circle at 50% 50%, var(--rmx-b, #fee7f2) 0%,
+    color-mix(in srgb, var(--rmx-b, #fee7f2) 45%, transparent) 40%, transparent 72%); }
 .rmx-blob.b3 { top: 30%; left: 24%; width: 48%; opacity: .18; animation: rmxDrift3 38s ease-in-out infinite; }
 @keyframes rmxDrift1 { 0%,100% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(8%,6%,0) scale(1.12); } }
 @keyframes rmxDrift2 { 0%,100% { transform: translate3d(0,0,0) scale(1.05); } 50% { transform: translate3d(-7%,-5%,0) scale(.92); } }
@@ -794,8 +794,8 @@ html[data-motion="reduce"] .pl-glint { display: none !important; }
 .rmx-veil .rmx-half { animation-duration: 380ms; animation-delay: 0ms; animation-timing-function: var(--bl-ease-vhod); }
 .rmx-veil .rmx-seal.rmx-face {
   width: 76px; height: 76px; border-radius: 50%; font-size: 0;
-  background: #fff url(../img/art/persony.webp) 0 0 / 300% 300% no-repeat;
-  box-shadow: 0 0 0 3px #fff, 0 0 0 5px rgba(229, 109, 153, .35), 0 8px 16px rgba(110, 76, 52, .22);
+  background: #ffffff url(../img/art/persony.webp) 0 0 / 300% 300% no-repeat;
+  box-shadow: 0 0 0 3px #ffffff, 0 0 0 5px rgba(247, 102, 169, .35), 0 8px 16px rgba(122, 99, 163, .22);
   filter: none;
   animation: rmxLice 400ms var(--bl-ease-pruzhina) forwards;
 }
@@ -814,7 +814,7 @@ html[data-motion="reduce"] .pl-glint { display: none !important; }
 .ro-panel.ro-rose   .rmx-face { background-position: 50% 100%; }
 .ro-panel.ro-cork   .rmx-face { background-position: 100% 100%; }
 /* второ влизане в същата стая: само кратко преливане в цвета на стаята */
-.rmx-veil.rmx-kratko { background: var(--rmx-b, #fde8f1); animation: rmxKratko 220ms ease-out forwards; }
+.rmx-veil.rmx-kratko { background: var(--rmx-b, #fee7f2); animation: rmxKratko 220ms ease-out forwards; }
 @keyframes rmxKratko { from { opacity: .7; } to { opacity: 0; } }
 /* край 32 · 7.Н1 */
 
@@ -827,11 +827,11 @@ html[data-motion="reduce"] .pl-glint { display: none !important; }
 html body #roomOverlay #roRoom > .sec-head.bl-sec-flash, html body .rv-flash, html body .art-h-hit { animation: none !important; position: relative; isolation: isolate; }
 html body #roomOverlay #roRoom > .sec-head.bl-sec-flash::before, html body .rv-flash::before, html body .art-h-hit::before {
   content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
-  background: rgba(253, 230, 239, .95); opacity: 0; animation: v32Prob 1.2s ease-out both;
+  background: rgba(254, 229, 240, .95); opacity: 0; animation: v32Prob 1.2s ease-out both;
 }
 html body #roomOverlay #roRoom > .sec-head.bl-sec-flash::before { inset: -6px; border-radius: 14px; }
-html body .rv-flash::before { background: rgba(246, 211, 101, .28); animation-duration: 1.3s; animation-name: v32Prob60; }
-html body .art-h-hit::before { background: var(--pink-soft, #fde3ee); animation-name: v32Prob30; }
+html body .rv-flash::before { background: rgba(249, 210, 84, .28); animation-duration: 1.3s; animation-name: v32Prob60; }
+html body .art-h-hit::before { background: var(--pink-soft, #ffe2ef); animation-name: v32Prob30; }
 html[data-theme="dark"] body #roomOverlay #roRoom > .sec-head.bl-sec-flash::before { background: rgba(255, 194, 216, .18); }
 html[data-theme="dark"] body .art-h-hit::before { background: #47406a; }
 @keyframes v32Prob   { 0%, 35% { opacity: 1; } 100% { opacity: 0; } }
@@ -884,7 +884,7 @@ html body #roomOverlay .ro-panel.v32c-vlachi { will-change: transform; }
    ПЪТ НАЗАД: махни блока. */
 .v32c-gost {
   position: fixed; z-index: 125; pointer-events: none;
-  background: #f6ede3 center / cover no-repeat;
+  background: #ffeef7 center / cover no-repeat;
   border-radius: 999px 999px 20px 20px;
   transform-origin: 0 0; will-change: transform, opacity;
 }
@@ -918,3 +918,11 @@ html[data-motion="reduce"] body #plHome .pl-day-it.t-sleep i.pl-art { animation:
 html[data-motion="reduce"].pl-on header.hero .sky-layer .sk-sun.pl-pl, html[data-motion="reduce"].pl-on header.hero .sky-layer .sk-sun.dawn.pl-pl { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { html body #plHome .pl-day-it.t-sleep i.pl-art { animation: none !important; } }
 /* край 32 · 7.Надгр.7 */
+
+/* ═══ 26.12 · ПРЕЛИВАНЕТО между началото и стаите (js/helper.js · прелей) ═══
+   Двете готови снимки преливат за 0,2 s, без изместване. Слоят не спира допира — SOS се натиска и насред прехода.
+   ПЪТ НАЗАД: махни блока (преходът става със стандартните 0,25 s на браузъра). */
+html.bl-preliva::view-transition { pointer-events: none; }
+html.bl-preliva::view-transition-old(root),
+html.bl-preliva::view-transition-new(root) { animation-duration: .2s; animation-timing-function: cubic-bezier(.3, 0, .3, 1); }
+html.bl-preliva::view-transition-group(root) { animation-duration: .2s; }

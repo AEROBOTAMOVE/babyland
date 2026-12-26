@@ -2,24 +2,24 @@
    Без анимации: само смяна на фон при .on (без transition). Лентата по месеци скролва сама в себе си
    (overflow-x на .v32g-lenta, не на стаята → sticky не се чупи). ПЪТ НАЗАД: махни <link> реда. */
 .v32g-glas { margin: 10px 0 4px; }
-.v32g-koy { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-weight: 800; font-size: 15px; color: var(--ink, #3b2f4a); }
+.v32g-koy { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-weight: 800; font-size: 15px; color: var(--ink, #3c2e4d); }
 .v32g-koy small { font-weight: 700; opacity: .6; }
 .v32g-raft { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
 /* знакът е в своя колона (иначе .pl-em с margin-left:-.35em, pl-ui.css, лягаше върху ръба на плочката) */
-.v32g-t, .v32g-mig { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 8px; row-gap: 1px; min-height: 44px; border: 0; text-align: left; cursor: pointer; color: var(--ink, #3b2f4a); font: inherit; }
-.v32g-t { min-height: 64px; padding: 10px 12px; border-radius: 16px; background: linear-gradient(135deg, #fff7fb, #f3efff); box-shadow: 0 2px 8px rgba(80, 50, 120, .1); }
+.v32g-t, .v32g-mig { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 8px; row-gap: 1px; min-height: 44px; border: 0; text-align: left; cursor: pointer; color: var(--ink, #3c2e4d); font: inherit; }
+.v32g-t { min-height: 64px; padding: 10px 12px; border-radius: 16px; background: linear-gradient(135deg, #fff7fb, #efeaff); box-shadow: 0 2px 8px rgba(82, 46, 127, .1); }
 .v32g-t > .pl-em, .v32g-mig > .pl-em { grid-row: 1 / span 2; margin: 0 !important; }
 .v32g-t b, .v32g-mig b, .v32g-t small, .v32g-mig small { grid-column: 2; }
 .v32g-t b, .v32g-mig b { font-size: 14px; line-height: 1.3; }
 .v32g-t b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 .v32g-t small, .v32g-mig small { font-size: 12px; opacity: .7; }
-.v32g-t.on, .v32g-mig.on { background: #fde6ef; box-shadow: inset 0 0 0 2px rgba(229, 109, 153, .6), 0 2px 8px rgba(80, 50, 120, .12); }
-.v32g-t:focus-visible, .v32g-mig:focus-visible { outline: 3px solid rgba(229, 109, 153, .7); outline-offset: 2px; }
+.v32g-t.on, .v32g-mig.on { background: #fee5f0; box-shadow: inset 0 0 0 2px rgba(247, 102, 169, .6), 0 2px 8px rgba(82, 46, 127, .12); }
+.v32g-t:focus-visible, .v32g-mig:focus-visible { outline: 3px solid rgba(247, 102, 169, .7); outline-offset: 2px; }
 .v32g-timer { margin-top: 10px; }
 .v32g-lenta { position: relative; display: flex; gap: 10px; margin: 8px 0 10px; padding: 4px 2px 10px; list-style: none; overflow-x: auto; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
-.v32g-mes { flex: 0 0 auto; min-width: 132px; max-width: 180px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 18px; background: linear-gradient(180deg, #fdf3f9, #f1f5ff); }
-.v32g-mt { margin: 0; font-weight: 800; font-size: 15px; color: #9c2f5e; }
-.v32g-mig { padding: 8px 10px; border-radius: 14px; background: #fff; box-shadow: 0 1px 4px rgba(80, 50, 120, .1); }
+.v32g-mes { flex: 0 0 auto; min-width: 132px; max-width: 180px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 18px; background: linear-gradient(180deg, #fff2f8, #ecf1ff); }
+.v32g-mt { margin: 0; font-weight: 800; font-size: 15px; color: #a51863; }
+.v32g-mig { padding: 8px 10px; border-radius: 14px; background: #ffffff; box-shadow: 0 1px 4px rgba(82, 46, 127, .1); }
 .v32g-all { margin-top: 4px; }
 [data-theme="dark"] .v32g-t, [data-theme="dark"] .v32g-mig { background: #2a2542; color: #f1edf9; box-shadow: 0 2px 8px rgba(0, 0, 0, .35); }
 [data-theme="dark"] .v32g-t.on, [data-theme="dark"] .v32g-mig.on { background: #4a2f4a; }

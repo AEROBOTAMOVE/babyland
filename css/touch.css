@@ -74,7 +74,7 @@
   /* 15.09 (снимка в истински Chrome, 390×844): без фон и рамка браузърът рисуваше
      своя сив квадрат по подразбиране. Сега — от семейството на .jr-chip. */
   font-family: inherit;
-  background: var(--card, #fff);
+  background: var(--card, #ffffff);
   border: 1.5px solid var(--lav-soft);
   border-radius: 14px;
   color: var(--ink);
@@ -168,8 +168,8 @@
 /* ── BL_UI: топлите вградени диалози (проход 2 тема 6) ── */
 .bl-ui-row { display: flex; gap: 8px; margin-top: 16px; }
 .bl-ui-row .jr-btn { flex: 1; min-height: 44px; }
-.bl-ui-cancel { background: rgba(125,107,189,.12); color: var(--ink, #4a3f66); }
-.bl-ui-danger { background: linear-gradient(135deg, #e8657f, #d64b6b); }
+.bl-ui-cancel { background: rgba(126,104,198,.12); color: var(--ink, #3c4479); }
+.bl-ui-danger { background: linear-gradient(135deg, #f55ca5, #dd378d); }
 .bl-ui-text { white-space: normal; word-break: break-word; }
 [data-theme="dark"] .bl-ui-cancel { background: rgba(255,255,255,.09); color: #ece8f5; }
 
@@ -184,16 +184,16 @@
    ПЪТ НАЗАД: върни keyframes blNuzhno { 0%,100% { box-shadow: 0 0 0 0 rgba(247,168,203,0) } 40% { box-shadow: 0 0 0 4px rgba(247,168,203,.35) } } и махни box-shadow тук. */
 .bl-нужно {
   animation: blNuzhno .55s ease-out 2;
-  border-color: var(--pink-soft, #f7a8cb) !important;
-  box-shadow: 0 0 0 4px rgba(247, 168, 203, .35);
+  border-color: var(--pink-soft, #fda3d1) !important;
+  box-shadow: 0 0 0 4px rgba(253, 163, 209, .35);
 }
 @keyframes blNuzhno {
   0%, 100% { transform: none; }
   40%      { transform: scale(1.02); }
 }
-html[data-motion="reduce"] .bl-нужно { animation: none; box-shadow: 0 0 0 3px rgba(247, 168, 203, .35); }
+html[data-motion="reduce"] .bl-нужно { animation: none; box-shadow: 0 0 0 3px rgba(253, 163, 209, .35); }
 @media (prefers-reduced-motion: reduce) {
-  .bl-нужно { animation: none; box-shadow: 0 0 0 3px rgba(247, 168, 203, .35); }
+  .bl-нужно { animation: none; box-shadow: 0 0 0 3px rgba(253, 163, 209, .35); }
 }
 
 /* 🎁 пресет, който вече е в списъка за подаръци — приглушен, с отметка */
@@ -527,7 +527,7 @@ html[data-motion="reduce"] .bl-нужно { animation: none; box-shadow: 0 0 0 3
 
    ⚠️ САМО СВЕТЛАТА ТЕМА. Върху тъмна карта --lav е правилният цвят и
    тестът НЕ го обяви за червен там. Затова нощта си го запазва. */
-.gl-arr, .pho-plus, .dp-plus { color: #6f5fa8; }
+.gl-arr, .pho-plus, .dp-plus { color: #705cb0; }
 [data-theme="dark"] .gl-arr,
 [data-theme="dark"] .pho-plus,
 [data-theme="dark"] .dp-plus { color: var(--lav); }
@@ -537,7 +537,7 @@ html[data-motion="reduce"] .bl-нужно { animation: none; box-shadow: 0 0 0 3
    все смислови (стрелка „→“ на резултата, размерът на дрешката, броячът,
    „−“ на диапазона, „чакаме бебе!“). #c0396f = 4.76–5.18 и остава розово.
    Пак само за деня — нощем розовото върху тъмно е здраво. */
-.sr-arr, .wd-sz, .mn-val, .bb-dipbtn, .tagline em { color: #c0396f; }
+.sr-arr, .wd-sz, .mn-val, .bb-dipbtn, .tagline em { color: #c52a7a; }
 [data-theme="dark"] .sr-arr,
 [data-theme="dark"] .wd-sz,
 [data-theme="dark"] .mn-val,
@@ -571,10 +571,10 @@ html[data-motion="reduce"] .bl-нужно { animation: none; box-shadow: 0 0 0 3
    нея и се чете на пълна сила — бяло върху #a82a5c = 6.67, еднакво при
    всеки модел. Видът „избран / неизбран“ е непокътнат: същите .82 срещу
    1.0, само че върху текста, не върху целия бутон. */
-.st-seg { color: #3f3352; opacity: 1; }
+.st-seg { color: #403255; opacity: 1; }
 .st-seg .st-e, .st-seg .st-n { opacity: .82; }
 .st-seg.on .st-e, .st-seg.on .st-n { opacity: 1; }
-.st-dot { background: #a82a5c; }
+.st-dot { background: #d23786; }
 
 /* ── 5. БЯЛО ВЪРХУ СВЕТЪЛ ГРАДИЕНТ — двата бутона, които не се четат ──
    Тестът ги обяви ЧЕРВЕНИ, а не жълти, и това е важно: жълто значи
@@ -584,8 +584,8 @@ html[data-motion="reduce"] .bl-нужно { animation: none; box-shadow: 0 0 0 3
      „📱 Добави ме на телефона“: бяло върху #8fc0e8→#4f8fc4 = 1.93 / 3.47
    Новите спирки: 5.18/5.76 и 4.79/5.39. Формата, сянката и посоката на
    градиента не се пипат — само наситеността. */
-.ro-inputbar button { background: linear-gradient(135deg, #c0396f, #ad2f5f); }
-.btn-blue { background: linear-gradient(135deg, #3777aa, #2f6f9f); }
+.ro-inputbar button { background: linear-gradient(135deg, #d62d86, #d23786); }
+.btn-blue { background: linear-gradient(135deg, #2977b2, #206fa6); }
 
 /* ── 6. ТРИТЕ ГРАНИЧНИ ───────────────────────────────────────────────
    .sec-n (номерът на раздела) 4.20 · .jr-day („·“ на неотбелязания ден)
@@ -595,7 +595,7 @@ html[data-motion="reduce"] .bl-нужно { animation: none; box-shadow: 0 0 0 3
    разказва, че този цвят веднъж е бил вдиган от #c9c2d8 (1.58) — това е
    същата поправка, доведена докрай. Нощта си остава (dark.css:143). */
 .sec-n  { color: var(--ink); }
-.jr-day { color: #6e677f; }
+.jr-day { color: #6e6682; }
 /* #roSub („Помощникът на мама · твоята довереничка“) е същият --ink-soft
    върху същото #eae3f7 → същите 4.20. Един дефект, две места. */
 #roSub  { color: var(--ink); }
@@ -788,7 +788,7 @@ body > main, body > footer.footer { contain-intrinsic-size: auto 1200px; }
   html:has(body > .prof-overlay) :is(body > main, body > footer.footer, #plHome, body > header.hero) { content-visibility: hidden; overflow-anchor: none; }
   /* плътността не бива да чака отложените листове (profile.css / pl-profil.css идват след екрана за добре дошла):
      същите стойности като там — нищо не се сменя на вид. Тъмното (pl-profil.css:446, 0,2,1) пак печели. */
-  html body > .prof-overlay { position: fixed; inset: 0; z-index: 240; overflow-y: auto; background-color: #f6ede3; }
+  html body > .prof-overlay { position: fixed; inset: 0; z-index: 240; overflow-y: auto; background-color: #ffeef7; }
   /* профил, отворен от стая: стаята и лентата не са скрити → паузата остава само за тях (малко елементи, не цялото начало) */
   html:has(body > .prof-overlay) :is(#roomOverlay, body > .bottom-nav) .bl-dvizhi,
   html:has(body > .prof-overlay) :is(#roomOverlay, body > .bottom-nav) .bl-dvizhi::before,

@@ -14,27 +14,27 @@
    ═══════════════════════════════════════════════════════════════════════════════ */
 
 .pl-lb {
-  --lb-rose-ink: #b43a6b;       /* розов текст върху филца: 5.1:1 (мерено по пиксели, ag_lab_piksel.js) */
-  --lb-navy: var(--pl-navy, #1d2a5c);
-  --lb-muted: #5d596f;          /* върху #fffaf3 × филц: 6.1:1 (мерено, ag_lab_piksel.js) */
+  --lb-rose-ink: #be2374;       /* розов текст върху филца: 5.1:1 (мерено по пиксели, ag_lab_piksel.js) */
+  --lb-navy: var(--pl-navy, #1d3483);
+  --lb-muted: #5d5872;          /* върху #fffaf3 × филц: 6.1:1 (мерено, ag_lab_piksel.js) */
   --lb-sans: Nunito, Nunito-fallback, system-ui, sans-serif;
   --lb-serif: var(--pl-serif, Georgia, 'Noto Serif', serif);
-  --lb-wood-a: #f3dfc2; --lb-wood-b: #e9cfa8; --lb-wood-c: #debf93;
-  --lb-plank-a: #f0d8b5; --lb-plank-b: #d7b181;
-  --lb-edge: rgba(170, 120, 68, .38);
-  --lb-brass: linear-gradient(180deg, #fbeab8 0, #e2b965 38%, #b3802f 62%, #eccb85 100%);
+  --lb-wood-a: #fed4e6; --lb-wood-b: #f8d285; --lb-wood-c: #eec87b;
+  --lb-plank-a: #fed4e6; --lb-plank-b: #e2bc6f;
+  --lb-edge: rgba(172, 148, 216, .38);
+  --lb-brass: linear-gradient(180deg, #feeaae 0, #e5b859 38%, #b3802f 62%, #efca7c 100%);
   flex: none; position: relative; z-index: 1;
   display: flex; flex-direction: column; gap: 14px;
   margin: 12px 0 10px;
   font-family: var(--lb-sans);
-  color: var(--pl-ink, #3b3f5c);
+  color: var(--pl-ink, #3a4168);
 }
 /* героят „Твоят опит сега“ (roomhero.js:213) повтаря заглавието на картата → крие се само докато блокът е тук;
    бутонът му „Виж как се прави честен опит“ се натиска от „Как се прави честен опит“ в картата */
 .ro-panel.ro-cork #roRoom > .pl-lb ~ .rh-hero { display: none !important; }
 
 .pl-lb button { font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.pl-lb button:focus-visible { outline: 3px solid #d0508a; outline-offset: 3px; }
+.pl-lb button:focus-visible { outline: 3px solid #de3d8f; outline-offset: 3px; }
 .pl-lb-n { font-family: var(--lb-sans); font-weight: 800; font-variant-numeric: lining-nums tabular-nums; letter-spacing: 0; }
 .pl-lb-chev { font-style: normal; font-weight: 800; font-size: 26px; line-height: .8; }
 
@@ -57,7 +57,7 @@ html body .pl-lb-now.pl-lb-now { padding: 18px 16px 16px; }
   margin: 0; font-family: var(--lb-serif); font-size: 21px; font-weight: 700; line-height: 1.15;
   color: var(--lb-navy); letter-spacing: -.2px; hyphens: none; overflow-wrap: break-word;
 }
-.pl-lb-lead { position: relative; z-index: 1; margin: 8px 0 0; font-size: 15px; font-weight: 700; line-height: 1.45; color: var(--pl-ink, #3b3f5c); }
+.pl-lb-lead { position: relative; z-index: 1; margin: 8px 0 0; font-size: 15px; font-weight: 700; line-height: 1.45; color: var(--pl-ink, #3a4168); }
 .pl-lb-lead b { color: var(--lb-navy); font-weight: 800; }
 
 /* мънистата на вечерите — нанизани на пунктирен конец; отметнатите розови, днешната голяма */
@@ -68,27 +68,27 @@ html body .pl-lb-now.pl-lb-now { padding: 18px 16px 16px; }
 }
 .pl-lb-beads::before {
   content: ''; position: absolute; z-index: -1; left: 8px; right: 8px; top: 50%; height: 2px; margin-top: -1px; pointer-events: none;
-  background: repeating-linear-gradient(90deg, #cfae8c 0 5px, transparent 5px 9px);
+  background: repeating-linear-gradient(90deg, #dcafc3 0 5px, transparent 5px 9px);
 }
 .pl-lb-beads.is-long::before { display: none; }
 .pl-lb-beads i {
   position: relative; flex: none; width: 24px; height: 24px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff 0, #fbf1e6 55%, #efdcc8 100%);
-  box-shadow: inset 0 0 0 1.5px #dcc0a2, 0 1.5px 0 rgba(170, 120, 68, .28);
+  background: radial-gradient(circle at 35% 30%, #ffffff 0, #f9f0f5 55%, #fed4e6 100%);
+  box-shadow: inset 0 0 0 1.5px #eec0d4, 0 1.5px 0 rgba(172, 148, 216, .28);
 }
 .pl-lb-beads i.on {
-  background: radial-gradient(circle at 35% 28%, #ffe6f0 0, #f39bbb 34%, #d95a8e 74%, #b93a6e 100%);
-  box-shadow: inset 0 -2px 0 rgba(120, 20, 60, .2), 0 2px 0 rgba(168, 53, 102, .45), 0 3px 6px rgba(200, 69, 122, .28);
+  background: radial-gradient(circle at 35% 28%, #ffe6f1 0, #fa95c0 34%, #de4290 74%, #d33486 100%);
+  box-shadow: inset 0 -2px 0 rgba(124, 0, 71, .2), 0 2px 0 rgba(206, 62, 134, .45), 0 3px 6px rgba(211, 48, 134, .28);
 }
 .pl-lb-beads i.now { width: 38px; height: 38px; }
 .pl-lb-beads i.now:not(.on) {           /* днешната, още неотметната: бяла перла в розов пръстен с пунктир */
-  background: radial-gradient(circle at 35% 30%, #fff 0, #fff 50%, #fdeef4 100%);
-  box-shadow: 0 0 0 3px #fff, 0 0 0 5px #efa3c1, 0 3px 8px rgba(200, 69, 122, .25);
+  background: radial-gradient(circle at 35% 30%, #ffffff 0, #ffffff 50%, #feedf5 100%);
+  box-shadow: 0 0 0 3px #ffffff, 0 0 0 5px #f59ec6, 0 3px 8px rgba(211, 48, 134, .25);
 }
 .pl-lb-beads i.now:not(.on)::after {
-  content: ''; position: absolute; inset: 7px; border-radius: 50%; border: 2px dashed #d95a8e;
+  content: ''; position: absolute; inset: 7px; border-radius: 50%; border: 2px dashed #de4290;
 }
-.pl-lb-beads i.now.on { box-shadow: 0 0 0 3px #fff, 0 0 0 5px #efa3c1, 0 3px 8px rgba(200, 69, 122, .3); }
+.pl-lb-beads i.now.on { box-shadow: 0 0 0 3px #ffffff, 0 0 0 5px #f59ec6, 0 3px 8px rgba(211, 48, 134, .3); }
 .pl-lb-beads.is-long i { width: 18px; height: 18px; }
 .pl-lb-beads.is-long i.now { width: 28px; height: 28px; }
 
@@ -112,9 +112,9 @@ html body .pl-lb-now.pl-lb-now { padding: 18px 16px 16px; }
    стрелката е в бяло кръгче, розова (#b43a6b върху #fff = 5.6:1, изчислено) — като „+“ в реф. 20 */
 .pl-lb-go .pl-lb-chev {
   display: grid; place-items: center; flex: none; width: 30px; height: 30px; margin-right: -6px;
-  border-radius: 50%; background: #fff; color: var(--lb-rose-ink);
+  border-radius: 50%; background: #ffffff; color: var(--lb-rose-ink);
   font-size: 22px; line-height: 1; text-shadow: none; padding-bottom: 2px; box-sizing: border-box;
-  box-shadow: 0 1px 0 rgba(120, 20, 60, .25);
+  box-shadow: 0 1px 0 rgba(124, 0, 71, .25);
 }
 
 /* вторият опит (материал .pl-soft): ред под гела */
@@ -136,7 +136,7 @@ html body .pl-lb-now.pl-lb-now { padding: 18px 16px 16px; }
   border-radius: 999px;
   font-size: 14.5px; font-weight: 800; line-height: 1.15;
 }
-.pl-lb-how .pl-lb-i { width: 32px; height: 32px; border-radius: 50%; background-color: #fde6ef; background-blend-mode: multiply; mix-blend-mode: normal; }
+.pl-lb-how .pl-lb-i { width: 32px; height: 32px; border-radius: 50%; background-color: #fee5f0; background-blend-mode: multiply; mix-blend-mode: normal; }
 
 /* ═══ 2 · РАФТЪТ — светло дърво, три плюшени арки върху обща лавица (реф. 14 и 20) ═══ */
 .pl-lb-shelf {
@@ -145,54 +145,54 @@ html body .pl-lb-now.pl-lb-now { padding: 18px 16px 16px; }
   padding: 16px 10px 20px;
   border-radius: 28px 28px 18px 18px;
   background:
-    repeating-linear-gradient(90deg, rgba(160, 110, 60, .05) 0 1px, transparent 1px 8px, rgba(255, 255, 255, .08) 8px 10px, transparent 10px 19px),
+    repeating-linear-gradient(90deg, rgba(162, 138, 205, .05) 0 1px, transparent 1px 8px, rgba(255, 255, 255, .08) 8px 10px, transparent 10px 19px),
     linear-gradient(180deg, var(--lb-wood-a) 0, var(--lb-wood-b) 60%, var(--lb-wood-c) 100%);
   box-shadow:
     inset 0 2px 0 rgba(255, 255, 255, .8),
     inset 0 0 0 1.5px var(--lb-edge),
-    inset 0 0 0 5px rgba(255, 246, 232, .35),
-    inset 0 -6px 0 rgba(150, 100, 50, .14),
-    0 5px 0 #cfa97b,
-    0 18px 30px rgba(110, 76, 52, .28), 0 3px 8px rgba(110, 76, 52, .14);
+    inset 0 0 0 5px rgba(255, 241, 248, .35),
+    inset 0 -6px 0 rgba(151, 128, 194, .14),
+    0 5px 0 #dab468,
+    0 18px 30px rgba(122, 99, 163, .28), 0 3px 8px rgba(122, 99, 163, .14);
 }
 .pl-lb-shelf::after {        /* лавицата, на която стъпват трите арки */
   content: ''; position: absolute; left: 0; right: 0; bottom: 10px; height: 12px; pointer-events: none;
-  background: linear-gradient(180deg, #fdf3e2 0, #fdf3e2 2px, var(--lb-plank-a) 3px, var(--lb-plank-b) 100%);
-  box-shadow: inset 0 -1px 0 rgba(140, 95, 50, .25), 0 3px 5px rgba(110, 76, 52, .22);
+  background: linear-gradient(180deg, #fff1f8 0, #fff1f8 2px, var(--lb-plank-a) 3px, var(--lb-plank-b) 100%);
+  box-shadow: inset 0 -1px 0 rgba(145, 121, 187, .25), 0 3px 5px rgba(122, 99, 163, .22);
 }
 .pl-lb-arch {
-  --a-in: #eef4fd; --a-in2: #abc6ec; --a-fr: #a0bfeb;
+  --a-in: #e8f0fd; --a-in2: #a7c6f1; --a-fr: #9cbff1;
   position: relative; z-index: 1;
   display: flex; flex-direction: column; align-items: stretch;
   min-width: 0; padding: 0; margin: 0;
   border: 0; background: none;
   color: var(--lb-navy);
 }
-.pl-lb-arch.a-mit   { --a-in: #fdecef; --a-in2: #e4a2b0; --a-fr: #efacbf; }
-.pl-lb-arch.a-smena { --a-in: #eaf7f2; --a-in2: #9fd3c4; --a-fr: #8ccbba; }
+.pl-lb-arch.a-mit   { --a-in: #feebef; --a-in2: #eb9eaf; --a-fr: #f6a8bf; }
+.pl-lb-arch.a-smena { --a-in: #e2f5ed; --a-in2: #99d5c4; --a-fr: #84cdba; }
 /* арката — плюшена пастелна рамка с блик отгоре (филцът е multiply върху цвета) */
 .pl-lb-a {
   position: relative; display: block; height: 118px; padding: 6px 6px 0;
   border-radius: 999px 999px 10px 10px;
   background-color: var(--a-fr);
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, .55) 0, rgba(255, 255, 255, .16) 16%, rgba(255, 255, 255, 0) 38%, rgba(90, 40, 40, .07) 100%),
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .55) 0, rgba(255, 255, 255, .16) 16%, rgba(255, 255, 255, 0) 38%, rgba(66, 42, 101, .07) 100%),
                     url(../img/art/felt.webp);
   background-size: 100% 100%, 120px 120px; background-blend-mode: normal, multiply;
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .8), inset 0 -1px 0 rgba(0, 0, 0, .05), 0 4px 7px rgba(110, 72, 36, .30);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .8), inset 0 -1px 0 rgba(0, 0, 0, .05), 0 4px 7px rgba(119, 95, 159, .30);
   transition: transform .14s ease;
 }
 .pl-lb-in {
   position: relative; display: block; height: 100%; overflow: hidden;
   border-radius: 999px 999px 6px 6px;
-  background: linear-gradient(180deg, rgba(80, 40, 50, .10) 0, rgba(80, 40, 50, 0) 40%),
+  background: linear-gradient(180deg, rgba(63, 39, 97, .10) 0, rgba(63, 39, 97, 0) 40%),
               radial-gradient(52% 46% at 60% 60%, var(--a-in) 0, var(--a-in) 46%, rgba(255, 255, 255, 0) 100%);
   background-color: var(--a-in2);
-  box-shadow: inset 0 8px 12px -4px rgba(90, 50, 40, .30), inset 0 0 0 1px rgba(0, 0, 0, .05);
+  box-shadow: inset 0 8px 12px -4px rgba(98, 75, 137, .30), inset 0 0 0 1px rgba(0, 0, 0, .05);
 }
 .pl-lb-in::after {           /* малката лавичка вътре, на която стоят фигурите */
   content: ''; position: absolute; left: 6%; right: 6%; bottom: 22px; height: 6px; border-radius: 3px;
-  background: linear-gradient(180deg, #fbefdc 0, #ead0a9 45%, #cfa676 100%);
-  box-shadow: 0 2px 3px rgba(90, 50, 40, .25);
+  background: linear-gradient(180deg, #fff1f8 0, #f8d285 45%, #d2a570 100%);
+  box-shadow: 0 2px 3px rgba(98, 75, 137, .25);
 }
 .pl-lb-ico, .pl-lb-ico2 {
   position: absolute; z-index: 1; display: block;
@@ -207,16 +207,16 @@ html body .pl-lb-now.pl-lb-now { padding: 18px 16px 16px; }
   display: flex; align-items: center; justify-content: center;
   min-height: 46px; margin: -22px 1px 0; padding: 4px 6px;
   border: 2.5px solid transparent; border-radius: 14px;
-  background-color: #fdf5e8;
-  background-image: linear-gradient(180deg, #fffcf5 0, #fbf0df 100%), var(--lb-brass);
+  background-color: #fdf3f8;
+  background-image: linear-gradient(180deg, #fffbfd 0, #fff1f8 100%), var(--lb-brass);
   background-origin: padding-box, border-box; background-clip: padding-box, border-box;
-  box-shadow: inset 0 1.5px 0 #fff, 0 3px 6px rgba(90, 58, 26, .32);
+  box-shadow: inset 0 1.5px 0 #ffffff, 0 3px 6px rgba(102, 79, 141, .32);
   font-family: var(--lb-serif); font-weight: 700; font-size: 14.5px; line-height: 1.12;
   color: var(--lb-navy); text-align: center; text-wrap: balance; hyphens: none;
   transition: transform .14s ease;
 }
 .pl-lb-arch:active .pl-lb-a, .pl-lb-arch:active .pl-lb-l { transform: translateY(2px); }
-.pl-lb-arch:active .pl-lb-l { box-shadow: inset 0 1.5px 0 #fff, 0 1px 2px rgba(90, 58, 26, .3); }
+.pl-lb-arch:active .pl-lb-l { box-shadow: inset 0 1.5px 0 #ffffff, 0 1px 2px rgba(102, 79, 141, .3); }
 
 /* ═══ 3 · ПЛОЧКИТЕ-БРОЯЧИ (материал .pl-soft) ═══ */
 .pl-lb-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -225,7 +225,7 @@ html body .pl-lb-now.pl-lb-now { padding: 18px 16px 16px; }
   min-width: 0; min-height: 112px; padding: 10px 4px 11px;
   border-radius: 22px; text-align: center;
 }
-.pl-lb-tile .pl-lb-i { width: 42px; height: 42px; border-radius: 50%; background-color: #fdf1e6; background-blend-mode: multiply; mix-blend-mode: normal; box-shadow: inset 0 0 0 1.5px #efdfcf; }
+.pl-lb-tile .pl-lb-i { width: 42px; height: 42px; border-radius: 50%; background-color: #faf0f5; background-blend-mode: multiply; mix-blend-mode: normal; box-shadow: inset 0 0 0 1.5px #fed4e6; }
 .pl-lb-num {
   display: flex; align-items: center; justify-content: center; min-height: 30px;
   font-family: var(--lb-sans); font-size: 27px; font-weight: 800; line-height: 1;
@@ -239,13 +239,13 @@ html body .pl-lb-now.pl-lb-now { padding: 18px 16px 16px; }
   align-self: center;
   display: inline-flex; align-items: center; gap: 8px;
   margin: 0; padding: 7px 14px 7px 8px; border-radius: 999px;
-  background-color: rgba(255, 250, 243, .96);
-  box-shadow: inset 0 0 0 1px rgba(214, 186, 158, .6), 0 4px 10px rgba(110, 76, 52, .12);
-  font-size: 13px; font-weight: 700; line-height: 1.3; color: #4a4660;
+  background-color: rgba(255, 249, 252, .96);
+  box-shadow: inset 0 0 0 1px rgba(232, 186, 206, .6), 0 4px 10px rgba(122, 99, 163, .12);
+  font-size: 13px; font-weight: 700; line-height: 1.3; color: #434a6d;
 }
 .pl-lb-note i {
   flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
-  border: 1.5px solid #6a6682; font: italic 700 12px/1 var(--lb-serif); color: #4a4660;
+  border: 1.5px solid #6a6585; font: italic 700 12px/1 var(--lb-serif); color: #434a6d;
 }
 
 /* ═══ 🌙 НОЩ — филцът и гелът идват от pl-ui.css; тук текстът, мънистата, рафтът и арките ═══ */
@@ -330,113 +330,113 @@ html[data-theme="dark"] .pl-lb-note i { border-color: #d6d8ee; color: #d6d8ee; }
 
 /* ── редовете-бутони: готовите опити и подсказката от друга стая ── */
 html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-card.lb-card {
-  background-color: #fffdfb; border: 1px solid #f1e4d9; border-radius: 18px !important;
-  box-shadow: inset 0 1px 0 #fff, 0 1.5px 0 rgba(203, 176, 150, .45), 0 5px 12px rgba(110, 76, 52, .07) !important;
-  min-height: 60px; padding: 10px 14px 10px 10px; gap: 12px; color: var(--pl-ink, #3b3f5c);
+  background-color: #fffdfb; border: 1px solid #f8e6ef; border-radius: 18px !important;
+  box-shadow: inset 0 1px 0 #ffffff, 0 1.5px 0 rgba(221, 176, 196, .45), 0 5px 12px rgba(122, 99, 163, .07) !important;
+  min-height: 60px; padding: 10px 14px 10px 10px; gap: 12px; color: var(--pl-ink, #3a4168);
 }
-@media (hover: hover) and (pointer: fine) { html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-card.lb-card:hover { box-shadow: inset 0 1px 0 #fff, 0 1.5px 0 rgba(203, 176, 150, .45), 0 8px 16px rgba(110, 76, 52, .12) !important; } }   /* 23.12 (bl-ekrani 7.П6): без залепнал hover на телефон */
-html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-card strong { font-size: 15px; font-weight: 800; line-height: 1.3; color: var(--pl-navy, #1d2a5c); }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-card small { font-size: 13px; font-weight: 600; line-height: 1.4; color: var(--pl-ink-soft, #6a6682); margin-top: 3px; }
+@media (hover: hover) and (pointer: fine) { html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-card.lb-card:hover { box-shadow: inset 0 1px 0 #ffffff, 0 1.5px 0 rgba(221, 176, 196, .45), 0 8px 16px rgba(122, 99, 163, .12) !important; } }   /* 23.12 (bl-ekrani 7.П6): без залепнал hover на телефон */
+html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-card strong { font-size: 15px; font-weight: 800; line-height: 1.3; color: var(--pl-navy, #1d3483); }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-card small { font-size: 13px; font-weight: 600; line-height: 1.4; color: var(--pl-ink-soft, #6a6585); margin-top: 3px; }
 html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-ready { gap: 10px; }
 html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-cross {
-  background: #fffaf3; border: 1.5px dashed #e3c39c; border-radius: 20px; padding: 10px;
+  background: #fff9fc; border: 1.5px dashed #f3cd80; border-radius: 20px; padding: 10px;
 }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-crosswhy { color: var(--pl-ink, #3b3f5c); font-size: 13px; }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-crossbtn.lb-crossbtn { box-shadow: inset 0 0 0 2px #e3c39c, 0 5px 12px rgba(110, 76, 52, .07) !important; }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-crosswhy { color: var(--pl-ink, #3a4168); font-size: 13px; }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-crossbtn.lb-crossbtn { box-shadow: inset 0 0 0 2px #f3cd80, 0 5px 12px rgba(122, 99, 163, .07) !important; }
 
 /* ── текстовете на картите ── */
-html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-intro { color: var(--pl-ink, #3b3f5c); }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-intro strong { color: var(--pl-navy, #1d2a5c); }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-q { color: var(--pl-navy, #1d2a5c); }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-kind { font-size: 13px; color: var(--pl-ink-soft, #6a6682); }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-step { font-size: 13px; color: var(--pl-ink-soft, #6a6682); }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-intro { color: var(--pl-ink, #3a4168); }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-intro strong { color: var(--pl-navy, #1d3483); }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-q { color: var(--pl-navy, #1d3483); }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-kind { font-size: 13px; color: var(--pl-ink-soft, #6a6585); }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-step { font-size: 13px; color: var(--pl-ink-soft, #6a6585); }
 
 /* ── „Опитът на седмицата“: предложението — кремав ред, не кутия в кутия ── */
 html body #roomOverlay .ro-panel.ro-cork #roRoom .we-box.we-box {
-  background-color: #fffdfb !important; border: 1px solid #f1e4d9 !important; border-radius: 18px;
-  box-shadow: 0 1.5px 0 rgba(203, 176, 150, .45), 0 5px 12px rgba(110, 76, 52, .07);
+  background-color: #fffdfb !important; border: 1px solid #f8e6ef !important; border-radius: 18px;
+  box-shadow: 0 1.5px 0 rgba(221, 176, 196, .45), 0 5px 12px rgba(122, 99, 163, .07);
 }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .we-t { font-size: 15.5px; font-weight: 800; line-height: 1.3; color: var(--pl-navy, #1d2a5c); }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .we-q { font-size: 13.5px; line-height: 1.5; color: var(--pl-ink-soft, #6a6682); opacity: 1; }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .we-t { font-size: 15.5px; font-weight: 800; line-height: 1.3; color: var(--pl-navy, #1d3483); }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .we-q { font-size: 13.5px; line-height: 1.5; color: var(--pl-ink-soft, #6a6585); opacity: 1; }
 
 /* ── „Митът на седмицата“: бабината приказка — кремаво листче със златен пунктир ── */
 html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-myth {
-  background: #fffaf3; border: 1.5px dashed #e3c39c; border-radius: 20px; padding: 12px 14px;
-  box-shadow: 0 4px 10px rgba(110, 76, 52, .06);
+  background: #fff9fc; border: 1.5px dashed #f3cd80; border-radius: 20px; padding: 12px 14px;
+  box-shadow: 0 4px 10px rgba(122, 99, 163, .06);
 }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-myth p { font-family: var(--pl-serif, Georgia, 'Noto Serif', serif); font-size: 16px; line-height: 1.45; color: var(--pl-navy, #1d2a5c); }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-myth p { font-family: var(--pl-serif, Georgia, 'Noto Serif', serif); font-size: 16px; line-height: 1.45; color: var(--pl-navy, #1d3483); }
 
 /* ── отметнато за днес, лентата на вечерите, забравеният опит ── */
 html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-done {
-  background: #f0f8f2; border: 1px solid #bfe0c9; border-radius: 18px; color: var(--pl-ink, #3b3f5c);
+  background: #f0f8f2; border: 1px solid #bce1c7; border-radius: 18px; color: var(--pl-ink, #3a4168);
 }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-done strong { color: var(--pl-navy, #1d2a5c); }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-done small { opacity: 1; font-size: 13px; color: var(--pl-ink-soft, #6a6682); }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-done strong { color: var(--pl-navy, #1d3483); }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-done small { opacity: 1; font-size: 13px; color: var(--pl-ink-soft, #6a6585); }
 html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-bar { gap: 6px; }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-bar i { height: 12px; border-radius: 6px; background: #f1e4d9; box-shadow: inset 0 1px 2px rgba(110, 76, 52, .12); }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-bar i { height: 12px; border-radius: 6px; background: #f8e6ef; box-shadow: inset 0 1px 2px rgba(122, 99, 163, .12); }
 html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-bar i.on {
-  background: linear-gradient(180deg, #f39bbb 0, #d95a8e 60%, #c8457a 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45);
+  background: linear-gradient(180deg, #fa95c0 0, #de4290 60%, #d33086 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45);
 }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-prog { color: var(--pl-ink, #3b3f5c); }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-forgot { background: #fffaf3; border: 1.5px dashed #e3c39c; border-radius: 18px; }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-prog { color: var(--pl-ink, #3a4168); }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-forgot { background: #fff9fc; border: 1.5px dashed #f3cd80; border-radius: 18px; }
 
 /* ── предупрежденията (смисловите остават: кехлибар = внимание, розово-червено = стоп) ── */
 html body #roomOverlay .ro-panel.ro-cork #roRoom :is(.lb-warn2, .nm-honest) {
-  background: #fff6e6; border: 1px solid #f0d9a8; border-left: 4px solid #e3b25c; border-radius: 14px;
-  color: var(--pl-ink, #3b3f5c);
+  background: #fff1f8; border: 1px solid #f8d285; border-left: 4px solid #e7b14e; border-radius: 14px;
+  color: var(--pl-ink, #3a4168);
 }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-warn { border-radius: 18px; border-width: 1.5px; color: var(--pl-ink, #3b3f5c); }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-warn { border-radius: 18px; border-width: 1.5px; color: var(--pl-ink, #3a4168); }
 
 /* ── присъдата и тетрадката: да / не / няма разлика / рано — без лилавото ── */
-html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-verdict { border-width: 1.5px; border-radius: 20px; color: var(--pl-ink, #3b3f5c); }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-verdict strong { color: var(--pl-navy, #1d2a5c); font-size: 17px; }
-html body #roomOverlay .ro-panel.ro-cork #roRoom :is(.lb-verdict, .lb-note).lb-yes  { background: #eef8f2; border-color: #a9d8bc; }
-html body #roomOverlay .ro-panel.ro-cork #roRoom :is(.lb-verdict, .lb-note).lb-no   { background: #fdeef4; border-color: #efa3c1; }
-html body #roomOverlay .ro-panel.ro-cork #roRoom :is(.lb-verdict, .lb-note).lb-same { background: #eef2fb; border-color: #b4c3e6; }
-html body #roomOverlay .ro-panel.ro-cork #roRoom :is(.lb-verdict, .lb-note).lb-thin { background: #fff4ea; border-color: #f1c9a4; }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-num { opacity: 1; color: var(--pl-ink-soft, #6a6682); }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-verdict { border-width: 1.5px; border-radius: 20px; color: var(--pl-ink, #3a4168); }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-verdict strong { color: var(--pl-navy, #1d3483); font-size: 17px; }
+html body #roomOverlay .ro-panel.ro-cork #roRoom :is(.lb-verdict, .lb-note).lb-yes  { background: #e7f5ed; border-color: #a4daba; }
+html body #roomOverlay .ro-panel.ro-cork #roRoom :is(.lb-verdict, .lb-note).lb-no   { background: #feedf5; border-color: #f59ec6; }
+html body #roomOverlay .ro-panel.ro-cork #roRoom :is(.lb-verdict, .lb-note).lb-same { background: #e8eefb; border-color: #b2c3eb; }
+html body #roomOverlay .ro-panel.ro-cork #roRoom :is(.lb-verdict, .lb-note).lb-thin { background: #fdf3f8; border-color: #facce1; }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-num { opacity: 1; color: var(--pl-ink-soft, #6a6585); }
 html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-notes { gap: 10px; }
 html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-note {
   border-style: solid; border-width: 1px 1px 1px 4px; border-radius: 16px; padding: 10px 8px 10px 12px;
-  box-shadow: 0 4px 10px rgba(110, 76, 52, .06);
+  box-shadow: 0 4px 10px rgba(122, 99, 163, .06);
 }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-note strong { color: var(--pl-navy, #1d2a5c); font-size: 15px; }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-note small { opacity: 1; font-size: 13px; color: var(--pl-ink-soft, #6a6682); }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-note strong { color: var(--pl-navy, #1d3483); font-size: 15px; }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-note small { opacity: 1; font-size: 13px; color: var(--pl-ink-soft, #6a6585); }
 html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-note > div { flex: 1 1 auto; min-width: 0; }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-note.lb-yes  { border-left-color: #5fb88a; }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-note.lb-no   { border-left-color: #e56d99; }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-note.lb-same { border-left-color: #7f97d4; }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-note.lb-thin { border-left-color: #e9a66c; }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-note.lb-yes  { border-left-color: #50bb86; }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-note.lb-no   { border-left-color: #f766a9; }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-note.lb-same { border-left-color: #7b96dc; }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-note.lb-thin { border-left-color: #eea463; }
 
 /* ── българските обичаи: разгъващите се редове ── */
 html body #roomOverlay .ro-panel.ro-cork #roRoom .ob-row.ob-row {
-  background: #fffdfb; border: 1px solid #f1e4d9; border-radius: 16px;
-  box-shadow: 0 1.5px 0 rgba(203, 176, 150, .4), 0 4px 10px rgba(110, 76, 52, .06);
+  background: #fffdfb; border: 1px solid #f8e6ef; border-radius: 16px;
+  box-shadow: 0 1.5px 0 rgba(221, 176, 196, .4), 0 4px 10px rgba(122, 99, 163, .06);
 }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .ob-row summary { color: var(--pl-navy, #1d2a5c); font-weight: 800; }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .ob-row summary::marker { color: #c49a6c; }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .ob-row p { color: var(--pl-ink, #3b3f5c); }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .ob-row p strong { color: var(--pl-navy, #1d2a5c); }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .ob-mine { border-top-color: #ead9c6; }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .ob-myrow { background: #fffdfb; border-color: #f1e4d9; border-radius: 14px; }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .ob-mytxt { color: var(--pl-ink, #3b3f5c); }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .ob-row summary { color: var(--pl-navy, #1d3483); font-weight: 800; }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .ob-row summary::marker { color: #c79966; }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .ob-row p { color: var(--pl-ink, #3a4168); }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .ob-row p strong { color: var(--pl-navy, #1d3483); }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .ob-mine { border-top-color: #fed4e6; }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .ob-myrow { background: #fffdfb; border-color: #f8e6ef; border-radius: 14px; }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .ob-mytxt { color: var(--pl-ink, #3a4168); }
 
 /* ── „Защо се буди в 3?“, „Числата вместо усещането“, А/Б: лилавото → кремаво и розово ── */
-html body #roomOverlay .ro-panel.ro-cork #roRoom .cl-box.cl-box { border: 1px solid #f1e4d9; border-radius: 18px; }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .cl-row { border-bottom-color: #f1e4d9; }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .cl-res { background: #fdf2f6; border-radius: 14px; }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .cl-rd { opacity: 1; color: var(--pl-ink-soft, #6a6682); font-size: 13px; }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .nm-b { background: #fffdfb; box-shadow: inset 0 0 0 1px #f1e4d9; border-radius: 16px; }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .nm-n { color: var(--pl-navy, #1d2a5c); font-variant-numeric: lining-nums tabular-nums; }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .nm-l { opacity: 1; font-size: 12.5px; color: var(--pl-ink-soft, #6a6682); }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .nm-fill { background: linear-gradient(180deg, #f39bbb, #d95a8e); }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .ab-box { background: #fffaf3; border: 1.5px dashed #e3c39c; border-radius: 18px; }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .ab-verd { opacity: 1; color: var(--pl-ink-soft, #6a6682); font-size: 13px; }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .cl-box.cl-box { border: 1px solid #f8e6ef; border-radius: 18px; }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .cl-row { border-bottom-color: #f8e6ef; }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .cl-res { background: #fef1f7; border-radius: 14px; }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .cl-rd { opacity: 1; color: var(--pl-ink-soft, #6a6585); font-size: 13px; }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .nm-b { background: #fffdfb; box-shadow: inset 0 0 0 1px #f8e6ef; border-radius: 16px; }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .nm-n { color: var(--pl-navy, #1d3483); font-variant-numeric: lining-nums tabular-nums; }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .nm-l { opacity: 1; font-size: 12.5px; color: var(--pl-ink-soft, #6a6585); }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .nm-fill { background: linear-gradient(180deg, #fa95c0, #de4290); }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .ab-box { background: #fff9fc; border: 1.5px dashed #f3cd80; border-radius: 18px; }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .ab-verd { opacity: 1; color: var(--pl-ink-soft, #6a6585); font-size: 13px; }
 
 /* ── „Какво се смени“: редовете на следите ── */
-html body #roomOverlay .ro-panel.ro-cork #roRoom .tl-row { border-bottom: 1px dashed #ead9c6; }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .tl-date { opacity: 1; font-size: 12.5px; font-weight: 700; color: var(--pl-ink-soft, #6a6682); }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .tl-txt { color: var(--pl-navy, #1d2a5c); font-weight: 700; }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .tl-row { border-bottom: 1px dashed #fed4e6; }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .tl-date { opacity: 1; font-size: 12.5px; font-weight: 700; color: var(--pl-ink-soft, #6a6585); }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .tl-txt { color: var(--pl-navy, #1d3483); font-weight: 700; }
 
 /* ═══ 🌙 НОЩ — същите предмети в нощно синьо; нищо кафяво/маслинено, нищо синьо върху синьо ═══ */
 html[data-theme="dark"] body #roomOverlay .ro-panel.ro-cork #roRoom :is(.lb-card.lb-card, .we-box.we-box, .ob-row.ob-row, .ob-myrow, .cl-box.cl-box, .nm-b) {
@@ -489,17 +489,17 @@ html[data-theme="dark"] body #roomOverlay .ro-panel.ro-cork #roRoom .nm-fill { b
 /* ── присъдата: заглавието горе, числата в едно хапче, без празния ред ── */
 html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-verdict { padding: 14px 16px; }
 html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-verdict > strong { display: block; margin: 0 0 4px; font-family: Nunito, Nunito-fallback, system-ui, sans-serif; font-size: 17px; font-weight: 800; line-height: 1.3; }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-verdict p { font-size: 14px; line-height: 1.55; color: var(--pl-ink, #3b3f5c); }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-verdict p { font-size: 14px; line-height: 1.55; color: var(--pl-ink, #3a4168); }
 html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-verdict p > br:has(+ .lb-num),
 html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-verdict .lb-num + br,
 html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-verdict .lb-num + br + br { display: none; }
 html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-verdict .lb-num {
   display: block; margin: 8px 0 10px; padding: 8px 12px; border-radius: 12px;
-  background: rgba(255, 255, 255, .72); box-shadow: inset 0 0 0 1px rgba(29, 42, 92, .08);
-  font-size: 14px; line-height: 1.5; color: var(--pl-ink, #3b3f5c);
+  background: rgba(255, 255, 255, .72); box-shadow: inset 0 0 0 1px rgba(29, 52, 131, .08);
+  font-size: 14px; line-height: 1.5; color: var(--pl-ink, #3a4168);
 }
 html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-verdict .lb-num strong {
-  display: inline; margin: 0; font-size: inherit; font-weight: 800; color: var(--pl-navy, #1d2a5c);
+  display: inline; margin: 0; font-size: inherit; font-weight: 800; color: var(--pl-navy, #1d3483);
   font-variant-numeric: lining-nums tabular-nums; white-space: nowrap;
 }
 
@@ -531,13 +531,13 @@ html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-card > div { flex: 1 1 auto
 html body #roomOverlay .ro-panel.ro-cork #roRoom .jr-addrow > button.jr-chip[aria-label="Започни своя опит"] {
   flex: 0 0 48px; width: 48px; min-width: 48px; height: 48px; min-height: 48px; padding: 0 !important;
   display: grid; place-items: center; border-radius: 50% !important; font-size: 20px; line-height: 1;
-  background-color: #d95a8e !important; background-image: linear-gradient(180deg, #f39bbb 0, #e0628f 48%, #c8457a 100%) !important;
-  border: 0 !important; box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .45), 0 3px 0 #8f2552, 0 6px 14px rgba(169, 47, 99, .28) !important;
+  background-color: #de4290 !important; background-image: linear-gradient(180deg, #fa95c0 0, #f159a2 48%, #d33086 100%) !important;
+  border: 0 !important; box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .45), 0 3px 0 #c94585, 0 6px 14px rgba(209, 57, 134, .28) !important;
 }
 html body #roomOverlay .ro-panel.ro-cork #roRoom .jr-addrow > button.jr-chip[aria-label="Започни своя опит"] > .pl-em.pl-pl {
-  width: 34px !important; height: 34px !important; min-width: 34px; margin: 0 !important; background-color: #fff !important; vertical-align: middle;
+  width: 34px !important; height: 34px !important; min-width: 34px; margin: 0 !important; background-color: #ffffff !important; vertical-align: middle;
 }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .jr-addrow > button.jr-chip[aria-label="Започни своя опит"]:active { transform: translateY(2px); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .45), 0 1px 0 #8f2552, 0 3px 8px rgba(169, 47, 99, .22) !important; }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .jr-addrow > button.jr-chip[aria-label="Започни своя опит"]:active { transform: translateY(2px); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .45), 0 1px 0 #c94585, 0 3px 8px rgba(209, 57, 134, .22) !important; }
 
 /* ── дребното: бележки, чипове, подписът, подсказката ── */
 html body #roomOverlay .ro-panel.ro-cork #roRoom .jr-card p.jr-privacy { font-size: 13.5px !important; line-height: 1.5; }
@@ -545,33 +545,33 @@ html body #roomOverlay .ro-panel.ro-cork #roRoom .jr-card p.jr-privacy strong { 
 html body #roomOverlay .ro-panel.ro-cork #roRoom .ask-line { font-size: 13.5px !important; }
 html body #roomOverlay .ro-panel.ro-cork #roRoom .jr-card .jr-chip { font-size: 13.5px; }
 html body #roomOverlay .ro-panel.ro-cork #roRoom .jr-card :is(.lb-arm, .lb-rate) { font-size: 15px; }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .jr-card .wm-sign { display: block; font-size: 13px !important; line-height: 1.5; color: #6a6682 !important; opacity: 1 !important; }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .jr-card .jr-hint { font-size: 13.5px; line-height: 1.5; color: var(--pl-ink, #3b3f5c); }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .jr-card .jr-elabel { font-size: 14px; color: var(--pl-navy, #1d2a5c); }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-kind { font-size: 13.5px; color: var(--pl-ink-soft, #6a6682); }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .jr-card .wm-sign { display: block; font-size: 13px !important; line-height: 1.5; color: #6a6585 !important; opacity: 1 !important; }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .jr-card .jr-hint { font-size: 13.5px; line-height: 1.5; color: var(--pl-ink, #3a4168); }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .jr-card .jr-elabel { font-size: 14px; color: var(--pl-navy, #1d3483); }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-kind { font-size: 13.5px; color: var(--pl-ink-soft, #6a6585); }
 
 /* ── „Опитът те чака…“ и „Опитът в числа“: без пунктир в пунктира ── */
-html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-forgot { border: 0; background: #fff6ec; box-shadow: inset 0 0 0 1px #f3e2cf; padding: 12px 14px; }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-forgot p { font-size: 14px; color: var(--pl-ink, #3b3f5c); }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-forgot { border: 0; background: #fef5f9; box-shadow: inset 0 0 0 1px #f6e1c9; padding: 12px 14px; }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .lb-forgot p { font-size: 14px; color: var(--pl-ink, #3a4168); }
 html body #roomOverlay .ro-panel.ro-cork #roRoom .ab-box { margin: 14px 0 6px; padding: 0; border: 0; border-radius: 0; background: none; }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .ab-h { margin: 0 0 8px; font-size: 15px; font-weight: 800; color: var(--pl-navy, #1d2a5c); }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .ab-h { margin: 0 0 8px; font-size: 15px; font-weight: 800; color: var(--pl-navy, #1d3483); }
 html body #roomOverlay .ro-panel.ro-cork #roRoom .ab-h .jr-sub { display: block; margin-top: 1px; }
 
 /* ── „Защо се буди в 3?“: шрифтът и мастилото на въпросите и копчетата ── */
-html body #roomOverlay .ro-panel.ro-cork #roRoom .cl-q { font-size: 14px; line-height: 1.45; color: var(--pl-navy, #1d2a5c); }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .cl-q { font-size: 14px; line-height: 1.45; color: var(--pl-navy, #1d3483); }
 html body #roomOverlay .ro-panel.ro-cork #roRoom .cl-b { font-family: Nunito, Nunito-fallback, system-ui, sans-serif; font-size: 14px; font-weight: 800; min-width: 44px; min-height: 44px; }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .cl-rt { color: var(--pl-navy, #1d2a5c); font-size: 14.5px; font-weight: 800; }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .cl-rt { color: var(--pl-navy, #1d3483); font-size: 14.5px; font-weight: 800; }
 
 /* ── „Числата вместо усещането“: стълбчетата по истинската височина, датите четими ── */
 html body #roomOverlay .ro-panel.ro-cork #roRoom .nm-bars { height: 96px; gap: 6px; }
 html body #roomOverlay .ro-panel.ro-cork #roRoom .nm-bar { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; justify-content: stretch; align-content: stretch; }
 html body #roomOverlay .ro-panel.ro-cork #roRoom .nm-bar > .nm-fill { align-self: end; justify-self: center; width: 72%; max-width: 34px; min-height: 4px; border-radius: 9px 9px 4px 4px; }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .nm-d { text-align: center; font-size: 12.5px; font-weight: 700; color: var(--pl-ink-soft, #6a6682); font-variant-numeric: lining-nums tabular-nums; }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .nm-verd { font-size: 14px; line-height: 1.55; padding: 10px 12px 10px 14px; border-radius: 14px; border-left: 4px solid transparent; color: var(--pl-ink, #3b3f5c); }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .nm-verd.nm-yes { background: #eef8f2; border-left-color: #5fb88a; }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .nm-verd.nm-no  { background: #fdeef4; border-left-color: #e56d99; }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .nm-verd.nm-mid { background: #f6f1ea; border-left-color: #c9b49a; }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .nm-verd strong { color: var(--pl-navy, #1d2a5c); }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .nm-d { text-align: center; font-size: 12.5px; font-weight: 700; color: var(--pl-ink-soft, #6a6585); font-variant-numeric: lining-nums tabular-nums; }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .nm-verd { font-size: 14px; line-height: 1.55; padding: 10px 12px 10px 14px; border-radius: 14px; border-left: 4px solid transparent; color: var(--pl-ink, #3a4168); }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .nm-verd.nm-yes { background: #e7f5ed; border-left-color: #50bb86; }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .nm-verd.nm-no  { background: #feedf5; border-left-color: #f766a9; }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .nm-verd.nm-mid { background: #f7eff3; border-left-color: #dfb2c6; }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .nm-verd strong { color: var(--pl-navy, #1d3483); }
 
 /* ── обичаите: иконка · име · мека стрелка (без голото ▶) ── */
 html body #roomOverlay .ro-panel.ro-cork #roRoom .jr-card details.ob-row { margin: 0 0 8px; padding: 0 14px 0 12px; border-radius: 18px; }
@@ -584,7 +584,7 @@ html body #roomOverlay .ro-panel.ro-cork #roRoom .jr-card details.ob-row > summa
 html body #roomOverlay .ro-panel.ro-cork #roRoom .jr-card details.ob-row > summary > .pl-em.pl-pl { flex: none; width: 34px !important; height: 34px !important; margin: 0 !important; }
 html body #roomOverlay .ro-panel.ro-cork #roRoom .jr-card details.ob-row > summary::after {
   content: ''; flex: none; margin-left: auto; width: 28px; height: 28px; border-radius: 50%;
-  background: rgba(196, 160, 124, .16) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a6a5c' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center / 14px 14px no-repeat;
+  background: rgba(206, 162, 182, .16) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23947cbf' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center / 14px 14px no-repeat;
   transition: transform .25s ease;
 }
 html body #roomOverlay .ro-panel.ro-cork #roRoom .jr-card details.ob-row[open] > summary::after { transform: rotate(180deg); }
@@ -593,27 +593,27 @@ html body #roomOverlay .ro-panel.ro-cork #roRoom .jr-card details.ob-row > p > s
 html body #roomOverlay .ro-panel.ro-cork #roRoom .tl-row .nt-del { opacity: .9; }
 
 /* ── „Табло: къде баба позна“: лентата, легендата, редовете ── */
-html body #roomOverlay .ro-panel.ro-cork #roRoom .mb-bar { height: 26px; margin: 12px 0 8px; background: #f1e4d9; box-shadow: inset 0 1px 2px rgba(110, 76, 52, .14); }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .mb-bar { height: 26px; margin: 12px 0 8px; background: #f8e6ef; box-shadow: inset 0 1px 2px rgba(122, 99, 163, .14); }
 html body #roomOverlay .ro-panel.ro-cork #roRoom .mb-s { font-size: 13px; font-weight: 800; min-width: 26px; font-variant-numeric: lining-nums tabular-nums; }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .mb-bar .mb-yes { background: linear-gradient(180deg, #3f9068, #2b7552); }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .mb-bar .mb-mid { background: linear-gradient(180deg, #6a6f8e, #5a5f80); }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .mb-bar .mb-no  { background: linear-gradient(180deg, #c9447a, #a92f63); }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .mb-leg { gap: 4px 12px; font-size: 13px; font-weight: 700; opacity: 1; color: var(--pl-ink-soft, #6a6682); }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .mb-bar .mb-yes { background: linear-gradient(180deg, #2f9265, #1a774f); }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .mb-bar .mb-mid { background: linear-gradient(180deg, #696f92, #595e84); }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .mb-bar .mb-no  { background: linear-gradient(180deg, #d52e86, #d13986); }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .mb-leg { gap: 4px 12px; font-size: 13px; font-weight: 700; opacity: 1; color: var(--pl-ink-soft, #6a6585); }
 html body #roomOverlay .ro-panel.ro-cork #roRoom .mb-k { width: 12px; height: 12px; border-radius: 50%; margin-right: 5px; }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .mb-leg .mb-yes { background: #3f9068; }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .mb-leg .mb-mid { background: #6a6f8e; }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .mb-leg .mb-no  { background: #c9447a; }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .mb-row { grid-template-columns: 30px 1fr; gap: 2px 10px; padding: 10px 0; border-bottom: 1px dashed #ead9c6; }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .mb-leg .mb-yes { background: #2f9265; }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .mb-leg .mb-mid { background: #696f92; }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .mb-leg .mb-no  { background: #d52e86; }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .mb-row { grid-template-columns: 30px 1fr; gap: 2px 10px; padding: 10px 0; border-bottom: 1px dashed #fed4e6; }
 html body #roomOverlay .ro-panel.ro-cork #roRoom .mb-i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-size: 15px; font-weight: 800; line-height: 1; }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .mb-row .mb-i.mb-yes { background: #e3f3ea; color: #2b7552; }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .mb-row .mb-i.mb-no  { background: #fde6ef; color: #a92f63; }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .mb-row .mb-i.mb-mid { background: #ecedf4; color: #4f5475; }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .mb-q { font-size: 14px; font-weight: 800; line-height: 1.4; color: var(--pl-navy, #1d2a5c); }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .mb-v { font-size: 13px; opacity: 1; color: var(--pl-ink-soft, #6a6682); }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .mb-row .mb-i.mb-yes { background: #daf1e4; color: #1a774f; }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .mb-row .mb-i.mb-no  { background: #fee5f0; color: #b3116b; }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .mb-row .mb-i.mb-mid { background: #ecedf4; color: #4e5379; }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .mb-q { font-size: 14px; font-weight: 800; line-height: 1.4; color: var(--pl-navy, #1d3483); }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .mb-v { font-size: 13px; opacity: 1; color: var(--pl-ink-soft, #6a6585); }
 
 /* ── „Работеше… и спря“: датата не е бледа ── */
-html body #roomOverlay .ro-panel.ro-cork #roRoom .fl-t { font-size: 14.5px; font-weight: 700; color: var(--pl-navy, #1d2a5c); }
-html body #roomOverlay .ro-panel.ro-cork #roRoom .fl-d { font-size: 12.5px; font-weight: 600; opacity: 1; color: var(--pl-ink-soft, #6a6682); }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .fl-t { font-size: 14.5px; font-weight: 700; color: var(--pl-navy, #1d3483); }
+html body #roomOverlay .ro-panel.ro-cork #roRoom .fl-d { font-size: 12.5px; font-weight: 600; opacity: 1; color: var(--pl-ink-soft, #6a6585); }
 
 /* ═══ 🌙 НОЩ (само тъмната тема) — синьо, не патладжан и не кафяво; смисълът е в цветната черта ═══ */
 html[data-theme="dark"] body #roomOverlay .ro-panel.ro-cork #roRoom :is(.lb-note.lb-yes, .lb-note.lb-no, .lb-note.lb-same, .lb-note.lb-thin) {
@@ -673,20 +673,20 @@ html body #roomOverlay .ro-panel.ro-cork #roRoom button.jr-btn { display: flex; 
    Днешното мънисто се ПЪЛНИ: розовият гел (::before) расте отдолу нагоре (scaleY, 400 мс); останалите стоят.
    Седмото (последното) отметнато мънисто се надува веднъж. Само transform; при reduced-motion — без движение.
    Под тях: „Жребият на Ема за днес“, подсказаното рамо и редът „може да е случайност“. ПЪТ НАЗАД: махни блока. */
-.pl-lb-beads i.now.on { background: radial-gradient(circle at 35% 30%, #fff 0, #fbf1e6 55%, #efdcc8 100%); overflow: hidden; }
+.pl-lb-beads i.now.on { background: radial-gradient(circle at 35% 30%, #ffffff 0, #f9f0f5 55%, #fed4e6 100%); overflow: hidden; }
 .pl-lb-beads i.now.on::before {
   content: ''; position: absolute; inset: 0; border-radius: 50%;
-  background: radial-gradient(circle at 35% 28%, #ffe6f0 0, #f39bbb 34%, #d95a8e 74%, #b93a6e 100%);
-  box-shadow: inset 0 -2px 0 rgba(120, 20, 60, .2);
+  background: radial-gradient(circle at 35% 28%, #ffe6f1 0, #fa95c0 34%, #de4290 74%, #d33486 100%);
+  box-shadow: inset 0 -2px 0 rgba(124, 0, 71, .2);
   transform-origin: 50% 100%; animation: lbPalni .4s var(--bl-ease-pruzhina, cubic-bezier(.3, 1.1, .5, 1)) 1;
 }
 @keyframes lbPalni { from { transform: scaleY(.25); } to { transform: none; } }
 .pl-lb-beads i.on:last-child { animation: lbSedmo .6s ease-out .35s 1; }
 @keyframes lbSedmo { 0%, 100% { transform: none; } 45% { transform: scale(1.18); } }
-.lb-tonight { margin: 8px 0 4px; padding: 9px 12px; border-radius: 14px; background: #fff6e8; color: #5a3d1c; font-size: 14.5px; line-height: 1.4; }
-.lb-tonight small { color: #7a6a58; font-size: 12.5px; }
-.jr-chip.lb-arm-zh:not(.on) { box-shadow: 0 0 0 2px #e9b872 inset; }
-.lb-krehka { display: inline-block; padding: 4px 10px; border-radius: 10px; background: #fff1d6; color: #6b4a12; font-weight: 700; }
+.lb-tonight { margin: 8px 0 4px; padding: 9px 12px; border-radius: 14px; background: #fff1f8; color: #5c364c; font-size: 14.5px; line-height: 1.4; }
+.lb-tonight small { color: #875f75; font-size: 12.5px; }
+.jr-chip.lb-arm-zh:not(.on) { box-shadow: 0 0 0 2px #edb768 inset; }
+.lb-krehka { display: inline-block; padding: 4px 10px; border-radius: 10px; background: #fff1d7; color: #6b4a12; font-weight: 700; }
 html[data-theme="dark"] .lb-tonight { background: #3a2f22; color: #f3e2c8; }
 html[data-theme="dark"] .lb-tonight small { color: #d8c4a6; }
 html[data-theme="dark"] .lb-krehka { background: #4a3a1c; color: #ffe2a8; }
@@ -703,7 +703,7 @@ html[data-theme="dark"] .lb-krehka { background: #4a3a1c; color: #ffe2a8; }
 /* 23.12 (план 32 · Съкр.9): „Следващият преглед 📅“ в „Бележка за прегледа“ (checkups.js). ПЪТ НАЗАД: махни блока. */
 #roRoom .ck-next { margin: 4px 0 10px; }
 #roRoom .ck-next-ev { margin: 4px 0 8px; line-height: 1.45; }
-#roRoom .ck-next-row { display: flex; gap: 10px; align-items: flex-start; padding: 9px 11px; border-radius: 14px; background: rgba(255,255,255,.7); border: 1px solid rgba(214,180,160,.45); }
+#roRoom .ck-next-row { display: flex; gap: 10px; align-items: flex-start; padding: 9px 11px; border-radius: 14px; background: rgba(255,255,255,.7); border: 1px solid rgba(228,183,203,.45); }
 #roRoom .ck-next-e { font-size: 22px; line-height: 1; flex: none; }
 #roRoom .ck-next-t { line-height: 1.4; }
 #roRoom .ck-next-t small { display: block; margin-top: 2px; }   /* 32 · УЛТРА-53 RD-10 (bl-ekrani, 24.12): защо — opacity .72 = 3.61 денем / 3.40 нощем (проба u53_cet_rd10_predi_den/_nosht, по пиксели, нужни 4.5). ПЪТ НАЗАД: върни opacity: .72 */
@@ -713,9 +713,9 @@ html[data-theme="dark"] #roRoom .ck-next-row { background: rgba(255,255,255,.07)
 
 /* 23.12 (план 32 · гл.6 Подредба 5, bl-info): „Митът на седмицата“ — „Какво знаем днес“ под мита, прелистване. ПЪТ НАЗАД: махни блока. */
 #roRoom .lb-myth-why { margin: 10px 2px 8px; font-size: 14px; line-height: 1.55; }
-#roRoom .lb-myth-why strong { color: #6b4a8a; }
-#roRoom .lb-myth-st { margin: 6px 2px; font-size: 13px; color: #5d596f; }
+#roRoom .lb-myth-why strong { color: #6d4790; }
+#roRoom .lb-myth-st { margin: 6px 2px; font-size: 13px; color: #5d5872; }
 #roRoom .lb-myth-nav { align-items: center; margin-top: 8px; }
-#roRoom .lb-myth-n { font-size: 12px; color: #7a7490; margin-left: auto; }
+#roRoom .lb-myth-n { font-size: 12px; color: #7a7393; margin-left: auto; }
 html[data-theme="dark"] #roRoom .lb-myth-why strong { color: #d7c2f0; }
 html[data-theme="dark"] #roRoom :is(.lb-myth-st, .lb-myth-n) { color: #c9cbe3; }

@@ -290,7 +290,7 @@
         // 24.12 (v1057): чатът излиза в същия кадър със стаята ('bl:staya-krai', helper.js) — беше таймер 450 ms и екранът се сменяше втори път
         if (ст.classList.contains('pl-per') || ст.classList.contains('pl-mira')) {
           const стая = ст.getAttribute('data-room');
-          const къмЧата = е => { document.removeEventListener('bl:staya-krai', къмЧата); if (!е.detail || е.detail.room !== стая) return;   /* отказан ПИН → друга стая си излиза с картите */ try { MamaHelper.showTab('chat'); } catch (e2) {} try { const и = document.getElementById('roInput'); if (и) и.focus({ preventScroll: true }); } catch (e2) {} };
+          const къмЧата = е => { document.removeEventListener('bl:staya-krai', къмЧата); if (!е.detail || е.detail.room !== стая) return;   /* отказан ПИН → друга стая си излиза с картите */ try { MamaHelper.showTab('chat'); } catch (e2) {} if (!matchMedia('(hover: none), (max-width: 760px)').matches) try { const и = document.getElementById('roInput'); if (и) и.focus({ preventScroll: true }); } catch (e2) {}   /* 26.12: на телефон — без самофокус (подскачаше) */ };
           document.addEventListener('bl:staya-krai', къмЧата);
           setTimeout(() => document.removeEventListener('bl:staya-krai', къмЧата), 6000);   // не се ли отвори (ключалка) — не чака следващата стая
         }
@@ -752,7 +752,7 @@
     //   ПЪТ НАЗАД: върни '.td-tip' във видимите на a, '.td-game' в скритите и махни '.td-tip-mama' от b.
     { к: 'a', загл: null, видими: ['.td-top', '.big-now', '.td-cheer', '.td-tip:not(.td-tip-mama)', '.td-game'], скрити: ['.td-trick', '.td-myth'], още: 'за бебето' },
     { к: 'c', загл: ['Под ръка', 'едно докосване — и знаеш'], видими: ['.td-chips', '.ch-card'], скрити: [] },
-    { к: 'b', загл: ['За теб, мамо', 'малки неща само за теб'], видими: ['.wk-card', '.fd-tone', '.td-tip-mama'], скрити: ['.brief-card', '.qa-card', '.fd-q30', '.t8-row'], още: 'за теб' }
+    { к: 'b', загл: ['За теб, мамо', 'малки неща само за теб'], видими: ['.wk-card', '.td-tip-mama'], скрити: ['.fd-tone', '.brief-card', '.qa-card', '.fd-q30', '.t8-row'], още: 'за теб' }
   ];
   var отворени = {};
   var подписДн = '';

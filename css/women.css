@@ -6,10 +6,10 @@
    ═══════════════════════════════════════════════════════════ */
 
 :root {
-  --wm-rose: #d1487f;
-  --wm-plum: #6b3a5e;
-  --wm-gold: #e0b978;
-  --wm-soft: #fbeef5;
+  --wm-rose: #dc348b;
+  --wm-plum: #783250;
+  --wm-gold: #e3b86f;
+  --wm-soft: #fdedf4;
 }
 
 /* ── лентата, която пази границата ──
@@ -22,8 +22,8 @@
   font-weight: 700;
   letter-spacing: 0.2px;
   color: var(--wm-plum);
-  background: linear-gradient(90deg, #f6e2ef, #f9edd8);
-  border: 1px dashed #d9a9c6;
+  background: linear-gradient(90deg, #fbe0ec, #fcedd2);
+  border: 1px dashed #e1a5c3;
   border-radius: 999px;
   padding: 3px 10px;
 }
@@ -47,7 +47,7 @@
   font-size: 16px;
   line-height: 1.55;
   font-style: italic;
-  color: #4a3550;
+  color: #4c3452;
 }
 [data-theme="dark"] .wm-horo { color: #ecd9f0; }
 .wm-elem {
@@ -65,7 +65,7 @@
 .wm-card-box { margin: 10px 0 6px; }
 .wm-tarot {
   text-align: center;
-  background: linear-gradient(160deg, #fdf6fb, #f4e6f2);
+  background: linear-gradient(160deg, #fdf6fb, #f4e0f1);
   border: 2px solid var(--wm-gold);
   border-radius: 18px;
   padding: 16px 14px;
@@ -148,7 +148,7 @@
   line-height: 1.6;
   text-align: center;
   font-style: italic;
-  color: #4a3550;
+  color: #4c3452;
 }
 [data-theme="dark"] .wm-mtxt { color: #ecd9f0; }
 .wm-chin {
@@ -175,12 +175,12 @@
 .wt-block { margin: 12px 0; }
 .wt-q { font-weight: 600; margin: 0 0 6px; color: var(--wm-plum); }
 .wt-opts { display: flex; flex-direction: column; gap: 6px; }
-.wt-o { text-align: left; padding: 9px 12px; border: 1px solid rgba(209,72,127,.3);
+.wt-o { text-align: left; padding: 9px 12px; border: 1px solid rgba(220,52,139,.3);
   border-radius: 12px; background: var(--wm-soft); color: #4a2b3d; font-size: 14px; cursor: pointer; }
-.wt-o.on { background: var(--wm-rose); color: #fff; border-color: var(--wm-rose); }
+.wt-o.on { background: var(--wm-rose); color: #ffffff; border-color: var(--wm-rose); }
 .wt-out:empty { display: none; }
 .wt-result { margin-top: 12px; padding: 14px; border-radius: 14px;
-  background: linear-gradient(135deg, var(--wm-soft), #fff); border: 1px solid var(--wm-gold); }
+  background: linear-gradient(135deg, var(--wm-soft), #ffffff); border: 1px solid var(--wm-gold); }
 .wt-name { font-size: 17px; font-weight: 700; color: var(--wm-rose); margin: 0 0 6px; }
 .wt-desc { margin: 0; color: #4a2b3d; line-height: 1.5; }
 .cm-row { margin: 6px 0; border-radius: 10px; background: var(--wm-soft); padding: 2px 4px; }
@@ -196,7 +196,7 @@
 
 /* ── rooms12: ритуал, места, комплименти ── */
 .rt-box { display: flex; gap: 12px; align-items: flex-start; padding: 14px; margin: 10px 0;
-  border-radius: 14px; background: linear-gradient(135deg, var(--wm-soft), #fff); border: 1px solid var(--wm-gold); }
+  border-radius: 14px; background: linear-gradient(135deg, var(--wm-soft), #ffffff); border: 1px solid var(--wm-gold); }
 .rt-e { font-size: 30px; line-height: 1; }
 .rt-t { margin: 0 0 4px; font-weight: 700; color: var(--wm-plum); font-size: 15px; }
 .rt-d { margin: 0; font-size: 13.5px; color: #6b5560; line-height: 1.5; }
@@ -216,7 +216,7 @@
    поема височината. Хапчето става 42px — цел и то, без да набъбва. */
 .pl-pin { display: inline-flex; align-items: center; gap: 4px; padding: 0 4px 0 11px;
   min-height: 40px;
-  border-radius: 999px; background: var(--wm-soft); border: 1px solid rgba(209,72,127,.25);
+  border-radius: 999px; background: var(--wm-soft); border: 1px solid rgba(220,52,139,.25);
   font-size: 13.5px; color: #4a2b3d; }
 .pl-want { border-style: dashed; opacity: .85; cursor: pointer; }
 .pl-want:hover { opacity: 1; border-color: var(--wm-rose); }
@@ -235,7 +235,7 @@
 .cp-w { margin: 0; font-size: 12.5px; opacity: .65; }
 
 /* ── CV: тонът ── */
-.jr-chip.wm-tone-on { background: var(--wm-rose); color: #fff; border-color: var(--wm-rose); }
+.jr-chip.wm-tone-on { background: var(--wm-rose); color: #ffffff; border-color: var(--wm-rose); }
 
 /* 1.4.6: подписът на Ния (и на Ема в obichai.js) — дребен, курсив, не крещи.
    🔴 05.08 (скептикът към г07/332): №332 сметна прозрачността за ТЪМНАТА тема („.85
@@ -252,7 +252,7 @@
   border-radius: 12px; background: var(--wm-soft); }
 .wm-ritrow span { font-size: 20px; flex-shrink: 0; }
 .wm-ritrow p { margin: 0; font-size: 13px; line-height: 1.45; color: #4a2b3d; }
-.wm-rittoday { background: linear-gradient(135deg, var(--wm-soft), #fff);
+.wm-rittoday { background: linear-gradient(135deg, var(--wm-soft), #ffffff);
   border: 1.5px solid var(--wm-gold); padding: 12px; flex-wrap: wrap; }
 .wm-rittoday p { flex: 1; min-width: 140px; font-weight: 600; font-size: 14px; }
 [data-theme="dark"] .wm-ritrow p { color: #efe9ff; }
@@ -284,7 +284,7 @@
 [data-theme="dark"] .cm-row summary { color: #d9b8d0; }
 
 /* 🔎 05.08 — бял текст върху --wm-rose даваше 4.25:1 (измерено живо) */
-.jr-chip.wm-tone-on { background: #b03a6e; border-color: #b03a6e; }
+.jr-chip.wm-tone-on { background: #cf3b86; border-color: #cf3b86; }
 /* 🚨 бутонът за 112 беше 3.89:1 (бяло върху #ff5b5b→#d32f2f).
    Точно този бутон се натиска с треперещи ръце — тъмночервено, 5.5:1. */
 .wm-sosb.wm-sosb-red { background: linear-gradient(135deg, #c62828, #a01818); }
@@ -357,7 +357,7 @@
 .wm-cvrow .jr-check { flex: none; width: 1.2em; }
 .wm-cvrow div { flex: 1; display: flex; flex-direction: column; }
 .wm-cvrow small { font-size: 12px; line-height: 1.4; opacity: .75; }
-.wm-cvrow.on { background: linear-gradient(135deg, var(--wm-soft), #fff);
+.wm-cvrow.on { background: linear-gradient(135deg, var(--wm-soft), #ffffff);
   box-shadow: inset 0 0 0 1px var(--wm-gold); }
 [data-theme="dark"] .wm-lrow,
 [data-theme="dark"] .wm-cvrow { background: #342f4e; color: var(--ink); }

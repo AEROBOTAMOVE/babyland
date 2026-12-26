@@ -1,33 +1,33 @@
 /* 32 · глава 3 · Ново 11 (bl-ekrani): „Рисуваме заедно 🖍️“ — js/v32c-risuvane.js.
    Без анимации (само смяна на текста и снимки). ПЪТ НАЗАД: махни <link> реда. */
-.v32p-zad { margin: 6px 0 4px; padding: 12px 14px; border-radius: 18px; background: linear-gradient(135deg, #fff7fb, #f3efff); }
-.v32p-mes { margin: 0 0 2px; font-size: 12.5px; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; color: #9c2f5e; }
-.v32p-et { margin: 2px 0 6px; font-size: 16px; font-weight: 800; line-height: 1.35; color: var(--ink, #3b2f4a); }
+.v32p-zad { margin: 6px 0 4px; padding: 12px 14px; border-radius: 18px; background: linear-gradient(135deg, #fff7fb, #efeaff); }
+.v32p-mes { margin: 0 0 2px; font-size: 12.5px; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; color: #a51863; }
+.v32p-et { margin: 2px 0 6px; font-size: 16px; font-weight: 800; line-height: 1.35; color: var(--ink, #3c2e4d); }
 /* плюшеното кръгче (pl-plyush) с отрицателния margin на .pl-em (pl-ui.css) лягаше под реда — в ред с текста */
 .v32p-et { display: flex; align-items: center; gap: 8px; }
 .v32p-et > .pl-em { flex: 0 0 auto; margin: 0 !important; }
-.v32p-tx { margin: 0 0 8px; font-size: 15px; line-height: 1.55; color: var(--ink, #3b2f4a); }
+.v32p-tx { margin: 0 0 8px; font-size: 15px; line-height: 1.55; color: var(--ink, #3c2e4d); }
 .v32p-zad .cs-note { margin: 0 0 10px; }
 .v32p-snap { min-height: 44px; }
 /* 18т т.11: „Влиза в галерията точно отдолу.“ — само когато свързването е сложило картата точно над „Рисунките по месеци“ */
-.v32p-dolu { margin: 6px 0 0; font-size: 13.5px; line-height: 1.45; color: var(--ink, #3b2f4a); opacity: .75; }
+.v32p-dolu { margin: 6px 0 0; font-size: 13.5px; line-height: 1.45; color: var(--ink, #3c2e4d); opacity: .75; }
 .v32p:not([data-v32p-dolu]) .v32p-dolu { display: none; }
 [data-theme="dark"] .v32p-dolu { color: #f1edf9; }
 /* 32 · ПР38 dolu (bl-ekrani, 23.12): „Влиза в галерията точно отдолу.“ беше var(--ink) × opacity .75 → 3,6:1 денем и 3,54:1
    нощем (проба pr38_css_den24/n24l) → плътен мек цвят без прозрачност (~5,2:1 / ~5,1:1 нощем). ПЪТ НАЗАД: махни следващия ред. */
-.v32p .v32p-dolu { opacity: 1; color: #6b6170; } [data-theme="dark"] .v32p .v32p-dolu { color: #cfc6e6; }
+.v32p .v32p-dolu { opacity: 1; color: #6c6071; } [data-theme="dark"] .v32p .v32p-dolu { color: #cfc6e6; }
 .v32p-note:empty { display: none; }
-.v32p-note { margin: 6px 0 0; font-size: 14px; font-weight: 700; color: #9c2f5e; }
+.v32p-note { margin: 6px 0 0; font-size: 14px; font-weight: 700; color: #a51863; }
 .v32p-deca { margin: 4px 0 6px; }
 .v32p-chov { margin-top: 10px; }
 .v32p-chov .v32p-et { margin-bottom: 8px; }
 .v32p-row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .v32p-tile { margin: 0; display: flex; flex-direction: column; gap: 4px; }
-.v32p-tile img, .v32p-tile > span { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 14px; background: #fff; box-shadow: 0 2px 8px rgba(80, 50, 120, .12); }
-.v32p-tile.empty > span { box-shadow: none; border: 2px dashed #e3d6ee; background: transparent; }
-.v32p-tile figcaption { font-size: 13px; font-weight: 700; text-align: center; color: var(--ink, #3b2f4a); }
+.v32p-tile img, .v32p-tile > span { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 14px; background: #ffffff; box-shadow: 0 2px 8px rgba(82, 46, 127, .12); }
+.v32p-tile.empty > span { box-shadow: none; border: 2px dashed #e8d5f8; background: transparent; }
+.v32p-tile figcaption { font-size: 13px; font-weight: 700; text-align: center; color: var(--ink, #3c2e4d); }
 .v32p-tile.empty figcaption { opacity: .65; font-weight: 600; }
-.v32p-undo { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 8px 0 0; font-size: 14px; font-weight: 700; color: #3b2f4a; }
+.v32p-undo { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 8px 0 0; font-size: 14px; font-weight: 700; color: #3c2e4d; }
 [data-theme="dark"] .v32p-zad { background: linear-gradient(135deg, #2a2542, #241f38); }
 [data-theme="dark"] .v32p-mes, [data-theme="dark"] .v32p-note { color: #f6c6dc; }
 [data-theme="dark"] .v32p-et, [data-theme="dark"] .v32p-tx, [data-theme="dark"] .v32p-tile figcaption, [data-theme="dark"] .v32p-undo { color: #f1edf9; }

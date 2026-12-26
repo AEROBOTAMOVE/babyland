@@ -5,7 +5,7 @@
 /* Сподели споменче */
 .shm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
 .shm-btn {
-  border: 1.5px solid var(--lav-soft); background: #fff; cursor: pointer;
+  border: 1.5px solid var(--lav-soft); background: #ffffff; cursor: pointer;
   font-family: inherit; font-size: 12px; font-weight: 800; color: var(--ink);
   padding: 10px 8px; border-radius: 14px; line-height: 1.3;
   display: flex; flex-direction: column; align-items: center; gap: 4px;
@@ -15,12 +15,12 @@
 /* 32 · 7.П6 */ @media (hover: hover) and (pointer: fine) { .shm-btn:hover { transform: translateY(-3px); background: var(--pink-soft); } }
 
 /* Звуци за сън */
-.snd-btn.on, .snd-t.on { background: linear-gradient(135deg, #b9a7e0, #8d75c9); border-color: transparent; color: #fff; }
+.snd-btn.on, .snd-t.on { background: linear-gradient(135deg, #baa5e6, #8e72d2); border-color: transparent; color: #ffffff; }
 
 /* SOS дъх + ПИН обвивка */
 .br-overlay {
   position: fixed; inset: 0; z-index: 300;
-  background: rgba(35, 30, 55, 0.82); backdrop-filter: blur(10px);
+  background: rgba(28, 33, 67, 0.82); backdrop-filter: blur(10px);
   display: flex; align-items: center; justify-content: center;
 }
 .br-overlay[hidden] { display: none; }
@@ -28,16 +28,16 @@
 .br-circle {
   width: 160px; height: 160px; margin: 0 auto 22px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fbd3e6, #b9a7e0);
-  box-shadow: 0 0 60px rgba(185, 167, 224, 0.55);
+  background: radial-gradient(circle at 35% 30%, #fed1e7, #baa5e6);
+  box-shadow: 0 0 60px rgba(186, 165, 230, 0.55);
   display: flex; align-items: center; justify-content: center;
   transform: scale(1);
   transition: transform 4s ease-in-out;
 }
-.br-circle span { font-family: 'Comfortaa', 'Comfortaa-fallback', sans-serif; font-weight: 700; font-size: 17px; color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,0.25); }
+.br-circle span { font-family: 'Comfortaa', 'Comfortaa-fallback', sans-serif; font-weight: 700; font-size: 17px; color: #ffffff; text-shadow: 0 1px 6px rgba(0,0,0,0.25); }
 .br-circle.br-in  { transform: scale(1.45); }
 .br-circle.br-out { transform: scale(0.85); }
-.br-count { color: #cfc0ec; font-weight: 800; font-size: 13px; margin-bottom: 16px; }
+.br-count { color: #d0bff1; font-weight: 800; font-size: 13px; margin-bottom: 16px; }
 .br-close { max-width: 220px; margin: 0 auto; }
 
 /* Писма-капсули */
@@ -60,14 +60,14 @@
   filter: grayscale(1) opacity(0.55);
   display: flex; flex-direction: column; gap: 2px;
 }
-.bg-badge.got { filter: none; background: linear-gradient(135deg, #fdf3d7, #fbe9f2); box-shadow: 0 4px 14px rgba(245, 212, 126, 0.35); }
+.bg-badge.got { filter: none; background: linear-gradient(135deg, #fff3d2, #fee8f2); box-shadow: 0 4px 14px rgba(248, 211, 115, 0.35); }
 .bg-e { font-size: 26px; }
 .bg-badge strong { font-size: 12px; color: var(--ink); font-family: 'Comfortaa', 'Comfortaa-fallback', sans-serif; }
 .bg-badge small { font-size: 10px; font-weight: 700; color: var(--ink-soft); }
 
 /* Приказка */
 .st-out { margin-top: 12px; }
-.st-story { background: linear-gradient(135deg, #fbf7ff, #fdf3f9); border-radius: 16px; padding: 16px; }
+.st-story { background: linear-gradient(135deg, #fbf7ff, #fff2f8); border-radius: 16px; padding: 16px; }
 /* 32 · 3.А1 (22.12): приказката се разкрива изречение по изречение — 350 ms всяко, 250 ms разлика, само opacity и
    translateY 6px; при намалено движение — веднага. ПЪТ НАЗАД: „.st-story.pop { animation: jrIn 0.5s var(--bl-ease-spring); }“ */
 .st-story.pop p { animation: stRed .35s ease-out both; }
@@ -86,8 +86,8 @@ html[data-motion="reduce"] .st-story.pop p { animation: none; }
 .st32-note { font-size: 12.5px; font-weight: 700; color: var(--ink-soft); margin: 4px 2px 0; }
 .st32-note:empty { display: none; }
 .st-story p.st-sc { margin-top: 14px; }
-.st-story p.st-sc::before { content: '✦'; content: '✦' / ''; display: block; text-align: center; font-size: 11px; color: #b9a7e0; margin-bottom: 8px; }
-.st-story p.st-q { font-style: italic; color: #7d5fc0; border-left: 3px solid #e3c39c; padding-left: 10px; }
+.st-story p.st-sc::before { content: '✦'; content: '✦' / ''; display: block; text-align: center; font-size: 11px; color: #baa5e6; margin-bottom: 8px; }
+.st-story p.st-q { font-style: italic; color: #7f5aca; border-left: 3px solid #f3cd80; padding-left: 10px; }
 [data-theme="dark"] .st-story p.st-q { color: #d9ccff; border-left-color: rgba(240, 210, 137, .6); }
 @media (prefers-reduced-motion: reduce) { .st32-row { transition: none; } }
 html[data-motion="reduce"] .st32-row { transition: none; }
@@ -95,19 +95,19 @@ html[data-motion="reduce"] .st32-row { transition: none; }
 .st-read { margin-top: 4px; }
 
 /* ПИН пад */
-.pin-box { background: #2a2640; border-radius: 26px; padding: 26px 30px; }
-.pin-title { font-family: 'Comfortaa', 'Comfortaa-fallback', sans-serif; font-weight: 700; color: #ece8f5; margin-bottom: 16px; }
+.pin-box { background: #24294c; border-radius: 26px; padding: 26px 30px; }
+.pin-title { font-family: 'Comfortaa', 'Comfortaa-fallback', sans-serif; font-weight: 700; color: #e9e3f6; margin-bottom: 16px; }
 .pin-dots { display: flex; gap: 12px; justify-content: center; margin-bottom: 18px; }
-.pin-dots span { width: 14px; height: 14px; border-radius: 50%; background: #453e63; transition: background 0.15s ease, transform 0.15s ease; }
+.pin-dots span { width: 14px; height: 14px; border-radius: 50%; background: #3a4274; transition: background 0.15s ease, transform 0.15s ease; }
 .pin-dots span.f { background: var(--pink); transform: scale(1.2); }
 .pin-pad { display: grid; grid-template-columns: repeat(3, 64px); gap: 10px; justify-content: center; margin-bottom: 14px; }
 .pin-pad button {
   height: 54px; border: none; border-radius: 16px; cursor: pointer;
-  background: #383253; color: #ece8f5;
+  background: #2f3662; color: #e9e3f6;
   font-family: 'Comfortaa', 'Comfortaa-fallback', sans-serif; font-size: 20px; font-weight: 700;
   transition: transform 0.12s ease, background 0.15s ease;
 }
-.pin-pad button:hover { background: #453e63; }
+.pin-pad button:hover { background: #3a4274; }
 .pin-pad button:active { transform: scale(0.92); }
 .pin-box.shake { animation: pinShake 0.4s ease; }
 @keyframes pinShake { 0%,100% {transform:translateX(0);} 25% {transform:translateX(-10px);} 50% {transform:translateX(9px);} 75% {transform:translateX(-6px);} }
@@ -116,11 +116,11 @@ html[data-motion="reduce"] .st32-row { transition: none; }
 .ro-mic {
   border: none; flex: none;
   width: 46px; height: 46px; border-radius: 50%;
-  background: #f2eef8; font-size: 17px; cursor: pointer;
+  background: #efe9f8; font-size: 17px; cursor: pointer;
   transition: transform 0.2s ease, background 0.2s ease;
 }
 /* 32 · 7.П6 */ @media (hover: hover) and (pointer: fine) { .ro-mic:hover { transform: scale(1.08); } }
-.ro-mic.rec { background: #ffd7d7; animation: micPulse 1.2s ease-in-out infinite; }
+.ro-mic.rec { background: #fed7d7; animation: micPulse 1.2s ease-in-out infinite; }
 @keyframes micPulse { 0%,100% {box-shadow: 0 0 0 0 rgba(224,86,86,0.45);} 50% {box-shadow: 0 0 0 10px rgba(224,86,86,0);} }
 
 /* тъмен режим за новите елементи */
@@ -145,9 +145,9 @@ html[data-motion="reduce"] .st32-row { transition: none; }
 
 .sc24-box { text-align: center; }
 .sc24 { width: min(240px, 70vw); height: auto; }
-.sc24-lbl { font-family: 'Nunito', 'Nunito-fallback', sans-serif; font-size: 9px; font-weight: 800; fill: #a9a2bd; }
+.sc24-lbl { font-family: 'Nunito', 'Nunito-fallback', sans-serif; font-size: 9px; font-weight: 800; fill: #a9a1c0; }
 .sc24-mid { font-size: 22px; }
-.sc24-tot { font-family: 'Comfortaa', 'Comfortaa-fallback', sans-serif; font-size: 14px; font-weight: 700; fill: #5a5470; }
+.sc24-tot { font-family: 'Comfortaa', 'Comfortaa-fallback', sans-serif; font-size: 14px; font-weight: 700; fill: #5a5373; }
 
 .pho-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .pho-cell {
@@ -161,24 +161,24 @@ html[data-motion="reduce"] .st32-row { transition: none; }
 .pho-plus { font-size: 22px; color: var(--lav); display: block; }
 .pho-m {
   position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%);
-  font-size: 9.5px; font-weight: 800; color: #fff;
-  background: rgba(90, 84, 112, 0.65); padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+  font-size: 9.5px; font-weight: 800; color: #ffffff;
+  background: rgba(90, 83, 115, 0.65); padding: 2px 8px; border-radius: 999px; white-space: nowrap;
 }
 .pho-cell.empty .pho-m { color: var(--ink-soft); background: transparent; }
 .pho-viewbox { text-align: center; max-width: 92vw; }
 .pho-viewbox img { max-width: 88vw; max-height: 64vh; border-radius: 18px; box-shadow: 0 20px 60px rgba(0,0,0,0.45); }
-.pho-viewbox p { color: #ece8f5; font-weight: 800; margin: 12px 0; }
+.pho-viewbox p { color: #e9e3f6; font-weight: 800; margin: 12px 0; }
 .pho-viewbox .jr-quick { justify-content: center; }
 
 .bub-overlay {
   position: fixed; inset: 0; z-index: 320; overflow: hidden;
-  background: linear-gradient(180deg, #2a2640, #1b1830);
+  background: linear-gradient(180deg, #24294c, #161b3b);
 }
 .bub-overlay[hidden] { display: none; }
 .bub-hud {
   position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
   z-index: 5; display: flex; align-items: center; gap: 10px;
-  color: #ece8f5; font-weight: 800; font-size: 15px;
+  color: #e9e3f6; font-weight: 800; font-size: 15px;
   background: rgba(255,255,255,0.08); padding: 8px 16px; border-radius: 999px;
 }
 .bub {
@@ -194,16 +194,16 @@ html[data-motion="reduce"] .st32-row { transition: none; }
   position: absolute; inset: 0; display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 8px; z-index: 6;
 }
-.bub-done p { color: #fff; font-family: 'Comfortaa', 'Comfortaa-fallback', sans-serif; font-size: 24px; font-weight: 700; }
-.bub-done .bub-sub { font-size: 15px; color: #cfc0ec; font-family: 'Nunito', 'Nunito-fallback', sans-serif; }
+.bub-done p { color: #ffffff; font-family: 'Comfortaa', 'Comfortaa-fallback', sans-serif; font-size: 24px; font-weight: 700; }
+.bub-done .bub-sub { font-size: 15px; color: #d0bff1; font-family: 'Nunito', 'Nunito-fallback', sans-serif; }
 .bub-done .jr-btn { max-width: 220px; margin-top: 10px; }
 
 .lul-out { margin-top: 10px; }
-.lul-text { background: linear-gradient(135deg, #fbf7ff, #fdf3f9); border-radius: 16px; padding: 16px; margin-bottom: 10px; }
+.lul-text { background: linear-gradient(135deg, #fbf7ff, #fff2f8); border-radius: 16px; padding: 16px; margin-bottom: 10px; }
 .lul-text.pop { animation: jrIn 0.4s ease; }
 .lul-text p { font-size: 16px; font-weight: 700; color: var(--ink); line-height: 1.7; text-align: center; }
 
-.shop-bridge { background: linear-gradient(135deg, #fdf3d7, #fde8d8); text-align: center; }
+.shop-bridge { background: linear-gradient(135deg, #fff3d2, #fee8d7); text-align: center; }
 .shop-txt { font-size: 14px; font-weight: 700; color: var(--ink); margin-bottom: 12px; line-height: 1.5; }
 .shop-btn { text-decoration: none; max-width: 260px; margin: 0 auto; }
 
@@ -216,11 +216,11 @@ html.big-font { zoom: 1.14; }
 /* 🔑 05.08 — изходът при забравен ПИН (виж js/extras.js pinAsk) */
 .pin-forgot {
   display: block; margin: 12px auto 0; padding: 10px 16px; min-height: 44px;
-  background: none; border: 0; color: #cfc6ff; font: inherit; font-size: .92rem;
+  background: none; border: 0; color: #cfc6fe; font: inherit; font-size: .92rem;
   text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
 }
 .pin-exit { margin-top: 14px; text-align: left; max-width: 300px; }
-.pin-exit p { color: #e8e3ff; font-size: .9rem; line-height: 1.55; margin: 0 0 10px; }
+.pin-exit p { color: #e4dffe; font-size: .9rem; line-height: 1.55; margin: 0 0 10px; }
 .pin-exit .jr-btn { width: 100%; margin-bottom: 8px; }
 .pin-exit .jr-chip { width: 100%; }
 
@@ -229,9 +229,9 @@ html.big-font { zoom: 1.14; }
 .st-shelf[hidden] { display: none; }
 .st-shelf > summary { min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 800; color: var(--ink); list-style: none; }
 .st-shelf > summary::-webkit-details-marker { display: none; }
-.st-n { min-width: 24px; padding: 1px 8px; border-radius: 999px; background: #efe4fb; font-size: 13px; text-align: center; }
+.st-n { min-width: 24px; padding: 1px 8px; border-radius: 999px; background: #eedeff; font-size: 13px; text-align: center; }
 .st-list { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 8px; }
-.st-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 8px; border-radius: 12px; background: #fff; }
+.st-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 8px; border-radius: 12px; background: #ffffff; }
 html body .st-list .st-fav { width: 44px; min-width: 44px; height: 44px; padding: 0; border: none; background: transparent; font-size: 20px; cursor: pointer; flex: none; }
 .st-li { flex: 1 1 calc(100% - 60px); min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .st-li b { font-size: 14px; font-weight: 700; line-height: 1.35; color: var(--ink); }

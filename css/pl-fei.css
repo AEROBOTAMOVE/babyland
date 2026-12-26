@@ -32,15 +32,15 @@ html.pl-on #plHome .pl-pers .pl-per[data-pl-fei] {
   width: auto;
   border: 0;
   border-radius: 24px;
-  background: var(--pl-felt-bg, #fffaf3);
-  box-shadow: 0 10px 22px rgba(120, 88, 70, .12), inset 0 1px 0 rgba(255, 255, 255, .85);
+  background: var(--pl-felt-bg, #fff9fc);
+  box-shadow: 0 10px 22px rgba(134, 111, 176, .12), inset 0 1px 0 rgba(255, 255, 255, .85);
   overflow: visible;
   transition: transform .4s var(--bl-ease-vhod), box-shadow .4s ease;
 }
 html.pl-on #plHome .pl-pers .pl-per[data-pl-fei]::after {
   content: '';
   position: absolute; inset: 7px;
-  border: 2px dashed rgba(196, 150, 120, .34);
+  border: 2px dashed rgba(200, 156, 176, .34);
   border-radius: 18px;
   pointer-events: none;
 }
@@ -54,7 +54,7 @@ html.pl-on #plHome .pl-pers .pl-per[data-pl-fei] > i {
   border-radius: 0;
   background-color: transparent !important;
   box-shadow: none;
-  filter: drop-shadow(0 10px 14px rgba(120, 88, 70, .18));
+  filter: drop-shadow(0 10px 14px rgba(134, 111, 176, .18));
   animation: plFeiFly 5.4s ease-in-out infinite;
   animation-delay: calc(var(--fei-i, 0) * -.62s);
   transform-origin: 50% 70%;
@@ -68,13 +68,13 @@ html.pl-on #plHome .pl-pers .pl-per[data-pl-fei] > i {
 }
 html.pl-on #plHome .pl-pers .pl-per[data-pl-fei]:focus-visible {
   transform: translateY(-5px);
-  box-shadow: 0 18px 32px rgba(120, 88, 70, .2), inset 0 1px 0 rgba(255, 255, 255, .9);
+  box-shadow: 0 18px 32px rgba(134, 111, 176, .2), inset 0 1px 0 rgba(255, 255, 255, .9);
 }
 /* 32 · 7.П6: само за мишка, на телефон не залепва */
 @media (hover: hover) and (pointer: fine) {
 html.pl-on #plHome .pl-pers .pl-per[data-pl-fei]:hover {
   transform: translateY(-5px);
-  box-shadow: 0 18px 32px rgba(120, 88, 70, .2), inset 0 1px 0 rgba(255, 255, 255, .9);
+  box-shadow: 0 18px 32px rgba(134, 111, 176, .2), inset 0 1px 0 rgba(255, 255, 255, .9);
 }
 }
 html.pl-on #plHome .pl-pers .pl-per[data-pl-fei]:hover > i { animation-duration: 2.6s; }
@@ -84,14 +84,14 @@ html.pl-on #plHome .pl-pers .pl-per[data-pl-fei] > b {
   font-family: var(--pl-serif, Georgia, serif);
   font-size: 17px;
   font-weight: 700;
-  color: var(--pl-ink, #2b3a67);
+  color: var(--pl-ink, #2e468c);
   margin-top: 2px;
 }
 html.pl-on #plHome .pl-pers .pl-per[data-pl-fei] > small {
   font-size: 11.5px;
   font-weight: 800;
   letter-spacing: .02em;
-  color: #9c4f75;   /* МЕРЕНО (axe): #b06d8e даваше 3.72:1 при 11.5px получер; сега 5.34:1 */
+  color: #a74571;   /* МЕРЕНО (axe): #b06d8e даваше 3.72:1 при 11.5px получер; сега 5.34:1 */
   text-transform: none;
 }
 html.pl-on #plHome .pl-pers .pl-per[data-pl-fei] > .pl-fei-do {
@@ -100,7 +100,7 @@ html.pl-on #plHome .pl-pers .pl-per[data-pl-fei] > .pl-fei-do {
   font-style: normal;
   font-size: 11.5px;
   line-height: 1.4;
-  color: rgba(70, 60, 75, .78);
+  color: rgba(71, 59, 76, .78);
   text-align: center;
 }
 
@@ -125,7 +125,7 @@ html.bl-night.pl-on #plHome .pl-pers .pl-per[data-pl-fei] > i, html[data-theme="
 html.pl-on .horo-b[data-pl-fei] .horo-ball {
   width: 74px;
   height: 74px;
-  filter: drop-shadow(0 8px 12px rgba(120, 88, 70, .22));
+  filter: drop-shadow(0 8px 12px rgba(134, 111, 176, .22));
 }
 html.pl-on .horo-b[data-pl-fei] .horo-ball svg { display: none; }          /* нарисуваният балон си отива */
 html.pl-on .horo-b[data-pl-fei] .horo-aura { opacity: .35; }
@@ -136,7 +136,7 @@ html.pl-on .horo-b[data-pl-fei] .horo-badge {
 html.pl-on .horo-b[data-pl-fei] .horo-name {
   font-family: var(--pl-serif, Georgia, serif);
   font-weight: 700;
-  color: var(--pl-ink, #2b3a67);
+  color: var(--pl-ink, #2e468c);
 }
 html.bl-night.pl-on .horo-b[data-pl-fei] .horo-name, html[data-theme="dark"].pl-on .horo-b[data-pl-fei] .horo-name{ color: #f2e9ff; }
 html.bl-night.pl-on .horo-b[data-pl-fei] .horo-ball, html[data-theme="dark"].pl-on .horo-b[data-pl-fei] .horo-ball{ filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .5)) brightness(.93); }
@@ -147,7 +147,7 @@ html.bl-night.pl-on .horo-b[data-pl-fei] .horo-ball, html[data-theme="dark"].pl-
 html.pl-on .horo-b[data-pl-fei] .лице { display: none !important; }
 html.pl-on .horo-b[data-pl-fei] .horo-ball {
   border-radius: 50%;
-  background-color: #fdf6ec;
+  background-color: #fef4f9;
   background-clip: padding-box;
 }
 html.bl-night.pl-on .horo-b[data-pl-fei] .horo-ball, html[data-theme="dark"].pl-on .horo-b[data-pl-fei] .horo-ball{ background-color: #2a2436; }
@@ -160,7 +160,7 @@ html.pl-on .horo-b[data-pl-fei] .horo-name {
   z-index: 4;
   padding: 1px 6px;
   border-radius: 9px;
-  background: rgba(255, 252, 247, .82);
+  background: rgba(255, 251, 253, .82);
   box-shadow: 0 1px 0 rgba(255, 255, 255, .7);
 }
 html.bl-night.pl-on .horo-b[data-pl-fei] .horo-name, html[data-theme="dark"].pl-on .horo-b[data-pl-fei] .horo-name{ background: rgba(42, 36, 54, .82); box-shadow: none; }
@@ -188,12 +188,12 @@ html.pl-gl20 #plHome .pl-pomosht .pl-pers::-webkit-scrollbar { display: none; }
 /* десният ръб се топи — подсказва, че има още (статичен преливник, не маска) */
 html.pl-gl20 #plHome .pl-pomosht::after {
   content: ''; position: absolute; right: 0; top: 38px; bottom: 16px; width: 26px; pointer-events: none;
-  background: linear-gradient(90deg, rgba(246, 237, 227, 0), #f6ede3);
+  background: linear-gradient(90deg, rgba(255, 238, 247, 0), #ffeef7);
 }
 html.pl-gl20 #plHome .pl-pers .pl-per[data-pl-fei] {
   flex: 0 0 118px; scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; gap: 1px;
-  padding: 10px 8px 12px; border-radius: 22px; border: 1px solid rgba(214, 186, 158, .5);
-  background: #fffaf3; box-shadow: 0 6px 14px rgba(110, 76, 52, .12);
+  padding: 10px 8px 12px; border-radius: 22px; border: 1px solid rgba(232, 186, 206, .5);
+  background: #fff9fc; box-shadow: 0 6px 14px rgba(122, 99, 163, .12);
   transition: opacity .55s var(--bl-ease-vhod), transform .55s var(--bl-ease-vhod);
   transition-delay: calc(var(--i, 0) * 50ms);
 }
@@ -201,7 +201,7 @@ html.pl-gl20 #plHome .pl-pers .pl-per[data-pl-fei]::after { content: none; displ
 html.pl-gl20 #plHome .pl-pers .pl-per[data-pl-fei]:hover, html.pl-gl20 #plHome .pl-pers .pl-per[data-pl-fei]:focus-visible { transform: none; }
 html.pl-gl20 #plHome .pl-pers .pl-per[data-pl-fei] > i {
   width: 84px !important; height: 84px !important; animation: none !important;
-  filter: drop-shadow(0 6px 8px rgba(120, 88, 70, .16));
+  filter: drop-shadow(0 6px 8px rgba(134, 111, 176, .16));
   transition: transform .45s var(--bl-ease-pruzhina);
 }
 html.pl-gl20 #plHome .pl-pers .pl-per[data-pl-fei]:active > i { transform: translate3d(0, -5px, 0) rotate(-4deg); transition-duration: .18s; }
@@ -227,13 +227,13 @@ html[data-theme="dark"].pl-gl20 #plHome .pl-pers .pl-per[data-pl-fei] > .pl-fei-
   html.pl-gl20-io #plHome .pl-pomosht:not(.pl-vh) .pl-pers .pl-per { opacity: 1; transform: none; }
 }
 /* 🌙 тихите часове (html.bl-night) правеха лентата тъмна И В СВЕТЛА тема (мерено 20.10, gl20_c1) — в светла остава светла */
-html:not([data-theme="dark"]).pl-gl20 #plHome .pl-pers .pl-per[data-pl-fei] { background: #fffaf3; box-shadow: 0 6px 14px rgba(110, 76, 52, .12); }
+html:not([data-theme="dark"]).pl-gl20 #plHome .pl-pers .pl-per[data-pl-fei] { background: #fff9fc; box-shadow: 0 6px 14px rgba(122, 99, 163, .12); }
 html:not([data-theme="dark"]).pl-gl20 #plHome .pl-pers .pl-per[data-pl-fei] > b { color: var(--pl-navy); }
-html:not([data-theme="dark"]).pl-gl20 #plHome .pl-pers .pl-per[data-pl-fei] > small { color: #9c4f75; }
+html:not([data-theme="dark"]).pl-gl20 #plHome .pl-pers .pl-per[data-pl-fei] > small { color: #a74571; }
 html:not([data-theme="dark"]).pl-gl20 #plHome .pl-pers .pl-per[data-pl-fei] > .pl-fei-do { color: var(--pl-ink-soft); }
-html:not([data-theme="dark"]).pl-gl20 #plHome .pl-pers .pl-per[data-pl-fei] > i { filter: drop-shadow(0 6px 8px rgba(120, 88, 70, .16)); }
-html:not([data-theme="dark"]).pl-gl20 .horo-b[data-pl-fei] .horo-name { color: var(--pl-ink, #2b3a67); background: rgba(255, 252, 247, .82); }
-html:not([data-theme="dark"]).pl-gl20 .horo-b[data-pl-fei] .horo-ball { background-color: #fdf6ec; filter: drop-shadow(0 8px 12px rgba(120, 88, 70, .22)); }
+html:not([data-theme="dark"]).pl-gl20 #plHome .pl-pers .pl-per[data-pl-fei] > i { filter: drop-shadow(0 6px 8px rgba(134, 111, 176, .16)); }
+html:not([data-theme="dark"]).pl-gl20 .horo-b[data-pl-fei] .horo-name { color: var(--pl-ink, #2e468c); background: rgba(255, 251, 253, .82); }
+html:not([data-theme="dark"]).pl-gl20 .horo-b[data-pl-fei] .horo-ball { background-color: #fef4f9; filter: drop-shadow(0 8px 12px rgba(134, 111, 176, .22)); }
 /* рисунката на феята е квадрат с кремав фон — заобленият ъгъл я прави плочка, не изрезка */
 html.pl-gl20 #plHome .pl-pers .pl-per[data-pl-fei] > i { border-radius: 18px; }
 /* край 20.10 */

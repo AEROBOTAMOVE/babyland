@@ -6,9 +6,9 @@
    ═══════════════════════════════════════════════════════════════════════════════ */
 .pl-pl {
   color: transparent !important; text-shadow: none !important; -webkit-text-fill-color: transparent;
-  background-repeat: no-repeat !important; background-color: var(--pl-plt, #fde6ef) !important;
+  background-repeat: no-repeat !important; background-color: var(--pl-plt, #fee5f0) !important;
   background-blend-mode: multiply; border-radius: 50%;
-  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .9), 0 2px 5px rgba(110, 76, 52, .14);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .9), 0 2px 5px rgba(122, 99, 163, .14);
 }
 /* медальонът на картата (polish.js: span.jr-medal, 30px в заглавието) */
 .jr-medal.pl-pl { display: inline-block; width: 34px !important; height: 34px !important; flex: none; vertical-align: -9px; }
@@ -16,7 +16,7 @@
 html body .pl-em.pl-pl { width: 1.55em; height: 1.55em; display: inline-grid; vertical-align: middle; } /* 26.12: беше -.42em — иконката висеше половин ред под текста и лягаше върху долния */
 /* 32 · 7.П16 (22.12): в отговора на помощничката редът с иконката беше по-висок — вътре в балончето 1.2em, без кръг. ПЪТ НАЗАД: махни реда. */
 html body .msg-bubble .pl-em.pl-pl { width: 1.2em; height: 1.2em; vertical-align: -.2em; background-color: transparent !important; box-shadow: none !important; border: 0 !important; }
-html body .jr-btn .pl-em.pl-pl, html body .pl-gel .pl-em.pl-pl { background-color: #fff !important; }
+html body .jr-btn .pl-em.pl-pl, html body .pl-gel .pl-em.pl-pl { background-color: #ffffff !important; }
 /* 🪤 22.09: първо слагах БЯЛ кръг нощем („умножението ще изяде плюша“ — предположение). Двама
    проверители го хванаха: кръговете стават плоски бели дискове, а в реф. 17 куполите са пастелни.
    Пастелът остава и нощем (светъл кръг върху тъмна карта се чете), мени се само сянката. */

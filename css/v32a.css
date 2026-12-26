@@ -7,7 +7,7 @@
 .ask-last-x:hover, .ask-last-x:focus-visible { opacity: 1; background: rgba(0,0,0,.05); }
 /* Б2: „Изчисти разговора“ — тих, горе вдясно в чата */
 .v32-chisti { align-self: flex-end; margin: 4px 8px 0 auto; display: block; min-height: 44px; padding: 8px 14px;   /* 22.12: 44 px — раздел 8 */
-  border: 0; border-radius: 22px; background: rgba(255,253,248,.92); color: inherit; font: inherit; font-size: 13px;
+  border: 0; border-radius: 22px; background: rgba(255,252,254,.92); color: inherit; font: inherit; font-size: 13px;
   opacity: 1; cursor: pointer; }
 /* 32 · УЛТРА-53 RD-8 (bl-ekrani, 24.12): защо — с opacity .75 и фон rgba(0,0,0,.05) текстът стоеше направо върху снимката
    на стаята: по пиксели 2.67 нощем / 2.70 денем (p10 2.20) при нужни 4.5 (проба u53_cet_rd8_predi). Плътен светъл фон и пълна
@@ -19,7 +19,7 @@
   border-radius: 14px; background: rgba(0,0,0,.04); opacity: .85; }
 body.dark .v32-chisti, body.dark .v32-chisto, [data-theme="dark"] .v32-chisti, [data-theme="dark"] .v32-chisto { background: rgba(255,255,255,.08); }
 /* план 32 · помощничките: чиповете-действия (плюшен акцент) и морфът „✔ записано“ */
-.ro-chip.ro-chip-act { background: linear-gradient(180deg, #fff6e9, #ffe9cc); box-shadow: 0 2px 0 rgba(214,150,70,.25), 0 4px 10px rgba(214,150,70,.18); font-weight: 700; }
+.ro-chip.ro-chip-act { background: linear-gradient(180deg, #fef4f9, #fee9cd); box-shadow: 0 2px 0 rgba(219,148,55,.25), 0 4px 10px rgba(219,148,55,.18); font-weight: 700; }
 .ro-chip.ro-chip-done { animation: v32aMorf .18s ease-out both; opacity: .95; cursor: default; }
 .ro-chip.ro-chip-undo { background: transparent; box-shadow: none; text-decoration: underline; opacity: .8; }
 @keyframes v32aMorf { from { transform: scale(.96); } to { transform: scale(1); } }

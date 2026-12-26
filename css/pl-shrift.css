@@ -38,27 +38,27 @@ html body .hero-flip, html body .bub-done p, html body .fx-cheer, html body .pr-
 /* ── 4 · „НОВО МЕДАЛЬОНЧЕ“ ── */
 html body .md-veil .md-box {
   position: relative; overflow: visible; padding-top: 34px;
-  background-color: #fffaf3; background-image: url(../img/art/felt.webp); background-size: 160px 160px; background-blend-mode: multiply;
-  border: 1px solid rgba(214, 186, 158, .65); border-radius: 32px;
-  box-shadow: 0 18px 44px rgba(60, 40, 30, .30), inset 0 2px 0 rgba(255, 255, 255, .9);
-  outline: 1.5px dashed rgba(196, 160, 124, .55); outline-offset: -9px;
+  background-color: #fff9fc; background-image: url(../img/art/felt.webp); background-size: 160px 160px; background-blend-mode: multiply;
+  border: 1px solid rgba(232, 186, 206, .65); border-radius: 32px;
+  box-shadow: 0 18px 44px rgba(80, 56, 116, .30), inset 0 2px 0 rgba(255, 255, 255, .9);
+  outline: 1.5px dashed rgba(206, 162, 182, .55); outline-offset: -9px;
 }
 /* зайчето с балончето наднича над картата */
 html body .md-veil .md-box::before {
   content: ''; position: absolute; left: 50%; top: -62px; width: 92px; height: 92px; margin-left: -46px; border-radius: 50%;
-  background: #fff url(../img/art/fig-a.webp) 100% 100% / 400% 200% no-repeat;
-  box-shadow: 0 0 0 4px #fde6ef, 0 8px 18px rgba(110, 76, 52, .22);
+  background: #ffffff url(../img/art/fig-a.webp) 100% 100% / 400% 200% no-repeat;
+  box-shadow: 0 0 0 4px #fee5f0, 0 8px 18px rgba(122, 99, 163, .22);
   animation: plMdPeek .7s var(--bl-ease-pruzhina) .15s both;
 }
 @keyframes plMdPeek { from { transform: translateY(26px) scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
-html body .md-veil .md-kicker { color: #9e2f5f; letter-spacing: .12em; }
+html body .md-veil .md-kicker { color: #a81765; letter-spacing: .12em; }
 html body .md-veil .md-coin {
-  background: radial-gradient(circle at 38% 30%, #fff6d6 0, #f7d77f 45%, #e2ae45 100%) !important;
-  box-shadow: 0 0 0 5px #fff3cf, 0 0 0 7px #e7bd5c, 0 10px 22px rgba(170, 120, 40, .32), inset 0 -6px 10px rgba(160, 110, 30, .28) !important;
+  background: radial-gradient(circle at 38% 30%, #fff6d7 0, #fad673 45%, #e6ad30 100%) !important;
+  box-shadow: 0 0 0 5px #fff3d0, 0 0 0 7px #ebbc4d, 0 10px 22px rgba(170, 120, 40, .32), inset 0 -6px 10px rgba(160, 110, 30, .28) !important;
 }
-html body .md-veil .md-name { color: #1d2a5c; font-size: 26px; }
-html body .md-veil .md-why { color: #5d596f; }
-html body .md-veil .md-keep { color: #6a6682; }
+html body .md-veil .md-name { color: #1d3483; font-size: 26px; }
+html body .md-veil .md-why { color: #5d5872; }
+html body .md-veil .md-keep { color: #6a6585; }
 html[data-theme="dark"] body .md-veil .md-box { background-color: #26336b; background-image: none; border-color: rgba(255, 255, 255, .16); outline-color: rgba(255, 255, 255, .22); }
 html[data-theme="dark"] body .md-veil .md-name { color: #fff; }
 html[data-theme="dark"] body .md-veil .md-why, html[data-theme="dark"] body .md-veil .md-keep { color: #d7daf2; }

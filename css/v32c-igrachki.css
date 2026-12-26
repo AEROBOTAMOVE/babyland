@@ -1,9 +1,9 @@
 /* 32 · глава 3 · Надгр. 12 (bl-ekrani): кутиите на ротацията (картата е на rooms9, блокът — js/v32c-igrachki.js).
    Префикс v32r (v32k е на „Творби“ — Ново 6/11 по плана). Без анимации: само смяна на текста. ПЪТ НАЗАД: махни <link> реда. */
-.v32r-sled { margin: 4px 0 8px; font-size: 14.5px; line-height: 1.5; color: var(--ink, #3b2f4a); }
-.v32r-sled.v32r-vreme { background: #fff4dc; border-radius: 14px; padding: 10px 12px; }
+.v32r-sled { margin: 4px 0 8px; font-size: 14.5px; line-height: 1.5; color: var(--ink, #3c2e4d); }
+.v32r-sled.v32r-vreme { background: #fff4dd; border-radius: 14px; padding: 10px 12px; }
 .v32r-det { margin-top: 8px; }
-.v32r-det > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 800; font-size: 14.5px; color: var(--ink, #3b2f4a); }
+.v32r-det > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 800; font-size: 14.5px; color: var(--ink, #3c2e4d); }
 /* display:flex маха триъгълника на summary → свой знак (без анимация); плюшеното кръгче — в реда, не извън картата */
 .v32r-det > summary { list-style: none; gap: 8px; }
 .v32r-det > summary::-webkit-details-marker { display: none; }
@@ -12,20 +12,20 @@
 .v32r-det > summary > .pl-em { flex: 0 0 auto; margin: 0 !important; }
 .v32r-body { display: grid; gap: 10px; margin-top: 6px; }
 .v32r-box { background: #f7f4fc; border-radius: 16px; padding: 10px 12px; }
-.v32r-box.v32r-out { box-shadow: inset 0 0 0 2px #d9c8ef; }
-.v32r-h { margin: 0 0 6px; font-size: 14px; color: var(--ink, #3b2f4a); }
+.v32r-box.v32r-out { box-shadow: inset 0 0 0 2px #dac7f3; }
+.v32r-h { margin: 0 0 6px; font-size: 14px; color: var(--ink, #3c2e4d); }
 .v32r-list { list-style: none; margin: 0 0 6px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .v32r-list:empty { display: none; }
-.v32r-list li { display: inline-flex; align-items: center; max-width: 100%; background: #fff; border-radius: 999px; padding: 0 0 0 12px; font-size: 14px; color: #3b2f4a; }
+.v32r-list li { display: inline-flex; align-items: center; max-width: 100%; background: #ffffff; border-radius: 999px; padding: 0 0 0 12px; font-size: 14px; color: #3c2e4d; }
 .v32r-list li > span { overflow-wrap: anywhere; }
-.v32r-x { flex: 0 0 auto; min-width: 44px; min-height: 44px; border: 0; background: transparent; font-size: 16px; color: #7a5b8f; cursor: pointer; }
+.v32r-x { flex: 0 0 auto; min-width: 44px; min-height: 44px; border: 0; background: transparent; font-size: 16px; color: #7c5894; cursor: pointer; }
 .v32r-form { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-.v32r-form input { flex: 1 1 160px; min-width: 0; font: inherit; font-size: 16px; font-weight: 600; min-height: 44px; padding: 8px 12px; border-radius: 14px; border: 1.5px solid #e3d6ee; background: #fff; color: #3b2f4a; }
+.v32r-form input { flex: 1 1 160px; min-width: 0; font: inherit; font-size: 16px; font-weight: 600; min-height: 44px; padding: 8px 12px; border-radius: 14px; border: 1.5px solid #e8d5f8; background: #ffffff; color: #3c2e4d; }
 .v32r-form .jr-chip { min-height: 44px; }
 .v32r-foto { position: relative; min-height: 44px; margin-top: 6px; cursor: pointer; }
 .v32r-file { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
 .v32r-img { display: block; width: 100%; max-width: 240px; border-radius: 12px; margin: 6px 0; }
-.v32r-undo { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 8px 0 0; font-size: 14px; font-weight: 700; color: #3b2f4a; }
+.v32r-undo { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 8px 0 0; font-size: 14px; font-weight: 700; color: #3c2e4d; }
 [data-theme="dark"] .v32r-sled, [data-theme="dark"] .v32r-det > summary, [data-theme="dark"] .v32r-h, [data-theme="dark"] .v32r-undo { color: #f1edf9; }
 [data-theme="dark"] .v32r-sled.v32r-vreme { background: rgba(255, 200, 90, .14); }
 [data-theme="dark"] .v32r-box { background: #2a2540; }

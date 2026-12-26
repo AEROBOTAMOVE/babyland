@@ -15,7 +15,7 @@ html.pl-on .d24-svg text.pl-chas-vreme {
   font-family: 'Nunito', system-ui, sans-serif;
   font-size: 30px; font-weight: 800; letter-spacing: .02em;
   font-variant-numeric: tabular-nums;
-  fill: var(--pl-ink, #2b3a67);
+  fill: var(--pl-ink, #2e468c);
   paint-order: stroke; stroke: rgba(255, 255, 255, .55); stroke-width: 3px;
 }
 html.pl-on .d24-svg tspan.pl-chas-kol { animation: plChasKol 1s steps(1, end) infinite; }
@@ -24,7 +24,7 @@ html.pl-on .d24-svg tspan.pl-chas-kol { animation: plChasKol 1s steps(1, end) in
 html.pl-on .d24-svg text.pl-chas-chast {
   font-family: 'Nunito', system-ui, sans-serif;
   font-size: 11.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
-  fill: #b05a82;
+  fill: #bb507f;
 }
 
 /* ── секундите: точка по вътрешния кръг ── */
@@ -34,8 +34,8 @@ html.pl-on .d24-svg .pl-chas-sek {
   transition: transform .45s var(--bl-ease-pruzhina);
 }
 html.pl-on .d24-svg .pl-chas-sek-t {
-  fill: #e48ab0;
-  filter: drop-shadow(0 0 3px rgba(228, 138, 176, .75));
+  fill: #eb83b6;
+  filter: drop-shadow(0 0 3px rgba(235, 131, 182, .75));
 }
 
 /* ── чистота: слънцето и луната по орбитата застъпваха „нощта“ и „обед“;

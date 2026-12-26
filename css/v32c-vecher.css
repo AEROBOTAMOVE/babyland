@@ -6,74 +6,74 @@
 
 /* ── картата на ритуала ── */
 .v32v-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 12px; }
-.v32v-st { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px; border-radius: 16px; background: #fdf6ff; text-align: center; }
+.v32v-st { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px; border-radius: 16px; background: #fbf1fe; text-align: center; }
 .v32v-ste { font-size: 34px; line-height: 1; }
 /* 32 · UX2г vid-07 (bl-ekrani, 23.12): плюшената картинка (53×53) стоеше в гнездо 45×47 и застъпваше надписа с 6–7 px →
    гнездото се оразмерява по картинката (флекс), с под 56 px. ПЪТ НАЗАД: махни този ред. */
 .v32v-ste { display: flex; align-items: center; justify-content: center; min-width: 56px; min-height: 56px; }
-.v32v-st small { font-size: 12.5px; font-weight: 700; color: var(--ink, #3b2f4a); line-height: 1.25; }
+.v32v-st small { font-size: 12.5px; font-weight: 700; color: var(--ink, #3c2e4d); line-height: 1.25; }
 .v32v-go { width: 100%; margin: 4px 0 8px; }
 .v32v-edit { margin-top: 10px; }
-.v32v-edit > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 800; color: var(--ink, #3b2f4a); }
+.v32v-edit > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 800; color: var(--ink, #3c2e4d); }
 .v32v-pick { margin-top: 6px; }
 
 /* ── списъците (тихи игри, път, план) ── */
 .v32v-list, .v32v-plan { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 8px; }
-.v32v-list li, .v32v-plan li { display: flex; gap: 10px; align-items: flex-start; padding: 10px; border-radius: 14px; background: #fffaf3; }
+.v32v-list li, .v32v-plan li { display: flex; gap: 10px; align-items: flex-start; padding: 10px; border-radius: 14px; background: #fff9fc; }
 .v32v-list li > span:last-child, .v32v-plan li > span:last-child { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .v32v-le { flex: none; width: 34px; font-size: 26px; line-height: 1.1; text-align: center; }
-.v32v-list b, .v32v-plan b { font-size: 14.5px; color: var(--ink, #3b2f4a); }
-.v32v-list small, .v32v-plan small { font-size: 13.5px; line-height: 1.45; color: var(--ink-soft, #6b6170); }
-.v32v-plan li.on { background: #fde6ef; box-shadow: inset 0 0 0 2px rgba(229, 109, 153, .45); }
-html:not([data-theme="dark"]) .v32v-plan li.on small { color: #554d63; }   /* 32 · ПР37 vali-on (само светла тема — иначе бие тъмното правило) (bl-ekrani, 23.12): текущият блок на „Вали“ — описанието беше 4,43:1 върху розовото. ПЪТ НАЗАД: махни този ред. */
+.v32v-list b, .v32v-plan b { font-size: 14.5px; color: var(--ink, #3c2e4d); }
+.v32v-list small, .v32v-plan small { font-size: 13.5px; line-height: 1.45; color: var(--ink-soft, #6c6071); }
+.v32v-plan li.on { background: #fee5f0; box-shadow: inset 0 0 0 2px rgba(247, 102, 169, .45); }
+html:not([data-theme="dark"]) .v32v-plan li.on small { color: #564c65; }   /* 32 · ПР37 vali-on (само светла тема — иначе бие тъмното правило) (bl-ekrani, 23.12): текущият блок на „Вали“ — описанието беше 4,43:1 върху розовото. ПЪТ НАЗАД: махни този ред. */
 .v32v-plan li.done { opacity: .55; }
-.v32v-tm { font-style: normal; font-size: 13px; font-weight: 800; color: #9c2f5e; }
+.v32v-tm { font-style: normal; font-size: 13px; font-weight: 800; color: #a51863; }
 [data-theme="dark"] .v32v-tm { color: #ffb8d2; }   /* 32 · ПР37 vali-tm (bl-ekrani, 23.12): „остават 18 мин.“ беше 2,07:1 в тъмната тема. ПЪТ НАЗАД: махни този ред. */
 .v32v-need { margin: 6px 0 0; font-size: 13.5px; font-weight: 700; color: #6b4a12; }
 
 /* ── гатанките ── */
-.v32v-gat { margin-top: 8px; padding: 14px; border-radius: 16px; background: linear-gradient(135deg, #fbf7ff, #fdf3f9); }
-.v32v-gq { margin: 0 0 8px; font-family: var(--pl-serif, Georgia, serif); font-size: 20px; line-height: 1.35; color: var(--pl-navy, #1d2a5c); }
-.v32v-hints { margin: 0 0 8px 18px; padding: 0; font-size: 14.5px; line-height: 1.5; color: var(--ink, #3b2f4a); }
-.v32v-ga { margin: 10px 0 0; font-size: 18px; font-weight: 800; color: #9c2f5e; }
+.v32v-gat { margin-top: 8px; padding: 14px; border-radius: 16px; background: linear-gradient(135deg, #fbf7ff, #fff2f8); }
+.v32v-gq { margin: 0 0 8px; font-family: var(--pl-serif, Georgia, serif); font-size: 20px; line-height: 1.35; color: var(--pl-navy, #1d3483); }
+.v32v-hints { margin: 0 0 8px 18px; padding: 0; font-size: 14.5px; line-height: 1.5; color: var(--ink, #3c2e4d); }
+.v32v-ga { margin: 10px 0 0; font-size: 18px; font-weight: 800; color: #a51863; }
 .v32v-ga[hidden] { display: none; }
 .v32v-gae { font-size: 26px; }
 
 /* ── лентата „Вечерта“ ── */
-.v32v-vecher { margin: 10px 0 4px; padding: 10px 12px; border-radius: 18px; background: linear-gradient(135deg, #2e2a5a, #4a3f7a); color: #fff; }
+.v32v-vecher { margin: 10px 0 4px; padding: 10px 12px; border-radius: 18px; background: linear-gradient(135deg, #262b6c, #3a4292); color: #ffffff; }
 .v32v-vecher p { margin: 0 0 6px; font-weight: 800; font-size: 15px; }
 .v32v-vecher div { display: flex; flex-wrap: wrap; gap: 6px; }
 
 /* ── слоят на цял екран ── */
 .v32v-ov { position: fixed; inset: 0; z-index: 9500; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  background: linear-gradient(180deg, #fff6fb, #eef0ff); transition: opacity .2s ease, transform .2s ease; overflow-y: auto; }
+  background: linear-gradient(180deg, #fff6fb, #e9ecfe); transition: opacity .2s ease, transform .2s ease; overflow-y: auto; }
 .v32v-ov.v32v-vliza { opacity: 0; transform: scale(.98); }
 .v32v-bar { position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; padding: 14px; z-index: 3; }
 .v32v-x, .v32v-sos { min-width: 48px; min-height: 48px; border-radius: 999px; border: none; cursor: pointer; font: inherit; font-weight: 800; font-size: 17px; }
-.v32v-x { background: rgba(255, 255, 255, .9); color: #3b2f4a; box-shadow: 0 2px 8px rgba(0, 0, 0, .12); }
-.v32v-sos { padding: 0 16px; background: #c8324f; color: #fff; }
-.v32v-nosht { position: absolute; inset: 0; background: linear-gradient(180deg, #1c1838, #3a2a1e); opacity: 0; transition: opacity .9s ease; pointer-events: none; z-index: 0; }
+.v32v-x { background: rgba(255, 255, 255, .9); color: #3c2e4d; box-shadow: 0 2px 8px rgba(0, 0, 0, .12); }
+.v32v-sos { padding: 0 16px; background: #c8324f; color: #ffffff; }
+.v32v-nosht { position: absolute; inset: 0; background: linear-gradient(180deg, #161a45, #513975); opacity: 0; transition: opacity .9s ease; pointer-events: none; z-index: 0; }
 .v32v-scena { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 80px 22px 40px; text-align: center; max-width: 520px; }
-.v32v-br { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: .02em; color: #7a5b8f; }
+.v32v-br { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: .02em; color: #7c5894; }
 /* 32 · ПР37 rit-br (bl-ekrani, 23.12): „Стъпка N от M“ в ритуала падаше до ~3:1 върху угасващия фон, а в тъмната тема #7a5b8f върху нощното синьо беше 3,07:1 (мерено по пиксели) → по-тъмен лилав на светло, светъл лилав на тъмно; кремавото на „угасналия“ ритуал (.v32v-tamno) не се пипа.
    ПЪТ НАЗАД: махни тези 3 реда. */
-.v32v-rit:not(.v32v-tamno) .v32v-br { color: #4a3560; }
+.v32v-rit:not(.v32v-tamno) .v32v-br { color: #4b3364; }
 [data-theme="dark"] .v32v-ov:not(.v32v-tamno) .v32v-br { color: #d9c8f0; }
 .v32v-big { font-size: 120px; line-height: 1; }
-.v32v-t { margin: 0; font-family: var(--pl-serif, Georgia, serif); font-size: 34px; line-height: 1.15; color: var(--pl-navy, #1d2a5c); }
-.v32v-k { margin: 0; font-size: 19px; line-height: 1.5; color: #3b2f4a; }
+.v32v-t { margin: 0; font-family: var(--pl-serif, Georgia, serif); font-size: 34px; line-height: 1.15; color: var(--pl-navy, #1d3483); }
+.v32v-k { margin: 0; font-size: 19px; line-height: 1.5; color: #3c2e4d; }
 .v32v-dots { display: flex; gap: 8px; }
-.v32v-dots i { width: 12px; height: 12px; border-radius: 50%; background: rgba(122, 91, 143, .25); }
-.v32v-dots i.on { background: #9fd8c6; }
-.v32v-dots i.tuk { background: #e57ba3; }
+.v32v-dots i { width: 12px; height: 12px; border-radius: 50%; background: rgba(124, 88, 148, .25); }
+.v32v-dots i.on { background: #98dac5; }
+.v32v-dots i.tuk { background: #f776b0; }
 .v32v-ok { min-height: 64px; min-width: 220px; padding: 0 26px; border: none; border-radius: 999px; cursor: pointer;
-  background: linear-gradient(180deg, #f08fb4, #c94f82); color: #fff; font: inherit; font-size: 22px; font-weight: 800; box-shadow: 0 6px 16px rgba(160, 40, 90, .3); }
+  background: linear-gradient(180deg, #f888ba, #d53e8a); color: #ffffff; font: inherit; font-size: 22px; font-weight: 800; box-shadow: 0 6px 16px rgba(207, 59, 134, .3); }
 /* 32 · ПР37 ok-kontrast (bl-ekrani, 23.12): белият „✔ Готово“ / „Следваща ›“ стоеше 2,85–3,65:1 върху светлорозовото (мерено по пиксели) → розовото на главните бутони (.pl-gel), по-плътно. ПЪТ НАЗАД: махни този ред. */
-.v32v-ok { background: linear-gradient(180deg, #d0548a, #a83a6c); }
+.v32v-ok { background: linear-gradient(180deg, #dd4390, #cc4185); }
 /* ритуалът угасва: след половината стъпки текстът става светъл върху тъмното */
 .v32v-rit .v32v-scena { color: inherit; }
 .v32v-rit .v32v-t, .v32v-rit .v32v-br { transition: color .9s ease; }
-.v32v-tamno :is(.v32v-t, .v32v-br) { color: #fff3e0; }
+.v32v-tamno :is(.v32v-t, .v32v-br) { color: #fff1f8; }
 .v32v-zvezda { animation: v32vZvezda 3.2s ease-in-out infinite; }
 @keyframes v32vZvezda { 0%, 100% { opacity: .55; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.04); } }
 .v32v-put .v32v-big { font-size: 140px; }
@@ -82,7 +82,7 @@ html:not([data-theme="dark"]) .v32v-plan li.on small { color: #554d63; }   /* 32
 /* ── печат ── */
 .v32v-print { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; font-size: 26px; }
 .v32v-print li { display: flex; align-items: center; gap: 14px; }
-.v32v-pbox { width: 30px; height: 30px; border: 3px solid #3b2f4a; border-radius: 6px; flex: none; }
+.v32v-pbox { width: 30px; height: 30px; border: 3px solid #3c2e4d; border-radius: 6px; flex: none; }
 .v32v-pe { font-size: 34px; }
 
 /* ── тъмна тема ── */
@@ -115,26 +115,26 @@ html[data-motion="reduce"] .v32v-zvezda { animation: none; opacity: 1; }
 
 /* ── Ново 9/10/12/13: думи, „Каза днес“, „Сам мога“, празник ── */
 .v32v-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin: 8px 0; }
-.v32v-lbl { flex: 1 1 200px; display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; font-weight: 800; color: var(--ink, #3b2f4a); }
-.v32v-lbl input, .v32v-lbl textarea { font: inherit; font-weight: 600; font-size: 16px; padding: 10px 12px; border-radius: 14px; border: 1.5px solid #e3d6ee; background: #fff; color: #3b2f4a; min-height: 44px; }
-.v32v-broy { margin: 6px 0 0; font-size: 15px; color: var(--ink, #3b2f4a); }
-.v32v-broy strong { font-size: 30px; color: #9c2f5e; }
-.v32v-words p { margin: 6px 0; font-size: 14.5px; line-height: 1.5; color: var(--ink, #3b2f4a); }
-.v32v-words b { color: #7a5b8f; margin-right: 4px; }
-.v32v-undo { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 6px 0; font-size: 14px; font-weight: 700; color: #3b2f4a; }
-.v32v-say h5 { margin: 12px 0 4px; font-size: 14px; color: #7a5b8f; }
-.v32v-say blockquote { margin: 0 0 8px; padding: 10px 12px; border-radius: 14px; background: #fffaf3; font-family: var(--pl-serif, Georgia, serif); font-size: 17px; line-height: 1.4; color: var(--pl-navy, #1d2a5c); }
-.v32v-say blockquote small { display: block; margin-top: 4px; font-family: inherit; font-size: 12.5px; color: #6b6170; }
+.v32v-lbl { flex: 1 1 200px; display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; font-weight: 800; color: var(--ink, #3c2e4d); }
+.v32v-lbl input, .v32v-lbl textarea { font: inherit; font-weight: 600; font-size: 16px; padding: 10px 12px; border-radius: 14px; border: 1.5px solid #e8d5f8; background: #ffffff; color: #3c2e4d; min-height: 44px; }
+.v32v-broy { margin: 6px 0 0; font-size: 15px; color: var(--ink, #3c2e4d); }
+.v32v-broy strong { font-size: 30px; color: #a51863; }
+.v32v-words p { margin: 6px 0; font-size: 14.5px; line-height: 1.5; color: var(--ink, #3c2e4d); }
+.v32v-words b { color: #7c5894; margin-right: 4px; }
+.v32v-undo { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 6px 0; font-size: 14px; font-weight: 700; color: #3c2e4d; }
+.v32v-say h5 { margin: 12px 0 4px; font-size: 14px; color: #7c5894; }
+.v32v-say blockquote { margin: 0 0 8px; padding: 10px 12px; border-radius: 14px; background: #fff9fc; font-family: var(--pl-serif, Georgia, serif); font-size: 17px; line-height: 1.4; color: var(--pl-navy, #1d3483); }
+.v32v-say blockquote small { display: block; margin-top: 4px; font-family: inherit; font-size: 12.5px; color: #6c6071; }
 .v32v-sam { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 6px; }
-.v32v-samh { margin-top: 6px; font-size: 13.5px; font-weight: 800; color: #7a5b8f; }
+.v32v-samh { margin-top: 6px; font-size: 13.5px; font-weight: 800; color: #7c5894; }
 [data-theme="dark"] .v32v-samh { color: #d4c2ec; }   /* 32 · ПР37 samh-dark (bl-ekrani, 23.12): „Около 4 години“ беше 2,34:1 в тъмната тема. ПЪТ НАЗАД: махни този ред. */
-.v32v-samb { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; width: 100%; min-height: 48px; padding: 8px 12px; border-radius: 14px; border: 1.5px solid #eadff3; background: #fff; font: inherit; font-size: 15px; font-weight: 700; color: #3b2f4a; text-align: left; cursor: pointer; }
-.v32v-samb small { margin-left: auto; font-size: 12.5px; font-weight: 600; color: #6b6170; }
-.v32v-pech { width: 30px; height: 30px; border-radius: 50%; border: 2px dashed #d7c6e6; display: inline-flex; align-items: center; justify-content: center; font-size: 20px; flex: none; }
-.v32v-samb.on { background: #f3fbf7; border-color: #b9e3d2; }
+.v32v-samb { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; width: 100%; min-height: 48px; padding: 8px 12px; border-radius: 14px; border: 1.5px solid #e9d9f6; background: #ffffff; font: inherit; font-size: 15px; font-weight: 700; color: #3c2e4d; text-align: left; cursor: pointer; }
+.v32v-samb small { margin-left: auto; font-size: 12.5px; font-weight: 600; color: #6c6071; }
+.v32v-pech { width: 30px; height: 30px; border-radius: 50%; border: 2px dashed #d8c5e9; display: inline-flex; align-items: center; justify-content: center; font-size: 20px; flex: none; }
+.v32v-samb.on { background: #f3fbf7; border-color: #afeed5; }
 .v32v-samb.on .v32v-pech { border: none; animation: v32vPech .36s var(--bl-ease-pruzhina); }
 @keyframes v32vPech { from { transform: scale(.4) rotate(-20deg); opacity: 0; } to { transform: none; opacity: 1; } }
-.v32v-praz { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 17px; font-weight: 800; color: var(--ink, #3b2f4a); }
+.v32v-praz { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 17px; font-weight: 800; color: var(--ink, #3c2e4d); }
 [data-theme="dark"] .v32v-lbl, [data-theme="dark"] .v32v-broy, [data-theme="dark"] .v32v-words p, [data-theme="dark"] .v32v-undo, [data-theme="dark"] .v32v-praz { color: #f1edf9; }
 [data-theme="dark"] .v32v-lbl input, [data-theme="dark"] .v32v-lbl textarea, [data-theme="dark"] .v32v-samb { background: #2a2540; color: #f1edf9; border-color: #4a4068; }
 [data-theme="dark"] .v32v-say blockquote { background: #2a2540; color: #f6f2ff; }
@@ -145,14 +145,14 @@ html[data-motion="reduce"] .v32v-samb.on .v32v-pech { animation: none; }
 /* ── 3.Ново 9 (довършено 23.12): думите като бутони + панелът за гласа (само ако bl_words_glas е медия в store.js) ──
    Точката „слушам“ пулсира само с opacity и само докато микрофонът е отворен (скрит раздел → записът спира и точката изчезва). */
 .v32v-words.v32v-wg p { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.v32v-wd { min-height: 44px; padding: 6px 12px; border-radius: 999px; border: 1.5px solid #eadff3; background: #fff; font: inherit; font-size: 15px; font-weight: 700; color: #3b2f4a; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
-.v32v-wd.ima { background: #fdf0f6; border-color: #f2c2d6; }
-.v32v-wd[aria-expanded="true"] { box-shadow: 0 0 0 3px rgba(229, 123, 163, .35); }
+.v32v-wd { min-height: 44px; padding: 6px 12px; border-radius: 999px; border: 1.5px solid #e9d9f6; background: #ffffff; font: inherit; font-size: 15px; font-weight: 700; color: #3c2e4d; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+.v32v-wd.ima { background: #ffeff6; border-color: #f6bfd9; }
+.v32v-wd[aria-expanded="true"] { box-shadow: 0 0 0 3px rgba(247, 118, 176, .35); }
 .v32v-wi { font-size: 14px; }
-.v32v-wpan { margin: 4px 0 10px; padding: 10px 12px; border-radius: 16px; background: linear-gradient(135deg, #fbf7ff, #fdf3f9); }
-.v32v-wt { margin: 0 0 6px; font-family: var(--pl-serif, Georgia, serif); font-size: 19px; color: var(--pl-navy, #1d2a5c); }
-.v32v-wt small { font-family: Nunito, sans-serif; font-size: 13px; font-weight: 700; color: #6b6170; }
-.v32v-wnote { margin: 6px 0 0; font-size: 13.5px; line-height: 1.45; color: #6b6170; }
+.v32v-wpan { margin: 4px 0 10px; padding: 10px 12px; border-radius: 16px; background: linear-gradient(135deg, #fbf7ff, #fff2f8); }
+.v32v-wt { margin: 0 0 6px; font-family: var(--pl-serif, Georgia, serif); font-size: 19px; color: var(--pl-navy, #1d3483); }
+.v32v-wt small { font-family: Nunito, sans-serif; font-size: 13px; font-weight: 700; color: #6c6071; }
+.v32v-wnote { margin: 6px 0 0; font-size: 13.5px; line-height: 1.45; color: #6c6071; }
 .v32v-wnote:empty { display: none; }
 .v32v-wdot { width: 14px; height: 14px; border-radius: 50%; background: #c8324f; flex: none; align-self: center; animation: v32vWdot 1.2s ease-in-out infinite; }
 @keyframes v32vWdot { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
@@ -171,15 +171,15 @@ html body #roomOverlay #roRoom .jr-card.sg-strip .sg-strip-t { margin: 4px 0 10p
 html body #roomOverlay #roRoom .jr-card.sg-strip .sg-strip-t > .pl-em { width: 32px; height: 32px; margin: 0; }
 html body #roomOverlay #roRoom .v32v-kum { margin-top: 6px; }
 html body #roomOverlay #roRoom .dv-flag.v32r-svetni { position: relative; isolation: isolate; }
-html body #roomOverlay #roRoom .dv-flag.v32r-svetni::after { content: ''; position: absolute; inset: -4px; z-index: -1; pointer-events: none; border-radius: 20px; background: rgba(253, 230, 239, .95); opacity: 0; animation: v32Prob 1.2s ease-out both; }
+html body #roomOverlay #roRoom .dv-flag.v32r-svetni::after { content: ''; position: absolute; inset: -4px; z-index: -1; pointer-events: none; border-radius: 20px; background: rgba(254, 229, 240, .95); opacity: 0; animation: v32Prob 1.2s ease-out both; }
 html[data-theme="dark"] body #roomOverlay #roRoom .dv-flag.v32r-svetni::after { background: rgba(245, 168, 203, .22); }
 html[data-motion="reduce"] body #roomOverlay #roRoom .dv-flag.v32r-svetni::after { animation: none; opacity: 0; }
 @media (prefers-reduced-motion: reduce) { html body #roomOverlay #roRoom .dv-flag.v32r-svetni::after { animation: none; opacity: 0; } }
 
 /* 32 · 3.Ново8 (bl-ekrani, 23.12): „▶ 10 мин“ на тихите игри — 44 px докосване. ПЪТ НАЗАД: махни трите правила. */
-.v32v-list li .v32v-tiho-go { flex: none; align-self: center; margin-left: auto; min-height: 44px; min-width: 44px; padding: 0 12px; border: 1.5px solid #e7b9cf; border-radius: 22px; background: #fff; color: #9c2f5e; font-family: inherit; font-weight: 700; font-size: 13.5px; line-height: 1; cursor: pointer; }
+.v32v-list li .v32v-tiho-go { flex: none; align-self: center; margin-left: auto; min-height: 44px; min-width: 44px; padding: 0 12px; border: 1.5px solid #ecb6d0; border-radius: 22px; background: #ffffff; color: #a51863; font-family: inherit; font-weight: 700; font-size: 13.5px; line-height: 1; cursor: pointer; }
 .v32v-list li > .v32v-le + span { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
-.v32v-list li .v32v-tiho-go:focus-visible { outline: 3px solid #9c2f5e; outline-offset: 2px; }
+.v32v-list li .v32v-tiho-go:focus-visible { outline: 3px solid #cb4285; outline-offset: 2px; }
 [data-theme="dark"] .v32v-list li .v32v-tiho-go { background: #3a3358; border-color: #7d6aa8; color: #ffb8d2; }
 /* ── 32 · ПР38г 8.14 НОЩНАТА ПАЛИТРА (bl-ekrani, 23.12): html.bl-night (23–06 ч., js/night.js) НЕ е тъмната тема — кремавите карти
    остават, а dark.css слага само топла сепия („синьото буди — гасим го в акцентите“, dark.css 12.11.2). Тук студените лилаво-сини

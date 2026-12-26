@@ -32,18 +32,18 @@ html.pl-on header.hero#начало .land-frame { height: 250px; margin: 6px aut
 /* 🪤 мерено (start21_fon.js): под героя всичко е прозрачно — „шевът“ беше сянката на страната
    (hero.css: 0 24px 60px), рязана от overflow:hidden на героя точно на долния му ръб. По-къса сянка + място под нея. */
 html.pl-on header.hero#начало { padding-bottom: 30px; }
-html.pl-on header.hero#начало .land-frame { box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .5), 0 10px 22px rgba(150, 120, 180, .16); }
+html.pl-on header.hero#начало .land-frame { box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .5), 0 10px 22px rgba(152, 117, 186, .16); }
 html.pl-on header.hero.sky-night .land-frame { box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .12), 0 10px 22px rgba(10, 5, 30, .4); }
 /* небето на часа (home.css:13–16, зора/ден/здрач/нощ) беше фон на САМИЯ герой и свършваше с ръб
    (нощем #574d80 срещу тъмносиньото отдолу). Сега същите преливки са на .sky-layer, който се топи надолу. */
 html.pl-on header.hero#начало { background: none !important; }
-html.pl-on header.hero.sky-dawn  .sky-layer { background: linear-gradient(180deg, #ffe9d6 0%, #ffd9e8 45%, #fdf3f9 100%); }
-html.pl-on header.hero.sky-day   .sky-layer { background: linear-gradient(180deg, #dff0fb 0%, #eef7fd 50%, #fdf3f9 100%); }
-html.pl-on header.hero.sky-dusk  .sky-layer { background: linear-gradient(180deg, #e8ddf6 0%, #ffd9e0 55%, #fdf3f9 100%); }
+html.pl-on header.hero.sky-dawn  .sky-layer { background: linear-gradient(180deg, #fee9d7 0%, #fed9ea 45%, #fff2f8 100%); }
+html.pl-on header.hero.sky-day   .sky-layer { background: linear-gradient(180deg, #d5edfd 0%, #e7f4fc 50%, #fff2f8 100%); }
+html.pl-on header.hero.sky-dusk  .sky-layer { background: linear-gradient(180deg, #e7d7fb 0%, #fed9e0 55%, #fff2f8 100%); }
 html.pl-on header.hero.sky-night .sky-layer { background: linear-gradient(180deg, #241f45 0%, #3a3060 55%, #2a2a5a 100%); }
 html.pl-on header.hero#начало .sky-layer {
-  -webkit-mask-image: linear-gradient(180deg, #000 0, #000 62%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 0, #000 62%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000000 0, #000000 62%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000000 0, #000000 62%, transparent 100%);
 }
 /* слънцето на зората (home.css:39, top 42%) беше върху ъгъла на страната — стои над нея, вляво от облака */
 html.pl-on header.hero#начало .sk-sun.dawn { top: 18%; }
@@ -60,7 +60,8 @@ html.pl-on .pl-baby { position: relative !important; left: auto !important; bott
 /* ── 3 · без 3D сцената; старото небе пак е отзад ── */
 html.pl-on #plScene { display: none !important; }
 html.pl-on .sky { display: block !important; }
-html.pl-on:not([data-theme="dark"]) { background: linear-gradient(180deg, #fdf3f9 0, #f3f2fc 380px, #f6eef0 760px, #f6ede3 1200px) #f6ede3; }
+/* 26.12 · цветовете на логото по цялата страница: розово → небе → лилаво → мента (вместо бежовото дъно) */
+html.pl-on:not([data-theme="dark"]) { background: linear-gradient(180deg, #fdeef7 0, #eaf2ff 420px, #fdeaf4 1000px, #e6f1ff 1700px, #f0e9ff 2500px, #e6f7f0 3300px, #fdebf4 4100px, #e8f1ff 5000px) #e8f1ff; }
 
 /* ── 4 · нощем облакът не свети като фенер ── */
 html[data-theme="dark"].pl-on header.hero .lg-cloud > path:first-child { fill: #ece8f7; stroke: #d9d1ee; }
@@ -74,10 +75,10 @@ html[data-theme="dark"].pl-on .pl-hero p { color: #cfc3e2; }
    картата. Функцията остава (позата по възрастта); само облеклото е като аватара на бебето горе (.pl-baby-av). */
 html.pl-on .td-top > .td-ava.bb-ava {
   width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; align-self: center;
-  background: radial-gradient(circle at 35% 30%, #fff 0, var(--pl-pink-soft, #fde6ef) 72%);
-  box-shadow: inset 0 0 0 3px #fff, 0 4px 12px rgba(170, 118, 118, .18);
+  background: radial-gradient(circle at 35% 30%, #ffffff 0, var(--pl-pink-soft, #fee5f0) 72%);
+  box-shadow: inset 0 0 0 3px #ffffff, 0 4px 12px rgba(143, 120, 185, .18);
 }
-html.pl-on .td-top > .td-ava.bb-ava > svg.bb-sil { width: 30px; height: auto; fill: #d9789b; }
+html.pl-on .td-top > .td-ava.bb-ava > svg.bb-sil { width: 30px; height: auto; fill: #e36ea0; }
 html[data-theme="dark"].pl-on .td-top > .td-ava.bb-ava { background: radial-gradient(circle at 35% 30%, #46498a 0, #2b3872 75%); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .22), 0 4px 12px rgba(0, 0, 0, .3); }
 html[data-theme="dark"].pl-on .td-top > .td-ava.bb-ava > svg.bb-sil { fill: #f59cbb; }
 
@@ -92,9 +93,9 @@ html[data-theme="dark"].pl-on header.hero .sky-layer .pl-pl { box-shadow: 0 0 22
    изчезват в мек ръб) и спокойно „диша“ — леко се издига и топлият ореол пулсира. ПЪТ НАЗАД: махни тези редове. */
 html.pl-on header.hero .sky-layer .sk-sun.pl-pl {
   border-radius: 50% !important;
-  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 56%, transparent 71%); mask-image: radial-gradient(circle at 50% 50%, #000 56%, transparent 71%);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000000 56%, transparent 71%); mask-image: radial-gradient(circle at 50% 50%, #000000 56%, transparent 71%);
   animation: plSlanceDishe 7s ease-in-out infinite !important;
-  filter: drop-shadow(0 0 18px rgba(255, 200, 90, .55));   /* 32 · 7.П4: ореолът стои, не се анимира */
+  filter: drop-shadow(0 0 18px rgba(255, 200, 91, .55));   /* 32 · 7.П4: ореолът стои, не се анимира */
 }
 html.pl-on header.hero .sky-layer .sk-sun.dawn.pl-pl { animation: skRise 3s ease-out forwards, plSlanceDishe 7s ease-in-out 3s infinite !important; }
 @keyframes plSlanceDishe {
@@ -106,16 +107,16 @@ html.pl-on header.hero .sky-layer .sk-sun.dawn.pl-pl { animation: skRise 3s ease
 @media (prefers-reduced-motion: reduce) { html.pl-on header.hero .sky-layer .sk-sun.pl-pl, html.pl-on header.hero .sky-layer .sk-sun.dawn.pl-pl { animation: none !important; } }
 /* светулките ✨ (12px — твърде дребни за рисунка): златни ✦, като звездите на същото небе */
 html.pl-on header.hero .sky-layer .sk-fly { font-size: 0 !important; }
-html.pl-on header.hero .sky-layer .sk-fly::before { content: '✦'; font-size: 13px; color: #f3d38a; text-shadow: 0 0 8px rgba(255, 220, 150, .7); }
+html.pl-on header.hero .sky-layer .sk-fly::before { content: '✦'; font-size: 13px; color: #f6d281; text-shadow: 0 0 8px rgba(255, 220, 151, .7); }
 /* бутонът за тема горе вдясно: голите 🌙/☀️ (app.js пише текста) → нарисувани луна/слънце; текстът остава за екранния четец */
 html.pl-on .theme-toggle { font-size: 0 !important; display: grid; place-items: center; }
-html.pl-on .theme-toggle::before { content: ''; width: 24px; height: 24px; background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1z' fill='%23e3ad55'/%3E%3C/svg%3E"); }
+html.pl-on .theme-toggle::before { content: ''; width: 24px; height: 24px; background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1z' fill='%23e7ab46'/%3E%3C/svg%3E"); }
 html[data-theme="dark"].pl-on .theme-toggle::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f2b43c' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4.4' fill='%23f6c453'/%3E%3Cpath d='M12 2.2v2.4M12 19.4v2.4M2.2 12h2.4M19.4 12h2.4M5.1 5.1l1.7 1.7M17.2 17.2l1.7 1.7M5.1 18.9l1.7-1.7M17.2 6.8l1.7-1.7'/%3E%3C/svg%3E"); }
 /* „Още нищо. Бутни, щом стане.“ (rooms.css: .ch-tih opacity .6, 11.5px) — четимо */
 html.pl-on #todaySection .ch-tih { opacity: 1 !important; font-size: 13px !important; color: var(--pl-ink-soft) !important; }
 html[data-theme="dark"].pl-on #todaySection .ch-tih { color: #c9cbe3 !important; }
 /* „Попитай ›“ — малък бутон с бял текст → тъмната роза (бяло ≥ 4.5:1); гелът с #f39bbb горе даваше < 4.5 */
-html.pl-on #plHome .pl-mira em { background: linear-gradient(180deg, #c9447a, #a92f63) !important; }
+html.pl-on #plHome .pl-mira em { background: linear-gradient(180deg, #d52e86, #d13986) !important; }
 /* стрелката „›“ на картата на бебето нощем — светла */
 html[data-theme="dark"].pl-on #plBaby .pl-baby-go { color: #c9cbe3; }
 /* „Преди колко време?“ — плюшената иконка беше 25×27 (неквадратна, мерено fa21_razsledvane.js) */
@@ -145,14 +146,14 @@ html[data-theme="dark"].pl-on #todaySection .bn-txt strong { font-family: var(--
 
 /* 1 · ГЕЛЪТ (pl-ui.css § 1 — всички главни розови бутони): средата, където стоят буквите, е тон по-тъмна.
    Бяло върху #c4457a = 4.7:1 (беше #d95a8e = 3.6:1). Бликът горе (#f39bbb), дъното и формата остават. */
-:root { --ui-gel-mid: #c4457a; --ui-gel: #b13a6c; --ui-gel-bot: #9c2f5e; }
+:root { --ui-gel-mid: #d03184; --ui-gel: #cf3b86; --ui-gel-bot: #cb4285; }
 
 /* 2 · ПОКАНИТЕ ЗА НАТИСКАНЕ в розово („+“ в „Нашият ден“, „›“ на картите) — #c4457a = 4.6:1 върху крема.
    Сърчицата ♡ до заглавията са украса, 22–30 px: #d4588b = 3.6:1 (прагът за едър знак е 3:1). */
-html:not([data-theme="dark"]).pl-on #plHome#plHome .pl-day-it:not(.on) .pl-day-t b { color: #c4457a !important; }
-html:not([data-theme="dark"]).pl-on #plHome#plHome :is(.pl-napomni, .pl-find) > em { color: #c4457a !important; }
-html:not([data-theme="dark"]).pl-on :is(#plHome h1 .pl-heart, .pl-krai figcaption span) { color: #d4588b !important; }
-html:not([data-theme="dark"]) body #roomOverlay #roRoom .pl-rhero-t b > i { color: #d4588b !important; }
+html:not([data-theme="dark"]).pl-on #plHome#plHome .pl-day-it:not(.on) .pl-day-t b { color: #cd3380 !important; }
+html:not([data-theme="dark"]).pl-on #plHome#plHome :is(.pl-napomni, .pl-find) > em { color: #cd3380 !important; }
+html:not([data-theme="dark"]).pl-on :is(#plHome h1 .pl-heart, .pl-krai figcaption span) { color: #e04790 !important; }
+html:not([data-theme="dark"]) body #roomOverlay #roRoom .pl-rhero-t b > i { color: #e04790 !important; }
 
 /* 3 · СКАЛАТА В СТАИТЕ — общите класове (jr-card, „Попитай“, плочките) са еднакви в 9-те стаи */
 html body #roomOverlay .ro-panel #roRoom#roRoom .jr-card .jr-title { font-size: var(--bl-t-l) !important; line-height: 1.22 !important; }
@@ -207,9 +208,9 @@ html[data-theme="dark"].pl-on #todaySection :is(.ch-sub, .ch-legal) { color: #c9
 html.pl-on #todaySection .ch-sub { font-size: var(--bl-t-s) !important; }
 /* редовете „Светът на Бейби Ленд“: подписът и стрелката ▾ — по-плътни (5:1+) */
 html:not([data-theme="dark"]).pl-on .pl-svit .pl-svit-t > small { color: var(--pl-ink) !important; }
-html:not([data-theme="dark"]).pl-on .pl-svit .pl-svit-b > i { color: #85613d !important; }
+html:not([data-theme="dark"]).pl-on .pl-svit .pl-svit-b > i { color: #865972 !important; }
 /* „+“ долу вляво (бързото добавяне): бяло върху светлото розово беше 2.2:1 → гелът отдолу (≥ 3.6:1 за знака) */
-html body #blPlus .plus-btn:not(.open) { background: linear-gradient(180deg, #d25486 0, #b13a6c 100%) !important; }
+html body #blPlus .plus-btn:not(.open) { background: linear-gradient(180deg, #dd4390 0, #cf3b86 100%) !important; }
 
 /* 6 · БАЛОНЧЕТО-ПОМОЩНИЧКА (#roFab, долу вдясно в стаята): 58×74 лежеше върху края на картите (стрелки ›, текст)
    при всяко спиране на превъртането. Помощничката е и в таба, и в „Попитай“ горе — балончето е третият вход:
@@ -238,15 +239,15 @@ html:not([data-theme="dark"]) body #onbOverlay#onbOverlay #onbSave {
   background-image:
     radial-gradient(120% 70% at 50% -10%, rgba(255, 255, 255, .62) 0, rgba(255, 255, 255, .18) 38%, rgba(255, 255, 255, 0) 55%),
     linear-gradient(180deg, var(--ui-gel-top) 0%, var(--ui-gel-mid) 32%, var(--ui-gel) 62%, var(--ui-gel-bot) 100%) !important;
-  text-shadow: 0 1px 0 rgba(120, 20, 60, .35);
-  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .55), inset 0 -3px 0 rgba(120, 20, 60, .22), 0 3px 0 #a83566, 0 10px 20px rgba(200, 69, 122, .32) !important;
+  text-shadow: 0 1px 0 rgba(124, 0, 71, .35);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .55), inset 0 -3px 0 rgba(124, 0, 71, .22), 0 3px 0 #ce3e86, 0 10px 20px rgba(211, 48, 134, .32) !important;
 }
 html body #onbOverlay#onbOverlay .onb-card .onb-lbl-soft { opacity: 1 !important; }
 html:not([data-theme="dark"]) body #onbOverlay#onbOverlay .onb-card .onb-lbl-soft { color: var(--pl-ink-soft) !important; }
 
 /* 2 · „ДОБАВИ МЕ НА ТЕЛЕФОНА“ */
 /* кръгчетата 1 · 2 · 3: #c4457a → #7a55b0 (бяло 4.7–5.6:1) */
-html.pl-on .install .mc strong { background: linear-gradient(135deg, #c4457a, #7a55b0) !important; color: #fff !important; }
+html.pl-on .install .mc strong { background: linear-gradient(135deg, #d03184, #7c50b9) !important; color: #ffffff !important; }
 /* нощем: dark.css боядисва .pt-btn тъмно (!important), а premium.css пише тъмносин текст → невидим „iPhone“ */
 html[data-theme="dark"].pl-on body .install .pt-btn.pt-btn { background: rgba(255, 255, 255, .08) !important; color: #e3e5f5 !important; border-color: rgba(255, 255, 255, .24) !important; }
 html[data-theme="dark"].pl-on body .install .pt-btn.pt-btn.active { background: #fde6ef !important; color: #9e2f5f !important; border-color: #f0b7cd !important; }
@@ -317,10 +318,10 @@ html body #roomOverlay .ro-lav section.ck-card .ck-arc { height: 116px !importan
 html body #roomOverlay .ro-lav section.ck-card .ck-st::after {
   content: attr(aria-label); position: absolute; top: calc(100% + 4px); left: 50%; transform: translateX(-50%);
   width: max-content; max-width: 84px; white-space: nowrap; pointer-events: none;
-  font: 700 12px/1.2 Nunito, Nunito-fallback, system-ui, sans-serif; color: var(--pl-ink-soft, #6a6682); text-align: center;
+  font: 700 12px/1.2 Nunito, Nunito-fallback, system-ui, sans-serif; color: var(--pl-ink-soft, #6a6585); text-align: center;
 }
 html[data-theme="dark"] body #roomOverlay .ro-lav section.ck-card .ck-st::after { color: #c9cbe3; }
-html body #roomOverlay .ro-lav section.ck-card .ck-st.picked::after { color: #9e2f5f; transform: translateX(-50%) scale(.86); }
+html body #roomOverlay .ro-lav section.ck-card .ck-st.picked::after { color: #a81765; transform: translateX(-50%) scale(.86); }
 html[data-theme="dark"] body #roomOverlay .ro-lav section.ck-card .ck-st.picked::after { color: #ffc2d8; }
 /* край 15.11 · инструментите */
 
@@ -334,16 +335,16 @@ html[data-theme="dark"] body #roomOverlay .ro-lav section.ck-card .ck-st.picked:
 html body #roomOverlay #roRoom > .jr-card.bl-topla { content-visibility: visible !important; }
 html body #roomOverlay #roRoom > .sec-head.bl-sec-flash { border-radius: 14px; animation: plSecFlash 1.2s ease-out both; }
 @keyframes plSecFlash {
-  0%, 35% { background-color: rgba(253, 230, 239, .95); box-shadow: 0 0 0 6px rgba(253, 230, 239, .95); }
-  100%    { background-color: rgba(253, 230, 239, 0);   box-shadow: 0 0 0 6px rgba(253, 230, 239, 0); }
+  0%, 35% { background-color: rgba(254, 229, 240, .95); box-shadow: 0 0 0 6px rgba(254, 229, 240, .95); }
+  100%    { background-color: rgba(254, 229, 240, 0);   box-shadow: 0 0 0 6px rgba(254, 229, 240, 0); }
 }
 html[data-theme="dark"] body #roomOverlay #roRoom > .sec-head.bl-sec-flash { animation-name: plSecFlashD; }
 @keyframes plSecFlashD {
-  0%, 35% { background-color: rgba(255, 194, 216, .18); box-shadow: 0 0 0 6px rgba(255, 194, 216, .18); }
-  100%    { background-color: rgba(255, 194, 216, 0);   box-shadow: 0 0 0 6px rgba(255, 194, 216, 0); }
+  0%, 35% { background-color: rgba(254, 194, 219, .18); box-shadow: 0 0 0 6px rgba(254, 194, 219, .18); }
+  100%    { background-color: rgba(254, 194, 219, 0);   box-shadow: 0 0 0 6px rgba(254, 194, 219, 0); }
 }
 @media (prefers-reduced-motion: reduce) {
-  html body #roomOverlay #roRoom > .sec-head.bl-sec-flash { animation: none !important; background-color: rgba(253, 230, 239, .95); box-shadow: 0 0 0 6px rgba(253, 230, 239, .95); }
+  html body #roomOverlay #roRoom > .sec-head.bl-sec-flash { animation: none !important; background-color: rgba(254, 229, 240, .95); box-shadow: 0 0 0 6px rgba(254, 229, 240, .95); }
   html[data-theme="dark"] body #roomOverlay #roRoom > .sec-head.bl-sec-flash { background-color: rgba(255, 194, 216, .18); box-shadow: 0 0 0 6px rgba(255, 194, 216, .18); }
 }
 /* край 15.11 · затоплянето */
@@ -372,7 +373,7 @@ html body #roomOverlay .ro-lav #roRoom > .pl-dn ~ section.ck-card > .ck-arc { di
 /* 1 · ФОКУСЪТ — ЕДИН знак за всичко, което се натиска: 3 px мастило с 2 px въздух. Светло #1d2a5c върху крема
        13.15:1, тъмно #ffd6e5 върху нощното синьо 10.3–12.4:1 (изчислено). !important — иначе старите
        „outline: none“ (pl-ui.css:57/88, pl-zamama.css:122) и сенките с id го гасят. Полетата са отделно (т. 2). */
-:root { --bl-focus: #1d2a5c; }
+:root { --bl-focus: #1d3483; }
 html[data-theme="dark"] { --bl-focus: #ffd6e5; }
 html body :is(button, [role="button"], a[href], summary, select, input[type="checkbox"], input[type="radio"], input[type="range"], [tabindex]:not([tabindex="-1"])):focus-visible {
   outline: 3px solid var(--bl-focus) !important; outline-offset: 2px !important;
@@ -500,10 +501,10 @@ html body .pl-bb:has(.pl-bb-empty) .pl-bb-a.t-sleep  .pl-bb-plus { animation: pl
 html body .pl-bb:has(.pl-bb-empty) .pl-bb-a.t-diaper .pl-bb-plus { animation: plBbPop .52s var(--bl-ease-pruzhina) .60s both; }
 /*    докато тече поканата, кадрите на plBbInvite ЗАМЕСТВАХА сянката на копчето (един розов ръб, без белия вътрешен — и в двете
       теми); постоянната им част остава тук неподвижна, за да е видът същият (снимки plus_predi/sled_*.png) */
-html body .pl-bb:has(.pl-bb-empty) .pl-bb-plus { box-shadow: inset 0 0 0 3px #f2a8c4, 0 3px 0 #dba2b6, 0 7px 12px rgba(170, 118, 118, .28); }
+html body .pl-bb:has(.pl-bb-empty) .pl-bb-plus { box-shadow: inset 0 0 0 3px #f8a3c8, 0 3px 0 #e09eb9, 0 7px 12px rgba(143, 120, 185, .28); }
 html body .pl-bb:has(.pl-bb-empty) .pl-bb-a::after {
   content: ''; position: absolute; z-index: 0; left: 50%; bottom: 0; width: 46px; height: 46px; margin-left: -23px;
-  border-radius: 50%; box-shadow: 0 0 0 9px rgba(229, 109, 153, .38); pointer-events: none;
+  border-radius: 50%; box-shadow: 0 0 0 9px rgba(247, 102, 169, .38); pointer-events: none;
   opacity: 0; transform: scale(.72); will-change: transform, opacity;
   /* 32 · 7.Н6 (22.12): безкрайното пулсиране ставаше натякване — три пъти при влизане, после покой. ПЪТ НАЗАД: „infinite“ вместо „3“. */
   animation: plBbInviteR 3.4s ease-out 3; animation-play-state: var(--bb-play, paused);
@@ -631,7 +632,7 @@ html body .pl-hr .pl-hr-days > .pl-hr-d.pl-hr-d { width: 100% !important; height
 html body .prof-overlay .prof-box.prof-box { animation-fill-mode: backwards; }
 /* 2 · ТРЕВОЖНИЯТ ЕКРАН (СОС): „Отрови“ е единствената без рисунка — дребен знак в бял (нощем прозрачен) кръг, другите са
        рисунки на прасковен фон 44×44. Същият фон и голям знак. */
-html body #sosOverlay a.sos-big .pl-em:not(.pl-pl) { background-color: #fde5d8 !important; font-size: 24px !important; line-height: 1 !important; color: #6b3426 !important; }
+html body #sosOverlay a.sos-big .pl-em:not(.pl-pl) { background-color: #fee5d7 !important; font-size: 24px !important; line-height: 1 !important; color: #6b3426 !important; }
 /* 3 · НАЧАЛОТО, „Влез в своята стая“: колоните бяха 98 / 91 / 96 px (1fr = minmax(auto, 1fr) → по съдържанието) → средната
        арка по-малка и подписите ѝ 6–7 px по-високо. Три равни колони. */
 html.pl-gl20 body #plHome .pl-rooms.pl-rooms { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -678,13 +679,13 @@ html body .prof-overlay .prof-gmenu.prof-gmenu { font-size: 13px; grid-template-
 html body .prof-overlay .prof-gmenu.prof-gmenu > .prof-gadd { min-width: 0; overflow-wrap: break-word; }
 /* 2 · СВЕТЛО, заместващият текст в полетата на чата („Попитай ме нещо…“) и на „Попитай“ в стаите („Напиши на Луна…“):
        #7a6f80 (pl-ui.css:121, сметнат 4,7 върху #fffdf9) — истинският фон на полето е по-тъмен → мерено 4,16:1. #6b6170 → ~5,1:1. */
-html:not([data-theme="dark"]) body :is(#roInput, .ask-inp)::placeholder { color: #6b6170 !important; }
+html:not([data-theme="dark"]) body :is(#roInput, .ask-inp)::placeholder { color: #6c6071 !important; }
 /* 3 · СВЕТЛО, ВРАТАТА: „ime@primer.bg“ и „измисли си парола“ — rgb(142,138,163) → мерено 2,91:1. Същият #6b6170 → ~5,1:1.
        (Правилото е тук, не в pl-dostap.css — него го държи главният чат.) */
-html:not([data-theme="dark"]) body #blDostap :is(#blDgEmail, #blDgPass, input)::placeholder { color: #6b6170 !important; }
+html:not([data-theme="dark"]) body #blDostap :is(#blDgEmail, #blDgPass, input)::placeholder { color: #6c6071 !important; }
 /* 4 · СВЕТЛО, „ДНЕВНИК НА МАМА“: дребният сив текст 13 px (#6f6980 = --ink-soft) върху филца на картите — мерено 4,25–4,49:1
        (19 бр.: .jr-privacy ×11, <strong> в тях ×4, .cs-note ×2, „Твоята седмица“, + p10 до 3,8 по шарката). #625c72 → ~5,2:1. */
-html:not([data-theme="dark"]) body #roomOverlay .ro-lav #roRoom :is(p.jr-privacy, p.cs-note, p.jr-weekcap, p.jr-weekcap > .jr-sub) { color: #625c72 !important; }
+html:not([data-theme="dark"]) body #roomOverlay .ro-lav #roRoom :is(p.jr-privacy, p.cs-note, p.jr-weekcap, p.jr-weekcap > .jr-sub) { color: #625b74 !important; }
 /* край 20 */
 
 /* 21 · 18.11 · 412 px И ХОРИЗОНТАЛНО (q_v21.js: 412×915, 915×412, 844×390 с прореза; 8-те екрана от раздел 20). На 412 изправено —
@@ -733,7 +734,7 @@ body > main > section#стаите { contain-intrinsic-size: auto 2400px; }
   html body select:not(:disabled) { cursor: pointer; }
 }
 /* 3 · фокус от клавиатурата в запознаването: полето за името (.jr-word) беше без пръстен (outline: none) */
-html body #onbOverlay#onbOverlay :is(input, select, textarea):focus-visible, html body #onbOverlay#onbOverlay :is(input[type="date"], input[type="time"]):is(:focus, :focus-within) { outline: 3px solid var(--bl-focus, #1d2a5c) !important; outline-offset: 2px; }
+html body #onbOverlay#onbOverlay :is(input, select, textarea):focus-visible, html body #onbOverlay#onbOverlay :is(input[type="date"], input[type="time"]):is(:focus, :focus-within) { outline: 3px solid var(--bl-focus, #1d3483) !important; outline-offset: 2px; }
 /* край 23 */
 
 /* 24 · 18.11 · ТАБЛЕТ (q_desk.js: 768×1024 и 1024×768, светло+тъмно; 9-те екрана + вратата). Подредбата държи: 0 преливащи,
@@ -765,15 +766,15 @@ html body #roomOverlay .ro-panel #roRoom .jr-card > h4.jr-title:has(> .jr-medal)
 html body #roomOverlay .ro-panel #roRoom .jr-card > h4.jr-title:has(> .jr-medal) > .jr-medal { grid-column: 1; grid-row: 1 / span 2; margin: 0 !important; }
 html body #roomOverlay .ro-panel #roRoom .jr-card > h4.jr-title:has(> .jr-medal) > .jr-sub { grid-column: 2; }
 /* 3 · РАЗВИТИЕ И ИГРИ, „+“ до уменията: 2 px розова рамка + двоен вътрешен пръстен, а знакът — дребен. По-лека рамка, едър „+“. */
-html body #roomOverlay #roRoom .rg-mark.rg-mark { border-width: 1.5px !important; box-shadow: 0 1px 0 rgba(231, 160, 189, .55) !important; font-size: 22px !important; line-height: 1 !important; font-weight: 700 !important; }
+html body #roomOverlay #roRoom .rg-mark.rg-mark { border-width: 1.5px !important; box-shadow: 0 1px 0 rgba(237, 155, 194, .55) !important; font-size: 22px !important; line-height: 1 !important; font-weight: 700 !important; }
 /* 5 · ЗАХРАНВАНЕ, „Хранене навън“: рамка в рамка — шев на картата, филц + сянка + пунктир на всеки ред, пръстен на иконката.
        Остава само рамката на картата; редовете се делят с тънка линия, иконката е само пастелен кръг. */
 html body #roomOverlay .ro-panel.ro-carrot #roRoom .jr-wins:has(> .jr-win > .ut-n) { gap: 0 !important; }
 html body #roomOverlay .ro-panel.ro-carrot #roRoom .jr-wins:has(> .jr-win > .ut-n) > .jr-win { background-color: transparent !important; background-image: none !important; box-shadow: none !important; border-radius: 0 !important; }
 html body #roomOverlay .ro-panel.ro-carrot #roRoom .jr-wins:has(> .jr-win > .ut-n) > .jr-win::after { display: none !important; }
-html body #roomOverlay .ro-panel.ro-carrot #roRoom .jr-wins:has(> .jr-win > .ut-n) > .jr-win + .jr-win { border-top: 1px solid rgba(196, 160, 124, .38) !important; }
+html body #roomOverlay .ro-panel.ro-carrot #roRoom .jr-wins:has(> .jr-win > .ut-n) > .jr-win + .jr-win { border-top: 1px solid rgba(206, 162, 182, .38) !important; }
 html[data-theme="dark"] body #roomOverlay .ro-panel.ro-carrot #roRoom .jr-wins:has(> .jr-win > .ut-n) > .jr-win + .jr-win { border-top-color: rgba(255, 255, 255, .14) !important; }
-html body #roomOverlay .ro-panel.ro-carrot #roRoom .jr-wins:has(> .jr-win > .ut-n) > .jr-win.done { background-color: rgba(120, 170, 130, .14) !important; }
+html body #roomOverlay .ro-panel.ro-carrot #roRoom .jr-wins:has(> .jr-win > .ut-n) > .jr-win.done { background-color: rgba(114, 172, 126, .14) !important; }
 html body #roomOverlay .ro-panel.ro-carrot #roRoom .jr-wins:has(> .jr-win > .ut-n) > .jr-win > .ut-n > :is(.pl-em, .pl-hr-ue) { box-shadow: none !important; }
 /* край 25 */
 
@@ -791,12 +792,12 @@ html body #roomOverlay .ro-panel.ro-carrot #roRoom .jr-wins:has(> .jr-win > .ut-
        балон от небето (fixed, зад всичко) прозираше през текста на подписа. По-плътно, а подписът е на фон в цвета на страницата.
        20.11: фонът е ЕЛИПСА, не лента — на 1440 лентата режеше небето на права линия през целия екран (финален преглед, fin_20-11/podpis/).
        Плътна зад текста, гасне встрани и преди горния ръб. ПЪТ НАЗАД за 20.11: linear-gradient(180deg, rgba(…, 0) 0, #цвят 48px). */
-html.pl-on body > footer.footer { padding-top: 14px; position: relative; background: radial-gradient(min(560px, 90vw) 55% at 50% 56%, #f6ede3 50%, rgba(246, 237, 227, 0) 100%); }
+html.pl-on body > footer.footer { padding-top: 14px; position: relative; background: radial-gradient(min(560px, 90vw) 55% at 50% 56%, #ffeef7 50%, rgba(255, 238, 247, 0) 100%); }
 html[data-theme="dark"].pl-on body > footer.footer { background: radial-gradient(min(560px, 90vw) 55% at 50% 56%, #161d45 50%, rgba(22, 29, 69, 0) 100%); }
 html.pl-on body > footer.footer > svg:first-child, html.pl-on body > footer.footer > .footer-balloon { width: 40px; height: auto; margin-bottom: 4px; }
 /* 3 · „ПРЕДИ КОЛКО ВРЕМЕ?“: стойността („—“, после „2 ч“) беше с пунктир отдолу — изглеждаше като празно, счупено поле.
        Сега е меко хапче — ясно бутон, не поле. */
-html body .ch-row .ch-kolko { border-bottom: 0 !important; border-radius: 999px !important; background: rgba(120, 140, 200, .10) !important; min-width: 48px; }
+html body .ch-row .ch-kolko { border-bottom: 0 !important; border-radius: 999px !important; background: rgba(117, 139, 208, .10) !important; min-width: 48px; }
 html[data-theme="dark"] body .ch-row .ch-kolko { background: rgba(255, 255, 255, .09) !important; }
 /* 4 · „МАЛКАТА РАЗХОДКА ЗА ДНЕС“: 🚶‍♀️ в края на заглавието (268→297 px) опираше в хапчето с 🌱 до него (295→331) — две иконки
        една в друга. Хапчето е брояч и остава; декоративното човече се скрива (думите не се пипат). */
@@ -819,7 +820,7 @@ html.pl-on header.hero .sky-layer .sk-bird { display: none !important; }
 html body .sos-big.sos-112::after { animation: none !important; opacity: .6; transform: none; }
 html body .sos-empty { animation: none !important; }
 /* SOS A5 · без размазване на цял екран над работещ фон — плътен тъмен воал (фонът спира в touch.css) */
-html body .sos-ov { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(60, 20, 30, .82); }
+html body .sos-ov { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(44, 18, 75, .82); }
 /* A3 · часовникът: двоеточието мигаше рязко на всяка секунда, а целият час отделно пулсираше → едно меко мигане на 2 s */
 html.pl-on .d24-svg tspan.pl-chas-kol { animation: plChasKolMek 2s ease-in-out infinite !important; }
 @keyframes plChasKolMek { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
@@ -844,7 +845,7 @@ html[data-theme="dark"].pl-on header.hero .sky-layer .sk-fly:is([style*="left:37
 /* край 20.12 · анимации */
 
 /* 20.12 (обиколка G2.27): празният ред в „Преди колко време?“ казва „още не“ (беше „—“, четеше се като „махни“) — по-дребно и тихо */
-html body .ch-row .ch-kolko.ch-prazno { font-size: 13px; font-weight: 700; color: #6f6880; }
+html body .ch-row .ch-kolko.ch-prazno { font-size: 13px; font-weight: 700; color: #6f6783; }
 html[data-theme="dark"] body .ch-row .ch-kolko.ch-prazno { color: #b9b3cc; }
 /* ── 32 · ПР38г т.1 (bl-ekrani, 23.12, ББ ЛЕНД 360 px --mob 1): табовете в главата на стаята. Лентата е 60→252 px (по-горе, т.6),
    трите таба бяха РАВНИ (flex 1) по ~45 px, а надписите (Nunito 800, 12 px, мерено по шрифта) искат „Стаята“ ~39, „Статии“ ~40,
@@ -900,11 +901,11 @@ html[data-theme="dark"] body .ch-row .ch-kolko.ch-prazno { color: #b9b3cc; }
 html[data-theme="dark"] body :is(#roomOverlay, #plHome, #todaySection, #profileOverlay) input:is([type="date"], [type="time"], [type="month"]) { color-scheme: dark; }
 /* 3 · заглавията на разделите в Бременност, Моето бебе, Дневник и Развитие лежаха голи върху снимката — кремавата подложка от другите стаи */
 html:not([data-theme="dark"]) body #roomOverlay .ro-panel:is(.ro-peach, .ro-sky, .ro-lav, .ro-sun, .ro-cork) #roRoom > .sec-head {
-  padding: 6px 14px 6px 10px !important; border-radius: 16px; background-color: rgba(255, 250, 243, .94);
-  box-shadow: inset 0 0 0 1px rgba(214, 186, 158, .55), 0 3px 8px rgba(110, 76, 52, .14);
+  padding: 6px 14px 6px 10px !important; border-radius: 16px; background-color: rgba(255, 249, 252, .94);
+  box-shadow: inset 0 0 0 1px rgba(232, 186, 206, .55), 0 3px 8px rgba(122, 99, 163, .14);
 }
 /* 4 · „Още ▾ · …“, когато стои извън карта, също беше сив текст върху снимката */
-html body #roomOverlay #roRoom > .v32d-sliv-oshte > summary { padding: 6px 14px; border-radius: 16px; opacity: 1; background: rgba(255, 250, 243, .94); box-shadow: inset 0 0 0 1px rgba(214, 186, 158, .55); }
+html body #roomOverlay #roRoom > .v32d-sliv-oshte > summary { padding: 6px 14px; border-radius: 16px; opacity: 1; background: rgba(255, 249, 252, .94); box-shadow: inset 0 0 0 1px rgba(232, 186, 206, .55); }
 html[data-theme="dark"] body #roomOverlay #roRoom > .v32d-sliv-oshte > summary { background: rgba(38, 51, 107, .96); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); }
 /* 5 · „Сам мога“: дългите редове падаха под кръгчето */
 html body .v32v-samb.v32v-samb { flex-wrap: nowrap; text-align: left; }
@@ -934,3 +935,38 @@ html body #roomOverlay #roRoom .bb-sleepwin:not(:empty) { margin-top: 12px !impo
 @media (min-width: 375px) and (max-width: 412px) { html body #roomOverlay #roTabs#roTabs .st-seg.on .st-n.st-n { padding-left: 3px !important; padding-right: 3px !important; } }
 /* 17 · „горе-долу“ беше по-широко от мястото си и опираше в съседите */
 @media (max-width: 400px) { html body #roomOverlay #roRoom .pl-dn-ml.pl-soft { padding-left: 4px !important; padding-right: 4px !important; font-size: 11px !important; letter-spacing: -.2px !important; } }
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   🎨 26.12 · ЦВЕТОВЕТЕ НА БЕЙБИ ЛЕНД (собственикът: „повече в Бейби Ленд цветовете, по-приветливо и по-готино“)
+   Всички дневни цветове в css/*.css минаха през dev/proba/cvetove/cveten.js: бежовото → облачно бяло и розов кант,
+   тъмномалиненото → розовото на „Бейби“, тъмносиньото → синьото на „Ленд“. Сцените, картинките на стаите и феите —
+   dev/proba/cvetove/fon.py, stena.py, meko.py. Нощта и червеното на SOS не са пипани.
+   Тук: ВСЯКА СТАЯ СЪС СВОЙ ЦВЯТ — заглавията на разделите и избраната плочка носят цвета ѝ от началото.
+   ПЪТ НАЗАД: git revert на комита.
+   ═══════════════════════════════════════════════════════════════════════════════ */
+#roomOverlay .ro-panel { --st-1: #fde3ef; --st-2: #f6b3d2; --st-3: #8f2460; }
+#roomOverlay .ro-panel.ro-sky { --st-1: #d9e9ff; --st-2: #a3c9f5; --st-3: #1f4a8c; }
+#roomOverlay .ro-panel.ro-carrot { --st-1: #d3f3e2; --st-2: #93d8b8; --st-3: #17573d; }
+#roomOverlay .ro-panel.ro-green { --st-1: #cdf0ea; --st-2: #8bd3c8; --st-3: #12554e; }
+#roomOverlay .ro-panel.ro-sun { --st-1: #fff0c2; --st-2: #f3cd6c; --st-3: #6b4a08; }
+#roomOverlay .ro-panel.ro-mint { --st-1: #e6dcff; --st-2: #bea9ee; --st-3: #4b3290; }
+#roomOverlay .ro-panel.ro-lav { --st-1: #ecdfff; --st-2: #c9aef0; --st-3: #573191; }
+#roomOverlay .ro-panel.ro-cork { --st-1: #d3ebfe; --st-2: #97cdf3; --st-3: #18517f; }
+#roomOverlay .ro-panel.ro-peach { --st-1: #ffe1e4; --st-2: #f8b2bd; --st-3: #8d2742; }
+html:not([data-theme="dark"]) body #roomOverlay .ro-panel.ro-panel.ro-panel #roRoom.ro-room > .sec-head {
+  background: linear-gradient(90deg, var(--st-1), #fffdff 88%) !important; border-radius: 16px;
+  box-shadow: inset 0 0 0 1.5px var(--st-2), 0 3px 10px rgba(90, 90, 150, .13) !important;
+}
+html:not([data-theme="dark"]) body #roomOverlay .ro-panel.ro-panel.ro-panel #roRoom.ro-room > .sec-head .sec-n { background: var(--st-2) !important; color: var(--st-3) !important; }
+/* феите на началото: картичката в тона на феята */
+html:not([data-theme="dark"]).pl-gl20 #plHome .pl-pers .pl-per[data-pl-fei] { background: #fffdff; }
+/* 26.12 · дребните сиви думи върху новите пастели — над прага за четене (dev/proba/kontrast_vsichko.js) */
+html:not([data-theme="dark"]) body :is(.pl-day-t small, .v32b-chet-x.v32b-chet-x, .wk-foot, .lb-myth-n.lb-myth-n) { color: #57527a !important; }
+/* 26.12 · подредба на началото: настройките на часовника зад един ред; думите под капката и пелената */
+html body #todaySection .ch-oshte { margin-top: 8px; }
+html body #todaySection .ch-oshte > summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; list-style: none; font-size: 14px; font-weight: 700; color: var(--pl-rose-ink, #a8245f); }
+html body #todaySection .ch-oshte > summary::-webkit-details-marker { display: none; }
+html body #todaySection .ch-oshte > summary::after { content: '▾'; margin-left: 6px; font-size: 12px; }
+html body #todaySection .ch-oshte[open] > summary::after { content: '▴'; }
+html[data-theme="dark"] body #todaySection .ch-oshte > summary { color: #ffc2d8; }
+html body #plHome .v32d-bz-g button small { display: block; margin-top: 2px; font-size: 12px; font-weight: 700; line-height: 1.1; }

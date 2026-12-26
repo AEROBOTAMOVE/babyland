@@ -15,16 +15,16 @@
    ═══════════════════════════════════════════════════════════════════════════════ */
 
 .pl-ig, .pl-ig-veil {
-  --ig-rose-ink: #b43a6b;      /* розов текст върху крем: 5.4:1 */
-  --ig-wood-hi: #f7e8d2;
-  --ig-wood-a: #f3dfc2;
-  --ig-wood-b: #e9cfa8;
-  --ig-wood-c: #debf93;
-  --ig-plank-a: #f0d8b5;
-  --ig-plank-b: #d7b181;
-  --ig-edge: rgba(170, 120, 68, .38);
-  --ig-gold-a: #f8e3a4;
-  --ig-gold-b: #cf9f45;
+  --ig-rose-ink: #be2374;      /* розов текст върху крем: 5.4:1 */
+  --ig-wood-hi: #fae7cc;
+  --ig-wood-a: #fed4e6;
+  --ig-wood-b: #f8d285;
+  --ig-wood-c: #eec87b;
+  --ig-plank-a: #fed4e6;
+  --ig-plank-b: #e2bc6f;
+  --ig-edge: rgba(172, 148, 216, .38);
+  --ig-gold-a: #fae39d;
+  --ig-gold-b: #d39e34;
   --ig-gold-c: #a97a26;
   --ig-sans: Nunito, Nunito-fallback, system-ui, sans-serif;
 }
@@ -37,14 +37,14 @@
   display: flex; flex-direction: column; gap: 14px;
   margin: 12px 0 8px;
   font-family: var(--ig-sans);
-  color: var(--pl-ink, #3b3f5c);
+  color: var(--pl-ink, #3a4168);
 }
 /* хапчето стъпва върху долния ръб на банера, както в реф. 1 (само когато е точно под него) */
 .pl-rhero + .pl-ig { margin-top: -30px; }
 
 .pl-ig button { font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .pl-ig button:focus-visible, .pl-ig-veil button:focus-visible, .pl-ig-veil a:focus-visible {
-  outline: 3px solid #d0508a; outline-offset: 3px;
+  outline: 3px solid #de3d8f; outline-offset: 3px;
 }
 
 /* плюшените иконки: спрайт 4×4 с бял фон; multiply ги „разтапя“ в подложката */
@@ -64,14 +64,14 @@
 }
 .pl-ig-av {
   width: 52px; height: 52px; border-radius: 50%;
-  background-color: #fde6ef; background-blend-mode: multiply; mix-blend-mode: normal;
-  box-shadow: inset 0 0 0 3px #fff, 0 2px 6px rgba(170, 118, 118, .2);
+  background-color: #fee5f0; background-blend-mode: multiply; mix-blend-mode: normal;
+  box-shadow: inset 0 0 0 3px #ffffff, 0 2px 6px rgba(143, 120, 185, .2);
 }
 .pl-ig-stage-t { display: flex; flex-direction: column; min-width: 0; }
-.pl-ig-stage-t small { font-family: var(--pl-serif, Georgia, serif); font-size: 14.5px; font-weight: 400; line-height: 1.2; color: var(--pl-navy, #1d2a5c); }
-.pl-ig-stage-t b { font-family: var(--pl-serif, Georgia, serif); font-size: 19px; font-weight: 700; line-height: 1.2; color: var(--pl-navy, #1d2a5c); }
-.pl-ig-stage-t em { font-style: normal; font-size: 12px; font-weight: 700; color: #5d596f; }
-.pl-ig-chev { margin-left: 6px; font-size: 26px; line-height: 1; color: var(--pl-navy, #1d2a5c); }
+.pl-ig-stage-t small { font-family: var(--pl-serif, Georgia, serif); font-size: 14.5px; font-weight: 400; line-height: 1.2; color: var(--pl-navy, #1d3483); }
+.pl-ig-stage-t b { font-family: var(--pl-serif, Georgia, serif); font-size: 19px; font-weight: 700; line-height: 1.2; color: var(--pl-navy, #1d3483); }
+.pl-ig-stage-t em { font-style: normal; font-size: 12px; font-weight: 700; color: #5d5872; }
+.pl-ig-chev { margin-left: 6px; font-size: 26px; line-height: 1; color: var(--pl-navy, #1d3483); }
 
 /* ── 🪵 шкафът: светло дърво с фаска, горна рамка със златни звездички, цокъл ── */
 .pl-ig-cab {
@@ -79,15 +79,15 @@
   padding: 22px 12px 14px;
   border-radius: 32px 32px 20px 20px;
   background:
-    repeating-linear-gradient(90deg, rgba(160, 110, 60, .05) 0 1px, transparent 1px 8px, rgba(255, 255, 255, .08) 8px 10px, transparent 10px 19px),
+    repeating-linear-gradient(90deg, rgba(162, 138, 205, .05) 0 1px, transparent 1px 8px, rgba(255, 255, 255, .08) 8px 10px, transparent 10px 19px),
     linear-gradient(180deg, var(--ig-wood-a) 0, var(--ig-wood-b) 60%, var(--ig-wood-c) 100%);
   box-shadow:
     inset 0 2px 0 rgba(255, 255, 255, .8),
     inset 0 0 0 1.5px var(--ig-edge),
-    inset 0 0 0 5px rgba(255, 246, 232, .35),
-    inset 0 -6px 0 rgba(150, 100, 50, .14),
-    0 5px 0 #cfa97b,
-    0 20px 32px rgba(110, 76, 52, .30), 0 3px 8px rgba(110, 76, 52, .14);
+    inset 0 0 0 5px rgba(255, 241, 248, .35),
+    inset 0 -6px 0 rgba(151, 128, 194, .14),
+    0 5px 0 #dab468,
+    0 20px 32px rgba(122, 99, 163, .30), 0 3px 8px rgba(122, 99, 163, .14);
 }
 .pl-ig-cab::before, .pl-ig-cab::after {         /* златните звездички в горните ъгли (реф. 1) */
   content: ''; position: absolute; top: 5px; width: 14px; height: 14px; pointer-events: none;
@@ -107,7 +107,7 @@
 .pl-ig-tabs::after, .pl-ig-drawers::before {    /* лавицата: дъска през целия шкаф */
   content: ''; position: absolute; left: -12px; right: -12px; height: 10px; border-radius: 2px; pointer-events: none;
   background: linear-gradient(180deg, var(--ig-plank-a) 0, var(--ig-plank-b) 100%);
-  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .6), inset 0 -1px 0 rgba(140, 95, 50, .25), 0 3px 5px rgba(110, 76, 52, .22);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .6), inset 0 -1px 0 rgba(145, 121, 187, .25), 0 3px 5px rgba(122, 99, 163, .22);
 }
 .pl-ig-tabs::after { bottom: 0; }
 .pl-ig-tab {
@@ -123,12 +123,12 @@
   position: relative; overflow: hidden;
   min-height: 214px; margin: 6px 6px 0;
   border-radius: 20px;
-  background: linear-gradient(90deg, #fffaf2 0, #fdf4e8 50%, #f8eee2 100%);
-  box-shadow: 0 0 0 5px var(--ig-wood-hi), 0 0 0 6.5px var(--ig-edge), 0 8px 14px rgba(110, 76, 52, .2);
+  background: linear-gradient(90deg, #fff9fc 0, #fcf2f7 50%, #fff0f7 100%);
+  box-shadow: 0 0 0 5px var(--ig-wood-hi), 0 0 0 6.5px var(--ig-edge), 0 8px 14px rgba(122, 99, 163, .2);
 }
 .pl-ig-game::after {           /* ръбът на прозореца — над картинката */
   content: ''; position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none;
-  box-shadow: inset 0 3px 8px rgba(110, 76, 52, .22), inset 0 0 0 1.5px rgba(255, 255, 255, .75);
+  box-shadow: inset 0 3px 8px rgba(122, 99, 163, .22), inset 0 0 0 1.5px rgba(255, 255, 255, .75);
 }
 /* 🪤 мерено 22.09 по пиксели (ag2_igri_blok, всичките 35 заглавия): вторият ред на дълго заглавие
    лягаше върху тъмния пръстен на пирамидката (45,51,38) → 1.05:1. По-дълъг преход в маската +
@@ -136,14 +136,14 @@
 .pl-ig-art {
   position: absolute; right: 0; top: 0; bottom: 0; width: 56%; height: 100%;
   object-fit: cover; object-position: 100% 60%;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, rgba(0, 0, 0, .3) 26%, #000 56%);
-  mask-image: linear-gradient(90deg, transparent 0, rgba(0, 0, 0, .3) 26%, #000 56%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, rgba(0, 0, 0, .3) 26%, #000000 56%);
+  mask-image: linear-gradient(90deg, transparent 0, rgba(0, 0, 0, .3) 26%, #000000 56%);
 }
 .pl-ig-age {                   /* златното хапче горе вдясно (реф. 1 „ДЕМО“) */
   position: absolute; z-index: 2; top: 10px; right: 10px;
   padding: 4px 11px; border-radius: 999px;
-  background: linear-gradient(180deg, #fffaf0 0, #fff1d2 100%); border: 1.5px solid #e2bd65;
-  box-shadow: 0 2px 6px rgba(160, 120, 40, .18), inset 0 1px 0 #fff;
+  background: linear-gradient(180deg, #fff8fc 0, #fff1d3 100%); border: 1.5px solid #e5bc58;
+  box-shadow: 0 2px 6px rgba(160, 120, 40, .18), inset 0 1px 0 #ffffff;
   font-family: var(--ig-sans); font-size: 13px; font-weight: 800; color: #6e5010; font-variant-numeric: lining-nums;
 }
 .pl-ig-game-t {
@@ -156,14 +156,14 @@
 .pl-ig-eyebrow { font-size: 12px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: var(--ig-rose-ink); }
 .pl-ig-title {
   margin: 0; font-family: var(--pl-serif, Georgia, serif); font-size: 26px; font-weight: 700; line-height: 1.08;
-  color: var(--pl-navy, #1d2a5c); letter-spacing: -.3px; hyphens: none; overflow-wrap: break-word;
-  text-shadow: 0 0 10px rgba(255, 252, 247, .95), 0 0 2px rgba(255, 252, 247, .9);
+  color: var(--pl-navy, #1d3483); letter-spacing: -.3px; hyphens: none; overflow-wrap: break-word;
+  text-shadow: 0 0 10px rgba(255, 251, 253, .95), 0 0 2px rgba(255, 251, 253, .9);
 }
 /* 🪤 мерено 22.09: краят на реда стъпва върху пирамидката на картинката (1.69:1) → кремаво хапче отдолу */
 .pl-ig-meta {
   margin: 0 0 8px -8px; padding: 3px 8px; border-radius: 14px;
-  background: rgba(255, 250, 242, .9);
-  font-size: 14.5px; font-weight: 700; color: var(--pl-ink, #3b3f5c);
+  background: rgba(255, 249, 252, .9);
+  font-size: 14.5px; font-weight: 700; color: var(--pl-ink, #3a4168);
 }
 
 /* главните бутони (материал: .pl-gel) — само формата; 19px/800 = голям текст */
@@ -173,7 +173,7 @@
   border-radius: 999px;
   font-family: var(--ig-sans); font-size: 19px; font-weight: 800; line-height: 1; white-space: nowrap;
 }
-.pl-ig-svg { flex: none; width: 17px; height: 19px; fill: #fff; filter: drop-shadow(0 1px 0 rgba(120, 20, 60, .35)); }
+.pl-ig-svg { flex: none; width: 17px; height: 19px; fill: #ffffff; filter: drop-shadow(0 1px 0 rgba(124, 0, 71, .35)); }
 .pl-ig-play em { font-style: normal; font-size: 26px; line-height: .8; margin-left: 2px; }
 .pl-ig-go .i-pause, .pl-ig-go.is-run .i-play { display: none; }
 .pl-ig-go.is-run .i-pause { display: block; }
@@ -187,7 +187,7 @@
 .pl-ig-drawers::before { top: 0; }
 .pl-ig-drawers::after {        /* дървената колона между двете чекмеджета */
   content: ''; position: absolute; top: 10px; bottom: -4px; left: 50%; width: 10px; margin-left: -5px; pointer-events: none;
-  background: linear-gradient(90deg, #dcbb8e 0, var(--ig-plank-a) 50%, #dcbb8e 100%);
+  background: linear-gradient(90deg, #ebc578 0, var(--ig-plank-a) 50%, #ebc578 100%);
 }
 .pl-ig-drawer {
   position: relative;
@@ -195,24 +195,24 @@
   min-height: 76px; padding: 16px 7px 10px 8px; min-width: 0;
   border: 0; border-radius: 14px;
   box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, .85), inset 0 -3px 0 rgba(60, 60, 90, .07),
-    0 0 0 1.5px var(--ig-edge), 0 3px 6px rgba(110, 76, 52, .18);
-  color: var(--pl-navy, #1d2a5c); text-align: left;
+    inset 0 2px 0 rgba(255, 255, 255, .85), inset 0 -3px 0 rgba(56, 63, 103, .07),
+    0 0 0 1.5px var(--ig-edge), 0 3px 6px rgba(122, 99, 163, .18);
+  color: var(--pl-navy, #1d3483); text-align: left;
   transition: transform .14s ease, box-shadow .14s ease;
 }
-.pl-ig-drawer:active { transform: translateY(2px); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .85), 0 0 0 1.5px var(--ig-edge), 0 1px 3px rgba(110, 76, 52, .16); }
+.pl-ig-drawer:active { transform: translateY(2px); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .85), 0 0 0 1.5px var(--ig-edge), 0 1px 3px rgba(122, 99, 163, .16); }
 .pl-ig-drawer::after {         /* вдигнатият вътрешен панел на фронта */
   content: ''; position: absolute; inset: 6px; border-radius: 10px; pointer-events: none;
   border: 1.5px solid rgba(255, 255, 255, .75);
-  box-shadow: 0 1px 0 rgba(60, 60, 90, .06), inset 0 1px 0 rgba(60, 60, 90, .05);
+  box-shadow: 0 1px 0 rgba(56, 63, 103, .06), inset 0 1px 0 rgba(56, 63, 103, .05);
 }
 .pl-ig-drawer::before {        /* дръжката: златна дъга */
   content: ''; position: absolute; top: 3px; left: 50%; width: 44px; height: 9px; margin-left: -22px; pointer-events: none;
   border: 3.5px solid var(--ig-gold-b); border-bottom: 0; border-radius: 10px 10px 0 0;
-  box-shadow: inset 0 1.5px 0 var(--ig-gold-a), 0 -1px 0 rgba(255, 240, 200, .9), 0 2px 2px rgba(110, 80, 20, .28);
+  box-shadow: inset 0 1.5px 0 var(--ig-gold-a), 0 -1px 0 rgba(255, 240, 201, .9), 0 2px 2px rgba(123, 100, 164, .28);
 }
-.pl-ig-drawer.d-first { background: linear-gradient(180deg, #e6f3e7 0, #cfe5d4 100%); }
-.pl-ig-drawer.d-box { background: linear-gradient(180deg, #e5edf9 0, #cddcf1 100%); }
+.pl-ig-drawer.d-first { background: linear-gradient(180deg, #def1e0 0, #c8e8cf 100%); }
+.pl-ig-drawer.d-box { background: linear-gradient(180deg, #dee9fb 0, #cae0fe 100%); }
 /* 🪤 22.09, ВТОРИ КРЪГ (находка на проверителя): „Кутия за | спомени“ се пречупваше на два реда,
    а в реф. 1 надписът е на ЕДИН. МЕРЕНО (ag2_igri_chekm_mer.js, 390px, истинският Georgia):
    „Кутия за спомени“ е 143.6px при 15px, а мястото до стрелката е 98px — един ред би искал
@@ -231,7 +231,7 @@
 .pl-ig-veil {
   position: fixed; inset: 0; z-index: 900;
   display: flex; align-items: stretch; justify-content: center;
-  background: rgba(29, 42, 92, .4);
+  background: rgba(29, 52, 131, .4);
   font-family: var(--ig-sans);
 }
 .pl-ig-veil[hidden] { display: none; }
@@ -246,10 +246,10 @@
      🪤 мерено по пиксел (320px, y=649.5): последният ред на сцената е тъмна черта (184,163,153) —
      затова преходът е плътен ОЩЕ от 96% и слоят е с 4px по-висок от сцената. */
   background:
-    linear-gradient(180deg, rgba(236, 226, 218, 0) 0, rgba(236, 226, 218, 0) 88%, #ece2da 96%) 0 0 / 100% calc(min(100vw, 480px) * 2.03 + 4px) no-repeat local,
-    #ece2da url(../img/scene/igri.webp) 62% 0 / 116% auto no-repeat local;
-  box-shadow: 0 0 40px rgba(60, 40, 80, .26);
-  color: var(--pl-ink, #3b3f5c);
+    linear-gradient(180deg, rgba(254, 212, 230, 0) 0, rgba(254, 212, 230, 0) 88%, #fed4e6 96%) 0 0 / 100% calc(min(100vw, 480px) * 2.03 + 4px) no-repeat local,
+    #fed4e6 url(../img/scene/igri.webp) 62% 0 / 116% auto no-repeat local;
+  box-shadow: 0 0 40px rgba(61, 38, 84, .26);
+  color: var(--pl-ink, #3a4168);
   transition: transform .28s ease, opacity .28s ease;
 }
 .pl-ig-sheet:focus { outline: none; }
@@ -267,15 +267,15 @@
 .pl-ig-x {
   display: grid; place-items: center; width: 46px; height: 46px; padding: 0;
   border: 1px solid rgba(255, 255, 255, .95); border-radius: 50%;
-  background: rgba(255, 252, 247, .9); color: var(--pl-navy, #1d2a5c);
+  background: rgba(255, 251, 253, .9); color: var(--pl-navy, #1d3483);
   -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-  box-shadow: 0 4px 12px rgba(120, 80, 90, .2);
+  box-shadow: 0 4px 12px rgba(102, 79, 141, .2);
   font: 700 18px/1 system-ui, sans-serif; cursor: pointer;
 }
 .pl-ig-112 {
   display: inline-flex; align-items: center; min-height: 46px; padding: 0 16px;
-  border-radius: 999px; background: #fdecef; border: 1.5px solid #f2b8c3;
-  box-shadow: 0 4px 12px rgba(120, 80, 90, .16);
+  border-radius: 999px; background: #feebef; border: 1.5px solid #f9b4c2;
+  box-shadow: 0 4px 12px rgba(102, 79, 141, .16);
   color: #b3261e; font-weight: 800; font-size: 14.5px; text-decoration: none; letter-spacing: .2px;
 }
 
@@ -293,22 +293,22 @@
    елипсата стига до НАЙ-ДАЛЕЧНАТА страна, тоест покрива цялата кутия, а платото се държи до 62%. */
 .pl-ig-hero-t::before {        /* кремаво сияние зад текста — сцената отзад е шарена */
   content: ''; position: absolute; z-index: -1; inset: -34px -50px -30px -44px; pointer-events: none;
-  background: radial-gradient(farthest-side at 44% 46%, rgba(255, 250, 244, .97) 0, rgba(255, 250, 244, .93) 62%, rgba(255, 250, 244, .6) 84%, rgba(255, 250, 244, 0) 100%);
+  background: radial-gradient(farthest-side at 44% 46%, rgba(255, 249, 252, .97) 0, rgba(255, 249, 252, .93) 62%, rgba(255, 249, 252, .6) 84%, rgba(255, 249, 252, 0) 100%);
 }
 .pl-ig-hero-t h2 {
   margin: 0; font-family: var(--pl-serif, Georgia, serif); font-size: 34px; font-weight: 700; line-height: 1.04;
-  color: var(--pl-navy, #1d2a5c); letter-spacing: -.5px; hyphens: none; overflow-wrap: break-word;
-  text-shadow: 0 1px 0 #fff, 0 0 16px rgba(255, 250, 244, .95);
+  color: var(--pl-navy, #1d3483); letter-spacing: -.5px; hyphens: none; overflow-wrap: break-word;
+  text-shadow: 0 1px 0 #ffffff, 0 0 16px rgba(255, 249, 252, .95);
 }
 .pl-ig-tag {
   display: inline-block; padding: 6px 14px; border-radius: 999px;
-  background: var(--ig-rose-ink); color: #fff; font-size: 13.5px; font-weight: 800; font-variant-numeric: lining-nums;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 4px 10px rgba(180, 58, 107, .28);
+  background: var(--ig-rose-ink); color: #ffffff; font-size: 13.5px; font-weight: 800; font-variant-numeric: lining-nums;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 4px 10px rgba(208, 57, 134, .28);
 }
 .pl-ig-hero-t p {
   margin: 0; padding: 6px 10px; border-radius: 12px;
-  background: rgba(255, 250, 244, .9);
-  font-size: 13.5px; font-weight: 700; line-height: 1.35; color: var(--pl-ink, #3b3f5c);
+  background: rgba(255, 249, 252, .9);
+  font-size: 13.5px; font-weight: 700; line-height: 1.35; color: var(--pl-ink, #3a4168);
 }
 .pl-ig-hero-t p i { font-style: normal; color: var(--ig-rose-ink); }
 
@@ -318,17 +318,17 @@
   content: ''; position: absolute; z-index: 1; left: -8px; top: 22px; bottom: 22px; width: 24px; pointer-events: none;
   background: radial-gradient(ellipse 10px 6px at 50% 50%, transparent 0 55%, var(--ig-gold-b) 60% 80%, var(--ig-gold-c) 84% 94%, transparent 100%) center top / 24px 28px;
   background-repeat: no-repeat space;
-  filter: drop-shadow(0 1px 1px rgba(110, 80, 20, .35));
+  filter: drop-shadow(0 1px 1px rgba(123, 100, 164, .35));
 }
 .pl-ig-book h3 {
   margin: 0 0 6px; text-align: center;
-  font-family: var(--pl-serif, Georgia, serif); font-size: 21px; font-weight: 700; line-height: 1.15; color: var(--pl-navy, #1d2a5c);
+  font-family: var(--pl-serif, Georgia, serif); font-size: 21px; font-weight: 700; line-height: 1.15; color: var(--pl-navy, #1d3483);
 }
 .pl-ig-book h3 i { font-style: normal; font-weight: 400; color: var(--ig-rose-ink); }
 .pl-ig-need {
   display: block; width: fit-content; max-width: 100%; margin: 0 auto 4px; padding: 5px 13px; border-radius: 999px;
-  background: rgba(255, 255, 255, .8); border: 1px dashed #d8bfa5;
-  font-size: 13.5px; font-weight: 800; color: #5d4a3a; text-align: center;
+  background: rgba(255, 255, 255, .8); border: 1px dashed #ecbfd3;
+  font-size: 13.5px; font-weight: 800; color: #664156; text-align: center;
 }
 .pl-ig-need[hidden] { display: none; }
 /* 🪤 22.09, ВТОРИ КРЪГ (находка на проверителя): стъпките бяха само кръгче с цифра + ред текст —
@@ -340,32 +340,32 @@
   display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; align-items: center;
   margin-top: 10px; padding: 10px 12px 10px 10px; border-radius: 18px;
   background: rgba(255, 255, 255, .66);
-  box-shadow: inset 0 0 0 1px rgba(214, 186, 158, .6), 0 2px 0 rgba(214, 186, 158, .4);
+  box-shadow: inset 0 0 0 1px rgba(232, 186, 206, .6), 0 2px 0 rgba(232, 186, 206, .4);
 }
 /* рамката на фигурката: пастелно платно + бял кант и мека вътрешна сянка, както в реф. 12 */
 .pl-ig-sfig {
   position: relative; display: grid; place-items: center;
   width: 64px; height: 58px; border-radius: 15px;
-  box-shadow: 0 0 0 3px #fff, 0 0 0 4px rgba(214, 186, 158, .55), 0 3px 7px rgba(110, 76, 52, .2);
+  box-shadow: 0 0 0 3px #ffffff, 0 0 0 4px rgba(232, 186, 206, .55), 0 3px 7px rgba(122, 99, 163, .2);
 }
 .pl-ig-sfig::after {           /* лек блясък по горния ръб — рамката да не е плоска */
   content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  box-shadow: inset 0 2px 5px rgba(255, 255, 255, .8), inset 0 -3px 6px rgba(110, 76, 52, .12);
+  box-shadow: inset 0 2px 5px rgba(255, 255, 255, .8), inset 0 -3px 6px rgba(122, 99, 163, .12);
 }
 .pl-ig-sfig i { width: 48px; height: 48px; }
 .pl-ig-sfig b {                /* номерът: кръгче върху горния ляв ъгъл на рамката (реф. 12) */
   position: absolute; z-index: 2; top: -9px; left: -9px;
   display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
-  font-family: var(--ig-sans); font-size: 15px; font-weight: 800; color: #fff; font-variant-numeric: lining-nums;
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .3), inset 0 -3px 0 rgba(0, 0, 0, .14), 0 0 0 3px #fff, 0 2px 6px rgba(80, 60, 90, .26);
+  font-family: var(--ig-sans); font-size: 15px; font-weight: 800; color: #ffffff; font-variant-numeric: lining-nums;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .3), inset 0 -3px 0 rgba(0, 0, 0, .14), 0 0 0 3px #ffffff, 0 2px 6px rgba(81, 59, 93, .26);
 }
-.pl-ig-steps li.st-1 .pl-ig-sfig { background: linear-gradient(180deg, #fdeaf1 0, #f8d7e4 100%); }
-.pl-ig-steps li.st-2 .pl-ig-sfig { background: linear-gradient(180deg, #e8f0fb 0, #d4e2f4 100%); }
-.pl-ig-steps li.st-3 .pl-ig-sfig { background: linear-gradient(180deg, #e8f4e9 0, #d3e7d8 100%); }
-.pl-ig-steps li.st-1 .pl-ig-sfig b { background: #b43a6b; }
-.pl-ig-steps li.st-2 .pl-ig-sfig b { background: #2f5fa8; }
-.pl-ig-steps li.st-3 .pl-ig-sfig b { background: #2e7d57; }
-.pl-ig-stx { font-size: 15px; font-weight: 700; line-height: 1.4; color: var(--pl-ink, #3b3f5c); }
+.pl-ig-steps li.st-1 .pl-ig-sfig { background: linear-gradient(180deg, #ffe9f2 0, #fbd5e6 100%); }
+.pl-ig-steps li.st-2 .pl-ig-sfig { background: linear-gradient(180deg, #e1ecfc 0, #cce0fa 100%); }
+.pl-ig-steps li.st-3 .pl-ig-sfig { background: linear-gradient(180deg, #e0f2e2 0, #cae7d1 100%); }
+.pl-ig-steps li.st-1 .pl-ig-sfig b { background: #d03986; }
+.pl-ig-steps li.st-2 .pl-ig-sfig b { background: #255eb2; }
+.pl-ig-steps li.st-3 .pl-ig-sfig b { background: #1b7f54; }
+.pl-ig-stx { font-size: 15px; font-weight: 700; line-height: 1.4; color: var(--pl-ink, #3a4168); }
 
 /* таймерът (материал: .pl-felt): будилник · 05:00 · розов гел */
 /* 🪤 мерено 22.09: с колони auto/auto/1fr гелът (213px) лягаше върху „Примерно време“ —
@@ -376,8 +376,8 @@
 }
 .pl-ig-clock { width: 42px; height: 42px; }
 .pl-ig-time { display: flex; flex-direction: column; min-width: 0; }
-.pl-ig-time b { font-family: var(--ig-sans); font-size: 27px; font-weight: 800; line-height: 1; color: var(--pl-navy, #1d2a5c); font-variant-numeric: tabular-nums lining-nums; letter-spacing: -.4px; }
-.pl-ig-time small { margin-top: 3px; font-size: 12px; font-weight: 700; line-height: 1.15; color: #5d596f; overflow-wrap: break-word; }
+.pl-ig-time b { font-family: var(--ig-sans); font-size: 27px; font-weight: 800; line-height: 1; color: var(--pl-navy, #1d3483); font-variant-numeric: tabular-nums lining-nums; letter-spacing: -.4px; }
+.pl-ig-time small { margin-top: 3px; font-size: 12px; font-weight: 700; line-height: 1.15; color: #5d5872; overflow-wrap: break-word; }
 .pl-ig-go { justify-self: end; position: relative; z-index: 1; padding: 0 16px; gap: 8px; }
 
 .pl-ig-row2 { display: flex; justify-content: center; gap: 10px; margin: 12px 14px 0; }
@@ -395,12 +395,12 @@
   border-radius: 999px;
   font: 800 17.5px/1.1 var(--ig-sans);
 }
-.pl-ig-heart { flex: none; width: 26px; height: 26px; fill: none; stroke: #c8457a; stroke-width: 2.2; stroke-linejoin: round; }
-.pl-ig-fav[aria-pressed="true"] .pl-ig-heart { fill: #c8457a; }
+.pl-ig-heart { flex: none; width: 26px; height: 26px; fill: none; stroke: #d33086; stroke-width: 2.2; stroke-linejoin: round; }
+.pl-ig-fav[aria-pressed="true"] .pl-ig-heart { fill: #d03682; }
 .pl-ig-note {
   margin: 14px 20px 0; padding: 8px 12px; border-radius: 14px;
-  background: rgba(255, 250, 244, .92);
-  font-size: 12.5px; font-weight: 700; line-height: 1.45; text-align: center; color: #5d596f;
+  background: rgba(255, 249, 252, .92);
+  font-size: 12.5px; font-weight: 700; line-height: 1.45; text-align: center; color: #5d5872;
 }
 .pl-ig-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
@@ -513,104 +513,104 @@ html[data-theme="dark"] .pl-ig-note { background: rgba(22, 32, 74, .9); color: #
 #roomOverlay .ro-panel.ro-sun #roRoom .pg20-fruit.pl-pl { flex: none; }
 
 /* ── 📈 „Какво умее сега?“ ── */
-#roomOverlay .ro-panel.ro-sun #roRoom .dv-flabel { font-size: 13px; font-weight: 700; line-height: 1.45; color: #5d596f; margin: 12px 2px 8px; }
+#roomOverlay .ro-panel.ro-sun #roRoom .dv-flabel { font-size: 13px; font-weight: 700; line-height: 1.45; color: #5d5872; margin: 12px 2px 8px; }
 #roomOverlay .ro-panel.ro-sun #roRoom .dv-flabel > .pl-em { width: 24px; height: 24px; margin: -4px 4px -4px 0; vertical-align: middle; }
 #roomOverlay .ro-panel.ro-sun #roRoom .dv-mstitle {
   display: flex; align-items: center; gap: 8px; margin: 14px 2px 10px;
   font-family: Nunito, Nunito-fallback, system-ui, sans-serif; font-size: 15.5px; font-weight: 800; line-height: 1.25;
-  color: var(--pl-navy, #1d2a5c);
+  color: var(--pl-navy, #1d3483);
 }
 #roomOverlay .ro-panel.ro-sun #roRoom .dv-mstitle > .pl-em { width: 28px; height: 28px; margin: 0; flex: none; }
 #roomOverlay .ro-panel.ro-sun #roRoom .dv-msrow {
   display: grid !important; grid-template-columns: 30px minmax(0, 1fr); grid-template-areas: "ch lb" "ch tx";
   column-gap: 12px; row-gap: 3px; align-items: center;
   width: 100%; min-height: 62px; margin: 0 0 8px; padding: 11px 14px 12px 12px;
-  background-color: #fffdf9 !important; background-image: none !important;
-  border: 1px solid #f1e4d9 !important; border-radius: 18px !important;
-  box-shadow: 0 2px 0 rgba(214, 186, 158, .38), 0 6px 14px rgba(110, 76, 52, .06) !important;
+  background-color: #fffcfe !important; background-image: none !important;
+  border: 1px solid #f8e6ef !important; border-radius: 18px !important;
+  box-shadow: 0 2px 0 rgba(232, 186, 206, .38), 0 6px 14px rgba(122, 99, 163, .06) !important;
   text-align: left; transition: transform .12s ease, background-color .2s ease;
 }
 #roomOverlay .ro-panel.ro-sun #roRoom .dv-msrow:active { transform: translateY(1.5px); }
 #roomOverlay .ro-panel.ro-sun #roRoom .dv-msrow > .jr-check {
   grid-area: ch; position: relative; width: 28px; height: 28px; margin: 0;
-  border-radius: 50%; background: #fff7ec; border: 2px solid rgba(196, 160, 124, .72);
-  box-shadow: inset 0 2px 3px rgba(120, 88, 58, .14);
+  border-radius: 50%; background: #fff5fa; border: 2px solid rgba(206, 162, 182, .72);
+  box-shadow: inset 0 2px 3px rgba(133, 110, 175, .14);
   font-size: 0; color: transparent;               /* ✔ остава в текста; рисуваме го долу с ::after */
 }
 #roomOverlay .ro-panel.ro-sun #roRoom .dv-msrow > .jr-check > * { display: none !important; }
 #roomOverlay .ro-panel.ro-sun #roRoom .dv-msrow > .dv-mslbl {
   grid-area: lb; width: auto; min-width: 0; display: flex; align-items: center; gap: 7px;
   font-family: Nunito, Nunito-fallback, system-ui, sans-serif; font-size: 12px; font-weight: 800; line-height: 1.2;
-  letter-spacing: .5px; text-transform: uppercase; color: #b43a6b;
+  letter-spacing: .5px; text-transform: uppercase; color: #be2374;
 }
 #roomOverlay .ro-panel.ro-sun #roRoom .dv-msrow > .dv-mslbl > .pl-em { width: 26px; height: 26px; margin: -2px 0; flex: none; font-size: 14px; }
 #roomOverlay .ro-panel.ro-sun #roRoom .dv-msrow > .dv-mstxt {
   grid-area: tx; min-width: 0;
   font-family: Nunito, Nunito-fallback, system-ui, sans-serif; font-size: 14.5px; font-weight: 700; line-height: 1.38;
-  color: var(--pl-ink, #3b3f5c);
+  color: var(--pl-ink, #3a4168);
 }
 /* отметнатото — розов филц, кръгчето е розов гел с бяла отметка (езикът на „избраното“ в pl-ui.css) */
-#roomOverlay .ro-panel.ro-sun #roRoom .dv-msrow.done { background-color: #fff2f7 !important; border-color: rgba(217, 116, 157, .45) !important; box-shadow: 0 2px 0 rgba(231, 160, 189, .45), 0 6px 14px rgba(217, 90, 142, .08) !important; }
-#roomOverlay .ro-panel.ro-sun #roRoom .dv-msrow.done > .jr-check { background: radial-gradient(120% 120% at 50% 18%, #f7a6c4 0, #e4779f 58%, #cf5f8c 100%); border-color: rgba(201, 84, 130, .62); }
+#roomOverlay .ro-panel.ro-sun #roRoom .dv-msrow.done { background-color: #fff2f8 !important; border-color: rgba(235, 111, 167, .45) !important; box-shadow: 0 2px 0 rgba(237, 155, 194, .45), 0 6px 14px rgba(222, 66, 144, .08) !important; }
+#roomOverlay .ro-panel.ro-sun #roRoom .dv-msrow.done > .jr-check { background: radial-gradient(120% 120% at 50% 18%, #fea0c9 0, #f572ad 58%, #d64e8f 100%); border-color: rgba(212, 69, 139, .62); }
 #roomOverlay .ro-panel.ro-sun #roRoom .dv-msrow.done > .jr-check::after {
   content: ''; position: absolute; left: 8px; top: 3.5px; width: 6.5px; height: 12px;
-  border: solid #fff; border-width: 0 2.6px 2.6px 0; border-radius: 1px; transform: rotate(42deg);
+  border: solid #ffffff; border-width: 0 2.6px 2.6px 0; border-radius: 1px; transform: rotate(42deg);
 }
 /* флагът „👀 Ако до …“ — златиста бележка: иконката вляво, текстът в своя колона (не се увива под нея) */
 #roomOverlay .ro-panel.ro-sun #roRoom .dv-flag {
   display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: 11px; align-items: start;
   margin: 12px 0 10px; padding: 13px 15px 13px 12px; border-radius: 18px;
-  background: linear-gradient(180deg, #fffaf0 0, #fdf1da 100%) !important;
-  border: 1px solid #ecd3a0; border-left: 1px solid #ecd3a0;
-  box-shadow: inset 0 1px 0 #fff, 0 3px 10px rgba(169, 122, 38, .10);
+  background: linear-gradient(180deg, #fff8fc 0, #fff1d5 100%) !important;
+  border: 1px solid #f8d285; border-left: 1px solid #f8d285;
+  box-shadow: inset 0 1px 0 #ffffff, 0 3px 10px rgba(169, 122, 38, .10);
   font-family: Nunito, Nunito-fallback, system-ui, sans-serif; font-size: 13.5px; font-weight: 700; line-height: 1.5;
   color: #6a4a16;                                  /* върху #fdf3e0 ≈ 7.9:1 */
 }
 #roomOverlay .ro-panel.ro-sun #roRoom .dv-flag > .pl-em { width: 32px; height: 32px; margin: 0; font-size: 16px; }
-#roomOverlay .ro-panel.ro-sun #roRoom .dv-flag.dv-flag-soon { background: #fffaf2 !important; border-style: dashed; border-color: #e3c39c; box-shadow: none; }
+#roomOverlay .ro-panel.ro-sun #roRoom .dv-flag.dv-flag-soon { background: #fff9fc !important; border-style: dashed; border-color: #f3cd80; box-shadow: none; }
 
 /* ── 🌳 Дървото на уменията — меко сияние зад дървото, четим надпис, легенда с истински иконки ── */
 #roomOverlay .ro-panel.ro-sun #roRoom .st-box {
   padding: 6px 4px 4px; border-radius: 22px;
-  background: radial-gradient(60% 52% at 50% 44%, rgba(253, 230, 239, .75) 0, rgba(253, 230, 239, .28) 60%, rgba(253, 230, 239, 0) 100%);
+  background: radial-gradient(60% 52% at 50% 44%, rgba(254, 229, 240, .75) 0, rgba(254, 229, 240, .28) 60%, rgba(254, 229, 240, 0) 100%);
 }
-#roomOverlay .ro-panel.ro-sun #roRoom .st-trunk, #roomOverlay .ro-panel.ro-sun #roRoom .st-branch { stroke: #a2774f; }
+#roomOverlay .ro-panel.ro-sun #roRoom .st-trunk, #roomOverlay .ro-panel.ro-sun #roRoom .st-branch { stroke: #a991d5; }
 #roomOverlay .ro-panel.ro-sun #roRoom .st-box .cs-note { margin: 6px 6px 4px; }
-#roomOverlay .ro-panel.ro-sun #roRoom .st-legend { margin: 8px 0 2px; font-size: 18px; line-height: 34px; color: #5d596f; text-align: center; }
+#roomOverlay .ro-panel.ro-sun #roRoom .st-legend { margin: 8px 0 2px; font-size: 18px; line-height: 34px; color: #5d5872; text-align: center; }
 #roomOverlay .ro-panel.ro-sun #roRoom .st-legend > .pl-em { width: 30px; height: 30px; margin: 0 12px 0 3px; vertical-align: middle; }
 #roomOverlay .ro-panel.ro-sun #roRoom .st-legend > .pl-em:last-child { margin-right: 0; }
 
 /* ── бележките под картите (cs-note: Дървото, „Баба каза…“, „За хладилника“) — 12.5 → 13.5px ── */
-#roomOverlay .ro-panel.ro-sun #roRoom .cs-note { font-size: 13.5px; font-weight: 700; line-height: 1.5; color: #5d596f; }
+#roomOverlay .ro-panel.ro-sun #roRoom .cs-note { font-size: 13.5px; font-weight: 700; line-height: 1.5; color: #5d5872; }
 
 /* ── 📊 Кога „обикновено“ (лентите) ── */
 #roomOverlay .ro-panel.ro-sun #roRoom .rg-list { gap: 12px; }
 #roomOverlay .ro-panel.ro-sun #roRoom .rg-row { gap: 10px; }
 #roomOverlay .ro-panel.ro-sun #roRoom .rg-e.pl-pl { display: inline-block; flex: none; width: 36px !important; height: 36px !important; }
-#roomOverlay .ro-panel.ro-sun #roRoom .rg-n { margin: 0 0 6px; font-size: 14px; font-weight: 800; line-height: 1.3; color: var(--pl-navy, #1d2a5c); }
-#roomOverlay .ro-panel.ro-sun #roRoom .rg-n small { font-size: 12px; font-weight: 700; opacity: 1; color: #6a6682; font-variant-numeric: lining-nums; white-space: nowrap; }
-#roomOverlay .ro-panel.ro-sun #roRoom .rg-bar { height: 10px; background: #f3e7dc; box-shadow: inset 0 1px 2px rgba(110, 76, 52, .14); }
-#roomOverlay .ro-panel.ro-sun #roRoom .rg-now { background: rgba(29, 42, 92, .55); }
-#roomOverlay .ro-panel.ro-sun #roRoom .rg-leg { gap: 6px; margin: 8px 0 4px; font-size: 12.5px; font-weight: 700; opacity: 1; color: #5d596f; }
+#roomOverlay .ro-panel.ro-sun #roRoom .rg-n { margin: 0 0 6px; font-size: 14px; font-weight: 800; line-height: 1.3; color: var(--pl-navy, #1d3483); }
+#roomOverlay .ro-panel.ro-sun #roRoom .rg-n small { font-size: 12px; font-weight: 700; opacity: 1; color: #6a6585; font-variant-numeric: lining-nums; white-space: nowrap; }
+#roomOverlay .ro-panel.ro-sun #roRoom .rg-bar { height: 10px; background: #fbe8f2; box-shadow: inset 0 1px 2px rgba(122, 99, 163, .14); }
+#roomOverlay .ro-panel.ro-sun #roRoom .rg-now { background: rgba(29, 52, 131, .55); }
+#roomOverlay .ro-panel.ro-sun #roRoom .rg-leg { gap: 6px; margin: 8px 0 4px; font-size: 12.5px; font-weight: 700; opacity: 1; color: #5d5872; }
 #roomOverlay .ro-panel.ro-sun #roRoom .rg-leg .rg-legbit { width: 16px; height: 9px; border-radius: 999px; }
 #roomOverlay .ro-panel.ro-sun #roRoom .rg-leg .rg-now.rg-legbit { width: 3px; height: 12px; border-radius: 1px; }
-#roomOverlay .ro-panel.ro-sun #roRoom .lb-kind { font-size: 13px; line-height: 1.55; color: #5d596f; }
+#roomOverlay .ro-panel.ro-sun #roRoom .lb-kind { font-size: 13px; line-height: 1.55; color: #5d5872; }
 
 /* ── 🎵 приспивните: думите на кремав лист, серифни — не на лилав фон ── */
 #roomOverlay .ro-panel.ro-sun #roRoom .lul-text {
-  background: linear-gradient(180deg, #fffaf3 0, #fdf3ea 100%) !important;
-  border: 1px solid #f1e4d9; border-radius: 20px; padding: 18px 16px;
-  box-shadow: inset 0 2px 0 #fff, 0 6px 14px rgba(110, 76, 52, .08);
+  background: linear-gradient(180deg, #fff9fc 0, #fbf2f7 100%) !important;
+  border: 1px solid #f8e6ef; border-radius: 20px; padding: 18px 16px;
+  box-shadow: inset 0 2px 0 #ffffff, 0 6px 14px rgba(122, 99, 163, .08);
 }
-#roomOverlay .ro-panel.ro-sun #roRoom .lul-text p { margin: 0; font-family: var(--pl-serif, Georgia, serif); font-size: 17px; font-weight: 400; line-height: 1.6; color: var(--pl-navy, #1d2a5c); }
+#roomOverlay .ro-panel.ro-sun #roRoom .lul-text p { margin: 0; font-family: var(--pl-serif, Georgia, serif); font-size: 17px; font-weight: 400; line-height: 1.6; color: var(--pl-navy, #1d3483); }
 
 /* ── 👵 „Баба каза…“: записаните деветини — кремави редове вместо сиви ── */
-#roomOverlay .ro-panel.ro-sun #roRoom .bm-row { padding: 11px 13px; border-radius: 16px; background: #fffdf9; box-shadow: inset 0 0 0 1px #f1e4d9, 0 2px 0 rgba(214, 186, 158, .3); }
-#roomOverlay .ro-panel.ro-sun #roRoom .bm-txt { font-size: 14.5px; font-weight: 700; line-height: 1.5; color: var(--pl-navy, #1d2a5c); }
-#roomOverlay .ro-panel.ro-sun #roRoom .bm-my { font-size: 13.5px; opacity: 1; color: #5d596f; }
+#roomOverlay .ro-panel.ro-sun #roRoom .bm-row { padding: 11px 13px; border-radius: 16px; background: #fffcfe; box-shadow: inset 0 0 0 1px #f8e6ef, 0 2px 0 rgba(232, 186, 206, .3); }
+#roomOverlay .ro-panel.ro-sun #roRoom .bm-txt { font-size: 14.5px; font-weight: 700; line-height: 1.5; color: var(--pl-navy, #1d3483); }
+#roomOverlay .ro-panel.ro-sun #roRoom .bm-my { font-size: 13.5px; opacity: 1; color: #5d5872; }
 
 /* ── 📺 броячът „0 мин.“ — тъмносини цифри на Nunito (беше лилаво) ── */
-#roomOverlay .ro-panel.ro-sun #roRoom .db-big { font-family: Nunito, Nunito-fallback, system-ui, sans-serif; font-weight: 800; font-size: 34px; font-variant-numeric: tabular-nums lining-nums; color: var(--pl-navy, #1d2a5c); }
+#roomOverlay .ro-panel.ro-sun #roRoom .db-big { font-family: Nunito, Nunito-fallback, system-ui, sans-serif; font-weight: 800; font-size: 34px; font-variant-numeric: tabular-nums lining-nums; color: var(--pl-navy, #1d3483); }
 
 /* ── 🌙 нощ ── */
 html[data-theme="dark"] #roomOverlay .ro-panel.ro-sun #roRoom .dv-flabel { color: #c9cbe3; }
@@ -640,11 +640,11 @@ html[data-theme="dark"] #roomOverlay .ro-panel.ro-sun #roRoom .db-big { color: #
 /* втори кръг (снимки igB_*): маркерът „при вас“ беше старото #e56ba4 (ловецът го хвана); под чиповете
    +10/+20 текстът лепнеше за тях; нощем „+“ на лентите имаше лилав пръстен (розово .5 върху синьо),
    а бележката на „Този месец“ (.pg20-do) — сива кутия с пунктир. */
-#roomOverlay .ro-panel.ro-sun #roRoom .rg-mine { background: #c8457a; }
+#roomOverlay .ro-panel.ro-sun #roRoom .rg-mine { background: #d33086; }
 #roomOverlay .ro-panel.ro-sun #roRoom .db-big ~ .jr-quick { margin-bottom: 12px; }
 #roomOverlay .ro-panel.ro-sun #roRoom .rh-hero .pg20-do {
-  background: #fff8ec !important; border: 1px solid #ecd6b8 !important; border-radius: 16px !important;
-  color: var(--pl-ink, #3b3f5c); font-size: 13.5px; line-height: 1.45; padding: 10px 13px;
+  background: #fff6fb !important; border: 1px solid #fed4e6 !important; border-radius: 16px !important;
+  color: var(--pl-ink, #3a4168); font-size: 13.5px; line-height: 1.45; padding: 10px 13px;
 }
 html[data-theme="dark"] #roomOverlay .ro-panel.ro-sun #roRoom .rg-mine { background: #ff9cc2; }
 html[data-theme="dark"] body #roomOverlay .ro-panel.ro-sun #roRoom .rg-mark.rg-mark { border-color: rgba(255, 179, 207, .85) !important; }
@@ -671,61 +671,61 @@ html body #roomOverlay .ro-panel.ro-sun #roRoom .rg-n small { display: block; ma
 
 /* ── „сега“ в „Кога да се допитам“ и „Първите книжки“: розов филц като отметнатото умение ── */
 html body #roomOverlay .ro-panel.ro-sun #roRoom .jr-card :is(.sg-row, .bk-row) {
-  border: 1px solid #f1e4d9 !important; border-radius: 16px !important;
-  box-shadow: 0 2px 0 rgba(214, 186, 158, .3) !important;
+  border: 1px solid #f8e6ef !important; border-radius: 16px !important;
+  box-shadow: 0 2px 0 rgba(232, 186, 206, .3) !important;
 }
 html body #roomOverlay .ro-panel.ro-sun #roRoom .jr-card :is(.sg-row.sg-now, .bk-row.bk-now) {
-  background-color: #fff2f7 !important; border-color: rgba(217, 116, 157, .5) !important;
-  box-shadow: 0 2px 0 rgba(231, 160, 189, .42), 0 6px 14px rgba(217, 90, 142, .08) !important;
+  background-color: #fff2f8 !important; border-color: rgba(235, 111, 167, .5) !important;
+  box-shadow: 0 2px 0 rgba(237, 155, 194, .42), 0 6px 14px rgba(222, 66, 144, .08) !important;
 }
 html body #roomOverlay .ro-panel.ro-sun #roRoom .jr-card .bk-row.bk-past { opacity: 1; background-color: transparent !important; border-style: dashed !important; box-shadow: none !important; }
-html body #roomOverlay .ro-panel.ro-sun #roRoom .jr-card .bk-row.bk-past :is(strong, small) { color: #6a6682; opacity: 1; }
+html body #roomOverlay .ro-panel.ro-sun #roRoom .jr-card .bk-row.bk-past :is(strong, small) { color: #6a6585; opacity: 1; }
 html body #roomOverlay .ro-panel.ro-sun #roRoom .jr-card .bk-row.bk-past .bk-e { filter: saturate(.55); opacity: .8; }
 
 /* ── ⏱️ часовникът на „Играта за 5 минути“: тъмносини цифри на Nunito; празен — без дупка ── */
 html body #roomOverlay .ro-panel.ro-sun #roRoom .g5-clock {
   font-family: Nunito, Nunito-fallback, system-ui, sans-serif; font-weight: 800; font-variant-numeric: tabular-nums lining-nums;
-  color: var(--pl-navy, #1d2a5c); line-height: 1.3;
+  color: var(--pl-navy, #1d3483); line-height: 1.3;
 }
 html body #roomOverlay .ro-panel.ro-sun #roRoom .g5-clock:empty { min-height: 0; margin: 0; }
 /* емоджито пред името на играта (🧣…) няма плюшена рисунка → js/pl-igri.js го обвива в .pl-ig-g5e (фигурка по името) */
 html body #roomOverlay .ro-panel.ro-sun #roRoom .g5-t .pl-ig-g5e {
   display: inline-block; width: 34px; height: 34px; margin: -6px 6px -6px 0; vertical-align: middle;
-  border-radius: 50%; background-color: #fff7ef; box-shadow: 0 0 0 2px #fff, 0 2px 6px rgba(110, 76, 52, .18);
+  border-radius: 50%; background-color: #fff5fa; box-shadow: 0 0 0 2px #ffffff, 0 2px 6px rgba(122, 99, 163, .18);
   color: transparent; -webkit-text-fill-color: transparent; overflow: hidden; font-size: 0; mix-blend-mode: normal; background-blend-mode: multiply;
 }
 
 /* ── ⚠️ „От каквото имам вкъщи“: кехлибарена бележка (внимание), не жълта кутия ── */
 html body #roomOverlay .ro-panel.ro-sun #roRoom .lb-warn2 {
   margin: 12px 0; padding: 12px 14px; border-radius: 16px;
-  background: #fff6e6; border: 1px solid #f0d9a8; border-left: 4px solid #e3b25c;
-  font-size: 13.5px; font-weight: 700; line-height: 1.55; color: var(--pl-ink, #3b3f5c);
+  background: #fff1f8; border: 1px solid #f8d285; border-left: 4px solid #e7b14e;
+  font-size: 13.5px; font-weight: 700; line-height: 1.55; color: var(--pl-ink, #3a4168);
 }
 
 /* ── 🗣️👵 разгъващите се редове: иконка · име · мека стрелка ── */
 html body #roomOverlay .ro-panel.ro-sun #roRoom .jr-card :is(details.cm-row, details.bg-game) {
   margin: 0 0 8px; padding: 0 14px 0 12px !important;
-  background-color: #fffdf9 !important; background-image: none !important;
-  border: 1px solid #f1e4d9 !important; border-radius: 18px !important;
-  box-shadow: 0 2px 0 rgba(214, 186, 158, .38), 0 6px 14px rgba(110, 76, 52, .06) !important;
+  background-color: #fffcfe !important; background-image: none !important;
+  border: 1px solid #f8e6ef !important; border-radius: 18px !important;
+  box-shadow: 0 2px 0 rgba(232, 186, 206, .38), 0 6px 14px rgba(122, 99, 163, .06) !important;
 }
 html body #roomOverlay .ro-panel.ro-sun #roRoom .jr-card :is(details.cm-row, details.bg-game) > summary {
   list-style: none; display: flex; align-items: center; gap: 11px;
   min-height: 54px; padding: 9px 0 !important; box-sizing: border-box;
   font-family: Nunito, Nunito-fallback, system-ui, sans-serif !important; font-size: 15px !important; font-weight: 800 !important;
-  line-height: 1.3; color: var(--pl-navy, #1d2a5c) !important; cursor: pointer;
+  line-height: 1.3; color: var(--pl-navy, #1d3483) !important; cursor: pointer;
 }
 html body #roomOverlay .ro-panel.ro-sun #roRoom .jr-card :is(details.cm-row, details.bg-game) > summary::-webkit-details-marker { display: none; }
 html body #roomOverlay .ro-panel.ro-sun #roRoom .jr-card :is(details.cm-row, details.bg-game) > summary::marker { content: ''; }
 html body #roomOverlay .ro-panel.ro-sun #roRoom .jr-card :is(details.cm-row, details.bg-game) > summary > .pl-em.pl-pl { flex: none; width: 34px !important; height: 34px !important; margin: 0 !important; }
 html body #roomOverlay .ro-panel.ro-sun #roRoom .jr-card :is(details.cm-row, details.bg-game) > summary::after {
   content: ''; flex: none; margin-left: auto; width: 28px; height: 28px; border-radius: 50%;
-  background: rgba(196, 160, 124, .16) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a6a5c' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center / 14px 14px no-repeat;
+  background: rgba(206, 162, 182, .16) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23947cbf' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center / 14px 14px no-repeat;
   transition: transform .25s ease;
 }
 html body #roomOverlay .ro-panel.ro-sun #roRoom .jr-card :is(details.cm-row, details.bg-game)[open] > summary::after { transform: rotate(180deg); }
-html body #roomOverlay .ro-panel.ro-sun #roRoom .jr-card :is(details.cm-row, details.bg-game) > p { margin: 0 0 12px; font-size: 14px; font-weight: 600; line-height: 1.55; color: var(--pl-ink, #3b3f5c); }
-html body #roomOverlay .ro-panel.ro-sun #roRoom .jr-card details.bg-game > p.bg-why { padding: 9px 12px; border-radius: 14px; background: #fff8ec; border: 1px solid #ecd6b8; font-size: 13.5px; color: #5d4a3a; }
+html body #roomOverlay .ro-panel.ro-sun #roRoom .jr-card :is(details.cm-row, details.bg-game) > p { margin: 0 0 12px; font-size: 14px; font-weight: 600; line-height: 1.55; color: var(--pl-ink, #3a4168); }
+html body #roomOverlay .ro-panel.ro-sun #roRoom .jr-card details.bg-game > p.bg-why { padding: 9px 12px; border-radius: 14px; background: #fff6fb; border: 1px solid #fed4e6; font-size: 13.5px; color: #664156; }
 
 /* ── дребният текст (мерено ig20_mer.js, по getComputedStyle): бележките .jr-privacy бяха 11.5px (15 бр.),
    чиповете .jr-chip 12.5px (63 бр.), плочките на „Сподели споменче“ .shm-btn 12px → 13.5px, както
@@ -738,13 +738,13 @@ html body #roomOverlay .ro-panel.ro-sun #roRoom .jr-card :is(.jr-chip, .shm-btn)
 html body #roomOverlay .ro-panel.ro-sun #roRoom .sec-head .sec-n {
   font-family: Nunito, 'Nunito-fallback', system-ui, sans-serif !important;
   font-size: 12px !important; font-weight: 800 !important; padding: 2px 8px !important;
-  background: #fde6ef !important; color: #8e2350 !important;      /* 7.08:1 */
+  background: #fee5f0 !important; color: #960458 !important;      /* 7.08:1 */
 }
 html[data-theme="dark"] body #roomOverlay .ro-panel.ro-sun #roRoom .sec-head .sec-n { background: #4a2a44 !important; color: #ffd0e1 !important; }
 html body #roomOverlay .ro-panel.ro-sun #roRoom :is(.ask-live, .ask-live .dot) { font-size: 11.5px !important; }
 
 /* ── 👵 „Баба каза…“: записаните редове имаха лилав ръб отляво rgba(141,120,216,.5) (rooms.css:1501) → златна черта ── */
-html body #roomOverlay .ro-panel.ro-sun #roRoom .bm-row { border-left: 3px solid #e3c39c; }
+html body #roomOverlay .ro-panel.ro-sun #roRoom .bm-row { border-left: 3px solid #f3cd80; }
 html[data-theme="dark"] body #roomOverlay .ro-panel.ro-sun #roRoom .bm-row { border-left-color: rgba(240, 210, 137, .6); }
 
 /* ── „Приказка за лека нощ ✨“: нощем звездичката падаше на отделен ред под заглавието (снимка ig20_sled_D_05).
@@ -762,8 +762,8 @@ html body #roomOverlay .ro-panel.ro-sun #roRoom .jr-card > h4.jr-title > .pl-em.
 /* 20.12: същото петно и в Захранване (ro-carrot, носа и устата), Здраве (ro-green) и Инструменти (ro-mint, устата) —
    снимки hz1_h00, hz2_z00, instr_zhena_1_idet → същата маска */
 html:not([data-theme="dark"]) body #roomOverlay .ro-panel:is(.ro-sun, .ro-carrot, .ro-green, .ro-mint) #roRoom > .pl-rhero > img {
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 28%, #000 88%, transparent 100%), linear-gradient(180deg, transparent 0, transparent 26%, #000 50%, #000 86%, transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0, #000 28%, #000 88%, transparent 100%), linear-gradient(180deg, transparent 0, transparent 26%, #000 50%, #000 86%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000000 28%, #000000 88%, transparent 100%), linear-gradient(180deg, transparent 0, transparent 26%, #000000 50%, #000000 86%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000000 28%, #000000 88%, transparent 100%), linear-gradient(180deg, transparent 0, transparent 26%, #000000 50%, #000000 86%, transparent 100%);
 }
 
 /* ── големият бутон не лепне за реда над него ── */
@@ -800,7 +800,7 @@ html[data-theme="dark"] body #roomOverlay .ro-panel.ro-sun #roRoom input[type="d
 .pl-ig-bar::before {
   content: ''; position: absolute; left: 0; right: 0; top: 0; bottom: -22px; z-index: -1; pointer-events: none;
   opacity: 0; transition: opacity .22s ease;
-  background: linear-gradient(180deg, rgba(255, 250, 244, .97) 0, rgba(255, 250, 244, .9) 62%, rgba(255, 250, 244, 0) 100%);
+  background: linear-gradient(180deg, rgba(255, 249, 252, .97) 0, rgba(255, 249, 252, .9) 62%, rgba(255, 249, 252, 0) 100%);
 }
 .pl-ig-sheet.is-scrolled .pl-ig-bar::before { opacity: 1; }
 html[data-theme="dark"] .pl-ig-bar::before { background: linear-gradient(180deg, rgba(27, 37, 84, .97) 0, rgba(27, 37, 84, .9) 62%, rgba(27, 37, 84, 0) 100%); }
@@ -812,7 +812,7 @@ html[data-theme="dark"] .pl-ig-bar::before { background: linear-gradient(180deg,
 
 /* 32 · Б4 (22.12): „Защо работи“ под трите стъпки — ред от записа в kb.js, тих, не трета карта.
    ПЪТ НАЗАД: махни този блок (и реда .pl-ig-why в pl-igri.js). */
-.pl-ig-why { margin: 12px 2px 0; font-size: 14px; line-height: 1.45; color: #4a4660; font-style: italic; }
+.pl-ig-why { margin: 12px 2px 0; font-size: 14px; line-height: 1.45; color: #434a6d; font-style: italic; }
 .pl-ig-why[hidden] { display: none; }
 html[data-theme="dark"] .pl-ig-why { color: #d9dbef; }
 /* край 32 · Б4 */
@@ -821,12 +821,12 @@ html[data-theme="dark"] .pl-ig-why { color: #d9dbef; }
    ПЪТ НАЗАД: махни блока (и редСедмица/рисувайУтре в js/pl-igri.js). */
 .pl-ig-wk { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
   margin: 10px 0 0; padding: 10px 14px; border-radius: 18px; }
-.pl-ig-wk p { margin: 0; font-size: 14.5px; line-height: 1.4; color: var(--pl-ink, #3b3f5c); }
-.pl-ig-wk b { font-weight: 800; color: var(--pl-navy, #1d2a5c); }
+.pl-ig-wk p { margin: 0; font-size: 14.5px; line-height: 1.4; color: var(--pl-ink, #3a4168); }
+.pl-ig-wk b { font-weight: 800; color: var(--pl-navy, #1d3483); }
 .pl-ig-wkb { min-height: 44px; padding: 0 14px; border: none; border-radius: 999px; cursor: pointer;
-  background: #fde6ef; color: #9c2f5e; font: inherit; font-size: 14.5px; font-weight: 800; }
-.pl-ig-utre { margin: 12px 0 0; padding: 10px 12px; border-radius: 14px; border: 2px dashed rgba(229, 109, 153, .45);
-  background: rgba(253, 230, 239, .55); font-size: 15px; line-height: 1.45; font-weight: 700; color: #6b2d4a; }
+  background: #fee5f0; color: #a51863; font: inherit; font-size: 14.5px; font-weight: 800; }
+.pl-ig-utre { margin: 12px 0 0; padding: 10px 12px; border-radius: 14px; border: 2px dashed rgba(247, 102, 169, .45);
+  background: rgba(254, 229, 240, .55); font-size: 15px; line-height: 1.45; font-weight: 700; color: #722449; }
 .pl-ig-utre[hidden] { display: none; }
 html[data-theme="dark"] .pl-ig-wk p { color: #e3e5f5; }
 html[data-theme="dark"] .pl-ig-wk b { color: #fff; }
@@ -842,17 +842,17 @@ html[data-theme="dark"] .pl-ig-utre { background: rgba(90, 47, 72, .5); color: #
 .pl-ig-kids { margin-bottom: 8px; }
 .pl-ig-chip {
   display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 999px;
-  border: 1.5px solid rgba(214, 186, 158, .8); background: rgba(255, 255, 255, .88);
-  font: 800 14px/1.1 var(--ig-sans); color: var(--pl-navy, #1d2a5c); cursor: pointer;
+  border: 1.5px solid rgba(232, 186, 206, .8); background: rgba(255, 255, 255, .88);
+  font: 800 14px/1.1 var(--ig-sans); color: var(--pl-navy, #1d3483); cursor: pointer;
 }
-.pl-ig-chip.on { background: #fde6ef; border-color: var(--ig-rose-ink); color: var(--ig-rose-ink); }
+.pl-ig-chip.on { background: #fee5f0; border-color: var(--ig-rose-ink); color: var(--ig-rose-ink); }
 .pl-ig-ce { width: 22px; height: 22px; flex: none; }
 .pl-ig-chd { gap: 2px; padding-left: 8px; }
 .pl-ig-more { display: flex; justify-content: center; margin: 12px 14px 0; }
 .pl-ig-next { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 18px; border-radius: 999px; font: 800 15px/1 var(--ig-sans); }
-.pl-ig-favs { margin: 14px 12px 0; padding: 10px 12px; border-radius: 18px; background: rgba(255, 250, 244, .92); }
+.pl-ig-favs { margin: 14px 12px 0; padding: 10px 12px; border-radius: 18px; background: rgba(255, 249, 252, .92); }
 .pl-ig-favs p { margin: 0 0 8px; font: 800 14px/1.2 var(--ig-sans); color: var(--ig-rose-ink); }
-.pl-ig-undo { margin: 10px 20px 0; padding: 8px 12px; border-radius: 14px; background: rgba(255, 250, 244, .95); font: 700 14px/1.4 var(--ig-sans); color: #3b3f5c; text-align: center; }
+.pl-ig-undo { margin: 10px 20px 0; padding: 8px 12px; border-radius: 14px; background: rgba(255, 249, 252, .95); font: 700 14px/1.4 var(--ig-sans); color: #3a4168; text-align: center; }
 .pl-ig-undo .pl-ig-chip { margin-left: 6px; vertical-align: middle; }
 .pl-ig-favs[hidden], .pl-ig-undo[hidden] { display: none; }
 .pl-ig-ce { border-radius: 7px; }
@@ -868,13 +868,13 @@ html[data-theme="dark"] .pl-ig-favs p { color: #ff9cc2; }
 
 /* ═══ 32 · 3.Ново14 (bl-ekrani): чипът „за двамата“ на картата + безопасността в листа. Без анимации. ПЪТ НАЗАД: махни блока. ═══ */
 .pl-ig-dv2 { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; padding: 0 12px 0 6px; margin: 0 0 8px;
-  border: none; border-radius: 999px; cursor: pointer; font: inherit; font-size: 14px; font-weight: 800; color: #9c2f5e; background: rgba(255, 250, 242, .92); }
+  border: none; border-radius: 999px; cursor: pointer; font: inherit; font-size: 14px; font-weight: 800; color: #a51863; background: rgba(255, 249, 252, .92); }
 .pl-ig-dv2 .pl-ig-i { width: 26px; height: 26px; border-radius: 8px; }
 /* видяно на кадър l1b_n14_n2: „За двамата · около 5 минути“ се чупеше на 2 реда при 64 % → само в този режим хапчето е по-широко */
 .pl-ig-meta.is-dv { max-width: 86%; }
-.pl-ig-dv2.on { background: #fde6ef; box-shadow: inset 0 0 0 2px rgba(229, 109, 153, .6); }
-.pl-ig-dv { margin: 12px 0 0; padding: 10px 12px; border-radius: 14px; background: rgba(223, 234, 251, .7);
-  font-size: 14.5px; line-height: 1.45; font-weight: 700; color: #2c3e6b; }
+.pl-ig-dv2.on { background: #fee5f0; box-shadow: inset 0 0 0 2px rgba(247, 102, 169, .6); }
+.pl-ig-dv { margin: 12px 0 0; padding: 10px 12px; border-radius: 14px; background: rgba(215, 230, 255, .7);
+  font-size: 14.5px; line-height: 1.45; font-weight: 700; color: #314991; }
 .pl-ig-dv[hidden] { display: none; }
 html[data-theme="dark"] .pl-ig-dv2 { background: rgba(27, 37, 84, .88); color: #ffd6e6; }
 html[data-theme="dark"] .pl-ig-dv2.on { background: #5a2f48; }

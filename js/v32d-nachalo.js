@@ -193,9 +193,9 @@
     if (!чипове || !чипове.isConnected) {
       чипове = el('div', 'v32d-bz');
       чипове.innerHTML =
-        '<div class="v32d-bz-g" role="group" aria-label="Запиши хранене"><button type="button" data-bz="left" aria-label="Хранене, лява">Л</button><button type="button" data-bz="right" aria-label="Хранене, дясна">Д</button><button type="button" data-bz="bottle" aria-label="Хранене, шише">🍼</button></div>' +
+        '<div class="v32d-bz-g" role="group" aria-label="Запиши хранене"><button type="button" data-bz="left" aria-label="Хранене, лява гърда">Лява</button><button type="button" data-bz="right" aria-label="Хранене, дясна гърда">Дясна</button><button type="button" data-bz="bottle" aria-label="Хранене, шише">🍼 Шише</button></div>' +
         '<div class="v32d-bz-g" role="group" aria-label="Сън"><button type="button" data-bz="son" aria-pressed="false">😴 Заспа</button></div>' +
-        '<div class="v32d-bz-g" role="group" aria-label="Запиши пелена"><button type="button" data-bz="wet" aria-label="Мокра пелена">💧</button><button type="button" data-bz="dirty" aria-label="Пелена с изхождане">💩</button></div>';
+        '<div class="v32d-bz-g" role="group" aria-label="Запиши пелена"><button type="button" data-bz="wet" aria-label="Мокра пелена">💧<small>мокра</small></button><button type="button" data-bz="dirty" aria-label="Пелена с изхождане">💩<small>пълна</small></button></div>';
       ден.insertAdjacentElement('afterend', чипове);
       const смяна = el('button', 'v32d-smyana', '🤝 Предай смяната'); смяна.type = 'button';
       смяна.addEventListener('click', предай);

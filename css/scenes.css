@@ -14,7 +14,7 @@
 
 
 .n2-lbl { font-size: 9px; font-weight: 700; fill: #a87d92; }
-.n6-bt  { font-size: 12px; font-weight: 800; fill: #fff; }
+.n6-bt  { font-size: 12px; font-weight: 800; fill: #ffffff; }
 
 
 /* ───────────────────────────────────────────────────────────────
@@ -702,7 +702,7 @@
    ги свързва и се чертае сам. Щом стигне до отговора — крушката пламва и
    „?" става „!". После всичко избледнява и започва нов случай.
    ─────────────────────────────────────────────────────────────── */
-.ns9 .n9-t    { font-size: 7px; font-weight: 700; fill: #8a6a44; }
+.ns9 .n9-t    { font-size: 7px; font-weight: 700; fill: #8d617a; }
 .ns9 .n9-big  { font-size: 15px; font-weight: 800; fill: #a8712a; }
 .ns9 .n9-e    { font-size: 13px; }
 .ns9 .n9-mark { font-size: 26px; font-weight: 800; fill: #d64545; }
@@ -876,7 +876,7 @@
 /* ─── ns2 ─── */
 /* ns2 — Моето бебе: премиум растеж-морф по дъга */
 /* fill беше #b06a86 = 3.77:1 върху бялото чипче (под 4.5:1); същото розово, но по-дълбоко */
-.ns2 .gchip-t { font-size: 11px; font-weight: 700; fill: #a04f70; letter-spacing: .2px; }
+.ns2 .gchip-t { font-size: 11px; font-weight: 700; fill: #a94672; letter-spacing: .2px; }
 .ns2 .n2-sh { fill: #5a3c50; opacity: 0.13; }
 
 /* статично състояние (без .play / reduced-motion): чист единичен герой */
@@ -1175,7 +1175,7 @@
 .play .ns4 .n4-mote.m2 { animation: n4mote 7.5s ease-in-out infinite reverse; }
 .play .ns4 .n4-chip  { animation: n4chip 5s ease-in-out infinite; }
 
-.ns4 .gchip-t { font: 600 11px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #37665a; letter-spacing: .2px; }
+.ns4 .gchip-t { font: 600 11px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #30675a; letter-spacing: .2px; }
 
 @keyframes n4aura {
   0%, 100% { transform: scale(1);    opacity: 0.55; }
@@ -1238,7 +1238,7 @@
 .ns5 .n5-luv   { opacity: 0; }
 .ns5 .n5-chip  { opacity: 0; }
 .ns5 .n5-halo  { opacity: 0.5; }
-.ns5 .n5-cap   { font: 700 10px/1 'Nunito', system-ui, -apple-system, sans-serif; fill: #efe6f7; letter-spacing: 0.2px; }
+.ns5 .n5-cap   { font: 700 10px/1 'Nunito', system-ui, -apple-system, sans-serif; fill: #ede0f9; letter-spacing: 0.2px; }
 
 .play .ns5 .n5-sky      { animation: n5sky 8s ease-in-out infinite; }
 .play .ns5 .n5-halo     { animation: n5moon 6s ease-in-out infinite; }
@@ -1482,7 +1482,7 @@
    ─────────────────────────────────────────────────────────────── */
 .ns7 .n7-em { font-size: 19px; }
 /* fill беше #4f8a76 = 3.70:1 върху чипчето (под 4.5:1); същото зелено като в ns4 */
-.ns7 .n7-tt { font-size: 11px; font-weight: 800; fill: #37665a; letter-spacing: .2px; }
+.ns7 .n7-tt { font-size: 11px; font-weight: 800; fill: #30675a; letter-spacing: .2px; }
 .ns7 .n7-item { opacity: 0; }
 .ns7 .n7-spk  { opacity: 0; }
 .ns7 .n7-lid  { transform-origin: left bottom; }
@@ -1654,7 +1654,7 @@
 /* ns9 — Лабораторията (премиум) */
 /* беше 8.5px → 9.5 екранни пиксела на телефон, най-дребният надпис от деветте.
    10px пак се събира в чипчето (14…164): 123.5 широчина, край на 149.5. */
-.ns9 .gchip-t { font-size: 10px; font-weight: 800; fill: #2f6a5b; }
+.ns9 .gchip-t { font-size: 10px; font-weight: 800; fill: #246c5b; }
 
 /* base (static / reduced-motion composed frame) */
 .ns9 .n9-drop   { opacity: 0; }
