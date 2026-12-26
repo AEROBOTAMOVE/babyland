@@ -82,7 +82,7 @@
       //    ПЪТ НАЗАД: върни push-а на всяка минала (ред „if (изминали <= 400) out.push…“) и махни „минали“.
       const минали = [];
       BL_VACCINES.forEach((v, i) => {
-        if (vax[i]) return;
+        if (vax[i] || (window.BL_VAX_VAZHI && !BL_VAX_VAZHI(v, baby.birth))) return;
         const d = BL_DATE.addMonths(baby.birth, v.m);
         if (d >= now && d <= until) out.push({ d, e: '💉', t: v.n });
         // 22.07 (армия): просрочената ваксина не се виждаше НИКЪДЕ — нито

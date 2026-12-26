@@ -75,8 +75,10 @@ export function makeWorker({ now } = {}) {
       if (url.pathname === "/statii" || url.pathname.startsWith("/statii/")) {
         if (url.pathname === "/statii") return Response.redirect(url.origin + "/statii/" + url.search, 301);
         if (!url.pathname.endsWith("/") && !/\.[A-Za-z0-9]{1,12}$/.test(url.pathname)) return Response.redirect(url.origin + url.pathname + "/" + url.search, 301);
-        if (url.pathname.endsWith("/")) {
-          const файл = new URL(url.pathname + "index.html", url.origin);
+        // 26.12: и /statii/нещо.html — сгрешен адрес даваше приложението без облик (css-ът е с относителен път) → същият 404
+        const хтмл = /\.html?$/i.test(url.pathname);
+        if (url.pathname.endsWith("/") || хтмл) {
+          const файл = new URL(url.pathname + (хтмл ? "" : "index.html"), url.origin);
           const res = await env.ASSETS.fetch(new Request(файл.toString(), { method: request.method, headers: request.headers }));
           const текст = res.status === 200 ? await res.text() : "";
           if (текст.indexOf("Бейби Ленд · статии") > -1) {

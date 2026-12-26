@@ -23,7 +23,7 @@
     'ro-lav':    { рис: 'stai/banner_dnevnik',  гл: 'Моят дневник',              под: 'Само твое.' },
     'ro-sun':    { рис: 'stai/banner_igri',   гл: 'Светът е за откриване',     под: 'Игра за всеки ден.' },
     'ro-mint':   { рис: 'stai/banner_instrumenti',  гл: 'Малки помощници',           под: 'Сметки, списъци, срокове.' },
-    'ro-rose':   { рис: 'stai/banner_zhenata',    гл: 'И ти си важна',             под: 'Грижата за теб е грижа и за него.' },
+    'ro-rose':   { рис: 'stai/banner_zhenata',    гл: 'И ти си важна',             под: 'Грижата за теб е грижа и за детето.' },
     'ro-cork':   { рис: 'stai/banner_laboratoriya',    гл: 'Да опитаме заедно',         под: 'Пробваме и виждаме.' },
   };
 
@@ -52,7 +52,7 @@
     е.setAttribute('data-p', к);
     е.setAttribute('aria-hidden', 'true');   // декоративен; заглавието на стаята вече е в главата
     е.innerHTML = '<img src="img/art/' + б.рис + '.webp" alt="" decoding="sync" width="768" height="432">' +   // 24.12 (v1057): беше async → рисунката изскачаше ~350 ms след стаята
-      '<div class="pl-rhero-t"><b>' + б.гл + ' <i>♡</i></b><span>' + б.под + '</span></div>';
+      '<div class="pl-rhero-t"><b>' + б.гл + '\u00a0<i>♡</i></b><span>' + б.под + '</span></div>';
     стая.insertBefore(е, стая.firstChild);
   }
 

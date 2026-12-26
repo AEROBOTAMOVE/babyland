@@ -181,6 +181,8 @@ html body #roomOverlay #roTabs#roTabs .st-dot {
   font-size: 0 !important; min-width: 0 !important; width: 10px !important; height: 10px !important; padding: 0 !important;
   border-radius: 50% !important; line-height: 0 !important;
 }
+/* 26.12: двата сигнала „има ново“ (броят от tabs.js и тихата точка от iface.js) лягаха един върху друг и излизаше розова осмица → остава едната точка. */
+html body #roomOverlay #roTabs .st-seg:has(.st-dot) .ro-tab-dot-tih { display: none; }
 
 /* 5 · НАЧАЛОТО */
 /* надписите под иконките в „Нашият ден“, помощничките, долната лента → S */
@@ -598,7 +600,7 @@ html body .plus-wrap.plus-wrap { bottom: calc(84px + env(safe-area-inset-bottom,
 @media (min-width: 600px) {
   html body #roomOverlay .ro-panel #roRoom :is(.pg20-do, .jr-hint, .pl-rz-note, .sc-out, .chk-count, .rp-ing, .rp-how, .jr-sub, .fs-pt, .fs-foot, .al-rule, .cs-note),
   html body #roomOverlay .ro-panel #roRoom :is(.sc-tips, .cm-row) > p, html body #roomOverlay .ro-panel #roRoom .fd-alrgchk > span,
-  html.pl-on body :is(#plHome, #todaySection) :is(.td-tip, .wk-foot, .ch-sub, .ch-pod, .ch-legal) { max-width: 58ch; }
+  html.pl-on body :is(#plHome, #todaySection) :is(.wk-foot, .ch-sub, .ch-pod, .ch-legal) { max-width: 58ch; }
   html body #roomOverlay .ro-panel #roRoom :is(.jr-privacy, .bb-feed, .br-now, .bb-age, .bb-res, .fd-agenote, .rb-count),
   html body #roomOverlay .ro-panel p.ro-disc.ro-disc { max-width: 58ch; margin-inline: auto !important; }
 }
@@ -886,3 +888,49 @@ html[data-theme="dark"] body .ch-row .ch-kolko.ch-prazno { color: #b9b3cc; }
 @media (min-width: 360px) and (max-width: 389px) {
   html body #roomOverlay #roTabs#roTabs .st-seg .st-n.st-n { font-size: 11.5px !important; }
 }
+
+/* ═══ 26.12 · обиколката по всички екрани: дребните счупвания. ПЪТ НАЗАД: махни блока. ═══ */
+/* 1 · „Пелени днес“ на 360 px: „+“ падаше сам на втори ред под „−“ и числото */
+@media (max-width: 400px) {
+  html body #roomOverlay .bb-dipbox.bb-dipbox { column-gap: 3px; padding-left: 4px; padding-right: 4px; }
+  html body #roomOverlay .bb-dip { gap: 8px; }
+  html body #roomOverlay .bb-dipbox > .bb-dipnum.bb-dipnum { min-width: 22px; }
+}
+/* 2 · нощем календарчето в полетата за дата беше черно върху синьо (светло беше само в три стаи) */
+html[data-theme="dark"] body :is(#roomOverlay, #plHome, #todaySection, #profileOverlay) input:is([type="date"], [type="time"], [type="month"]) { color-scheme: dark; }
+/* 3 · заглавията на разделите в Бременност, Моето бебе, Дневник и Развитие лежаха голи върху снимката — кремавата подложка от другите стаи */
+html:not([data-theme="dark"]) body #roomOverlay .ro-panel:is(.ro-peach, .ro-sky, .ro-lav, .ro-sun, .ro-cork) #roRoom > .sec-head {
+  padding: 6px 14px 6px 10px !important; border-radius: 16px; background-color: rgba(255, 250, 243, .94);
+  box-shadow: inset 0 0 0 1px rgba(214, 186, 158, .55), 0 3px 8px rgba(110, 76, 52, .14);
+}
+/* 4 · „Още ▾ · …“, когато стои извън карта, също беше сив текст върху снимката */
+html body #roomOverlay #roRoom > .v32d-sliv-oshte > summary { padding: 6px 14px; border-radius: 16px; opacity: 1; background: rgba(255, 250, 243, .94); box-shadow: inset 0 0 0 1px rgba(214, 186, 158, .55); }
+html[data-theme="dark"] body #roomOverlay #roRoom > .v32d-sliv-oshte > summary { background: rgba(38, 51, 107, .96); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); }
+/* 5 · „Сам мога“: дългите редове падаха под кръгчето */
+html body .v32v-samb.v32v-samb { flex-wrap: nowrap; text-align: left; }
+/* 6 · етикетът „желязо“ се разпъваше в лента по цялата карта */
+html body .v32d-fe.v32d-fe { width: fit-content; align-self: flex-start; justify-self: start; }
+/* 7 · легендата под часовника „Денят“: картинките бяха срязани отдолу */
+html body #roomOverlay .bb-clocklegend.bb-clocklegend { line-height: 2; overflow: visible; padding-bottom: 6px; }
+/* 9 · големият бутон беше залепен за полетата и копчетата над него */
+html body #roomOverlay #roRoom .jr-card :is(.jr-addrow, .jr-quick) + .jr-btn { margin-top: 12px !important; }
+/* 10 · на малък телефон балончето закриваше края на „Пелени“ при влизане → по-ниско, под арките */
+@media (max-width: 400px) { html body #roomOverlay .ro-panel:is(.ro-sky, .ro-peach) #roFab.ro-fab { bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important; } }
+/* 8 · текстът под големия бутон беше залепен за него */
+html body #roomOverlay #roRoom .jr-card .jr-btn + :is(p, .jr-hint, .jr-privacy):not(:empty):not([hidden]) { margin-top: 12px !important; }
+/* 11 · нощем лупата в „Здраве“ потъмняваше (умножение върху тъмен фон) */
+html[data-theme="dark"] body #roomOverlay #roRoom .sec-nav .sec-find[data-pl-lupa] { background-blend-mode: normal !important; }
+/* 12 · раздел без нито една карта */
+html body #roomOverlay #roRoom .bl-kat-prazno { display: none !important; }
+/* 13 · иконката след заглавие и в изречение лягаше върху реда под нея */
+html body #roomOverlay #roRoom .jr-title > .pl-em.pl-pl { width: 22px !important; height: 22px !important; vertical-align: middle !important; }
+html body #roomOverlay #roRoom p .pl-em.pl-pl { width: 1.3em !important; height: 1.3em !important; vertical-align: middle !important; }
+/* 14 · и тук текстът беше залепен за бутона (между тях има скрито поле) */
+html body #roomOverlay #roRoom .jr-card :is(.jr-quick, .st32-row, .jr-paper[hidden]) ~ .jr-privacy:not(:empty),
+html body #roomOverlay #roRoom .bb-sleepwin:not(:empty) { margin-top: 12px !important; }
+/* 15 · нощем на 360 px трите рисунки в арките се режеха отстрани */
+@media (max-width: 380px) { html[data-theme="dark"] body .pl-bb-tbig.pl-bb-tbig { width: 56px; height: 56px; } }
+/* 16 · избраният таб „Малина“ закриваше края на „Статии“ */
+@media (min-width: 375px) and (max-width: 412px) { html body #roomOverlay #roTabs#roTabs .st-seg.on .st-n.st-n { padding-left: 3px !important; padding-right: 3px !important; } }
+/* 17 · „горе-долу“ беше по-широко от мястото си и опираше в съседите */
+@media (max-width: 400px) { html body #roomOverlay #roRoom .pl-dn-ml.pl-soft { padding-left: 4px !important; padding-right: 4px !important; font-size: 11px !important; letter-spacing: -.2px !important; } }

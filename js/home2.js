@@ -47,7 +47,7 @@
       const vax = load('bl_vax', {}) || {};
       for (let i = 0; i < BL_VACCINES.length; i++) {
         const v = BL_VACCINES[i];
-        if (vax[i] || !b.birth || !window.BL_DATE) continue;
+        if (vax[i] || !b.birth || !window.BL_DATE || (window.BL_VAX_VAZHI && !BL_VAX_VAZHI(v, b.birth))) continue;
         const d = BL_DATE.addMonths(b.birth, v.m);
         // 05.08 (одит г06, №121): вадеше рождената дата (прочетена като UTC
         // полунощ ≈ 02:00–03:00 наше време) от Date.now() — тоест ЧАС от МОМЕНТ.

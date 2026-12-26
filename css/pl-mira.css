@@ -233,7 +233,7 @@ html body #roomOverlay #roChatWrap[data-pl-mc] #roForm #roMic::before { width: 2
 html body #roomOverlay #roChatWrap[data-pl-mc] #roForm #roMic.on, html body #roomOverlay #roChatWrap[data-pl-mc] #roForm #roMic.rec { color: #c8457a !important; background: #fde6ef !important; }
 html body #roomOverlay #roChatWrap[data-pl-mc] #roForm button:last-child:not(#roMic) {
   flex: none; width: 50px !important; height: 50px !important; min-width: 50px !important; border-radius: 50% !important; padding: 0 !important;
-  font-size: 0 !important; display: grid !important; place-items: center;
+  font-size: 0 !important; display: grid !important; place-items: center; align-content: center;
 }
 html body #roomOverlay #roChatWrap[data-pl-mc] #roForm button:last-child:not(#roMic)::before {   /* хартиеното самолетче */
   content: ''; width: 22px; height: 22px; margin: 1px 2px 0 0; background: #fff;

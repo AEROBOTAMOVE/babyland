@@ -300,18 +300,41 @@ window.BL_ARTICLES_DATA = [
     'Жената в мен': ['lib-zhm-depresia', 'lib-5ac84a40', 'lib-nia-tazovo', 'lib-nov-skrining', 'lib-nov-sun-mama'],
     'Лабораторията': ['lib-a467c35f', 'lib-267c772b']
   };
+  // 26.12: „Започни оттук“ беше един списък за всички — дете на 2½ г. получаваше „Жълтеницата при новороденото“, а бременна
+  //   в 24-та седмица — „Следродилно кървене“. В бебешките стаи остават само ръчно избраните, чиято възраст пасва (поле a в
+  //   lib/index.json), и се допълват до 5 с най-точните за месеца, най-много две от един рафт. Бременната има свои две полици.
+  //   ПЪТ НАЗАД: върни (ЗАПОЧНИ[room] || []) при „избрани“ и махни блока.
+  const ЗАПОЧНИ_БРЕМ = {
+    'Дневник на мама': ['lib-mod-0017', 'lib-nov-psiholog', 'lib-rod-savet', 'lib-g17-pochit', 'lib-g18-centrove'],
+    'Жената в мен': ['lib-bd99f86d', 'lib-2736f30b', 'lib-dv-dvaisetminuti', 'lib-547cab7c', 'lib-9b34b8d4']
+  };
+  const чакаБебе = () => { try { const б = window.BL_BEBE ? BL_BEBE() : JSON.parse(localStorage.getItem('bl_baby') || '{}'); return !(б && б.birth) && !!(window.BL_EXPECT && BL_EXPECT.has && BL_EXPECT.has() && !BL_EXPECT.paused()); } catch (e) { return false; } };
+  const седмицаСега = () => { try { return (window.BL_PREG && BL_PREG.седмица(BL_EXPECT.lmp())) || 0; } catch (e) { return 0; } };
+  function започниЗа(room, списък) {
+    if (чакаБебе() && ЗАПОЧНИ_БРЕМ[room]) return ЗАПОЧНИ_БРЕМ[room];
+    const ръчни = ЗАПОЧНИ[room] || [], м = месецНаБебето();
+    if (м == null || !/^(Моето бебе|Захранване|Развитие и игри)$/.test(room)) return ръчни;
+    const в = id => { const а = списък.find(x => x.id === id); return а ? възрастНа(а) : null; };
+    const из = ръчни.filter(id => { const а = в(id); return !а || (м >= а[0] - 1 && м <= а[1]); });
+    if (из.length >= 5) return из;
+    const рафт = {};
+    списък.map(а => [а, възрастНа(а)]).filter(([а, р]) => р && наРафта(а) && м >= р[0] && м < Math.max(р[1], р[0] + 1) && !из.includes(а.id))
+      .sort((x, y) => (x[1][1] - x[1][0]) - (y[1][1] - y[1][0]) || Math.abs(м - (x[1][0] + x[1][1]) / 2) - Math.abs(м - (y[1][0] + y[1][1]) / 2))
+      .forEach(([а]) => { const к = а.cat || ''; if (из.length >= 5 || (рафт[к] || 0) >= 2) return; рафт[к] = (рафт[к] || 0) + 1; из.push(а.id); });
+    return из;
+  }
   const ЗАБАВНИ = /Бабини деветини|Трикове/;
   // 🧵 22.12 (план 32 · гл.4 Ново 5 + Анимация 2): ПЪТЕКИ — няколко статии подред за един голям момент. Подбрани на
   //   ръка по заглавията в lib/index.json (липсващо id се прескача). Напредъкът е bl_art_read (прочетена = 92% скрол,
   //   reader.js) — нов ключ няма. Картата стои най-горе на рафта в стаята си; в края на статия от пътеката има
   //   „Следваща в пътеката →“. ПЪТ НАЗАД: махни ПЪТЕКИ, пътекаЕл и следващаВПътеката.
   const ПЪТЕКИ = [
-    { id: 'p-vkashti', стая: 'Моето бебе', име: 'Първата седмица вкъщи', ids: ['lib-9a5fa961', 'lib-250c63e1', 'lib-c6b71640', 'lib-70d8bffe', 'lib-820b79e1', 'lib-d0279b9f', 'lib-e8ca5340'] },
-    { id: 'p-yasla', стая: 'Развитие и игри', име: 'Тръгваме на ясла', ids: ['lib-04dd3b75', 'lib-ya-parva-sedmica', 'lib-ya-sbogovane', 'lib-11aa5008', 'lib-8f96673d', 'lib-ya-bolejki'] },
-    { id: 'p-zahr', стая: 'Захранване', име: 'Захранване: първите 30 дни', ids: ['lib-4e6abf4b', 'lib-e353bef0', 'lib-1c9e5514', 'lib-nov-red-na-denya', 'lib-453f1b83', 'lib-e6104297'] },
+    { id: 'p-vkashti', за: [0, 2], стая: 'Моето бебе', име: 'Първата седмица вкъщи', ids: ['lib-9a5fa961', 'lib-250c63e1', 'lib-c6b71640', 'lib-70d8bffe', 'lib-820b79e1', 'lib-d0279b9f', 'lib-e8ca5340'] },
+    { id: 'p-yasla', за: [6, 48], брем: false, стая: 'Развитие и игри', име: 'Тръгваме на ясла', ids: ['lib-04dd3b75', 'lib-ya-parva-sedmica', 'lib-ya-sbogovane', 'lib-11aa5008', 'lib-8f96673d', 'lib-ya-bolejki'] },
+    { id: 'p-zahr', за: [3, 8], брем: false, стая: 'Захранване', име: 'Захранване: първите 30 дни', ids: ['lib-4e6abf4b', 'lib-e353bef0', 'lib-1c9e5514', 'lib-nov-red-na-denya', 'lib-453f1b83', 'lib-e6104297'] },
     { id: 'p-temp', стая: 'Здраве и SOS', име: 'Температура нощем', ids: ['lib-4b7e13c6', 'lib-e51889ce', 'lib-49ce63c4', 'lib-7208e8f9'] },
-    { id: 'p-rabota', стая: 'Дневник на мама', име: 'Връщане на работа', ids: ['lib-00c2d3ea', 'lib-nov-prava', 'lib-98e24cdb', 'lib-04dd3b75', 'lib-24b3807a'] },
-    { id: 'p-razhdane', стая: 'Бременност', име: 'Последният месец преди раждането', ids: ['lib-1640ce7f', 'lib-47bab003', 'lib-1c2e59e9', 'lib-61195350', 'lib-8767e764', 'lib-d9c39d98'] }
+    { id: 'p-rabota', за: [0, 36], брем: false, стая: 'Дневник на мама', име: 'Връщане на работа', ids: ['lib-00c2d3ea', 'lib-nov-prava', 'lib-98e24cdb', 'lib-04dd3b75', 'lib-24b3807a'] },
+    { id: 'p-razhdane', за: [-1, -1], брем: 28, стая: 'Бременност', име: 'Последният месец преди раждането', ids: ['lib-1640ce7f', 'lib-47bab003', 'lib-1c2e59e9', 'lib-61195350', 'lib-8767e764', 'lib-d9c39d98'] }
   ];
   const _видяноВПътека = {};   // колко бяха прочетени при последното рисуване — за да светне само новото копче
   function прочетениСега() { try { const v = JSON.parse(localStorage.getItem('bl_art_read')); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } }
@@ -320,6 +343,12 @@ window.BL_ARTICLES_DATA = [
     const статии = п.ids.map(id => data.find(x => x.id === id)).filter(Boolean);
     if (статии.length < 3) return null;
     const чет = прочетениСега(); const готови = статии.filter(a => чет[a.id]).length;
+    // 26.12: пътеката е за своя момент — „Първата седмица вкъщи“ не е за 9-месечно, „Връщане на работа“ не е за 24-та седмица.
+    //   Започната пътека не изчезва. Без въведена дата — както досега. ПЪТ НАЗАД: махни блока и полетата за/брем.
+    if (!готови) {
+      const м = месецНаБебето();
+      if (м != null ? (п.за && (м < п.за[0] || м > п.за[1])) : (чакаБебе() && (п.брем === false || седмицаСега() < (п.брем || 0)))) return null;
+    }
     const преди = _видяноВПътека[п.id]; _видяноВПътека[п.id] = готови;
     const нова = преди != null && готови > преди;
     const esc = s => String(s).replace(/[&<>"']/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[x]));
@@ -1012,7 +1041,7 @@ window.BL_ARTICLES_DATA = [
         const ЗАГУБА = ['lib-43ca324f', 'lib-nov-kysna', 'lib-79727817', 'lib-73beb03f', 'lib-ce74525d', 'lib-1ea0c91d'];
         const избрани = наПауза
           ? ЗАГУБА.map(id => data.find(a => a.id === id)).filter(a => a && наРафта(a))
-          : (ЗАПОЧНИ[room] || []).map(id => shown.find(a => a.id === id)).filter(a => a && !fv[a.id]);
+          : започниЗа(room, shown).map(id => shown.find(a => a.id === id)).filter(a => a && !fv[a.id]);
         const ид = new Set(избрани.map(a => a.id));
         const ост = shown.filter(a => !ид.has(a.id));
         const забавни = ост.filter(a => ЗАБАВНИ.test(a.cat || ''));

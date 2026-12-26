@@ -139,7 +139,7 @@
       // ваксините ПО НЕГОВАТА дата — със същия внимателен календар
       if (window.BL_VACCINES && window.BL_DATE && BL_DATE.addMonths) {
         const днес = new Date(); днес.setHours(0, 0, 0, 0);
-        const следваща = BL_VACCINES.map(v => ({ v, кога: BL_DATE.addMonths(b2.birth, v.m) }))
+        const следваща = BL_VACCINES.filter(v => !window.BL_VAX_VAZHI || BL_VAX_VAZHI(v, b2.birth)).map(v => ({ v, кога: BL_DATE.addMonths(b2.birth, v.m) }))
           .filter(x => x.кога >= днес).sort((x, y) => x.кога - y.кога)[0];
         if (следваща) {
           const д = следваща.кога;

@@ -582,7 +582,7 @@
     const c = card('Коремчето по седмици 🤰 <span class="jr-sub">лентата на чакането</span>');
     // 🔴 11.08 капанът на снимката (виж dayPhotoCard горе)
     let photos = load('bl_bump', {});
-    const w = pregWeek() || 20;
+    const w = pregWeek() || 40;   // 26.12: беше 20 — след раждането лентата свършваше по средата на бременността
     const file = el('input'); file.type = 'file'; file.accept = 'image/*'; file.style.display = 'none';
     let target = w;
     const grid = el('div', 'pho-grid');
@@ -2346,7 +2346,7 @@
       try { return листЗаБаба(); } catch (e) { try { console.warn('[G-15] листЗаБаба', e); } catch (_) {} }
     }
     const c = card('Картичка за бабата 👵 <span class="jr-sub">всичко важно, когато бебето остава при някого</span>');
-    const ta = el('textarea', 'jr-paper'); ta.rows = 2; ta.placeholder = 'Особености: „заспива само със зайчето“, „обича да гледа през прозореца“…';
+    const ta = el('textarea', 'jr-paper'); ta.rows = 3; ta.placeholder = 'Особености: „заспива само със зайчето“, „обича да гледа през прозореца“…';
     ta.dataset.draft = 'bl_granny_notes'; ta.value = load('bl_granny_notes', '');
     const btn = el('button', 'jr-btn', '🖨️ Направи картичката'); btn.type = 'button';
     btn.addEventListener('click', () => {
@@ -2589,7 +2589,7 @@
     };
 
     // 📝 особеностите — същото поле, същият ключ, същият общ запис (data-draft → daily.js)
-    const ta = el('textarea', 'jr-paper'); ta.rows = 2; ta.placeholder = 'Особености: „заспива само със зайчето“, „обича да гледа през прозореца“…';
+    const ta = el('textarea', 'jr-paper'); ta.rows = 3; ta.placeholder = 'Особености: „заспива само със зайчето“, „обича да гледа през прозореца“…';
     ta.dataset.draft = 'bl_granny_notes'; ta.value = load('bl_granny_notes', '');
     c.appendChild(ta);
 

@@ -152,7 +152,7 @@
       слей(root, { ид: 'rastezh', заглавие: 'Растеж 📈', под: 'кривите на СЗО — тегло, ръст, главичка', табове: [
         { име: '⚖️ Тегло', рег: /Калкулатор на растежа/ }, { име: '📏 Ръст и главичка', рег: /Ръст и главичка/ }], още: [/Ръстът на стената/] });
       // 5 · дрешките живеят в Инструменти — тук ред-препратка
-      препратка(root, /Какво му става сега/, '👕 Дрешките по ръст — в Инструменти ›', 'Инструменти', /Размер на дрешки/);
+      препратка(root, /Какво му става сега/, '👕 Дрешките по ръст — в Инструменти\u00a0›', 'Инструменти', /Размер на дрешки/);
       // Подредба 3 · „Още едно съкровище?“ (близнак/второ дете) — само в Профил → Семейството (profile.js:919)
       { const к = карта(root, /Още едно съкровище/); if (к) к.classList.add('v32d-sliv-chaka'); }
       сгъниКътче(root, 'bt', '💎 Съкровища');
@@ -221,6 +221,11 @@
       if (г.hidden) return;   // скритото заглавие в сгънатото кътче — броят е в summary
       let к = 0; for (let е = г.nextElementSibling; е && !(е.classList.contains('sec-head') && !е.hidden); е = е.nextElementSibling) if (!е.hidden) if (е.matches('section.jr-card, details.v32d-sliv-sam') && getComputedStyle(е).display !== 'none') к++;
       н.textContent = к;
+      // 26.12: при дете над 12 м. картите на „Днес на масата“ се местят най-горе и заглавието оставаше само, с брой 0 → скрива се
+      //   с плочката си, докато пак има карта. ПЪТ НАЗАД: махни трите реда и правило 12 в pl-start.css.
+      г.classList.toggle('bl-kat-prazno', !к);
+      const име = [...г.childNodes].filter(x => x !== н).map(x => x.textContent).join('').replace(/^[^\p{L}]+/u, '').trim();
+      root.querySelectorAll('.sec-nav .sec-chip').forEach(ч => { if ((ч.getAttribute('aria-label') || ч.textContent).replace(/^[^\p{L}]+/u, '').trim() === име) ч.classList.toggle('bl-kat-prazno', !к); });
     });
   }
   window.BL_SLIV = { покажи, слей, ПЛАН, брой };

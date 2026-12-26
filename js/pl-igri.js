@@ -120,11 +120,13 @@
   // 🪤 Без рождена дата dev.js мълчаливо слага 8 месеца; rooms7.js (г13/253) го смята за
   //   гадаене за чуждо бебе. Тук взимаме от целия списък и хапчето казва, че датата липсва.
   const денИндекс = () => { const n = new Date(); return Math.floor((n - new Date(n.getFullYear(), 0, 0)) / 86400000) + n.getFullYear(); };
+  // 26.12: бременна (още без дете) получаваше „Къс-къс · 5–12 м.“ → само игрите за първите дни. ПЪТ НАЗАД: върни false.
+  const чакаме = () => { try { return !!(window.BL_EXPECT && BL_EXPECT.has && BL_EXPECT.has() && !BL_EXPECT.paused()); } catch (e) { return false; } };
   function играЗаДнес(мес) {
     const всички = (window.BL_DATA && Array.isArray(window.BL_DATA.activities) ? window.BL_DATA.activities : [])
       .filter(x => x && typeof x.t === 'string' && typeof x.x === 'string');
     if (!всички.length) return null;
-    const пул = мес != null ? всички.filter(x => мес >= x.a0 && мес <= x.a1) : всички.slice();
+    const пул = мес != null ? всички.filter(x => мес >= x.a0 && мес <= x.a1) : чакаме() ? всички.filter(x => x.a0 === 0) : всички.slice();
     // 32 · Б4 (22.12): преди — празен басейн = целият списък, и 4-годишното получаваше „Радио „Мама“ · 0–6 м.“.
     //   Сега: никога игра, чиято горна граница е повече от 6 м. под възрастта; няма ли — нищо (картата е без игра).
     //   ПЪТ НАЗАД: върни „const п = пул.length ? пул : всички;“.
@@ -935,7 +937,7 @@
   function пулЗа(мес, ф, база) {
     const всички = (window.BL_DATA && Array.isArray(window.BL_DATA.activities) ? window.BL_DATA.activities : [])
       .filter(x => x && typeof x.t === 'string' && typeof x.x === 'string');
-    let п = база ? база.slice() : мес != null ? всички.filter(x => мес >= x.a0 && мес <= x.a1) : всички.slice();
+    let п = база ? база.slice() : мес != null ? всички.filter(x => мес >= x.a0 && мес <= x.a1) : чакаме() ? всички.filter(x => x.a0 === 0) : всички.slice();
     if (!база && !п.length && мес != null) п = всички.filter(x => x.a1 >= мес - 6 && x.a0 <= мес);   // същото правило като играЗаДнес (32 · Б4)
     const П = window.BL_PLAY_FILTRI;
     if (!П || ф === 'all') return { п, празно: false };

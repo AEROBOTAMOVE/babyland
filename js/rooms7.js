@@ -479,7 +479,7 @@
     const п = пул.find(x => !закрити[x.id]) || пул[0] || null;
     const шбл = п && шаблон(п);
     if (!шбл) return null;                       // без Лабораторията няма какво да предложа
-    const c = card('Опитът на седмицата 🔬 ' + sub('избран за неговата възраст'));
+    const c = card('Опитът на седмицата 🔬 ' + sub('избран за тази възраст'));
     const box = el('div', 'we-box');
     box.innerHTML = `<p class="we-t">${шбл.e} ${esc(шбл.q)}</p><p class="we-q">${esc(шбл.why || '')}</p>`;
     c.appendChild(box);

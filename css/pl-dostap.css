@@ -14,6 +14,8 @@
 
 /* 21.10 · достъп · докато вратата/админът са отгоре, страницата отдолу не се превърта. ПЪТ НАЗАД: махни този блок. */
 html.bl-dg-on body, html.bl-adm-on body { overflow: hidden !important; }
+/* 26.12: html е с overflow-x: clip → забраната на body не стига до прозореца: на компютър вратата беше с две ленти и началото се въртеше под нея. */
+html.bl-dg-on, html.bl-adm-on { overflow-y: hidden !important; }
 
 /* ═══ 0 · ОБЩОТО: плюшена иконка в кръг, бадж, числата, скрит текст ═══ */
 #blDostap .bl-ic, #blDostapAdmin .bl-ic, .prof-overlay .bl-dc .bl-ic {

@@ -248,7 +248,7 @@
           '<button type="button" class="pl-zm-play" data-zm="breath">' +
             '<span class="pl-zm-gel pl-gel" aria-hidden="true">' + ПЛЕЙ + '</span>' +
             '<span class="pl-zm-pl">Започни сега</span>' +
-            '<span class="pl-zm-sub">дишане 4-7-8 · 4 кръга</span>' +
+            '<span class="pl-zm-sub">дишане 4-7-8 · около минута и половина</span>' +
           '</button>' +
           '<span class="pl-zm-line" aria-hidden="true"></span>' +
         '</div>' +
