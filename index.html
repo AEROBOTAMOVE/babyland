@@ -42,7 +42,7 @@
      начало е подредено (html.pl-gl20) и плюшените знаци са там, облакът ОТЛИТА на мястото си горе в началото
      (същото лого, header.hero), а фонът се топи. Ако нещо пропадне — 1,5 с след DOMContentLoaded (таван 15 с след него, 60 с изобщо). 112 се вижда през цялото време.
      ПЪТ НАЗАД: махни <link> и <style> тук + #blSplash и скрипта след <body>. -->
-<link rel="preload" href="fonts/pacifico-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/pacifico-400-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 #blSplash{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:0 20px;text-align:center}
 #blSplash::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#fdf3f9 0%,#f3f2fc 45%,#ecf5fb 80%,#eaf7f2 100%);transition:opacity .55s ease}
@@ -240,6 +240,8 @@ html[data-theme="dark"] #blSplash .bls-sos{color:#ffd0dc;background:rgba(255,255
     var тЛ = document.querySelector('.tour-ov .pl-tlogo-svg');
     //   входна анимация на картата (стар css/кеш) → мерим СЛЕДЕН кадър, не междинния (преглед 24.10: кацаше 15–40 px ниско)
     try { var к0 = тЛ && тЛ.closest('.tour-card'); if (к0 && к0.getAnimations) к0.getAnimations().forEach(function (а) { а.finish(); }); } catch (e) {}
+    // 🔑 26.12 · без вход облакът каца в логото на ВРАТАТА (тя вече лежи отдолу), вместо началото да се мерне и да изчезне
+    if (!тЛ && R.classList.contains('bl-dg-on')) тЛ = document.querySelector('#blDostap:not([hidden]) .bl-dg-logo svg');
     var тР = тЛ && тЛ.getBoundingClientRect();
     var къмТура = !!(тР && тР.width > 60 && тР.bottom > 0);
     if (къмТура) { цел = тЛ; var ов0 = тЛ.closest('.tour-ov'); if (ов0) ов0.classList.add('pl-tland'); }
@@ -277,7 +279,10 @@ html[data-theme="dark"] #blSplash .bls-sos{color:#ffd0dc;background:rgba(255,255
     // 🎈 24.10 първо посещение: обиколката се ражда на DOMContentLoaded (home.js · mountTour) — дотогава облакът чака,
     //   за да кацне в логото ѝ (запис nach24f: прибра се на 1,4 с, турът дойде на 1,7 с, облакът отлетя към скритото лого).
     var чакаТура = !домГотов && първо;
-    if ((подредено && знаци && !чакаТура) || безНово || (домГотов && т > 15000) || т > 60000) { причина = (подредено && знаци) ? 'ново' : безНово ? 'без-ново' : 'таван'; requestAnimationFrame(function () { requestAnimationFrame(прибери); }); return; }
+    // 🔑 26.12 · първо се решава „вътре или врата“, после се вдига завесата (най-много 4 с над готовото начало).
+    //   Има ли запис за достъпа на телефона, решението е мигновено. ПЪТ НАЗАД: махни чакаВрата.
+    var чакаВрата = false; try { чакаВрата = готовоОт && Date.now() - готовоОт < 4000 && !localStorage.getItem('bl_dostap') && (!window.BL_DOSTAP || BL_DOSTAP.състояние().режим === 'чака'); } catch (e) {}
+    if ((подредено && знаци && !чакаТура && !чакаВрата) || безНово || (домГотов && т > 15000) || т > 60000) { причина = (подредено && знаци) ? 'ново' : безНово ? 'без-ново' : 'таван'; requestAnimationFrame(function () { requestAnimationFrame(прибери); }); return; }
     setTimeout(провери, 80);
   }
   провери();
@@ -1752,7 +1757,7 @@ html[data-theme="dark"] #blSplash .bls-sos{color:#ffd0dc;background:rgba(255,255
 <script src="js/hero.js?v=16" defer></script>
 <script src="js/crypto.js?v=5" defer></script>
 <script src="js/profile.js?v=41" defer></script>
-<script src="js/app.js?v=32" defer></script>
+<script src="js/app.js?v=33" defer></script>
 <script src="js/nav2.js?v=5" defer></script>
 <script src="js/premium-home.js?v=40" defer></script>
 <script src="js/v32d-nachalo.js?v=5" defer></script><!-- 23.12 план 32 · гл.5 Начало (session) — СЛЕД premium-home · ПЪТ НАЗАД: махни реда -->
@@ -1791,7 +1796,7 @@ html[data-theme="dark"] #blSplash .bls-sos{color:#ffd0dc;background:rgba(255,255
   <script src="js/pl-bebe.js?v=8" defer></script>
   <script src="js/v32d-sliv.js?v=8" defer></script><!-- 23.12 план 32 · гл.5 сливанията (session) — НАЙ-НАКРАЯ, след rooms*/order4/polish/checkups/pl-bebe · ПЪТ НАЗАД: махни реда -->
   <script src="js/pl-ui.js?v=8" defer></script>
-  <script src="js/pl-dostap.js?v=12" defer></script><!-- 21.10 · достъп: регистрация, поддръжка, админ · ПЪТ НАЗАД: махни този ред (и index.html.PREDI_DOSTAP) -->
+  <script src="js/pl-dostap.js?v=13" defer></script><!-- 21.10 · достъп: регистрация, поддръжка, админ · ПЪТ НАЗАД: махни този ред (и index.html.PREDI_DOSTAP) -->
 <script src="js/plavno.js?v=7" defer></script>
   <script src="js/izvan_ekrana.js?v=15" defer></script>
 <!-- 👯 Ако приложението е отворено на ДВЕ места (иконка + линк от чата), едното

@@ -388,7 +388,8 @@
 
   // кой е отгоре: стартовият екран, обиколката и запознаването минават ПРЕДИ вратата
   function пречи() {
-    if (document.getElementById('blSplash')) return true;
+    // 26.12: стартовият екран вече НЕ спира вратата — тя ляга ПОД него и облакът каца в нейното лого. Преди началото се
+    //   виждаше ~1 с и чак тогава вратата изплуваше отгоре („прескача“). ПЪТ НАЗАД: върни реда с #blSplash тук.
     if (document.querySelector('.tour-ov')) return true;
     const о = document.getElementById('onbOverlay');
     return !!(о && !о.hidden && о.getClientRects().length);
@@ -430,6 +431,7 @@
     хапче(разглежда);
     const вижда = !пречи() && !сосОтворено() && !разглежда;
     if (к) {
+      if (вижда && к.hidden && document.getElementById('blSplash')) к.style.animation = 'none';   // под облака — без втора поява
       if (к.hidden === вижда) к.hidden = !вижда;
       if (вижда && !видян) { видян = true; try { к.scrollTop = 0; к.focus({ preventScroll: true }); } catch (e) {} }
       if (!вижда) видян = false;
