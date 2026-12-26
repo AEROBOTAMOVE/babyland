@@ -136,6 +136,7 @@ const ASSETS = [
   'js/expect.js',
   'js/kb.js',
   'js/kbq.js',
+  'js/kbt.js',
   'js/data.js',
   'js/rooms2.js',
   'js/pump.js',
