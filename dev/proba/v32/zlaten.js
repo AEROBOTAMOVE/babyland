@@ -21,6 +21,8 @@
     if (с !== стая) { try { MamaHelper.close(); } catch (e) {} await p(500); MamaHelper.open(с); await p(3200); стая = с; try { MamaHelper.showTab('chat'); } catch (e) {} await p(600); }
     const преди = document.querySelectorAll('#roChat .msg.bot').length;
     MamaHelper.ask(в); await p(2600);
+    // 26.12: на заета машина 2,6 s не стигаха и верен отговор се броеше за празен → дочаква се (до 15 s), после пак се слуша за втори балон
+    { const т = Date.now(); while (Date.now() - т < 12400 && [...document.querySelectorAll('#roChat .msg.bot')].slice(преди).map(x => x.innerText).join('').trim().length <= 15) await p(200); if (Date.now() - т > 150) await p(1800); }
     const нови = [...document.querySelectorAll('#roChat .msg.bot')].slice(преди).map(x => x.innerText.replace(/\s+/g, ' ').trim()).join(' ¶ ');
     рез.отговори.push({ стая: с, въпрос: в, отговор: нови.slice(0, 700) });
   }
