@@ -332,6 +332,9 @@ html body #roomOverlay #roChatWrap[data-pl-mc] #roChips .ro-chip.ro-chip {
   font-size: 14px; line-height: 1.25; padding: 9px 16px !important;
 }
 html body #roomOverlay #roChatWrap[data-pl-mc] #roChips .ro-chip > .pl-em { margin-right: .35em; }
+/* „Не е това“ → избор от няколко теми: една под друга, всичките на екрана (26.12) */
+html body #roomOverlay #roChatWrap[data-pl-mc] #roChips.ro-chips-izbor { flex-direction: column; align-items: stretch; gap: 7px; overflow: visible; padding: 10px 14px 2px !important; -webkit-mask-image: none; mask-image: none; }
+html body #roomOverlay #roChatWrap[data-pl-mc] #roChips.ro-chips-izbor .ro-chip.ro-chip { max-width: none; width: 100%; min-height: 44px; }
 
 /* 3 · 112 в отговора — червен гел с бяла слушалка; „за душата“ — мека роза със сърце */
 html body #roomOverlay #roChatWrap[data-pl-mc] #roChat .msg-bubble a.ro-sos {
