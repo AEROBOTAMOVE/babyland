@@ -336,6 +336,16 @@ html body #roomOverlay #roChatWrap[data-pl-mc] #roChips .ro-chip > .pl-em { marg
 html body #roomOverlay #roChatWrap[data-pl-mc] #roChips.ro-chips-izbor { flex-direction: column; align-items: stretch; gap: 7px; overflow: visible; padding: 10px 14px 2px !important; -webkit-mask-image: none; mask-image: none; }
 html body #roomOverlay #roChatWrap[data-pl-mc] #roChips.ro-chips-izbor .ro-chip.ro-chip { max-width: none; width: 100%; min-height: 44px; }
 
+/* „За друго ли питаш?“ под несигурен отговор: двете най-близки теми (27.12, v1070) */
+html body #roomOverlay #roChatWrap[data-pl-mc] #roChat > .ro-drugo { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; margin: 2px 0 6px 52px; max-width: calc(100% - 52px); }
+html body #roomOverlay #roChatWrap[data-pl-mc] .ro-drugo-t { font: 700 14px/1.3 Nunito, Nunito-fallback, system-ui, sans-serif; color: #5d5872; }
+html body #roomOverlay #roChatWrap[data-pl-mc] .ro-drugo-b { min-height: 44px; padding: 9px 16px; border-radius: 18px; border: 1.5px solid #e3d3ee; background: #ffffff; color: #4a3a63; text-align: left; font: 700 15px/1.3 Nunito, Nunito-fallback, system-ui, sans-serif; box-shadow: 0 2px 0 #e9ddf2; }
+html body #roomOverlay #roChatWrap[data-pl-mc] .ro-drugo-b:active { transform: translateY(2px); box-shadow: none; }
+html body #roomOverlay #roChatWrap[data-pl-mc] .ro-drugo-n { border-color: transparent; background: transparent; box-shadow: none; padding-left: 4px; color: #7a3f8f; text-decoration: underline; text-underline-offset: 3px; }
+html[data-theme="dark"] body #roomOverlay #roChatWrap[data-pl-mc] .ro-drugo-t { color: #e6dcec; }
+html[data-theme="dark"] body #roomOverlay #roChatWrap[data-pl-mc] .ro-drugo-b { background: #3a2f4a; border-color: #5c4a70; color: #f6eefb; box-shadow: 0 2px 0 #2a2138; }
+html[data-theme="dark"] body #roomOverlay #roChatWrap[data-pl-mc] .ro-drugo-n { background: transparent; border-color: transparent; box-shadow: none; color: #f0c6e2; }
+
 /* 3 · 112 в отговора — червен гел с бяла слушалка; „за душата“ — мека роза със сърце */
 html body #roomOverlay #roChatWrap[data-pl-mc] #roChat .msg-bubble a.ro-sos {
   display: inline-flex; align-items: center; gap: 10px; min-height: 50px; margin: 2px 0 0; padding: 10px 22px 10px 16px;

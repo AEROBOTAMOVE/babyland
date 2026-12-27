@@ -631,3 +631,8 @@ html .prof-overlay .pl-p112-mini > span { color: #b8475a; font-size: 13px; }
 html .prof-overlay .pl-p112-mini:active { box-shadow: none; }
 html[data-theme="dark"] .prof-overlay .pl-p112-mini { background: rgba(30, 36, 80, .7); border-color: rgba(255, 190, 200, .26); color: #f1c3cc; box-shadow: none; }
 html[data-theme="dark"] .prof-overlay .pl-p112-mini > span { color: #f3a5b3; }
+
+/* 27.12 (v1070) · формата за второ дете под „Още едно съкровище?“: избраното личи, иконката на датата се вижда и на тъмно */
+html .prof-overlay.prof-overlay .b2-form { margin: 2px 0 12px; }
+html .prof-overlay.prof-overlay .b2-sex .jr-chip.b2-on { background: #c8327f !important; color: #fff !important; border-color: #c8327f !important; }
+html[data-theme="dark"] .prof-overlay .b2-form input[type="date"] { color-scheme: dark; }
