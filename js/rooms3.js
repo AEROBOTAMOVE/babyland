@@ -909,6 +909,8 @@
       const b = el('button', 'jr-chip', lb); b.type = 'button';
       btns[v] = b;
       b.addEventListener('click', () => {
+        // 28.12 (v1081): забравен таймер (над 2 ч) не се записва наум — първо пита колко е сукало. ПЪТ НАЗАД: махни реда.
+        if (openS && Date.now() - openS.t0 > ЗАБРАВЕН) { питайЗабравен(true); return; }
         if (openS && openS.side === v) { stop(); return; }
         if (openS) stop();
         openS = { side: v, t0: Date.now(), de: window.BL_DK && BL_DK('bl_nursing') !== 'bl_nursing' ? 2 : 1 };   // 23.12 (v1048): таймерът пише при детето, за което е пуснат
@@ -955,8 +957,9 @@
       каз.textContent = бел;
       update(); drawHist();
     });
-    function stop() {
-      const dur = Math.round((Date.now() - openS.t0) / 1000), de = openS.de;
+    const ЗАБРАВЕН = 2 * 3600 * 1000;
+    function stop(избрани) {   // избрани = секундите, които мама е казала при забравен таймер
+      const dur = избрани || Math.round((Date.now() - openS.t0) / 1000), de = openS.de;
       const items = load(кДе('bl_nursing', de), []);
       if (dur > 20) {
         items.push({ s: openS.side, dur, ts: openS.t0 });
@@ -1038,18 +1041,50 @@
     // 🚨 Предпазителят: мама заспива с бебето — това е най-нормалното нещо
     // на света. Без него таймерът щеше да запише „кърмене 7 часа и 40 мин“
     // и да отрови статистиката ѝ завинаги.
-    if (openS && (Date.now() - openS.t0) > 2 * 3600 * 1000) {
-      const ч = ((Date.now() - openS.t0) / 3600000).toFixed(1);
+    // 28.12 (v1081): „Спри“ записваше и часовете сън, а след 10 секунди нямаше как да се махне. Сега се избира колко е сукало.
+    //   ПЪТ НАЗАД: махни чиповете с минутите и питайЗабравен(true) по-горе.
+    function питайЗабравен(натиснат) {
+      const стар = c.querySelector('.nr-forgot'); if (стар) стар.remove();
+      const мн = Math.round((Date.now() - openS.t0) / 60000);
       const пит = el('div', 'nr-forgot');
-      пит.innerHTML = `<p>Таймерът върви от <strong>${ч} часа</strong>. Заспахте ли? 💜</p>`;
+      пит.innerHTML = `<p>Таймерът върви от <strong>${Math.floor(мн / 60)} ч${мн % 60 ? ' и ' + (мн % 60) + ' мин' : ''}</strong>. Заспахте ли? 💜 Колко суче наистина?</p>`;
       const р = el('div', 'jr-quick');
+      [10, 20, 30, 45].forEach(м => {
+        const b = el('button', 'jr-chip', м + ' мин'); b.type = 'button';
+        b.setAttribute('aria-label', 'Запиши ' + м + ' минути');
+        b.addEventListener('click', () => { if (!openS) return; пит.remove(); stop(м * 60); });
+        р.appendChild(b);
+      });
+      if (натиснат) {
+        const цяло = el('button', 'jr-chip', 'Цялото време'); цяло.type = 'button';
+        цяло.addEventListener('click', () => { if (!openS) return; пит.remove(); stop(); });
+        р.appendChild(цяло);
+      }
       const изхвърли = el('button', 'jr-chip', '🗑️ Забрави го'); изхвърли.type = 'button';
       изхвърли.addEventListener('click', () => { openS = null; save('bl_nursing_open', null); пит.remove(); update(); });
       const остави = el('button', 'jr-chip', '✔ Не, върви си'); остави.type = 'button';
       остави.addEventListener('click', () => пит.remove());
       р.appendChild(изхвърли); р.appendChild(остави);
       пит.appendChild(р);
-      c.appendChild(пит);
+      if (натиснат) c.insertBefore(пит, каз); else c.appendChild(пит);
+    }
+    if (openS && Date.now() - openS.t0 > ЗАБРАВЕН) питайЗабравен(false);
+    // 28.12 (v1081): ред от „Последни“ може да се махне и след 10-те секунди. Маха точно своя запис (ts + страна + време);
+    //   ако същото хранене е и „последно“ на Начало, там застава предишното. ПЪТ НАЗАД: махни ✕ в drawHist.
+    function махниРед(it) {
+      const к = кСега('bl_nursing'), items = load(к, []);
+      const i = items.findIndex(x => x && x.ts === it.ts && x.s === it.s && x.dur === it.dur);
+      if (i < 0) { drawHist(); return; }
+      items.splice(i, 1);
+      if (!save(к, items)) { каз.textContent = '⚠️ Паметта на телефона е пълна — не успях да го махна. Пробвай пак.'; return; }
+      const кф = кСега('bl_feed'), f = load(кф, null);
+      if (f && f.t === it.ts) {
+        const н = items.filter(x => x && typeof x.ts === 'number').sort((a, b) => b.ts - a.ts)[0];
+        const л = Math.max(0, ...[].concat(load(кСега('bl_feedlog'), []) || []).filter(t => typeof t === 'number' && t !== it.ts));
+        save(кф, л > (н ? н.ts : 0) ? { t: л, s: 'chas' } : н ? { t: н.ts, s: н.s === 'Л' ? 'left' : н.s === 'Д' ? 'right' : 'bottle' } : null);
+      }
+      снимка = null; clearTimeout(върниТ); върниБ.hidden = true;
+      fx().buzz(8); каз.textContent = 'Махнах го. 💜'; drawHist();
     }
     function drawHist() {
       // 🪤 26.08 (ИЗМЕРЕНО, dev/kriv_zapis.js): при крив bl_nursing (внесено копие,
@@ -1061,8 +1096,14 @@
         .filter(x => x && typeof x.ts === 'number' && isFinite(x.ts) && typeof x.dur === 'number' && isFinite(x.dur))
         .slice(-5).reverse();
       hist.innerHTML = items.length ? '<p class="jr-weekcap">Последни:</p>' : '';
-      items.forEach(it => hist.appendChild(el('p', 'nr-hrow',
-        `${it.s === 'Л' ? '🤱 ляво' : it.s === 'Д' ? '🤱 дясно' : '🍼 шише'} · <strong>${fmt(it.dur)}</strong> · ${new Date(it.ts).toLocaleTimeString('bg-BG', { hour: '2-digit', minute: '2-digit' })} ${dstr(it.ts)}`)));
+      items.forEach(it => { const ред = el('p', 'nr-hrow',
+        `${it.s === 'Л' ? '🤱 ляво' : it.s === 'Д' ? '🤱 дясно' : '🍼 шише'} · <strong>${fmt(it.dur)}</strong> · ${new Date(it.ts).toLocaleTimeString('bg-BG', { hour: '2-digit', minute: '2-digit' })} ${dstr(it.ts)}`);
+        const x = wide(el('button', 'jr-x', '✕')); x.type = 'button'; x.style.minHeight = '44px';
+        x.setAttribute('aria-label', 'Махни записа от ' + new Date(it.ts).toLocaleTimeString('bg-BG', { hour: '2-digit', minute: '2-digit' }));
+        x.addEventListener('click', () => {
+          (window.BL_UI ? BL_UI.confirm('Да махна ли този запис (' + fmt(it.dur) + ')?', { emoji: '🤱', okText: 'Махни', cancelText: 'Остави', danger: true }) : Promise.resolve(confirm('Да махна ли този запис?'))).then(да => { if (да) махниРед(it); });
+        });
+        ред.appendChild(x); hist.appendChild(ред); });
     }
     c.appendChild(disp); c.appendChild(row); c.appendChild(каз); c.appendChild(върниБ); c.appendChild(hist);   // 25.11 (G-07): ↺ извън .jr-quick
     c.appendChild(el('p', 'jr-privacy', 'Спри със същия бутон. Под 20 секунди не се записва.'));
