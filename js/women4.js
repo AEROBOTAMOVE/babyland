@@ -369,14 +369,14 @@
       if (!st.date || isNaN(н) || н > 0) { първи.hidden = true; return; }
       първи.hidden = false;
       първи.appendChild(el('p', 'jr-privacy', '<strong>Как мина първият ден?</strong> Само за теб — след година ще е интересно да го прочетеш.'));
-      const т = el('textarea', 'jr-note'); т.rows = 3; т.value = st.first || '';
+      const т = el('textarea', 'jr-note'); т.rows = 3; т.maxLength = 4000; т.value = st.first || '';   // 27.12 (v1073): краят на дълъг текст се губеше, а пишеше „Записано“
       т.placeholder = 'Каквото искаш да запомниш…';
       const знП = знак();
       // 🔇 11.08: пишеше и нищо не ѝ казваше, че е прието. „change“ е само при
       //    напускане на полето — добавям и „input“ с изчакване, за да не изгуби
       //    написаното, ако телефонът затвори приложението, докато пише.
       let ч = 0;
-      const пази = () => { st.first = т.value.slice(0, 900); return запази('first'); };   // 25.08: върдиктът нагоре
+      const пази = () => { st.first = т.value.slice(0, 4000); return запази('first'); };   // 25.08: върдиктът нагоре
       т.addEventListener('input', () => { clearTimeout(ч); ч = setTimeout(() => { знП.кажи(пази() === false ? НЕ_СЕ_ПОБРА : 'Записано. ✓', 7000); }, 900); });
       т.addEventListener('change', () => { clearTimeout(ч); знП.кажи(пази() === false ? НЕ_СЕ_ПОБРА : 'Записано. ✓', 7000); });
       първи.appendChild(т); първи.appendChild(знП.възел);

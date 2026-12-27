@@ -484,7 +484,7 @@
     };
     // 🔴🔴 25.08 (ИЗМЕРЕНО при пълна памет): полето се чистеше и конфетите
     //    падаха дори когато записът е паднал — смехът ѝ изчезваше без дума.
-    const пиши = () => { const v = inp.value.trim(); if (!v) return; st = load('bl_laughs', []); st.push({ t: v.slice(0, 120), d: today() }); if (!save('bl_laughs', st)) { st.pop(); return; } inp.value = ''; save('bl_draft_laugh', ''); рисувай(); fx().buzz(10); fx().confetti(); };
+    const пиши = () => { const v = inp.value.trim(); if (!v) return; st = load('bl_laughs', []); st.push({ t: v.slice(0, 1000), d: today() }); if (!save('bl_laughs', st)) { st.pop(); return; } inp.value = ''; save('bl_draft_laugh', ''); рисувай(); fx().buzz(10); fx().confetti(); };
     add.addEventListener('click', пиши);
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); пиши(); } });
     ред.appendChild(inp); ред.appendChild(add);
