@@ -2468,6 +2468,7 @@
     // ЕДНАТА таблица (rooms16: {см, eu, възр}). „възр“ е '1-3 м.' или '2-3 г.' — годините ×12; [от, до).
     const РАСТ = слей && Array.isArray(window.BL_RAZMERI_RAST) && window.BL_RAZMERI_RAST.length ? window.BL_RAZMERI_RAST : null;
     const поВъзрастЕдна = m => {
+      if (typeof window.BL_RAZMER_VAZRAST === 'function') return window.BL_RAZMER_VAZRAST(m);   // 27.12: една граница навсякъде (rooms16)
       for (const r of РАСТ) {
         const [от, до] = String(r.възр).replace(/[^\d-]/g, '').split('-').map(Number);
         const k = /г\./.test(r.възр) ? 12 : 1;

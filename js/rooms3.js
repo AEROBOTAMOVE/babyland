@@ -2285,7 +2285,7 @@
     //    Числото се появяваше чак след презареждане. Сега редът се пресмята пак.
     const обобщение = el('p', 'jr-privacy', '');
     const a = window.BL_AGE ? BL_AGE(getBaby().birth) : null;
-    const сегашен = сегОтвън || (a ? (a.months < 1 ? '56' : a.months < 3 ? '62' : a.months < 6 ? '68' : a.months < 9 ? '74' : a.months < 12 ? '80' : a.months < 18 ? '86' : '92') : null);
+    const сегашен = сегОтвън || (a ? (typeof window.BL_RAZMER_VAZRAST === 'function' ? window.BL_RAZMER_VAZRAST(a.months) : a.months < 1 ? '56' : a.months < 3 ? '62' : a.months < 6 ? '68' : a.months < 9 ? '74' : a.months < 12 ? '80' : a.months < 18 ? '86' : '92') : null);
     const освежи = () => {
       if (!сегашен) return;
       const бр = w[сегашен] || 0;
