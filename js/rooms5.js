@@ -188,7 +188,7 @@
       const кога = д.toLocaleDateString('bg-BG');
       // датата на bg-BG вече свършва с „г.“ — втора точка след нея е „г..“
       хинт.textContent = дни > 30
-        ? '✔ Записах: „' + v + '“ · ' + кога + ' — списъкът показва 30 дни напред, ще се появи, щом наближи.'
+        ? '✔ Записах: „' + v + '“ · ' + кога + ' — ще го видиш долу, в „По-нататък“.'
         : '✔ Записах: „' + v + '“ · ' + кога;
       inp.value = ''; dt.value = ''; fx().buzz(10); draw();
     };
@@ -197,8 +197,14 @@
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); добави(); } });
     function draw() {
       const items = collectDates(30);
+      // 27.12 (v1074): собствена дата след повече от 30 дни се записваше, но не се виждаше и не можеше да се изтрие. ПЪТ НАЗАД: махни блока и реда „По-нататък“ долу.
+      const граница = new Date().setHours(0, 0, 0, 0) + 30.5 * 86400000;
+      const далечни = load('bl_events', []).filter(e => e && e.d && e.t && new Date(e.d + 'T00:00:00').getTime() > граница && !items.some(x => x.own && x.id === e.id))
+        .sort((a, b) => a.d < b.d ? -1 : 1).map(e => ({ d: new Date(e.d + 'T00:00:00'), e: e.e || '📌', t: e.t, own: true, id: e.id, далечно: true }));
+      let сложенНадпис = false;
       list.innerHTML = items.length ? '' : '<p class="jr-privacy">Следващите 30 дни са чисти. Добави преглед или събитие отдолу. 📅</p>';
-      items.forEach(x => {
+      items.concat(далечни).forEach(x => {
+        if (x.далечно && !сложенНадпис) { сложенНадпис = true; list.appendChild(el('p', 'jr-privacy', '<strong>По-нататък</strong>')); }
         const dd = Math.round((x.d - new Date().setHours(0, 0, 0, 0)) / 86400000);
         const дата = x.реална || x.d;
         const when = x.минала ? 'по календара' : dd === 0 ? 'ДНЕС' : dd === 1 ? 'утре' : 'след ' + dd + ' дни';
