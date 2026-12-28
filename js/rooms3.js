@@ -328,7 +328,7 @@
         const b = el('button', 'dp-cell'); b.type = 'button';
         b.innerHTML = `<img src="${/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(String(photos[k])) ? photos[k] : 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='}" alt=""><span>${k.slice(8)}.${k.slice(5, 7)}</span>`;
         b.addEventListener('click', () => {
-          if (window.BL_ALBUMI && BL_ALBUMI.отвориСнимка && BL_ALBUMI.отвориСнимка(photos[k])) return;   // 32 · 2 Подредба 1: общият прозорец (там е и „🗑 Махни“)
+          if (window.BL_ALBUMI && BL_ALBUMI.отвориСнимка && BL_ALBUMI.отвориСнимка(photos[k], 'bl_dayphoto:' + k)) return;   // 32 · 2 Подредба 1: общият прозорец (там е и „🗑 Махни“)
           (window.BL_UI ? BL_UI.confirm('Да изтрия ли снимката от ' + k + '?', { emoji: '📸', okText: 'Изтрий', cancelText: 'Остави', danger: true }) : Promise.resolve(confirm('Да изтрия ли снимката от ' + k + '?'))).then(да => { if (да) { photos = load('bl_dayphoto', {}); delete photos[k]; save('bl_dayphoto', photos); draw(); } });
         });
         strip.appendChild(b);
@@ -363,7 +363,7 @@
       const п = кал.querySelector('.v32d-kal-p'), н = кал.querySelector('.v32d-kal-n');
       п.addEventListener('click', () => { калМ = new Date(y, m - 1, 1); рисувайКал(); });
       н.addEventListener('click', () => { калМ = new Date(y, m + 1, 1); рисувайКал(); });
-      кал.querySelectorAll('.v32d-kal-s').forEach(b => b.addEventListener('click', () => { const сн = photos[b.dataset.k]; if (window.BL_ALBUMI && BL_ALBUMI.отвориСнимка) BL_ALBUMI.отвориСнимка(сн); }));
+      кал.querySelectorAll('.v32d-kal-s').forEach(b => b.addEventListener('click', () => { const сн = photos[b.dataset.k]; if (window.BL_ALBUMI && BL_ALBUMI.отвориСнимка) BL_ALBUMI.отвориСнимка(сн, 'bl_dayphoto:' + b.dataset.k); }));
     }
     // /2.Н21
     slot.addEventListener('click', () => file.click());
@@ -605,7 +605,7 @@
         const cell = el('button', 'pho-cell'); cell.type = 'button';
         if (photos[wk]) {
           cell.innerHTML = `<img src="${/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(String(photos[wk])) ? photos[wk] : 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='}" alt=""><span class="pho-m">${wk} с.</span>`;
-          cell.addEventListener('click', () => { if (window.BL_ALBUMI && BL_ALBUMI.отвориСнимка && BL_ALBUMI.отвориСнимка(photos[wk])) return; /* 2 Подредба 1 */ (window.BL_UI ? BL_UI.confirm('Изтриване на седмица ' + wk + '?', { emoji: '🤰', okText: 'Изтрий', cancelText: 'Остави', danger: true }) : Promise.resolve(confirm('Изтриване на седмица ' + wk + '?'))).then(да => { if (да) { photos = load('bl_bump', {}); delete photos[wk]; save('bl_bump', photos); draw(); } }); });
+          cell.addEventListener('click', () => { if (window.BL_ALBUMI && BL_ALBUMI.отвориСнимка && BL_ALBUMI.отвориСнимка(photos[wk], 'bl_bump:' + wk)) return; /* 2 Подредба 1 */ (window.BL_UI ? BL_UI.confirm('Изтриване на седмица ' + wk + '?', { emoji: '🤰', okText: 'Изтрий', cancelText: 'Остави', danger: true }) : Promise.resolve(confirm('Изтриване на седмица ' + wk + '?'))).then(да => { if (да) { photos = load('bl_bump', {}); delete photos[wk]; save('bl_bump', photos); draw(); } }); });
         } else {
           cell.classList.add('empty');
           cell.innerHTML = `<span class="pho-plus">+</span><span class="pho-m">${wk} с.</span>`;

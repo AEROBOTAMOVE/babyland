@@ -179,7 +179,7 @@
     }
     function view(idx) {
       const it = items[idx];
-      if (it && window.BL_ALBUMI && BL_ALBUMI.отвориСнимка && BL_ALBUMI.отвориСнимка(it.img)) return;   // 32 · 2 Подредба 1: в Албумите ли е — общият прозорец
+      if (it && window.BL_ALBUMI && BL_ALBUMI.отвориСнимка && BL_ALBUMI.отвориСнимка(it.img, key + ':' + it.ts)) return;   // 32 · 2 Подредба 1: в Албумите ли е — общият прозорец
       let ov = document.getElementById('exprView');
       if (!ov) { ov = el('div', 'br-overlay'); ov.id = 'exprView'; document.body.appendChild(ov); }
       ov.innerHTML = `<div class="pho-viewbox"><img src="${esc(it.img)}"><p>${esc(it.note)} · ${dstr(it.ts)}</p>

@@ -956,11 +956,14 @@
     if (!с) return;
     const ключ = String(с.ид).split(':')[0];
     const ключове = ключ === 'bl_art' || ключ === 'bl_art_months' ? ['bl_art_months', 'bl_art'] : [ключ];
+    // 28.12 (v1082): две еднакви снимки → махаше се по-ранната, не отворената. Първо се гледа мястото от ид (дата, месец, ts).
+    //   ПЪТ НАЗАД: махни „място“ и двете проверки с него.
+    const цял = String(с.ид), безОтп = цял.lastIndexOf('#') > 0 ? цял.slice(0, цял.lastIndexOf('#')) : цял, място = безОтп.slice(ключ.length + 1);
     const назад = [];
     for (const k of ключове) {
-      const v = load(k, null); if (!v || typeof v !== 'object') continue;
-      if (Array.isArray(v)) { const i = v.findIndex(x => x && x.img === с.img); if (i < 0) continue; const it = v.splice(i, 1)[0]; if (!пишиК(k, v)) { съобщи('🤍 Паметта е пълна — снимката НЕ е махната.'); return; } назад.push({ k, i, it }); }
-      else { const под = Object.keys(v).find(x => v[x] === с.img); if (под == null) continue; const val = v[под]; delete v[под]; if (!пишиК(k, v)) { съобщи('🤍 Паметта е пълна — снимката НЕ е махната.'); return; } назад.push({ k, под, val }); }
+      let v = null; try { v = JSON.parse(localStorage.getItem(k)); } catch (e) {}   /* 28.12 (v1082): load(k, null) връщаше null за списък → рисунка, ехография и първи вкус не се махаха */ if (!v || typeof v !== 'object') continue;
+      if (Array.isArray(v)) { let i = v.findIndex(x => x && x.img === с.img && String(x.ts) === място); if (i < 0) i = v.findIndex(x => x && x.img === с.img); if (i < 0) continue; const it = v.splice(i, 1)[0]; if (!пишиК(k, v)) { съобщи('🤍 Паметта е пълна — снимката НЕ е махната.'); return; } назад.push({ k, i, it }); }
+      else { const под = v[място] === с.img ? място : Object.keys(v).find(x => v[x] === с.img); if (под == null) continue; const val = v[под]; delete v[под]; if (!пишиК(k, v)) { съобщи('🤍 Паметта е пълна — снимката НЕ е махната.'); return; } назад.push({ k, под, val }); }
     }
     if (!назад.length) { съобщи('Тази снимка вече я няма тук.'); return; }
     try { window.dispatchEvent(new CustomEvent('bl:snimki')); } catch (e) {}
@@ -1178,9 +1181,10 @@
   window.BL_PHOTOS = { събери, размерВПамет };
   // 32 · 2.Н24: отвори Албумите направо на тази снимка (от реката) — в нейния албум, за да върви ← →.
   //    Няма я в Албумите → false и викащият прави своето. ПЪТ НАЗАД: махни функцията и „отвориСнимка“ долу.
-  function отвориСнимка(img) {
+  //    място = „ключ:дата“ — при две еднакви снимки отваря точно докоснатата (28.12, v1082).
+  function отвориСнимка(img, място) {
     if (!img) return false;
-    const всичкиС = всички(); const с0 = всичкиС.find(x => x.img === img); if (!с0) return false;
+    const всичкиС = всички(); const с0 = (място && всичкиС.find(x => x.img === img && String(x.ид).startsWith(място + '#'))) || всичкиС.find(x => x.img === img); if (!с0) return false;
     const отвънСега = !ов || ов.hidden;   // 2 Подредба 1
     отвори();
     const с = сн.find(x => x.ид === с0.ид); if (!с) return false;

@@ -316,7 +316,7 @@
       }
     }
     function view(m) {
-      if (window.BL_ALBUMI && BL_ALBUMI.отвориСнимка && BL_ALBUMI.отвориСнимка(photos[m])) return;   // 32 · 2 Подредба 1: общият прозорец
+      if (window.BL_ALBUMI && BL_ALBUMI.отвориСнимка && BL_ALBUMI.отвориСнимка(photos[m], 'bl_photos:' + m)) return;   // 32 · 2 Подредба 1: общият прозорец
       let ov = document.getElementById('phoView');
       if (!ov) {
         ov = el('div', 'br-overlay'); ov.id = 'phoView';
