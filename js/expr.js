@@ -30,6 +30,14 @@
   //    Измерено в браузъра: файл image/heic → 0 промени в картата, 0 съобщения.
   //    Помощникът се ползва от 6 файла, затова лекът стои ТУК.
   const ГРЕШКА_СНИМКА = 'Тази снимка не се отваря тук (често е .HEIC от iPhone). Пробвай друга или я запиши като JPG. 😕';
+  // 28.12 (v1084): cheer мълчи при тежък ден и при „Спокоен екран“ → майката избира снимка и не вижда нищо.
+  //   Тук съобщението се вижда винаги. ПЪТ НАЗАД: върни fx().cheer(ГРЕШКА_СНИМКА) в onerror и махни кажиГрешка.
+  function кажиГрешка(т) {
+    document.querySelectorAll('.bl-sn-greshka').forEach(x => x.remove());
+    const b = document.createElement('div'); b.className = 'bl-sn-greshka'; b.setAttribute('role', 'alert'); b.textContent = т;
+    b.style.cssText = 'position:fixed;left:16px;right:16px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:2147483000;max-width:420px;margin:0 auto;padding:14px 18px;border-radius:18px;background:#5b2a55;color:#fff;font-size:16px;line-height:1.4;text-align:center;box-shadow:0 8px 24px rgba(60,20,55,.35)';
+    document.body.appendChild(b); b.addEventListener('click', () => b.remove()); setTimeout(() => b.remove(), 7000);
+  }
   function shrinkImage(file, maxPx, cb, onErr) {
     const img = new Image();
     const пусни = () => { try { URL.revokeObjectURL(img.src); } catch (e) {} };
@@ -43,7 +51,7 @@
     };
     img.onerror = () => {
       пусни();
-      if (onErr) onErr(); else fx().cheer(ГРЕШКА_СНИМКА);
+      if (onErr) onErr(); else кажиГрешка(ГРЕШКА_СНИМКА);
     };
     img.src = URL.createObjectURL(file);
   }
