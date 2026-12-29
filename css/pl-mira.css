@@ -146,6 +146,10 @@ html body #roomOverlay #roChatWrap[data-pl-mc] #roChat > .msg.bot > .msg-bubble:
 html body #roomOverlay #roChatWrap[data-pl-mc] #roChat > .msg.user > .msg-bubble::before { right: -6px; border-right: 1px solid #c0d5f5; border-top: 1px solid #c0d5f5; }
 html body #roomOverlay #roChatWrap[data-pl-mc] #roChat > .msg > .msg-bubble.typing::before { display: none; }
 html body #roomOverlay #roChatWrap[data-pl-mc] #roChat .msg-bubble strong { color: inherit; }
+/* 29.12 (bl-ekrani, v1092): нов ред с картинка + удебелено = заглавие на част („Какво да направиш сега:“, „Кога към лекар“, „Спешно:“) — беше залепено
+   за реда отгоре и не личеше къде свършва съветът. 7 px въздух над него. ПЪТ НАЗАД: махни правилото. */
+html body #roomOverlay #roChatWrap[data-pl-mc] #roChat .msg-bubble br + .pl-em + b,
+html body #roomOverlay #roChatWrap[data-pl-mc] #roChat .msg-bubble .ro-lekar br + b { display: inline-block; margin-top: 7px; }   /* в рамката емоджито не е обвито */
 html body #roomOverlay #roChatWrap[data-pl-mc] #roChat .msg-bubble a:not(.ro-sos) { color: #a81765; font-weight: 800; }
 
 /* часът — от data-pl-mc-t (js/pl-mira.js); у мама и двете отметки, както в реф. 6 */
