@@ -3671,9 +3671,19 @@ function findEntry(text, room, exclude) {
   //   Щом корените на нейния въпрос съвпадат с корените на записан въпрос (или има само една дума в повече), печели неговата карта.
   //   Не пипа: кризите, спешна карта срещу неспешна, чужда възраст, и когато две карти имат същия въпрос. ПЪТ НАЗАД: върни null.
   let _смЗн = null, _смЗнО = null;
+  let _смЗнИ = 0;
+  function смЗнСтрой(стига) {   // 29.12 (v1090): на порции в загряването, за да не го плаща първият въпрос
+    const И = смСтрой(); if (_смЗнО !== И) { _смЗн = new Map(); _смЗнО = И; _смЗнИ = 0; }
+    while (_смЗнИ < И.E.length) {
+      const e = И.E[_смЗнИ++];
+      for (const л of смВъпроси(e.id)) { const к = [...new Set(л)].sort().join(' '); if (!к) continue; const с = _смЗн.get(к); if (!с) _смЗн.set(к, [e]); else if (с.indexOf(e) < 0) с.push(e); }
+      if (стига && стига()) return _смЗнИ >= И.E.length;
+    }
+    return true;
+  }
   function смЗнам(text, room, старо) {
     const q = normalize(text); if (смСтар()) _СМ = null; const И = смСтрой();
-    if (_смЗнО !== И) { _смЗн = new Map(); _смЗнО = И; for (const e of И.E) for (const л of смВъпроси(e.id)) { const к = [...new Set(л)].sort().join(' '); if (!к) continue; const с = _смЗн.get(к); if (!с) _смЗн.set(к, [e]); else if (с.indexOf(e) < 0) с.push(e); } }
+    смЗнСтрой();
     const д = [...new Set(смДуми(q))].sort(); if (!д.length || д.length > 24) return null;
     let н = _смЗн.get(д.join(' ')) || null;
     if (!н && д.length >= 5) { const с = new Set(); for (let i = 0; i < д.length; i++) (_смЗн.get(д.filter((_, j) => j !== i).join(' ')) || []).forEach(e => с.add(e)); н = [...с]; }
@@ -10492,7 +10502,8 @@ function findEntry0(text, room, exclude) {
       [['индекс', индексНаЧасти, function () { return _ИНДЕКС; }], ['индексАУ', индексАУНаЧасти, function () { return _ИНДЕКС_АУ; }], ['речник', речникНаЧасти, function () { return РЕЧНИК; }]].forEach(function (х) {
         ст.push(function стъпка() { if (х[2]()) return; var к = сега() + 4; if (!хапка(х[0], х[1], function () { return сега() > к; })) ст.splice(н, 0, стъпка); });
       });
-      ст.push(function см() { var к = сега() + 5; if (!смСтрой(function () { return сега() > к; })) ст.splice(н, 0, см); });   // 🧭 25.12: индексът на търсенето по целия текст, на порции
+      ст.push(function см() { var к = сега() + 5; if (!смСтрой(function () { return сега() > к; })) ст.splice(н, 0, см); });
+      ст.push(function зн() { var к = сега() + 5; if (!смЗнСтрой(function () { return сега() > к; })) ст.splice(н, 0, зн); });   // 🧭 25.12: индексът на търсенето по целия текст, на порции
       { var вс = []; KB.entries.forEach(function (e) { (e.keys || []).forEach(function (k) { вс.push(k); }); }); поред(вс); }
       var н = 0;
       var сега = function () { return (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now(); };
