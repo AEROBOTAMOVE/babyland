@@ -468,6 +468,8 @@ function главна() {
       if (!kbКатоJson(безопасноРежи(fs.readFileSync(ф, 'utf8'), ф).текст)) { console.log('🔴 kb.js: самопроверката на JSON парчетата не мина'); process.exit(1); } console.log('   ✅ kb.js минава на JSON парчета'); }
     const пв2 = require('child_process').spawnSync(process.execPath, [path.join(КОРЕН, 'dev', 'kbq_stroi.js'), '--proveri'], { cwd: КОРЕН, stdio: 'inherit' });
     if (пв2.status !== 0) { console.log('🔴 ВЪПРОСИТЕ КЪМ КАРТИТЕ са остарели — спря строежа'); process.exit(1); }
+    const пв3 = require('child_process').spawnSync(process.execPath, [path.join(КОРЕН, 'dev', 'kbs_stroi.js'), '--proveri'], { cwd: КОРЕН, stdio: 'inherit' });   // 29.12 (v1093): следващите въпроси
+    if (пв3.status !== 0) { console.log('🔴 СЛЕДВАЩИТЕ ВЪПРОСИ (js/kbs.js) — спря строежа'); process.exit(1); }
   } // /пазач
   // 23.12 (план 32 · гл.4 Ново 11, bl-info; собственикът каза „да“): ПУБЛИЧНИЯТ БЛОГ — 120 статии като страници без JS
   //   в dist/statii/, плюс sitemap.xml и robots.txt. Адресът (canonical) е заковано babyland — og:url в index.html е старият netlify.

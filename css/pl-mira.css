@@ -336,9 +336,12 @@ html body #roomOverlay #roChatWrap[data-pl-mc] #roChips .ro-chip.ro-chip {
   font-size: 14px; line-height: 1.25; padding: 9px 16px !important;
 }
 html body #roomOverlay #roChatWrap[data-pl-mc] #roChips .ro-chip > .pl-em { margin-right: .35em; }
-/* „Не е това“ → избор от няколко теми: една под друга, всичките на екрана (26.12) */
-html body #roomOverlay #roChatWrap[data-pl-mc] #roChips.ro-chips-izbor { flex-direction: column; align-items: stretch; gap: 7px; overflow: visible; padding: 10px 14px 2px !important; -webkit-mask-image: none; mask-image: none; }
-html body #roomOverlay #roChatWrap[data-pl-mc] #roChips.ro-chips-izbor .ro-chip.ro-chip { max-width: none; width: 100%; min-height: 44px; }
+/* „Не е това“ → избор от няколко теми, всичките на екрана (26.12). 29.12 (bl-ekrani, v1093): по ДВЕ в ред — една под друга взимаха 209–231 px
+   при 360×780 и чатът оставаше 216–238 px; сега 110–166 px, чатът +64…+100 px. Шрифтът е същият, бутоните ≥ 44 px, без рязане; нечетна последна — на цял ред.
+   ПЪТ НАЗАД: върни flex-direction: column; gap: 7px; padding: 10px 14px 2px и за бутона width: 100% (без grid-реда). */
+html body #roomOverlay #roChatWrap[data-pl-mc] #roChips.ro-chips-izbor { display: grid !important; grid-template-columns: 1fr 1fr; gap: 6px; align-items: stretch; overflow: visible; padding: 8px 14px 2px !important; -webkit-mask-image: none; mask-image: none; }
+html body #roomOverlay #roChatWrap[data-pl-mc] #roChips.ro-chips-izbor .ro-chip.ro-chip { max-width: none; width: auto; min-width: 0; min-height: 44px; padding: 7px 12px !important; line-height: 1.2; }
+html body #roomOverlay #roChatWrap[data-pl-mc] #roChips.ro-chips-izbor .ro-chip.ro-chip:last-child:nth-child(odd) { grid-column: 1 / -1; }
 
 /* „За друго ли питаш?“ под несигурен отговор: двете най-близки теми (27.12, v1070) */
 html body #roomOverlay #roChatWrap[data-pl-mc] #roChat > .ro-drugo { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; margin: 2px 0 6px 52px; max-width: calc(100% - 52px); }
