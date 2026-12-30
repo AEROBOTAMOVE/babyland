@@ -1669,7 +1669,7 @@
     //    с другата карта и никога не бута храна по-рано. За доносено остава
     //    Math.round: floor го сваляше на 5 при 5.95 и „време за първи вкусове“
     //    закъсняваше с дни (виж същата бележка в roomhero.js).
-    const капЗ = () => (a ? (a.corr ? Math.floor(a.devMonths) : Math.round(a.devMonths)) : 12);
+    const капЗ = () => (a ? (a.corr ? Math.floor(a.devMonths) : (a.devMonths % 1 >= 0.85 ? Math.ceil(a.devMonths) : Math.floor(a.devMonths))) : 12);   // 30.12 (v1103): round при 6,57 м. даваше „подходящи за 7 месеца“ и храни „от 7 м.“, а навсякъде е „6 месеца“. Сега навършени; само последните ~4 дни преди месеца се броят напред (5,95 → 6, както искаше бележката горе)
     let curCat = 'Всички', ageCap = капЗ();
     const grid = el('div', 'fd-grid');
     cats.forEach(cat => {
