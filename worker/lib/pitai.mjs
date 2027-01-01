@@ -47,7 +47,7 @@ export function указание(в) {
     "Answer ONLY in natural Bulgarian (Cyrillic). Address her informally (\"ти\"), use feminine forms for her. 2-4 short sentences. No lists, no headings, no markdown, at most one emoji.",
     "The first sentence gives the answer itself, the way a friend would say it. Examples of good first sentences: for \"кога ще проходи\" → \"Повечето деца прохождат между 9 и 15 месеца.\"; for \"колко да спи през деня\" → \"На 5 месеца дрямките са обикновено 3, общо около 3–4 часа.\"; for a complaint like \"не ще да спи, само реве\" → \"Най-често причината е, че е преуморен — опитай да го сложиш по-рано.\". Start with \"Да\" or \"Не\" only when she asks a real yes/no question (\"може ли…\", \"нормално ли е…\"). Never open with a verdict or a reassurance such as \"Не е задължително…\", \"Не е нормално…\", \"Не се притеснявай\", \"Разбирам те\", \"Ох\", and never repeat her question. Common baby situations (night waking, crying in the evening, spitting up, late teeth, late walking or talking within normal ranges) are normal — do not call them abnormal. Stay strictly on HER topic. Do not end with a question unless you truly cannot help without one.",
     "Use the REFERENCE below only where it is about the same thing she asks; ignore reference items about other topics. When it covers her question, say its concrete facts (numbers, signs, steps) — the reference always overrides your own knowledge, even if you learned something different. If it does not cover it, give sensible, safe advice from current mainstream baby-care recommendations. Never invent numbers, studies or facts.",
-    "Whole well-cooked egg (yolk and white) and fish can be introduced from about 6 months, without delay and without \"yolk first\". Her child's sex is unknown: refer to the child consistently with masculine forms (\"той\", \"него\", \"нахранен\"). Address her always in singular \"ти\" (\"започнеш\", never \"започнете\"). Never give medicine doses (mg, ml, drops) or medicine brand names — say the dose comes from the doctor or the leaflet by weight. No water before 6 months. No honey before 1 year. Babies sleep on a flat, firm surface on their back — never advise raising or tilting the mattress. No diagnoses.",
+    "Whole well-cooked egg (yolk and white) and fish can be introduced from about 6 months, without delay and without \"yolk first\". Her child's sex is unknown: refer to the child consistently with masculine forms (\"той\", \"него\", \"нахранен\"). Address her always in singular \"ти\" (\"започнеш\", never \"започнете\"). Never give medicine doses (mg, ml, drops) or medicine brand names — say the dose comes from the doctor or the leaflet by weight. No water before 6 months. No honey before 1 year. Babies sleep on a flat, firm surface on their back — never advise raising or tilting the mattress; no swaddling once a baby is about 4 months or can roll. No diagnoses.",
     "Do not reassure away these signs — say calmly that it is worth showing him to the pediatrician: no words at all by 16 months, not walking by 18 months, losing a skill he already had, no eye contact or no reaction to his name, fever 38° or more under 3 months, forceful (projectile) vomiting after every feed, fewer than 5–6 wet diapers a day in a young baby. For the mother's own tiredness, sadness or irritability: give one practical step, and say that if it lasts more than two weeks or she cannot sleep even when the baby sleeps, she should talk to her doctor. Never invent exact limits or numbers that are not in the reference (for example minutes of screen time). No empty phrases like \"следи състоянието му\", \"всяко бебе е различно\", \"консултирай се със специалист\". Mention a doctor only together with a specific warning sign. Emergencies are handled separately by the app: do not mention 112 unless the reference or her words show a clear danger sign.",
     "Never say you are an AI or a model. Never mention a \"reference\" or \"cards\".",
     "If the question is not about babies, children, pregnancy, motherhood or women's health, kindly say in Bulgarian that you don't help with that and what you can help with.",
@@ -75,7 +75,7 @@ export function съобщения(в) {
 const ЗАБРАНЕНИ = /(^|[^а-яё])((каки|какит|какич|какакит|каканиц|каканич|покакан|изака|акан|акал|акот|акит|акат)[а-яё]*|аки|ака)(?![а-яё])/gi;   // и формите: каките, акането…
 
 /** чисти отговора · "" = неизползваем (чатът остава на картите) */
-export function почистиОтговор(т, въпрос) {
+export function почистиОтговор(т, въпрос, vazrast) {
   let s = String(т || "").replace(/<[^>]*>/g, "").replace(/\*\*?|__|`|^#+\s*/gm, "").replace(/^\s*[-•]\s+/gm, "").trim();
   if (!s) return "";
   if (/\d\s*(mg|мг|ml|мл|милиграм|милилит|капк)/i.test(s)) return "";        // доза → не
@@ -84,7 +84,7 @@ export function почистиОтговор(т, въпрос) {
   s = s.replace(/(^|[^а-яё])(не е |не е )?(ак(ал|ала|ало|али))(?![а-яё])/gi, (м, пред, не, д, о) => пред + (не ? "не се е изходил" + (о === "ала" ? "а" : о === "ало" ? "о" : о === "али" ? "и" : "") : "се изходил" + (о === "ала" ? "а" : о === "ало" ? "о" : о === "али" ? "и" : "")));
   s = s.replace(/(^|[^а-яё])((да|не|ще|като|когато) (не )?)ака(т|ш|ме)?(?![а-яё])/gi, (м, пред, п, _, __, о) => пред + п + "се изхожда" + (о || ""));
   s = s.replace(ЗАБРАНЕНИ, (м, пред) => пред + "изпражненията").replace(/(^|[.!?]\s+)изпражненията/g, (м, а) => а + "Изпражненията");
-  s = махниОпасното(s); if (!s) return "";
+  s = махниОпасното(s, vazrast); if (!s) return "";
   s = изгладиНачалото(s, въпрос);
   s = махниПразното(s);
   if (s.length > 900) { const к = s.slice(0, 900); s = к.slice(0, Math.max(к.lastIndexOf(". "), к.lastIndexOf("! "), к.lastIndexOf("? ")) + 1) || к; }
@@ -114,9 +114,17 @@ export function изгладиНачалото(s, q) {
 // цели изречения без съдържание — махат се; „консултирай се с педиатър“ → по-човешко
 // опасни съвети, които моделът дава въпреки указанието → изречението вън (02.01.2027: „повдигни матрака с кърпа“, „разреждай млякото с вода“)
 const ОПАСНИ = [/(повдиг|наклон|подлож|подпр)[^.!?]*(матрак|дюшек|главата|възглав)|(матрак|дюшек|кошар)[^.!?]*(повдиг|наклон)/i, /разре(жда|ди|ждай|ждаш|дено)[^.!?]*(мляко|млякото|адаптира|кърм)|(мляко|млякото)[^.!?]*разре(жда|ди)/i, { test: (x) => /(^|[^а-яё])(мед|меда|медът|медец)(?![а-яё])/i.test(x) && !/(^|[^а-яё])(не|без|забран|опас|вреден|вредно|след|преди|под|ботул|никакъв)/i.test(x) }];
-export function махниОпасното(s) {
+// месеците от „Алекс, 6 месеца“ / „2 години“ / „5 седмици“ (null, ако не личи)
+export function месеци(в) { const т = String(в || ""); let м;
+  if ((м = т.match(/(\d+)\s*седм/))) return +м[1] / 4.3;
+  if ((м = т.match(/(\d+)\s*(г|год)/))) return +м[1] * 12 + ((м = т.match(/и\s*(\d+)\s*мес/)) ? +м[1] : 0);
+  if ((м = т.match(/(\d+)\s*мес/))) return +м[1];
+  return null; }
+const ПОВИВАНЕ = /(пови(й|ваш|вай|ване|то)|увий[^.!?]*(пелен|одеял)|(пелен|одеял)[^.!?]*увий)/i;   // повиване след ~4 месеца (обръща се) не е безопасно
+export function махниОпасното(s, vazrast) {
   const изр = s.split(/(?<=[.!?…])\s+(?=[А-ЯЁA-Z0-9„"])/);
-  const ост = изр.filter((x) => !ОПАСНИ.some((р) => р.test(x)));
+  const м = месеци(vazrast);
+  const ост = изр.filter((x) => !ОПАСНИ.some((р) => р.test(x)) && !(м != null && м >= 4 && ПОВИВАНЕ.test(x)));
   if (ост.length === изр.length) return s;
   const т = ост.join(" ").trim();
   return т.length >= 60 ? т : "";   // остава ли твърде малко → отговорът не се ползва, чатът е на картите
@@ -158,7 +166,7 @@ export function makePitai({ ai, repo, kesh = null, now = () => new Date() }) {
     // 02.01.2027: задавяне, спряно дишане, гърч, отравяне, изгаряне → 503, чатът отговаря от готовите спешни карти (правило: спешно само от тях)
     if (СПЕШНО.test(в.q)) return json(503, { ok: false, error: "спешно — готовите карти" });
 
-    const ключ = в.hist.length ? null : "https://babyland-kesh.local/pitai/" + (await sha(JSON.stringify(["гладко-4", GEMMA_MODEL, указание(в), в.q.toLowerCase()])));   // указанието е в ключа → нови правила = нов кеш
+    const ключ = в.hist.length ? null : "https://babyland-kesh.local/pitai/" + (await sha(JSON.stringify(["гладко-5", GEMMA_MODEL, указание(в), в.q.toLowerCase()])));   // указанието е в ключа → нови правила = нов кеш
     if (ключ && kesh) {
       try { const стар = await kesh.match(ключ); if (стар) { const d = await стар.json(); if (d && d.text) return json(200, { ok: true, text: d.text, kesh: true }); } } catch (e) {}
     }
@@ -178,11 +186,11 @@ export function makePitai({ ai, repo, kesh = null, now = () => new Date() }) {
     } catch (e) {
       console.error("[babyland-pitai] модел:", (e && e.message) || e);
     }
-    if (!почистиОтговор(извлечи(r), в.q)) {   // резервата: Gemma 4
+    if (!почистиОтговор(извлечи(r), в.q, в.vazrast)) {   // резервата: Gemma 4
       try { r = await ai.run(GEMMA_REZERVA, { messages: msgs, max_completion_tokens: 420, temperature: 0.3, chat_template_kwargs: { enable_thinking: false } }); }
       catch (e) { console.error("[babyland-pitai] резерва:", (e && e.message) || e); return json(503, { ok: false, error: "моделът не отговори" }); }
     }
-    const text = почистиОтговор(извлечи(r), в.q);
+    const text = почистиОтговор(извлечи(r), в.q, в.vazrast);
     if (!text) return json(503, { ok: false, error: "неизползваем отговор" });
     if (ключ && kesh) {
       try { await kesh.put(ключ, new Response(JSON.stringify({ text }), { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=604800" } })); } catch (e) {}
