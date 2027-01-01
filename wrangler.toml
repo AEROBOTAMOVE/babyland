@@ -40,3 +40,7 @@ migrations_dir = "migrations"
 
 [observability]
 enabled = true
+
+# 01.01.2027: Gemma 4 за /api/pitai (worker/lib/pitai.mjs) — безплатна дневна квота на Workers AI. ПЪТ НАЗАД: махни двата реда.
+[ai]
+binding = "AI"

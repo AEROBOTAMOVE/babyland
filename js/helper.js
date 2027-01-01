@@ -7597,9 +7597,25 @@ function findEntry0(text, room, exclude) {
   let котва = null, новаКотва = false;   // откъде тръгва четенето: нейният въпрос или съобщението след натиснат бутон
   document.addEventListener('click', e => { if (e.target && e.target.closest && e.target.closest('#roChat button, #roChips button')) новаКотва = true; }, true);
 
+  // 💬 01.01.2027 · ЕДИН ВЪПРОС → ЕДИН МЕХУР. Майката пита веднъж, а помощничката пускаше 2–5 мехура един след друг
+  //   (реплика + карта + „Кога към лекар“ + бележки), всеки бутащ чата нагоре. Сега всичко, което помощничката казва в
+  //   същия ход (до 8 s след първия си мехур, същото посещение на стаята), влиза в ПЪРВИЯ мехур като нов абзац.
+  //   Нов ход = нов мехур: щом майката напише нещо или мине повече време. ПЪТ НАЗАД: window.BL_EDIN_MEHUR = false.
+  let ходРед = null, ходОт = 0, ходВиз = -1;
   function addMsg(who, html) {
     const chat = $('roChat');
+    if (who === 'user') ходРед = null;
+    else if (who === 'bot' && window.BL_EDIN_MEHUR !== false && ходРед && ходРед.isConnected && ходРед.parentNode === chat && ходВиз === ВИЗИТА && Date.now() - ходОт < 8000) {
+      const б = ходРед.querySelector('.msg-bubble');
+      if (б && String(html || '').trim()) {
+        const д = el('div', 'msg-dop', html); б.appendChild(д);
+        кДъното();
+        try { const г = document.getElementById('roLive'); if (г) { const т = д.textContent.replace(/\s+/g, ' ').trim(); if (т) { г.textContent = ''; setTimeout(() => { г.textContent = т.slice(0, 600); }, 60); } } } catch (e) {}
+        return ходРед;
+      }
+    }
     const row = el('div', 'msg ' + who);
+    if (who === 'bot') { ходРед = row; ходОт = Date.now(); ходВиз = ВИЗИТА; }
     if (who === 'bot') {
       const p = PERSONAS[currentRoom];
       row.appendChild(el('span', 'msg-ava', avatarSvg(p.badge)));
@@ -7870,6 +7886,52 @@ function findEntry0(text, room, exclude) {
     return null;
   };
   // ── Композиторът: сглобява ЧОВЕШКИ отговор ──
+  // ═════════════════════════════════════════════════════════════════
+  // 🧠 01.01.2027 · GEMMA 4 — ПОМОЩНИЧКАТА РАЗБИРА СВОБОДНИЯ ВЪПРОС
+  //   Когато картите НЕ са сигурни (слабо попадение, нищо намерено, „това не го пазя“), въпросът отива
+  //   в /api/pitai (worker/lib/pitai.mjs → Gemma 4 в Cloudflare) заедно с най-близките карти и последните
+  //   реплики. Отговорът идва като ЕДИН мехур с гласа на помощничката. Спешното НЕ минава оттук
+  //   (безТеатър = тревога) — то си остава на готовите отговори. Грешка, таван, бавно (над 12 s) или друга
+  //   стая → резервен() = досегашното поведение, нищо не се чупи.
+  //   Връща true, ако е поело хода (отговорът ще дойде асинхронно).
+  //   ПЪТ НАЗАД: window.BL_GEMMA = false (или махни извикванията „питайГема(“ в respond).
+  // ═════════════════════════════════════════════════════════════════
+  function питайГема(text, карти, резервен, безТеатър, следКарта) {
+    try {
+      if (window.BL_GEMMA === false || безТеатър || !/^https?:$/.test(location.protocol) || navigator.onLine === false || typeof fetch !== 'function') return false;
+      const q = String(text || '').trim(); if (q.length < 3) return false;
+      const визита = ВИЗИТА, стая = currentRoom, p = PERSONAS[стая] || {};
+      const чист = h => String(h || '').replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+      const видени = new Set(), kk = [];
+      (карти || []).forEach(e => { if (e && e.id && !видени.has(e.id) && kk.length < 4) { видени.add(e.id); kk.push({ t: чист(e.title), c: чист(e.core).slice(0, 1200) }); } });
+      // последните реплики (без самия въпрос — той вече е в чата като мехур на мама)
+      const редове = Array.from(document.querySelectorAll('#roChat .msg')).slice(-8).map(r => ({ r: r.classList.contains('user') ? 'u' : 'b', t: чист(r.textContent).slice(0, 400) })).filter(h => h.t);
+      if (редове.length && редове[редове.length - 1].r === 'u' && редове[редове.length - 1].t === чист(q)) редове.pop();
+      let vazrast = '';
+      try { const б = бебеСега(), в = б && б.birth && window.BL_AGE ? BL_AGE(б.birth) : null; if (в && стая !== 'Бременност' && стая !== 'Жената в мен') vazrast = (б.name ? б.name + ', ' : '') + (в.ym > 0 ? в.ym + ' месеца' : в.text); } catch (e) {}
+      const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+      const таймер = setTimeout(() => { try { ctl && ctl.abort(); } catch (e) {} }, 12000);
+      typing(true);
+      fetch('/api/pitai', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: q.slice(0, 500), room: стая, pers: p.name || '', vazrast: vazrast, karti: kk, hist: редове.slice(-6) }), signal: ctl ? ctl.signal : undefined, credentials: 'same-origin' })
+        .then(r => r.ok ? r.json() : null)
+        .catch(() => null)
+        .then(d => {
+          clearTimeout(таймер); typing(false);
+          if (визита !== ВИЗИТА || стая !== currentRoom) return;   // стаята е затворена/сменена — не каца в чужд чат
+          const т = d && d.ok && typeof d.text === 'string' ? d.text.trim() : '';
+          if (!т) { try { резервен(); } catch (e) {} return; }
+          addMsg('bot', тихо(esc(т).replace(/\n{2,}/g, '<br><br>').replace(/\n/g, '<br>'))); спасиОтрязаното();
+          темаСега = null; lastEntry = null;
+          try { (window.BL_GEMMA_LOG = window.BL_GEMMA_LOG || []).push({ q: q, a: т, room: стая, kesh: !!d.kesh }); } catch (e) {}
+          if (typeof следКарта === 'function') { try { следКарта(); } catch (e) {} return; }
+          const ч = (карти || []).filter(e => e && e.id).slice(0, 2).map(e => ({ label: късо(e.title, 44), id: e.id }));
+          ч.push({ label: '💬 Друго ще питам', act: 'dismiss' });
+          setChips(ч);
+        });
+      return true;
+    } catch (e) { return false; }
+  }
+
   function respond(text, forcedId) {
     заКоеДете(text);   // 23.12 (v1049)
     // ⚡ 14.11 · ЗНАНИЕТО СЕ ЗАРЕЖДА ОТДЕЛНО: js/kb.js (1,55 МБ) е async и вече не спира старта
@@ -8531,7 +8593,10 @@ function findEntry0(text, room, exclude) {
         if (х && х.вид === 'честно' && !х.казано && темаСега) { let нов = null; try { нов = findEntry(text, currentRoom); } catch (e) { нов = null; } if (нов && !слабоТекущо && нов.id !== темаСега.e.id && нов.room === currentRoom) { const стара = темаСега; темаСега = null; respond(text); if (темаСега && стара) темаСега.минали = (стара.минали || []).concat(стара.e); return; } }
         if (х && х.вид === 'честно') {
           const слЧ = слБутони(темаСега, слПасва), л0 = (х.други || []).slice(0, слЧ.length ? 2 : 3), л = л0; if (!л0.length && !слЧ.length && х.голо) (темаСега.e.chips || []).slice(0, 2).forEach(c => слЧ.push(c));
-          if (л.length || слЧ.length) { addMsg('bot', х.казано ? 'Разбирам те. 🤍 За кое да ти кажа още?' : 'Точно това не го пазя, а не искам да ти гадая. Ето най-близкото по темата:'); if (темаСега.e.follow && рамкаЛекар(темаСега.e.follow) && слЧ.length + л.length < 4) слЧ.push({ label: '🩺 Кога към лекар', act: 'more', more: темаСега.e.follow }); setChips(слЧ.concat(л.map(e => ({ label: късо(e.title, 44), id: e.id, научи: х.q }))).concat([{ label: 'Кажи го с други думи', act: 'rephrase' }]), true); темаСега.q = х.q; return; }
+          // 01.01.2027: „Точно това не го пазя“ → Gemma отговаря на продължението по картата на темата и съседните; не стане ли — старото.
+          //   ПЪТ НАЗАД: върни реда в един ред без питайГема.
+          if (л.length || слЧ.length) { const старЧ = () => { addMsg('bot', х.казано ? 'Разбирам те. 🤍 За кое да ти кажа още?' : 'Точно това не го пазя, а не искам да ти гадая. Ето най-близкото по темата:'); if (темаСега.e.follow && рамкаЛекар(темаСега.e.follow) && слЧ.length + л.length < 4) слЧ.push({ label: '🩺 Кога към лекар', act: 'more', more: темаСега.e.follow }); setChips(слЧ.concat(л.map(e => ({ label: късо(e.title, 44), id: e.id, научи: х.q }))).concat([{ label: 'Кажи го с други думи', act: 'rephrase' }]), true); темаСега.q = х.q; };
+            const тЕ = темаСега.e; if (х.казано || темаСега.спешно || !питайГема(text, [тЕ].concat(х.други || []), старЧ, БЕЗ_ТЕАТЪР)) старЧ(); return; }
         }
         if (х && х.html) {
           const e = темаСега.e; addMsg('bot', х.вид === 'лекар' ? х.html : тихо(х.html)); темаСега.повт = темаСега.повт || new Set(); (х.изр || ходИзр(х.html)).forEach(z => { темаСега.казано.add(z); if (х.вид === 'изр') темаСега.повт.add(z); }); if (х.q) темаСега.q = х.q;
@@ -8610,6 +8675,7 @@ function findEntry0(text, room, exclude) {
         // 22.12 (план 32 · поправка 6): статия само при ≥ 2 общи значещи думи И същата стая. „колко спа днес“ → „Бабинден“,
         //   „какво трябва да може сега“ → статия за загуба — такова „нещо“ ранява повече от честното „нямам точен отговор“.
         //   ПЪТ НАЗАД: махни .filter(...).
+        const стар = () => {
         const значещи = normalize(text).split(' ').filter(w => w.length >= 4 && !STOP.has(w)).map(w => w.slice(0, Math.min(5, w.length)));
         const hits = (window.BL_LIB ? BL_LIB.search(text, currentRoom, 3) : []).filter(h => {
           const сено = normalize((h.t || '') + ' ' + (h.k || '') + ' ' + (h.g || ''));
@@ -8650,6 +8716,10 @@ function findEntry0(text, room, exclude) {
         } else {
           setChips((window.BL_SEARCH ? [{ label: '🔎 Търси във всички статии', fn: () => { търсиВсички(text); return { ok: true, text: 'Отварям търсенето' }; } }] : []).concat(roomChips(currentRoom)));
         }
+        };
+        // 01.01.2027: нищо сигурно в картите → Gemma разбира свободния въпрос (най-близките карти са справката); не стане ли — старото.
+        //   ПЪТ НАЗАД: остави само „стар();“.
+        if (!питайГема(text, (findEntry.почти || []).filter(x => x && x.id), стар, БЕЗ_ТЕАТЪР)) стар();
         return;
       }
       // ── М5: ПОДАВАНЕ МЕЖДУ СТАИТЕ ──
@@ -8884,6 +8954,7 @@ function findEntry0(text, room, exclude) {
         // първите два записа от стаята — тоест случайни. Сега предлагаме
         // РЕЛЕВАНТНИ статии по същия въпрос, а ако библиотеката мълчи —
         // падаме към предишното поведение.
+        const стар = () => {
         const статии = window.BL_LIB ? BL_LIB.search(text, currentRoom, 2) : [];
         addMsg('bot', `Хм, не съм сигурна, че те разбрах. 🤔 Мислиш ли за <strong>„${esc(entry.title)}“</strong>? Ако да — ето го:`);
         // 🚪 16.09 · КАРТАТА СЕ ДАВА, НЕ САМО СЕ ПОСОЧВА. Оградата отгоре остава изречена.
@@ -8913,6 +8984,11 @@ function findEntry0(text, room, exclude) {
         }, 500);
         темаСега = { q: text, e: entry, казано: new Set(ходИзр(entry.core).concat(ходИзр(entry.follow))), минали: [] };
         lastEntry = null;
+        };
+        // 01.01.2027: несигурното „Хм, не съм сигурна…“ → Gemma отговаря на самия въпрос по близките карти; не стане ли — старото.
+        //   Карта със спешен ред (112) остава на старото — спешното не минава през модела. ПЪТ НАЗАД: остави само „стар();“.
+        const спешенСл = entry.follow && (/\b(112|150|116\s?\d{3})\b/.test(entry.follow) || /^\s*🚨/.test(entry.follow));
+        if (спешенСл || !питайГема(text, [entry].concat(смДруги(text, currentRoom, entry, 3).д || []), стар, БЕЗ_ТЕАТЪР)) стар();
         return;
       }
 
@@ -9144,11 +9220,11 @@ function findEntry0(text, room, exclude) {
         //   въпросът ѝ носи признак (симптомВъпрос) или съветът е спешен; иначе стои ЕДНО докосване под „🩺 Кога към лекар“.
         //   ПЪТ НАЗАД: върни „if (спешенFollow) {“ без условието и махни клона „else if (спешенFollow)“.
         if (спешенFollow && (симптомВъпрос(text) || спешенСъвет)) {
-          setTimeout(() => addMsg('bot', рамка || entry.follow), 900);
+          addMsg('bot', рамка || entry.follow);   // 01.01.2027: веднага, в същия мехур (беше след 0,9 s — мехурът растеше под очите ѝ)
         } else if (спешенFollow) {
           chipsList.push({ label: '🩺 Кога към лекар', act: 'more', more: рамка || entry.follow });
         } else if (entry.follow) {
-          if (рамка && симптомВъпрос(text)) setTimeout(() => addMsg('bot', рамка), 900);   // 30.12 (v1103): рамката сама само при признак във въпроса
+          if (рамка && симптомВъпрос(text)) addMsg('bot', рамка);   // 01.01.2027: веднага, в същия мехур   // 30.12 (v1103): рамката сама само при признак във въпроса
           else if (рамка) chipsList.push({ label: '🩺 Кога към лекар', act: 'more', more: рамка });
           // 22.12 (план 32 · надграждане 4): допълнение за лекаря → едно и също име навсякъде. ПЪТ НАЗАД: върни '💬 Още за това'.
           else chipsList.push({ label: (/(към|на|при|до) (лекар|педиатъ|гинеколог|акушер)|звън(и|ни|нете)|обади се|покажи (го |я )?на (лекар|педиатъ)|потърси (лекар|помощ|медицин)|(на|за) преглед|спешн/i.test(entry.follow) && !/насилие|0800|психолог|линия/i.test(entry.follow)) ? '🩺 Кога към лекар' : '💬 Още за това', act: 'more', more: entry.follow });
@@ -9192,7 +9268,7 @@ function findEntry0(text, room, exclude) {
         // 23.12 (одит 1·П7): чипът към картата за НЕГОВАТА възраст — първи (бележката отгоре сочи към него). ПЪТ НАЗАД: махни реда.
         // 🔄 26.12 (v1068): не е сигурна → един чип „Не е това“ (показва следващите четири теми). При сигурен отговор го няма.
         // 27.12 (v1070): двете най-близки теми стоят направо под отговора, вместо зад чип. ПЪТ НАЗАД: върни chipsList.unshift({ label: '🔄 Не е това', друго: text, от: entry }).
-        try { if (!caring && !(вънВъзраст && вънВъзраст.друга)) { const _др = смДруги(text, currentRoom, entry, 4); if (_др.p < СМ_ПОКАЖИ && _др.д.length > 1) setTimeout(() => другаТема(text, entry, _др.д.slice(0, _др.p < 0.3 ? 3 : 2)), entry.follow ? 1000 : 500); } } catch (e) {}
+        try { if (!caring && !(вънВъзраст && вънВъзраст.друга)) { const _др = смДруги(text, currentRoom, entry, 4); if (_др.p < СМ_ПОКАЖИ && _др.д.length > 1) другаТема(text, entry, _др.д.slice(0, _др.p < 0.3 ? 3 : 2)); /* 01.01.2027: веднага, не сам след секунда */ } } catch (e) {}
         if (вънВъзраст && вънВъзраст.друга) { chipsList.unshift({ label: '👉 ' + късо(вънВъзраст.друга.title, 34), id: вънВъзраст.друга.id }); chipsList.splice(4); }
         setChips(chipsList);
 

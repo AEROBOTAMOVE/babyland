@@ -20,6 +20,7 @@ import { makeRepo } from "./lib/repo.mjs";
 import { parseAdminEmails, MSG } from "./lib/core.mjs";
 import { ADMINS } from "./lib/admins.mjs";
 import { json } from "./lib/http.mjs";
+import { makePitai } from "./lib/pitai.mjs";
 
 /** makeWorker({ now }) — за пробите (подменен часовник); Cloudflare ползва default (истинското време) */
 export function makeWorker({ now } = {}) {
@@ -56,6 +57,15 @@ export function makeWorker({ now } = {}) {
     async fetch(request, env, ctx) {
       const url = new URL(request.url);
       if (url.pathname === "/api" || url.pathname.startsWith("/api/")) {
+        // 01.01.2027: Gemma 4 — помощничката разбира свободен въпрос (worker/lib/pitai.mjs). ПЪТ НАЗАД: махни този if.
+        if (url.pathname === "/api/pitai") {
+          try {
+            return await makePitai({ ai: env && env.AI, repo: env && env.DB ? makeRepo(env.DB) : null, kesh: typeof caches !== "undefined" ? caches.default : null })(request, { ip: request.headers.get("CF-Connecting-IP") || "" });
+          } catch (e) {
+            console.error("[babyland-pitai]", (e && e.stack) || e);
+            return json(503, { ok: false });
+          }
+        }
         try {
           const api = apiЗа(env);
           const fn = api.PATISHTA[url.pathname];
