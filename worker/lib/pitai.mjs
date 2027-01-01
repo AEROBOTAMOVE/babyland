@@ -53,7 +53,7 @@ export function указание(в) {
   ];
   if (в.vazrast) редове.push(`Her child: ${в.vazrast}.`);
   if (в.karti.length) {
-    редове.push("REFERENCE (the app's checked information, in Bulgarian; items are ordered by likely relevance, but use the one that actually answers her exact question):");
+    редове.push("REFERENCE (the app's checked information, in Bulgarian; items are ordered by likely relevance, but use the one that actually answers her exact question; if none does, ignore them and answer from mainstream knowledge — when she asks WHEN something will happen, give the usual age range):");
     в.karti.forEach((k, i) => редове.push(`${i + 1}. ${k.t}${k.c ? " — " + k.c : ""}`));
   }
   return редове.join("\n");
@@ -163,7 +163,7 @@ export function makePitai({ ai, repo, kesh = null, now = () => new Date() }) {
     const в = р.вход;
     if (!ai) return json(503, { ok: false, error: "няма връзка AI" });
 
-    const ключ = в.hist.length ? null : "https://babyland-kesh.local/pitai/" + (await sha(JSON.stringify(["гладко-7", GEMMA_MODEL, указание(в), в.q.toLowerCase()])));   // указанието е в ключа → нови правила = нов кеш
+    const ключ = в.hist.length ? null : "https://babyland-kesh.local/pitai/" + (await sha(JSON.stringify(["гладко-8", GEMMA_MODEL, указание(в), в.q.toLowerCase()])));   // указанието е в ключа → нови правила = нов кеш
     if (ключ && kesh) {
       try { const стар = await kesh.match(ключ); if (стар) { const d = await стар.json(); if (d && d.text) return json(200, { ok: true, text: d.text, kesh: true }); } } catch (e) {}
     }
