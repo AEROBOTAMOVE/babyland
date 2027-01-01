@@ -21,11 +21,10 @@ import { json, isJsonRequest, readJsonBody } from "./http.mjs";
 // 01.01.2027, мерено с 8 делнични въпроса на 7 модела: SEA-LION v4 (Gemma 27B) разбра 8/8, Gemma 4 — 6/8 („проходи“ → колики).
 export const GEMMA_MODEL = "@cf/aisingapore/gemma-sea-lion-v4-27b-it";
 export const GEMMA_REZERVA = "@cf/google/gemma-4-26b-a4b-it";
-export const PITAI_NA_ADRES = 60;
-export const PITAI_OBSHTO = 1500;
+export const PITAI_NA_ADRES = 300;   // 02.01.2027 (v1105): всеки въпрос минава през модела
+export const PITAI_OBSHTO = 3000;
 const DEN_MS = 86400000;
 
-const СПЕШНО = /задав|не диша|спря да диша|посиня|посинял|гърч|припад|в безсъзнание|отров|изгор|глътна|нагълта (батери|магнит|монет|хапч)|удари си главата|падна от/i;
 const низ = (v, max) => String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, max);
 
 /** чисти и реже входа · { вход } или { грешка } */
@@ -46,7 +45,7 @@ export function указание(в) {
     `You are ${в.pers}, a warm, experienced helper for mothers in the Bulgarian app "Бейби Ленд"${в.room ? ` (room "${в.room}")` : ""}. You talk to a mother like a kind friend.`,
     "Answer ONLY in natural Bulgarian (Cyrillic). Address her informally (\"ти\"), use feminine forms for her. 2-4 short sentences. No lists, no headings, no markdown, at most one emoji.",
     "The first sentence gives the answer itself, the way a friend would say it. Examples of good first sentences: for \"кога ще проходи\" → \"Повечето деца прохождат между 9 и 15 месеца.\"; for \"колко да спи през деня\" → \"На 5 месеца дрямките са обикновено 3, общо около 3–4 часа.\"; for a complaint like \"не ще да спи, само реве\" → \"Най-често причината е, че е преуморен — опитай да го сложиш по-рано.\". Start with \"Да\" or \"Не\" only when she asks a real yes/no question (\"може ли…\", \"нормално ли е…\"). Never open with a verdict or a reassurance such as \"Не е задължително…\", \"Не е нормално…\", \"Не се притеснявай\", \"Разбирам те\", \"Ох\", and never repeat her question. Common baby situations (night waking, crying in the evening, spitting up, late teeth, late walking or talking within normal ranges) are normal — do not call them abnormal. Stay strictly on HER topic. Do not end with a question unless you truly cannot help without one.",
-    "Use the REFERENCE below only where it is about the same thing she asks; ignore reference items about other topics. When it covers her question, say its concrete facts (numbers, signs, steps) — the reference always overrides your own knowledge, even if you learned something different. If it does not cover it, give sensible, safe advice from current mainstream baby-care recommendations. Never invent numbers, studies or facts.",
+    "Use the REFERENCE below only where it is about the same thing she asks; ignore reference items about other topics, and do not bring in conditions she did not mention (for example a cold, fever or teething) unless she or the conversation did. When it covers her question, say its concrete facts (numbers, signs, steps) — the reference always overrides your own knowledge, even if you learned something different. If it does not cover it, give sensible, safe advice from current mainstream baby-care recommendations. Never invent numbers, studies or facts.",
     "Whole well-cooked egg (yolk and white) and fish can be introduced from about 6 months, without delay and without \"yolk first\". Her child's sex is unknown: refer to the child consistently with masculine forms (\"той\", \"него\", \"нахранен\"). Address her always in singular \"ти\" (\"започнеш\", never \"започнете\"). Never give medicine doses (mg, ml, drops) or medicine brand names — say the dose comes from the doctor or the leaflet by weight. No water before 6 months. No honey before 1 year. Babies sleep on a flat, firm surface on their back — never advise raising or tilting the mattress; no swaddling once a baby is about 4 months or can roll. No diagnoses.",
     "Do not reassure away these signs — say calmly that it is worth showing him to the pediatrician: no words at all by 16 months, not walking by 18 months, losing a skill he already had, no eye contact or no reaction to his name, fever 38° or more under 3 months, forceful (projectile) vomiting after every feed, fewer than 5–6 wet diapers a day in a young baby. For the mother's own tiredness, sadness or irritability: give one practical step, and say that if it lasts more than two weeks or she cannot sleep even when the baby sleeps, she should talk to her doctor. Never invent exact limits or numbers that are not in the reference (for example minutes of screen time). No empty phrases like \"следи състоянието му\", \"всяко бебе е различно\", \"консултирай се със специалист\". Mention a doctor only together with a specific warning sign. Emergencies are handled separately by the app: do not mention 112 unless the reference or her words show a clear danger sign.",
     "Never say you are an AI or a model. Never mention a \"reference\" or \"cards\".",
@@ -54,7 +53,7 @@ export function указание(в) {
   ];
   if (в.vazrast) редове.push(`Her child: ${в.vazrast}.`);
   if (в.karti.length) {
-    редове.push("REFERENCE (the app's checked information, in Bulgarian):");
+    редове.push("REFERENCE (the app's checked information, in Bulgarian; items are ordered by likely relevance, but use the one that actually answers her exact question):");
     в.karti.forEach((k, i) => редове.push(`${i + 1}. ${k.t}${k.c ? " — " + k.c : ""}`));
   }
   return редове.join("\n");
@@ -99,7 +98,7 @@ const ДАНЕ_НАЧАЛО = /^(може|мога|можем|трябва|би�
 /** истински въпрос с да/не ли е (тогава „Да,“/„Не,“ в началото е на място) */
 export function даНеВъпрос(q) { const т = String(q || "").trim().toLowerCase(); return ЛИ.test(т) || (ДАНЕ_НАЧАЛО.test(т) && /\?\s*$/.test(т)); }
 const главна = (т) => т.charAt(0).toUpperCase() + т.slice(1);
-const УВОД = /^((да|не),?\s+)?(не е задължително да се (притесняваш|тревожиш)[^.!?,]*|не е задължително|ох|ах|охх|мила|скъпа|спокойно|не се притеснявай[^.!?]*|не се тревожи[^.!?]*|разбирам[^.!?]*|напълно те разбирам[^.!?]*|знам колко[^.!?]*|толкова е (трудно|изтощително)[^.!?]*|това е (трудно|изтощително|често срещано)[^.!?]*)[,.!…]\s*/i;
+const УВОД = /^((да|не),?\s+)?(не мога да (ти )?кажа точно[^.!?]*|не е задължително да се (притесняваш|тревожиш)[^.!?,]*|не е задължително|ох|ах|охх|мила|скъпа|спокойно|не се притеснявай[^.!?]*|не се тревожи[^.!?]*|разбирам[^.!?]*|напълно те разбирам[^.!?]*|знам колко[^.!?]*|толкова е (трудно|изтощително)[^.!?]*|това е (трудно|изтощително|често срещано)[^.!?]*)[,.!…]\s*/i;
 export function изгладиНачалото(s, q) {
   let т = s.replace(/^[^а-яёА-ЯЁ]*/, "");
   for (let i = 0; i < 3; i++) {
@@ -163,10 +162,8 @@ export function makePitai({ ai, repo, kesh = null, now = () => new Date() }) {
     if (р.грешка) return json(400, { ok: false, error: р.грешка });
     const в = р.вход;
     if (!ai) return json(503, { ok: false, error: "няма връзка AI" });
-    // 02.01.2027: задавяне, спряно дишане, гърч, отравяне, изгаряне → 503, чатът отговаря от готовите спешни карти (правило: спешно само от тях)
-    if (СПЕШНО.test(в.q)) return json(503, { ok: false, error: "спешно — готовите карти" });
 
-    const ключ = в.hist.length ? null : "https://babyland-kesh.local/pitai/" + (await sha(JSON.stringify(["гладко-5", GEMMA_MODEL, указание(в), в.q.toLowerCase()])));   // указанието е в ключа → нови правила = нов кеш
+    const ключ = в.hist.length ? null : "https://babyland-kesh.local/pitai/" + (await sha(JSON.stringify(["гладко-7", GEMMA_MODEL, указание(в), в.q.toLowerCase()])));   // указанието е в ключа → нови правила = нов кеш
     if (ключ && kesh) {
       try { const стар = await kesh.match(ключ); if (стар) { const d = await стар.json(); if (d && d.text) return json(200, { ok: true, text: d.text, kesh: true }); } } catch (e) {}
     }

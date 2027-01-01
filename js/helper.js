@@ -7921,7 +7921,7 @@ function findEntry0(text, room, exclude) {
           const т = d && d.ok && typeof d.text === 'string' ? d.text.trim() : '';
           if (!т) { try { резервен(); } catch (e) {} return; }
           addMsg('bot', тихо(esc(т).replace(/\n{2,}/g, '<br><br>').replace(/\n/g, '<br>'))); спасиОтрязаното();
-          темаСега = null; lastEntry = null;
+          if (typeof следКарта !== 'function') { темаСега = null; lastEntry = null; }
           try { (window.BL_GEMMA_LOG = window.BL_GEMMA_LOG || []).push({ q: q, a: т, room: стая, kesh: !!d.kesh }); } catch (e) {}
           if (typeof следКарта === 'function') { try { следКарта(); } catch (e) {} return; }
           const ч = (карти || []).filter(e => e && e.id).slice(0, 2).map(e => ({ label: късо(e.title, 44), id: e.id }));
@@ -8053,8 +8053,13 @@ function findEntry0(text, room, exclude) {
       // във всяка стая. Ния не бива да отговори с карта на жена, написала това.
       const пряк = forcedId ? null : пряко54(text, currentRoom);   // 24.12 (v1054): точният отговор, преди търсенето по думи
       if (пряк && пряк.html) {
+        // 🤖 02.01.2027 (v1105): и прекият отговор минава през модела (той е справката); старият вид е резервата. ПЪТ НАЗАД: window.BL_GEMMA_VSICHKO = false.
+        const старПр = () => {
         addMsg('bot', пряк.html);
         setTimeout(() => { addMsg('bot', пряк.tip); setChips((пряк.chips || []).concat([{ label: '💬 Друго ще питам', act: 'dismiss' }])); }, 600);
+        };
+        const чипПр = () => setChips((пряк.chips || []).concat([{ label: '💬 Друго ще питам', act: 'dismiss' }]));
+        if (window.BL_GEMMA_VSICHKO === false || !питайГема(text, [{ id: 'pryak', title: '', core: пряк.html + ' ' + (пряк.tip || '') }], старПр, БЕЗ_ТЕАТЪР, чипПр)) старПр();
         темаСега = null; lastEntry = null; lastEntries.length = 0;
         return;
       }
@@ -8551,8 +8556,15 @@ function findEntry0(text, room, exclude) {
           let отг = null;
           try { отг = жив(text, currentRoom); } catch (e) { отг = null; }
           // 22.12 (план 32): живият отговор може да е {html, chips} — с бутони-действия. ПЪТ НАЗАД: върни реда само с низа.
-          if (отг && typeof отг === 'object') { addMsg('bot', отг.html); setChips(отг.chips || roomChips(currentRoom)); if (!отг.пазиТемата) { lastEntry = null; темаСега = null; } return; }
-          if (отг) { addMsg('bot', отг); setChips(roomChips(currentRoom)); lastEntry = null; темаСега = null; return; }
+          // 🤖 02.01.2027 (v1105): живият отговор (нейните данни, игра, запис) е справката; моделът го казва човешки, старият вид е резервата.
+          //   Живият отговор се вика ВЕДНЪЖ (някои записват при извикване) — тук само се показва. ПЪТ НАЗАД: window.BL_GEMMA_VSICHKO = false.
+          if (отг) {
+            const _о = typeof отг === 'object' ? отг : { html: отг }, _чипове = _о.chips || roomChips(currentRoom);
+            const старЖ = () => { addMsg('bot', _о.html); setChips(_чипове); };
+            if (window.BL_GEMMA_VSICHKO === false || !питайГема(text, [{ id: 'zhiv', title: '', core: _о.html }], старЖ, БЕЗ_ТЕАТЪР, () => setChips(_чипове))) старЖ();
+            if (!_о.пазиТемата) { lastEntry = null; темаСега = null; }
+            return;
+          }
         }
       }
 
@@ -8887,6 +8899,8 @@ function findEntry0(text, room, exclude) {
         const тя = PERSONAS[entry.room];
         // 25.11 (одит A-05): „по частта на… тя го знае по-добре от мен“ звучеше като „не е при мен“ — точно пред най-уязвимите въпроси.
         темаСега = { q: text, e: entry, казано: new Set(ходИзр(entry.core).concat(ходИзр(entry.follow))), минали: [] };
+        // 🤖 02.01.2027 (v1105): и картата от друга стая минава през модела; старият вид (старП) е резервата. ПЪТ НАЗАД: window.BL_GEMMA_VSICHKO = false.
+        const старП = () => {
         addMsg('bot', тихо(`За това ${тя.name} ${тя.badge} знае повече — ето накратко:`));
         // 30.12 (v1102): и при предаване към друга стая първо прекият отговор (kbo.js), както в обикновения път долу
         try { (window.BL_PREDI_OTGOVORA || []).forEach(ф => { const р = ф(text, entry.room, entry); if (р) addMsg('bot', р); }); } catch (e) {}
@@ -8926,6 +8940,16 @@ function findEntry0(text, room, exclude) {
           { label: `${тя.badge} Заведи ме при ${тя.name}`, go: entry.room, вземи: text, вземиКарта: entry.id }
         ]).concat(_лекарЧип).concat(четиво.length ? [{ label: (четиво[0].e || '📄') + ' ' + късо(четиво[0].t), art: четиво[0].id, въпрос: text }] : [])
          .concat([{ label: '💬 Друго ще питам', act: 'dismiss' }])), 600);
+        };
+        const следП = () => {
+          const пълно = [entry.core, entry.tip ? '💡 ' + String(entry.tip).replace(/^\s*💡\s*/, '') : '', entry.follow || ''].filter(Boolean).join('<br><br>');
+          setChips([{ label: '📖 Повече по темата', act: 'more', more: (entry.title ? '<b>' + esc(entry.title) + '</b><br>' : '') + пълно },
+            { label: `${тя.badge} Заведи ме при ${тя.name}`, go: entry.room, вземи: text, вземиКарта: entry.id },
+            { label: '💬 Друго ще питам', act: 'dismiss' }]);
+        };
+        let _съседиП = [];
+        try { _съседиП = (смДруги(text, entry.room, entry, 3).д || []); } catch (e) {}
+        if (window.BL_GEMMA_VSICHKO === false || !питайГема(text, [entry].concat(_съседиП), старП, БЕЗ_ТЕАТЪР, следП)) старП();
         lastEntry = null;
         return;
       }
@@ -9075,6 +9099,9 @@ function findEntry0(text, room, exclude) {
       // двете typing-а — един синхронен тик е, няма мигане.
       const дълъг = String(entry.core).length > 240;
       const пауза = (дълъг ? 250 : 120) + Math.random() * 150;   // 22.12 план 32 · анимация 1 (беше 650/250 + 300)
+      // 🤖 02.01.2027 (v1105): ВСЕКИ въпрос с намерена карта минава през модела — той взима тази карта + 3 съседни и отговаря
+      //   кратко и човешки. Картата по-долу (покажиКарта) е резервата: без мрежа, без отговор, в изпитите. ПЪТ НАЗАД: window.BL_GEMMA_VSICHKO = false.
+      const покажиКарта = () => {
       typing(true);
       setTimeout(() => {
         typing(false);
@@ -9279,6 +9306,18 @@ function findEntry0(text, room, exclude) {
           if (нейни() === бройПреди) fbRow(entry, text);
         }, 3000);
       }, пауза);
+      };
+      const следГема = () => {   // след човешкия отговор: цялата карта зад едно докосване + следващите въпроси по темата
+        const ч = [];
+        const пълно = [entry.core, entry.tip ? '💡 ' + String(entry.tip).replace(/^\s*💡\s*/, '') : '', entry.follow || ''].filter(Boolean).join('<br><br>');
+        if (пълно) ч.push({ label: '📖 Повече по темата', act: 'more', more: (entry.title ? '<b>' + esc(entry.title) + '</b><br>' : '') + пълно });
+        try { слБутони(темаСега && темаСега.e === entry ? темаСега : { e: entry }).forEach(c => ч.push(c)); } catch (e) {}
+        ч.push({ label: '💬 Друго ще питам', act: 'dismiss' });
+        setChips(ч.slice(0, 4));
+      };
+      let _съседи = [];
+      try { _съседи = (смДруги(text, currentRoom, entry, 3).д || []); } catch (e) {}
+      if (window.BL_GEMMA_VSICHKO === false || forcedId === 'nogemma' || !питайГема(text, [entry].concat(_съседи), покажиКарта, БЕЗ_ТЕАТЪР, следГема)) покажиКарта();
     }, delay);
   }
 
